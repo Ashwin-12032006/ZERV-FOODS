@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #2a635c;
+  --text: #333333;
+}
+
+@layer base {
+  html {
+    color: var(--text);
+    background-color: var(--background);
+  }
+  :root {
+    --radius: 0.5rem;
+  }
+}
