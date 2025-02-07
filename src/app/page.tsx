@@ -1,6 +1,6 @@
-import HeroSection from "@/components/hero-section/heroSection";
-import StorySection from "../components/story-section/storySection";
-import LocationSection from "../components/location-section/locationSection";
+import HeroSection from "@/components/hero-section/hero-section";
+import StorySection from "../components/story-section/story-section";
+import LocationSection from "../components/location-section/location-section";
 
 export default function Home() {
   return (

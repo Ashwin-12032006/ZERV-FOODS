@@ -77,7 +77,7 @@ const HeroSection = () => {
   }, [api, isPlaying]);
 
   return (
-    <section className="bg-white rounded-lg py-4">
+    <section className="bg-white rounded-lg py-4 max-w-screen-2xl mx-auto">
       <Carousel
         opts={{
           watchDrag: false,
