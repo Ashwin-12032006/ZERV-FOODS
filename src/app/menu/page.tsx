@@ -11,13 +11,12 @@ const Menu = () => {
     <main className="max-w-screen-2xl mx-auto pb-14">
       <OrderDetails />
       <div className="flex flex-col md:flex-row h-full w-full">
-        <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-none md:border-r-2 md:border-gray-200">
+        <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
           <MenuSidebar
             selectedCategory={selectedCategory}
             onCategorySelect={setSelectedCategory}
           />
         </aside>
-
         <div className="flex flex-col flex-1 w-fit p-4 gap-6">
           <div className="flex flex-col font-inter">
             <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
