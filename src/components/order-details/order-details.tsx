@@ -4,7 +4,7 @@ import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 
 const OrderDetails = () => {
   return (
-    <div className="bg-white flex flex-col md:flex-row justify-between items-center p-4 rounded-lg">
+    <div className="bg-white flex flex-col gap-6 md:gap-0 md:flex-row justify-between items-center p-4 rounded-lg">
       <div className="flex flex-col gap-4 font-inter w-full md:w-fit">
         <div className="flex-col gap-2 ">
           <h4 className="font-montserrat text-3xl font-semibold">
@@ -30,7 +30,7 @@ const OrderDetails = () => {
       </div>
 
       <div
-        className="aspect-video w-[658px] h-auto rounded-lg overflow-hidden bg-cover bg-center"
+        className="aspect-video w-full md:w-[658px] h-auto rounded-lg overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: `url(${sampleOrderImage.src})` }}
       />
     </div>

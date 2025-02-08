@@ -3,7 +3,7 @@ import sampleStory from "@/assets/pngs/sample-story.png";
 
 const StorySection = () => {
   return (
-    <section className="flex justify-center max-w-screen-2xl mx-auto">
+    <section className="flex justify-center">
       <div className="flex flex-col md:flex-row items-center justify-center px-14 gap-8">
         <div className="max-w-[500px] rounded-lg">
           <img

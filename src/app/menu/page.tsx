@@ -10,20 +10,20 @@ const Menu = () => {
   return (
     <main className="max-w-screen-2xl mx-auto pb-14">
       <OrderDetails />
-      <div className="flex h-full w-full">
-        <div className="flex-[0.3] h-screen sticky top-20 self-start p-4 border-r-2 border-gray-200">
+      <div className="flex flex-col md:flex-row h-full w-full">
+        <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-none md:border-r-2 md:border-gray-200">
           <MenuSidebar
             selectedCategory={selectedCategory}
             onCategorySelect={setSelectedCategory}
           />
-        </div>
+        </aside>
 
         <div className="flex flex-col flex-1 w-fit p-4 gap-6">
           <div className="flex flex-col font-inter">
-            <div className="self-start font-montserrat text-2xl font-medium">
+            <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
               {selectedCategory}
             </div>
-            <div className="text-base font-normal">
+            <div className="text-sm md:text-base font-normal">
               Discover our curated selections, offering convenient assortments
               of wraps, snacks, and combos, perfect for groups of any size.
               Complete your meal with refreshing drinks like fresh-brewed iced

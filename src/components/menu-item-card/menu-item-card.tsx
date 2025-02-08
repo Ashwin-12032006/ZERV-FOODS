@@ -20,13 +20,13 @@ const MenuItemCard = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg flex items-center justify-between gap-1 w-[500px] max-h-[180px]">
+    <div className="bg-white rounded-lg flex items-center justify-between gap-1 max-w-[500px] md:w-[500px] max-h-[180px]">
       <div className="flex flex-col gap-1 font-inter">
         <div className="text-lg font-medium line-clamp-1">
           Classic Wraps Bundle
         </div>
         <div className="text-lg font-medium">$10.2</div>
-        <div className="line-clamp-3 text-base">
+        <div className="line-clamp-2 md:line-clamp-3 text-sm md:text-base">
           Grilled chicken, fresh lettuce, tomatoes, cheddar cheese, whole wheat
           tortilla, creamy ranch sauce.
         </div>
@@ -34,7 +34,7 @@ const MenuItemCard = () => {
 
       <div className="relative">
         <div
-          className="aspect-sqare flex-shrink-0 min-w-[120px] min-h-[120px] rounded-lg overflow-hidden bg-cover bg-center"
+          className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[120px] md:min-h-[120px] rounded-lg overflow-hidden bg-cover bg-center"
           style={{ backgroundImage: `url(${chickenWrapImage.src})` }}
         />
         <motion.div
@@ -43,9 +43,8 @@ const MenuItemCard = () => {
             width: quantity === 0 ? 40 : 100,
           }}
           transition={{
-            type: "spring",
-            stiffness: 500,
-            damping: 30,
+            type: "tween",
+            duration: 0.2,
           }}
           className="absolute -bottom-4 left-0 right-0 mx-auto bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md"
         >

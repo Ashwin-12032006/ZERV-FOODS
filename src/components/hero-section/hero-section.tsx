@@ -77,7 +77,7 @@ const HeroSection = () => {
   }, [api, isPlaying]);
 
   return (
-    <section className="bg-white rounded-lg py-4 max-w-screen-2xl mx-auto">
+    <section className="bg-white rounded-lg py-4">
       <Carousel
         opts={{
           watchDrag: false,
@@ -125,7 +125,7 @@ const HeroSection = () => {
         </CarouselContent>
 
         {/* the autoplay scroll bar thingy */}
-        <div className="flex justify-end items-center gap-4 mt-4 pr-10">
+        <div className="flex justify-end items-center gap-4 mt-4 pr-4">
           <button
             onClick={scrollPrev}
             className="p-2 rounded-full bg-primary text-white"

@@ -8,7 +8,7 @@ import { InfoIcon, PhoneCall } from "lucide-react";
 
 const LocationSection = () => {
   return (
-    <section className="max-w-screen-2xl mx-auto">
+    <section>
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-1">
           <h4 className="font-montserrat text-2xl font-semibold">
