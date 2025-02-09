@@ -1,12 +1,13 @@
 "use client";
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
+import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
 import React, { useState } from "react";
 
 const Menu = () => {
   const [selectedCategory, setSelectedCategory] = useState("Assorted Packages");
-
+  const [isItemDetailsModal, setItemDetailsModal] = useState(false);
   return (
     <main className="max-w-screen-2xl mx-auto pb-14">
       <OrderDetails />
@@ -31,11 +32,12 @@ const Menu = () => {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {[...Array(30)].map((_, index) => (
-              <MenuItemCard key={index} />
+              <MenuItemCard key={index} onPressCard={()=>{setItemDetailsModal(true)}}/>
             ))}
           </div>
         </div>
       </div>
+      <ItemDetailsModal open={isItemDetailsModal} onOpenChange={setItemDetailsModal} />
     </main>
   );
 };
