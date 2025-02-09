@@ -1,6 +1,8 @@
+"use client";
+
 import HeroSection from "@/components/hero-section/hero-section";
-import StorySection from "../components/story-section/story-section";
-import LocationSection from "../components/location-section/location-section";
+import StorySection from "@/components/story-section/story-section";
+import LocationSection from "@/components/location-section/location-section";
 
 export default function Home() {
   return (

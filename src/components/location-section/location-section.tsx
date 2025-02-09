@@ -5,8 +5,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { InfoIcon, PhoneCall } from "lucide-react";
+import MoreInfoModal from "../modals/more-info-modal";
+import { useState } from "react";
 
 const LocationSection = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   return (
     <section>
       <div className="flex flex-col gap-2">
@@ -47,10 +50,20 @@ const LocationSection = () => {
                   <span>+1 (555) 123-4567</span>
                 </div>
 
-                <div className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg">
-                  <InfoIcon />
-                  <span>More Info</span>
-                </div>
+                <>
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg transition-colors hover:bg-[#2A635C] hover:text-white"
+                  >
+                    <InfoIcon />
+                    <span>More Info</span>
+                  </button>
+
+                  <MoreInfoModal
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                  />
+                </>
               </div>
               <div className="flex justify-between border-t border-zinc-300 py-2">
                 <div className="flex flex-col">
