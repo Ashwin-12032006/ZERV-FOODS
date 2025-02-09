@@ -5,23 +5,25 @@ import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const MenuItemCard = ({ onPressCard }) => {
+const MenuItemCard = ({ onPressCard }: any) => {
   const [quantity, setQuantity] = useState(0);
   const [direction, setDirection] = useState(1);
 
-  const handleIncrement = () => {
+  const handleIncrement = (e: any) => {
+    e.stopPropagation();
     setDirection(1);
     setQuantity((prev) => prev + 1);
   };
 
-  const handleDecrement = () => {
+  const handleDecrement = (e: any) => {
+    e.stopPropagation();
     setDirection(-1);
     setQuantity((prev) => Math.max(0, prev - 1));
   };
 
   return (
     <div
-      className="bg-white rounded-lg flex items-center justify-between gap-1 max-w-[500px] md:w-[500px] max-h-[180px] p-3 cursor-pointer hover:shadow-lg transition-shadow duration-200"
+      className="bg-white rounded-lg flex items-center justify-between gap-1 max-w-[500px] md:w-[500px] max-h-[180px] p-3 cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
       onClick={onPressCard}
     >
       <div className="flex flex-col gap-1 font-inter">
@@ -54,7 +56,10 @@ const MenuItemCard = ({ onPressCard }) => {
           {quantity === 0 ? (
             <button
               className="p-2 w-[40px] h-[40px] flex items-center justify-center hover:bg-gray-200 transition-colors duration-200"
-              onClick={() => setQuantity(1)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setQuantity(1);
+              }}
             >
               <Plus className="h-5 w-5 text-gray-950" />
             </button>

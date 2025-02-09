@@ -22,7 +22,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 }) => {
   const [selectedSide, setSelectedSide] = useState("");
 
-  const handleChange = (side) => {
+  const handleChange = (side: any) => {
     setSelectedSide((prev) => (prev === side ? "" : side));
   };
   const [sides, setSides] = useState<string[]>([]);
@@ -51,28 +51,30 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[500px] max-h-[750px] overflow-y-auto p-6 "
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
+        style={{ scrollbarWidth: "none" }}
       >
-        <img
-          src={chickenWrapImage.src}
-          alt="Classic Wraps"
-          className="w-full h-48 rounded-lg mb-4 object-cover"
-        />
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">
+        <DialogHeader className="">
+          <DialogTitle className="text-2xl font-bold font-montserrat">
             Classic Wraps Bundle
           </DialogTitle>
+          <img
+            src={chickenWrapImage.src}
+            alt="Classic Wraps"
+            className="w-full h-48 rounded-lg mb-4 object-cover"
+          />
         </DialogHeader>
-        <p className="text-lg font-semibold">${basePrice.toFixed(2)}</p>
-        <p className="text-sm text-gray-600">
+        <p className="text-2xl font-semibold font-montserrat">
+          ${basePrice.toFixed(2)}
+        </p>
+        <p className="text-sm">
           Seasonal apples, dried cranberries, goat cheese, roasted almonds,
           romaine & Chopt lettuce blend with our housemade White Balsamic
           Vinaigrette dressing. Includes artisanal bread.
         </p>
 
         <div className="">
-          <label className="text-lg font-semibold">
+          <label className="text-lg font-semibold font-montserrat">
             Choose your Spice Level
           </label>
           <div className="flex flex-row items-center gap-1">
@@ -113,8 +115,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           </div>
         </div>
 
-        <div className="">
-          <p className="font-medium mb-2">
+        <div>
+          <p className="font-semibold text-lg mb-2 font-montserrat">
             Recommended Sides And Apps (Optional)
           </p>
           <div className="space-y-2">
@@ -146,54 +148,54 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-        <motion.div
-          initial={false}
-          animate={{
-            width: quantity === 0 ? 40 : 100,
-          }}
-          transition={{
-            type: "tween",
-            duration: 0.2,
-          }}
-          className=" text-gray-950 rounded-full flex overflow-hidden shadow-md"
-        >
-          {quantity === 0 ? (
-            <button
-              className="p-2 w-[40px] h-[40px] flex items-center justify-center hover:bg-gray-200 transition-colors duration-200"
-              onClick={() => setQuantity(1)}
-            >
-              <Plus className="h-5 w-5 text-gray-950" />
-            </button>
-          ) : (
-            <div className="flex items-center gap-2 p-2 ">
+        <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-20">
+          <motion.div
+            initial={false}
+            animate={{
+              width: quantity === 0 ? 40 : 100,
+            }}
+            transition={{
+              type: "tween",
+              duration: 0.2,
+            }}
+            className=" text-gray-950 rounded-full flex overflow-hidden shadow-md"
+          >
+            {quantity === 0 ? (
               <button
-                onClick={handleDecrement}
-                className="hover:bg-white/10 rounded-full text-lg"
-              >
-                <Minus className="h-5 w-5 text-gray-950" />
-              </button>
-              <AnimatePresence mode="popLayout">
-                <motion.span
-                  key={quantity}
-                  initial={{ y: direction * 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: direction * -20, opacity: 0 }}
-                  className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base"
-                >
-                  {quantity}
-                </motion.span>
-              </AnimatePresence>
-              <button
-                onClick={handleIncrement}
-                className="hover:bg-white/10 rounded-full"
+                className="p-2 w-[40px] h-[40px] flex items-center justify-center hover:bg-gray-200 transition-colors duration-200"
+                onClick={() => setQuantity(1)}
               >
                 <Plus className="h-5 w-5 text-gray-950" />
               </button>
-            </div>
-          )}
-        </motion.div>
-          <Button className="bg-green-600 text-white px-6 py-2 rounded-lg">
+            ) : (
+              <div className="flex items-center gap-2 p-2 ">
+                <button
+                  onClick={handleDecrement}
+                  className="hover:bg-white/10 rounded-full text-lg"
+                >
+                  <Minus className="h-5 w-5 text-gray-950" />
+                </button>
+                <AnimatePresence mode="popLayout">
+                  <motion.span
+                    key={quantity}
+                    initial={{ y: direction * 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: direction * -20, opacity: 0 }}
+                    className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base"
+                  >
+                    {quantity}
+                  </motion.span>
+                </AnimatePresence>
+                <button
+                  onClick={handleIncrement}
+                  className="hover:bg-white/10 rounded-full"
+                >
+                  <Plus className="h-5 w-5 text-gray-950" />
+                </button>
+              </div>
+            )}
+          </motion.div>
+          <Button className="bg-primary font-montserrat text-lg text-white px-10 py-3 rounded-lg">
             Add To Cart | ${totalPrice.toFixed(2)}
           </Button>
         </div>
