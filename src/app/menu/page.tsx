@@ -9,7 +9,7 @@ const Menu = () => {
   const [selectedCategory, setSelectedCategory] = useState("Assorted Packages");
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
   return (
-    <main className="max-w-screen-2xl mx-auto pb-14">
+    <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
       <OrderDetails />
       <div className="flex flex-col md:flex-row h-full w-full">
         <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
@@ -32,12 +32,20 @@ const Menu = () => {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {[...Array(30)].map((_, index) => (
-              <MenuItemCard key={index} onPressCard={()=>{setItemDetailsModal(true)}}/>
+              <MenuItemCard
+                key={index}
+                onPressCard={() => {
+                  setItemDetailsModal(true);
+                }}
+              />
             ))}
           </div>
         </div>
       </div>
-      <ItemDetailsModal open={isItemDetailsModal} onOpenChange={setItemDetailsModal} />
+      <ItemDetailsModal
+        open={isItemDetailsModal}
+        onOpenChange={setItemDetailsModal}
+      />
     </main>
   );
 };
