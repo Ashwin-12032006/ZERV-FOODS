@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Minus, Plus } from "lucide-react";
+import { Trash2, Minus, Plus, ChevronDown } from "lucide-react";
 
 interface CartItemProps {
   name: string;
@@ -35,30 +35,24 @@ const CartItemCard: React.FC<CartItemProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full bg-white rounded-lg">
+    <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-3">
       <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
           <div className="font-inter font-semibold text-lg">{name}</div>
           <div className="text-lg font-semibold">${price.toFixed(2)}</div>
-          <div className="flex gap-3 w-full font-montserrat">
+          <div className="flex gap-3 w-full font-inter">
             <button
               className="text-primary text-lg font-medium underline"
               onClick={onModify}
             >
               Modify Item
             </button>
-            <button
-              className="text-red-700 text-lg font-medium underline"
-              onClick={onRemove}
-            >
-              Remove Item
-            </button>
           </div>
         </div>
 
         <div className="relative flex flex-col items-end">
           <div
-            className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[130px] md:min-h-[130px] rounded-lg overflow-hidden bg-cover bg-center"
+            className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[110px] md:min-h-[110px] rounded-lg overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: `url(${image})` }}
           />
 
@@ -107,9 +101,20 @@ const CartItemCard: React.FC<CartItemProps> = ({
       <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
 
       <div className="flex flex-col gap-2 w-full">
-        <p className="mb-4 font-inter font-medium text-[18px] leading-[21.78px]   text-[ #000]">
-          Modifications
-        </p>
+        <details className="group">
+          <summary className="flex items-center gap-1 cursor-pointer mb-2">
+            <p className="font-inter font-medium text-[18px] leading-[21.78px]">
+              Modifications
+            </p>
+            <span className="transition group-open:rotate-180">
+              <ChevronDown className="h-6 w-6 text-gray-950" />
+            </span>
+          </summary>
+          <div className="font-inter">
+            Mild, Grilled Chicken Breast($05), Crispy Bacon($05), Extra
+            Parmesan($05)
+          </div>
+        </details>
       </div>
     </div>
   );
