@@ -27,6 +27,7 @@ export default {
           DEFAULT: "var(--primary)",
           hover: "color-mix(in srgb, var(--primary) 80%, black)",
         },
+        mint: "#E0EDEC",
         secondary: "var(--secondary)",
         stone: "#333333",
       },
