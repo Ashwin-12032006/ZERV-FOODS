@@ -31,7 +31,6 @@ const Header = () => {
             <User className="w-4 h-4 md:w-5 md:h-5" />
             Sign In
           </button>
-          <Separator className="h-8" orientation="vertical" />
           <button
             className="flex items-center border-2 border-transparent gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white"
             onClick={() => setIsOrderNowOpen(true)}
