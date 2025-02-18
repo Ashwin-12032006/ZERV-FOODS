@@ -31,7 +31,7 @@ const Menu = () => {
             </div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {[...Array(30)].map((_, index) => (
+            {[...Array(31)].map((_, index) => (
               <MenuItemCard
                 key={index}
                 onPressCard={() => {
