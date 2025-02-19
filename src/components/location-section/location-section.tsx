@@ -11,7 +11,7 @@ import { useState } from "react";
 const LocationSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (
-    <section>
+    <section className="px-4 md:px-0">
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-1">
           <h4 className="font-montserrat text-2xl font-semibold">
