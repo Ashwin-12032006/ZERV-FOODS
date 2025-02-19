@@ -11,9 +11,9 @@ export default function ProfileLayout({
   const pathname = usePathname();
 
   const sidebarItems = [
-    { name: "Rewards", path: "/profile/rewards/" },
-    { name: "Order History", path: "/profile/order-history/" },
-    { name: "Account Details", path: "/profile/account-details/" },
+    { name: "Rewards", path: "/profile/rewards" },
+    { name: "Order History", path: "/profile/order-history" },
+    { name: "Account Details", path: "/profile/account-details" },
   ];
 
   return (
