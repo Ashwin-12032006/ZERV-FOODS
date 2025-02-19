@@ -95,7 +95,7 @@ const HeroSection = () => {
               <div className="flex flex-col items-center justify-center md:flex-row gap-6">
                 <div className="flex flex-col gap-4 max-w-[588px] p-0 md:p-10">
                   <div className="flex flex-col gap-2 ">
-                    <h1 className="font-montserrat text-5xl font-bold">
+                    <h1 className="font-montserrat text-4xl md:text-5xl font-bold">
                       Fresh & Healthy Food For Your Every Meal
                     </h1>
                     <p className="text-gray-700 font-inter text-lg">
@@ -112,11 +112,11 @@ const HeroSection = () => {
                   </div>
                 </div>
 
-                <div className="max-w-[750px] rounded-lg">
+                <div className="max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
                   <img
                     src={heroImage.src}
                     alt="hero-image"
-                    className="w-full h-[500px] object-cover rounded-lg"
+                    className="w-full h-auto object-cover rounded-lg"
                   />
                 </div>
               </div>
@@ -125,39 +125,41 @@ const HeroSection = () => {
         </CarouselContent>
 
         {/* the autoplay scroll bar thingy */}
-        <div className="flex justify-end items-center gap-4 mt-4 pr-4">
-          <button
-            onClick={scrollPrev}
-            className="p-2 rounded-full bg-primary text-white"
-            aria-label="Previous slide"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+        <div className="flex flex-col md:flex-row justify-end items-center gap-4 mt-4 pr-0 md:pr-4">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={scrollPrev}
+              className="p-2 rounded-full bg-primary text-white"
+              aria-label="Previous slide"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
 
-          <div className="flex justify-center gap-2">
-            {[0, 1, 2].map((index) => (
-              <div
-                key={index}
-                className="h-2 w-10 rounded-full bg-gray-200 overflow-hidden"
-              >
+            <div className="flex justify-center gap-2">
+              {[0, 1, 2].map((index) => (
                 <div
-                  ref={progressRefs[index]}
-                  className="h-full bg-primary"
-                  style={{
-                    width: "0%",
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+                  key={index}
+                  className="h-2 w-10 rounded-full bg-gray-200 overflow-hidden"
+                >
+                  <div
+                    ref={progressRefs[index]}
+                    className="h-full bg-primary"
+                    style={{
+                      width: "0%",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
 
-          <button
-            onClick={scrollNext}
-            className="p-2 rounded-full bg-primary text-white"
-            aria-label="Next slide"
-          >
-            <ArrowRight className="w-5 h-5" />
-          </button>
+            <button
+              onClick={scrollNext}
+              className="p-2 rounded-full bg-primary text-white"
+              aria-label="Next slide"
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
 
           <button
             onClick={toggleAutoplay}
