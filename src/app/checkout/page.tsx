@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 
 import CartItemCard from "@/components/modals/cart-item-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -11,6 +12,11 @@ import { MapPin, Phone } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const CheckoutPage = () => {
+  const router = useRouter();
+
+  const handleOrder = () => {
+    router.push("/order");
+  };
   return (
     <main className="my-4 max-w-screen-2xl mx-auto">
       <CheckoutBreadcrumb />
@@ -179,7 +185,10 @@ const CheckoutPage = () => {
                 Awesome 🎉! This order earns you rewards 200 points
               </div>
 
-              <button className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg">
+              <button
+                onClick={handleOrder}
+                className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg"
+              >
                 Place Order
               </button>
             </div>

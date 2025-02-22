@@ -1,13 +1,14 @@
 "use client";
 
+import React from "react";
+import { useRouter } from "next/navigation";
+
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import React from "react";
 import CartItemCard from "./cart-item-card";
 import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 
@@ -17,6 +18,13 @@ interface CartModalProps {
 }
 
 const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
+  const router = useRouter();
+
+  const handleCheckout = () => {
+    router.push("/checkout");
+    onClose();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[745px] max-h-[600px] flex flex-col">
@@ -54,7 +62,10 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         <div className="bg-background pt-2">
-          <button className="w-full bg-primary font-montserrat font-medium text-lg text-white py-3 rounded-md">
+          <button
+            onClick={handleCheckout}
+            className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md"
+          >
             Checkout | $ 20.2
           </button>
         </div>
