@@ -3,23 +3,65 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { type CarouselApi } from "@/components/ui/carousel";
 import { ArrowRight, ArrowLeft, Play, Pause } from "lucide-react";
-import heroImage from "@/assets/pngs/hero-image.jpg";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+import { useQuery } from "@tanstack/react-query";
+
+// Define types for the API response
+interface HeroSection {
+  heroSectionId: string;
+  imageUrl: string;
+  primaryHeading: string;
+  secondaryHeading: string;
+  displayButton: boolean;
+  buttonLabel: string;
+  _id: string;
+}
+
+interface WebsiteConfig {
+  _id: string;
+  restaurantId: string;
+  section1: HeroSection[];
+  // Other fields omitted for brevity
+}
+
+interface ApiResponse {
+  data: WebsiteConfig;
+}
 
 const HeroSection = () => {
   const [api, setApi] = useState<CarouselApi>();
   const [isPlaying, setIsPlaying] = useState(true);
-  const progressRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
   const autoplayDelay = 4000;
+
+  // Fetch data using React Query
+  const { data, isLoading, error } = useQuery<ApiResponse>({
+    queryKey: ["websiteConfig"],
+    queryFn: async () => {
+      const response = await fetch(
+        "https://dev.ohanadashboard.com/api/ohana-menu-service/website-config"
+      );
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      return response.json();
+    },
+  });
+
+  const heroSections = data?.data?.section1 || [];
+  const progressRefs = useRef<React.RefObject<HTMLDivElement>[]>([]);
+
+  useEffect(() => {
+    if (heroSections.length > 0) {
+      progressRefs.current = heroSections.map(() =>
+        React.createRef<HTMLDivElement>()
+      );
+    }
+  }, [heroSections.length]);
 
   useEffect(() => {
     if (!api) return;
@@ -27,20 +69,20 @@ const HeroSection = () => {
     const updateProgress = () => {
       const currentSnap = api.selectedScrollSnap();
 
-      progressRefs.forEach((ref, _index) => {
+      progressRefs.current.forEach((ref, _index) => {
         if (ref.current) {
           ref.current.style.width = "0%";
           ref.current.style.transition = "none";
         }
       });
 
-      if (progressRefs[currentSnap]?.current) {
+      if (progressRefs.current[currentSnap]?.current) {
         requestAnimationFrame(() => {
-          if (progressRefs[currentSnap]?.current) {
-            progressRefs[
+          if (progressRefs.current[currentSnap]?.current) {
+            progressRefs.current[
               currentSnap
             ].current.style.transition = `width ${autoplayDelay}ms linear`;
-            progressRefs[currentSnap].current.style.width = "100%";
+            progressRefs.current[currentSnap].current.style.width = "100%";
           }
         });
       }
@@ -76,6 +118,10 @@ const HeroSection = () => {
     }
   }, [api, isPlaying]);
 
+  if (isLoading) return <div className="p-8 text-center">Loading...</div>;
+  if (error)
+    return <div className="p-8 text-center">Error loading hero sections</div>;
+
   return (
     <section className="bg-white rounded-lg py-4 px-4 md:px-0">
       <Carousel
@@ -90,34 +136,41 @@ const HeroSection = () => {
         setApi={setApi}
       >
         <CarouselContent>
-          {[1, 2, 3].map((_, index) => (
-            <CarouselItem key={index}>
+          {heroSections.map((section, index) => (
+            <CarouselItem key={section.heroSectionId || section._id}>
               <div className="flex flex-col items-center justify-center md:flex-row gap-6">
                 <div className="flex flex-col gap-4 max-w-[588px] p-0 md:p-10">
                   <div className="flex flex-col gap-2 ">
                     <h1 className="font-montserrat text-4xl md:text-5xl font-bold">
-                      Fresh & Healthy Food For Your Every Meal
+                      {section.primaryHeading}
                     </h1>
                     <p className="text-gray-700 font-inter text-lg">
-                      Discover our chef-crafted meals made with premium
-                      ingredients
+                      {section.secondaryHeading}
                     </p>
                   </div>
 
-                  <div>
-                    <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary text-white">
-                      <ArrowRight />
-                      Order Now
-                    </button>
-                  </div>
+                  {section.displayButton && (
+                    <div>
+                      <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary text-white">
+                        <ArrowRight />
+                        {section.buttonLabel}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
-                  <img
-                    src={heroImage.src}
-                    alt="hero-image"
-                    className="w-full h-auto object-cover rounded-lg"
-                  />
+                  {section.imageUrl ? (
+                    <img
+                      src={section.imageUrl}
+                      alt={section.primaryHeading}
+                      className="w-full h-auto object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-full h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
+                      <span className="text-zinc-500">No image available</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </CarouselItem>
@@ -136,13 +189,13 @@ const HeroSection = () => {
             </button>
 
             <div className="flex justify-center gap-2">
-              {[0, 1, 2].map((index) => (
+              {heroSections.map((_, index) => (
                 <div
                   key={index}
                   className="h-2 w-10 rounded-full bg-gray-200 overflow-hidden"
                 >
                   <div
-                    ref={progressRefs[index]}
+                    ref={progressRefs.current[index]}
                     className="h-full bg-primary"
                     style={{
                       width: "0%",
