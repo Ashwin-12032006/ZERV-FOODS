@@ -53,7 +53,7 @@ const HeroSection = () => {
   });
 
   const heroSections = data?.data?.section1 || [];
-  const progressRefs = useRef<React.RefObject<HTMLDivElement>[]>([]);
+  const progressRefs = useRef<React.RefObject<HTMLDivElement | null>[]>([]);
 
   useEffect(() => {
     if (heroSections.length > 0) {
