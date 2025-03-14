@@ -1,0 +1,53 @@
+export interface IHeroSection {
+  _id: string;
+  heroSectionId: string;
+  imageUrl: string;
+  primaryHeading: string;
+  secondaryHeading: string;
+  displayButton: boolean;
+  buttonLabel: string;
+}
+
+export interface IStorySection {
+  imageUrl: string;
+  heading: string;
+  content: string;
+}
+
+export interface IThemeColors {
+  logo: string;
+  primaryColor: string;
+  secondaryColor: string;
+}
+
+export interface ISocialProfiles {
+  facebook: string;
+  twitter: string;
+  instagram: string;
+  youTube: string;
+}
+
+export interface IWebsiteConfig {
+  restaurantId: string;
+  section1: IHeroSection[];
+  section2: IStorySection;
+  theme: IThemeColors;
+  socialProfiles: ISocialProfiles;
+  configId: string;
+}
+
+export interface IWebsiteConfigContextType {
+  config: {
+    heroSections: IHeroSection[];
+    storySection: IStorySection;
+    theme: {
+      primary: string;
+      secondary: string;
+      logo: string;
+    };
+    socialProfiles: ISocialProfiles;
+  };
+  isConfigLoaded: boolean;
+  isLoading: boolean;
+  error: Error | null;
+}

@@ -9,39 +9,15 @@ import OrderNowModal from "@/components/modals/order-now-modal";
 import CartModal from "@/components/modals/cart-modal";
 import Link from "next/link";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
-import { useQuery } from "@tanstack/react-query";
-
-interface WebsiteConfig {
-  theme: {
-    logo: string;
-    primaryColor: string;
-    secondaryColor: string;
-  };
-}
-
-interface ApiResponse {
-  data: WebsiteConfig;
-}
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 const Header = () => {
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const { data } = useQuery<ApiResponse>({
-    queryKey: ["websiteConfig"],
-    queryFn: async () => {
-      const response = await fetch(
-        "https://dev.ohanadashboard.com/api/ohana-menu-service/website-config"
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    },
-  });
-
-  const logo = data?.data?.theme?.logo;
+  const { config, isLoading } = useWebsiteConfig();
+  const logo = config.theme.logo;
 
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
@@ -69,11 +45,11 @@ const Header = () => {
               Sign In
             </button>
             <button
-              className="flex items-center border-2 border-transparent gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white"
+              className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
               onClick={() => setIsOrderNowOpen(true)}
             >
-              <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
               Order Now
+              <ArrowRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
 

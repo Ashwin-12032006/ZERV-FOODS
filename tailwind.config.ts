@@ -24,11 +24,11 @@ export default {
       colors: {
         background: "var(--background)",
         primary: {
-          DEFAULT: "var(--primary)",
+          DEFAULT: "var(--primary, #2a635c)",
           hover: "color-mix(in srgb, var(--primary) 80%, black)",
         },
         mint: "#E0EDEC",
-        secondary: "var(--secondary)",
+        secondary: "var(--secondary, #b13515)",
         stone: "#333333",
       },
       borderRadius: {

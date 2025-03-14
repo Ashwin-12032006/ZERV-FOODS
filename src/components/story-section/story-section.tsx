@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useWebsiteConfig } from "@/context/webconfig-context";
+import SkeletonStory from "../skeletons/skeleton-story";
 
 interface Section2 {
   imageUrl: string;
@@ -18,20 +19,10 @@ interface ApiResponse {
 }
 
 const StorySection = () => {
-  const { data } = useQuery<ApiResponse>({
-    queryKey: ["websiteConfig"],
-    queryFn: async () => {
-      const response = await fetch(
-        "https://dev.ohanadashboard.com/api/ohana-menu-service/website-config"
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    },
-  });
+  const { config, isLoading } = useWebsiteConfig();
+  const storySection = config.storySection;
 
-  const storySection = data?.data?.section2;
+  if (isLoading) return <SkeletonStory />;
 
   return (
     <section className="flex justify-center">
@@ -48,10 +39,10 @@ const StorySection = () => {
           )}
         </div>
         <div className="flex flex-col gap-2 p-0 md:p-4">
-          <h3 className="text-4xl font-montserrat font-bold">
+          <h3 className="text-2xl md:text-4xl font-montserrat font-semibold">
             {storySection?.heading || "Our Story"}
           </h3>
-          <p className="font-inter text-base">
+          <p className="font-inter text-sm md:text-base">
             {storySection?.content ||
               "Founded in 2010, Fresh & Tasty has been committed to serving the freshest, most nutritious meals to our community. We source our ingredients from local farmers and prepare everything from scratch daily."}
           </p>

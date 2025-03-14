@@ -9,50 +9,16 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { useQuery } from "@tanstack/react-query";
-
-// Define types for the API response
-interface HeroSection {
-  heroSectionId: string;
-  imageUrl: string;
-  primaryHeading: string;
-  secondaryHeading: string;
-  displayButton: boolean;
-  buttonLabel: string;
-  _id: string;
-}
-
-interface WebsiteConfig {
-  _id: string;
-  restaurantId: string;
-  section1: HeroSection[];
-  // Other fields omitted for brevity
-}
-
-interface ApiResponse {
-  data: WebsiteConfig;
-}
+import { useWebsiteConfig } from "@/context/webconfig-context";
+import SkeletonHero from "../skeletons/skeleton-hero";
 
 const HeroSection = () => {
   const [api, setApi] = useState<CarouselApi>();
   const [isPlaying, setIsPlaying] = useState(true);
   const autoplayDelay = 4000;
 
-  // Fetch data using React Query
-  const { data, isLoading, error } = useQuery<ApiResponse>({
-    queryKey: ["websiteConfig"],
-    queryFn: async () => {
-      const response = await fetch(
-        "https://dev.ohanadashboard.com/api/ohana-menu-service/website-config"
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    },
-  });
-
-  const heroSections = data?.data?.section1 || [];
+  const { config, isLoading, error } = useWebsiteConfig();
+  const heroSections = config.heroSections;
   const progressRefs = useRef<React.RefObject<HTMLDivElement | null>[]>([]);
 
   useEffect(() => {
@@ -118,7 +84,7 @@ const HeroSection = () => {
     }
   }, [api, isPlaying]);
 
-  if (isLoading) return <div className="p-8 text-center">Loading...</div>;
+  if (isLoading) return <SkeletonHero />;
   if (error)
     return <div className="p-8 text-center">Error loading hero sections</div>;
 
@@ -151,9 +117,9 @@ const HeroSection = () => {
 
                   {section.displayButton && (
                     <div>
-                      <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary text-white">
-                        <ArrowRight />
+                      <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium">
                         {section.buttonLabel}
+                        <ArrowRight className="transition-transform group-hover:translate-x-1" />
                       </button>
                     </div>
                   )}
@@ -167,7 +133,7 @@ const HeroSection = () => {
                       className="w-full h-auto object-cover rounded-lg"
                     />
                   ) : (
-                    <div className="w-full h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
+                    <div className="w-[750px] h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
                       <span className="text-zinc-500">No image available</span>
                     </div>
                   )}
@@ -182,7 +148,7 @@ const HeroSection = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={scrollPrev}
-              className="p-2 rounded-full bg-primary text-white"
+              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
               aria-label="Previous slide"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -207,7 +173,7 @@ const HeroSection = () => {
 
             <button
               onClick={scrollNext}
-              className="p-2 rounded-full bg-primary text-white"
+              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
               aria-label="Next slide"
             >
               <ArrowRight className="w-5 h-5" />

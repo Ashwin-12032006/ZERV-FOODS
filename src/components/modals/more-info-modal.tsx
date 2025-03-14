@@ -9,40 +9,79 @@ import {
 
 import React, { useState } from "react";
 import { Phone } from "lucide-react";
+import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
 
 interface MoreInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
+  branch: IBranch | null;
 }
 
-const MoreInfoModal: React.FC<MoreInfoModalProps> = ({ isOpen, onClose }) => {
+const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
+  isOpen,
+  onClose,
+  branch,
+}) => {
   const [activeTab, setActiveTab] = useState<"pickup" | "delivery">("pickup");
 
-  const pickupHours = [
-    { day: "Sunday", time: "11:00 AM - 9:30 PM" },
-    { day: "Monday", time: "11:00 AM - 9:30 PM" },
-    { day: "Tuesday", time: "11:00 AM - 9:30 PM" },
-    { day: "Wednesday", time: "11:00 AM - 9:30 PM" },
-    { day: "Thursday", time: "11:00 AM - 10:00 PM" },
-    { day: "Today", time: "11:00 AM - 10:00 PM" },
-    { day: "Saturday", time: "11:00 AM - 10:00 PM" },
-  ];
+  const formatHours = (schedule: IDaySchedule) => {
+    if (schedule.isClosed) return "Closed";
 
-  const deliveryHours = [
-    { day: "Sunday", time: "12:00 PM - 9:00 PM" },
-    { day: "Monday", time: "12:00 PM - 9:00 PM" },
-    { day: "Tuesday", time: "12:00 PM - 9:00 PM" },
-    { day: "Wednesday", time: "12:00 PM - 9:00 PM" },
-    { day: "Thursday", time: "12:00 PM - 9:30 PM" },
-    { day: "Today", time: "12:00 PM - 9:30 PM" },
-    { day: "Saturday", time: "12:00 PM - 10:00 PM" },
-  ];
+    const formattedHours = schedule.activeHours
+      .map((hour) => {
+        return `${formatTime(hour.open)} - ${formatTime(hour.close)}`;
+      })
+      .join(", ");
+
+    return formattedHours;
+  };
+
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(":");
+    const hour = parseInt(hours, 10);
+    const ampm = hour >= 12 ? "PM" : "AM";
+    const formattedHour = hour % 12 || 12;
+    return `${formattedHour}:${minutes} ${ampm}`;
+  };
+
+  const getCurrentDay = (): string => {
+    const days = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ];
+    const dayIndex = new Date().getDay();
+    return days[dayIndex];
+  };
+
+  const currentDay = getCurrentDay();
+
+  const getDaySchedules = (hoursArray: IDaySchedule[] | undefined) => {
+    if (!hoursArray) return [];
+
+    return hoursArray.map((schedule) => ({
+      day: schedule.day.charAt(0).toUpperCase() + schedule.day.slice(1),
+      time: formatHours(schedule),
+      isToday: schedule.day.toLowerCase() === currentDay,
+    }));
+  };
+
+  const pickupHours = branch ? getDaySchedules(branch.hours.pickupHours) : [];
+  const deliveryHours = branch
+    ? getDaySchedules(branch.hours.deliveryHours)
+    : [];
+
+  if (!branch) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[745px] max-h-[800px] overflow-y-auto">
+      <DialogContent className="max-w-[745px] max-h-[80%] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-montserrat font-semibold text-3xl">
+          <DialogTitle className="font-montserrat font-semibold text-2xl">
             More Info
           </DialogTitle>
         </DialogHeader>
@@ -57,43 +96,39 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({ isOpen, onClose }) => {
           referrerPolicy="no-referrer-when-downgrade"
         />
 
-        <div className=" space-y-[12px]">
-          <h4 className="font-montserrat font-semibold text-[20px] leading-[24.38px] underline decoration-2">
-            The Taste of Italy - US Downtown
-          </h4>
-
-          <p className="font-inter font-normal text-[16px] leading-[19.36px]">
-            123 Main Street, Chicago, IL 60601, United States
-          </p>
-
+        <div className="space-y-1 font-inter">
+          <div className="font-montserrat font-semibold text-lg underline">
+            {branch.name}
+          </div>
+          <div className="font-inter font-normal">{branch.address}</div>
           <div className="flex items-center space-x-2 text-black-900">
             <Phone className="w-4 h-4" />
-            <p className="text-[16px] leading-[19.36px]">+1 (555) 123-4567</p>
+            <p>{branch.phone}</p>
           </div>
         </div>
 
-        <button className="w-full h-[50px] bg-[#2A635C] text-xl text-white py-2  rounded-md">
+        <button className="w-full h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-2 rounded-md">
           Get Directions
         </button>
-        <div className="w-[692px] border-t-[2px] border-[#D7D7D7]  mx-auto"></div>
+        <div className="w-full border-t-2 border-zinc-300 mx-auto"></div>
 
         <div className="">
-          <div className="flex space-x-4  pb-2">
+          <div className="text-lg flex space-x-4 pb-2 font-montserrat">
             <button
-              className={`text-xl font-semibold pb-1 ${
+              className={` font-semibold pb-1  ${
                 activeTab === "pickup"
-                  ? "border-b-2 border-gray-800  text-gray-900"
-                  : "text-gray-500"
+                  ? "border-b-2 border-gray-800 text-gray-900"
+                  : "text-gray-500 border-b-2 border-transparent"
               }`}
               onClick={() => setActiveTab("pickup")}
             >
               Pickup Hours
             </button>
             <button
-              className={`text-xl font-semibold pb-1 ${
+              className={` font-semibold pb-1  ${
                 activeTab === "delivery"
                   ? "border-b-2 border-gray-800 text-gray-900"
-                  : "text-gray-500"
+                  : "text-gray-500 border-b-2 border-transparent"
               }`}
               onClick={() => setActiveTab("delivery")}
             >
@@ -101,18 +136,16 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({ isOpen, onClose }) => {
             </button>
           </div>
 
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-2 font-inter">
             {(activeTab === "pickup" ? pickupHours : deliveryHours).map(
               (schedule, index) => (
                 <div
                   key={index}
                   className={`flex justify-between text-lg text-gray-700 ${
-                    schedule.day === "Today"
-                      ? "font-bold text-xl text-gray-900"
-                      : ""
+                    schedule.isToday ? "font-medium text-gray-900" : ""
                   }`}
                 >
-                  <span>{schedule.day}</span>
+                  <span>{schedule.isToday ? "Today" : schedule.day}</span>
                   <span>{schedule.time}</span>
                 </div>
               )

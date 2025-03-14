@@ -2,41 +2,12 @@
 
 import React from "react";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-
-interface WebsiteConfig {
-  theme: {
-    logo: string;
-    primaryColor: string;
-    secondaryColor: string;
-  };
-  socialProfiles: {
-    twitter: string;
-    instagram: string;
-    youTube: string;
-  };
-}
-
-interface ApiResponse {
-  data: WebsiteConfig;
-}
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 const Footer = () => {
-  const { data } = useQuery<ApiResponse>({
-    queryKey: ["websiteConfig"],
-    queryFn: async () => {
-      const response = await fetch(
-        "https://dev.ohanadashboard.com/api/ohana-menu-service/website-config"
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    },
-  });
-
-  const logo = data?.data?.theme?.logo;
-  const socialProfiles = data?.data?.socialProfiles;
+  const { config, isLoading } = useWebsiteConfig();
+  const logo = config.theme.logo;
+  const socialProfiles = config.socialProfiles;
 
   return (
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-primary min-h-20">
@@ -57,6 +28,7 @@ const Footer = () => {
               href={socialProfiles.twitter}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Twitter"
             >
               <Twitter className="hover:opacity-80 transition-opacity" />
             </a>
@@ -66,6 +38,7 @@ const Footer = () => {
               href={socialProfiles.instagram}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Instagram"
             >
               <Instagram className="hover:opacity-80 transition-opacity" />
             </a>
@@ -75,8 +48,19 @@ const Footer = () => {
               href={socialProfiles.youTube}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="YouTube"
             >
               <Youtube className="hover:opacity-80 transition-opacity" />
+            </a>
+          )}
+          {socialProfiles?.facebook && (
+            <a
+              href={socialProfiles.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+            >
+              <Facebook className="hover:opacity-80 transition-opacity" />
             </a>
           )}
         </div>
