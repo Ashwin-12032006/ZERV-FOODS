@@ -23,6 +23,8 @@ const StorySection = () => {
   const storySection = config.storySection;
 
   if (isLoading) return <SkeletonStory />;
+  
+  if (!storySection?.heading || !storySection?.content) return null;
 
   return (
     <section className="flex justify-center">
@@ -40,11 +42,10 @@ const StorySection = () => {
         </div>
         <div className="flex flex-col gap-2 p-0 md:p-4">
           <h3 className="text-2xl md:text-4xl font-montserrat font-semibold">
-            {storySection?.heading || "Our Story"}
+            {storySection?.heading}
           </h3>
           <p className="font-inter text-sm md:text-base">
-            {storySection?.content ||
-              "Founded in 2010, Fresh & Tasty has been committed to serving the freshest, most nutritious meals to our community. We source our ingredients from local farmers and prepare everything from scratch daily."}
+            {storySection?.content}
           </p>
         </div>
       </div>

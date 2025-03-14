@@ -87,6 +87,7 @@ const HeroSection = () => {
   if (isLoading) return <SkeletonHero />;
   if (error)
     return <div className="p-8 text-center">Error loading hero sections</div>;
+  if (!heroSections || heroSections.length === 0) return null;
 
   return (
     <section className="bg-white rounded-lg py-4 px-4 md:px-0">

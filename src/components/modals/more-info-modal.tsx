@@ -7,9 +7,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import React, { useState } from "react";
-import { Phone } from "lucide-react";
 import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
+import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { Phone } from "lucide-react";
+import React, { useState } from "react";
 
 interface MoreInfoModalProps {
   isOpen: boolean;
@@ -75,6 +76,12 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     ? getDaySchedules(branch.hours.deliveryHours)
     : [];
 
+  const mapContainerStyle = {
+    width: "100%",
+    height: "200px",
+    borderRadius: "10px",
+  };
+
   if (!branch) return null;
 
   return (
@@ -86,15 +93,28 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </DialogTitle>
         </DialogHeader>
 
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d42407.81655406818!2d-86.77766844889118!3d36.15065208874243!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8864688664480277%3A0x91ffc7cb5291f1c6!2sShelby%20Park!5e1!3m2!1sen!2sus!4v1738772204785!5m2!1sen!2sus"
-          width="100%"
-          height="200"
-          style={{ border: 0, borderRadius: 10 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+        <GoogleMap
+            mapContainerStyle={mapContainerStyle}
+            center={{
+              lat: branch.location.coordinates[1],
+              lng: branch.location.coordinates[0],
+            }}
+            zoom={15}
+            options={{
+              mapTypeControl: false,
+              streetViewControl: false,
+              fullscreenControl: true,
+              zoomControl: true,
+            }}
+          >
+            <Marker
+              position={{
+                lat: branch.location.coordinates[1],
+                lng: branch.location.coordinates[0],
+              }}
+              title={branch.name}
+            />
+          </GoogleMap>
 
         <div className="space-y-1 font-inter">
           <div className="font-montserrat font-semibold text-lg underline">

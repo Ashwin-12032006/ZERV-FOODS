@@ -4,26 +4,42 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { InfoIcon, Phone, PhoneCall } from "lucide-react";
+import { InfoIcon, Phone } from "lucide-react";
 import MoreInfoModal from "../modals/more-info-modal";
 import { useState } from "react";
 import { BranchService } from "@/services/branch.service";
 import { useQuery } from "@tanstack/react-query";
 import { IBranch } from "@/interfaces/branch.interface";
+import MapWrapper from "../map-wrapper";
 
 const LocationSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const [mapCenter, setMapCenter] = useState({
+    lat: 39.85828777169613,
+    lng: -104.94461963205737,
+  });
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
     queryFn: BranchService.getAllBranches,
   });
 
-  console.log("Branch Data is", data);
+  useState(() => {
+    if (data?.data?.items?.length > 0) {
+      const firstBranch = data.data.items[0];
+      if (firstBranch.location?.coordinates) {
+        setMapCenter({
+          lat: firstBranch.location.coordinates[1],
+          lng: firstBranch.location.coordinates[0],
+        });
+      }
+    }
+  }, [data]);
 
   return (
-    <section className="px-4 md:px-0">
+    <section className="px-4 md:px-0 mb-10">
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">
           <div className="font-montserrat text-2xl md:text-3xl font-semibold">
@@ -34,65 +50,79 @@ const LocationSection = () => {
           </p>
         </div>
 
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d24313.68265479604!2d-104.94461963205737!3d39.85828777169613!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1741857535880!5m2!1sen!2sin"
-          width="100%"
-          height="200"
-          style={{ border: 0, borderRadius: 10 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
+        <MapWrapper
+          center={mapCenter}
+          zoom={11}
+          markers={data?.data?.items?.map((branch: IBranch) => ({
+            position: {
+              lat: branch.location.coordinates[1],
+              lng: branch.location.coordinates[0],
+            },
+            title: branch.name,
+          }))}
         />
       </div>
 
-      <div className="py-4">
+      <div className="my-4">
         {isLoading ? (
           <div>Loading branches...</div>
         ) : error ? (
           <div>Error loading branches</div>
+        ) : !data?.data?.items ? (
+          <div>No branches available</div>
         ) : (
-          data?.data?.items?.map((branch: IBranch) => (
-            <Accordion
-              key={branch._id}
-              className="space-y-2 mb-2"
-              type="single"
-              collapsible
-            >
-              <AccordionItem className="bg-white rounded-lg" value="item-1">
-                <AccordionTrigger className="font-montserrat text-lg">
-                  {branch.name}
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="px-4 font-inter">
-                    <div className="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between border-t border-zinc-300 py-4">
-                      <div className="flex flex-col">
-                        <span className="text-base md:text-lg font-montserrat font-semibold">
-                          {branch.name}
-                        </span>
-                        <span className="text-sm">{branch.address}</span>
-                      </div>
-
-                      <div className="text-sm md:text-base flex items-center gap-1">
-                        <Phone className="w-4 h-4 md:w-5 md:h-5" />
-                        <span>{branch.phone}</span>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          setSelectedBranch(branch);
-                          setIsModalOpen(true);
-                        }}
-                        className="flex items-center gap-1 border-2 py-1 px-3 border-zinc-300 h-fit rounded-lg transition-colors hover:bg-primary hover:border-transparent hover:text-white font-montserrat text-sm md:text-base"
-                      >
-                        <InfoIcon className="w-4 h-4 md:w-5 md:h-5" />
-                        <span>More Info</span>
-                      </button>
+          <div className="space-y-2">
+            {data.data.items.map((branch: IBranch) => (
+              <div
+                key={branch._id}
+                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
+                  selectedBranchId === branch._id
+                    ? "border-2 border-white shadow-[0_0_15px_rgba(42,99,92,0.4)] bg-gray-50"
+                    : "border border-white hover:border-primary/20"
+                }`}
+                onClick={() => {
+                  setSelectedBranch(branch);
+                  setSelectedBranchId(branch._id);
+                  setMapCenter({
+                    lat: branch.location.coordinates[1],
+                    lng: branch.location.coordinates[0],
+                  });
+                }}
+              >
+                <div className="font-inter">
+                  <div className="flex flex-col md:flex-row gap-3 items-start justify-between py-1">
+                    <div className="flex flex-col min-w-[200px] md:min-w-[300px]">
+                      <span className="text-base md:text-lg font-montserrat font-semibold">
+                        {branch.name}
+                      </span>
+                      <span className="text-sm">{branch.address}</span>
                     </div>
+
+                    <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
+                      <Phone className="w-4 h-4 md:w-5 md:h-5" />
+                      <span>{branch.phone}</span>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setSelectedBranch(branch);
+                        setSelectedBranchId(branch._id);
+                        setMapCenter({
+                          lat: branch.location.coordinates[1],
+                          lng: branch.location.coordinates[0],
+                        });
+                        setIsModalOpen(true);
+                      }}
+                      className="flex items-center gap-1 border-2 py-1 px-3 border-zinc-300 h-fit rounded-lg transition-colors hover:bg-primary hover:border-transparent hover:text-white font-montserrat text-sm md:text-base flex-shrink-0"
+                    >
+                      <InfoIcon className="w-4 h-4 md:w-5 md:h-5" />
+                      <span>More Info</span>
+                    </button>
                   </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          ))
+                </div>
+              </div>
+            ))}
+          </div>
         )}
 
         <MoreInfoModal
