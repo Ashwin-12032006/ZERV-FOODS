@@ -11,6 +11,10 @@ import { LocateFixed, Package, Store } from "lucide-react";
 import mapImage from "@/assets/pngs/map-box.png";
 import React from "react";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { BranchService } from "@/services/branch.service";
+import { IBranch } from "@/interfaces/branch.interface";
+import MapWrapper from "@/components/map-wrapper";
 
 interface OrderNowModalProps {
   open: boolean;
@@ -22,9 +26,65 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onOpenChange,
 }) => {
   const router = useRouter();
-  const [selected, setSelected] = React.useState<"pickup" | "delivery">(
-    "pickup"
-  );
+  const [selected, setSelected] = React.useState<"pickup" | "delivery">("pickup");
+  const [userLocation, setUserLocation] = React.useState<{lat: number, lng: number} | null>(null);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["branches"],
+    queryFn: BranchService.getAllBranches,
+  });
+
+  const handleNearbySearch = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          alert("Unable to get your location. Please enable location services.");
+        }
+      );
+    } else {
+      alert("Geolocation is not supported by your browser.");
+    }
+  };
+
+  const sortedBranches = React.useMemo(() => {
+    if (!data?.data?.items || !userLocation) return data?.data?.items;
+
+    return [...data.data.items].sort((a, b) => {
+      const distanceA = calculateDistance(
+        userLocation.lat,
+        userLocation.lng,
+        a.location.coordinates[1],
+        a.location.coordinates[0]
+      );
+      const distanceB = calculateDistance(
+        userLocation.lat,
+        userLocation.lng,
+        b.location.coordinates[1],
+        b.location.coordinates[0]
+      );
+      return distanceA - distanceB;
+    });
+  }, [data?.data?.items, userLocation]);
+
+  // Helper function to calculate distance using Haversine formula
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -38,7 +98,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <div className="font-inter">Select Order Type</div>
-            <div className="flex flex-col md:flex-row justify-between gap-3 w-full">
+            <div className="flex flex-col md:flex-row justify-between gap-3 w-full overflow-x-auto max-h-[200px] md:max-h-none">
               <div
                 className={`flex items-center border-2 justify-between flex-1 p-4 rounded-lg cursor-pointer ${
                   selected === "pickup"
@@ -78,30 +138,62 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
           <div className="flex flex-col gap-2 font-inter">
             <div className="font-inter">Select Location</div>
-            <div className="border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between">
-              <span>123 Main Street, City, State</span>
+
+            <div className="h-[200px] overflow-y-auto">
+            <div className="mb-2 border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between cursor-pointer hover:bg-gray-50" onClick={handleNearbySearch}>
+              <span>Search by Nearby Locations</span>
               <LocateFixed />
             </div>
-            <div className="h-[200px] overflow-y-auto">
-              {[...Array(3)].map((_, index) => (
-                <div
-                  key={index}
-                  className="border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between mb-3"
-                >
-                  <div className="flex flex-col">
-                    <span className="font-montserrat font-semibold text-lg underline">
-                      The Taste of Italy - US Downtown
-                    </span>
-                    <div className="text-sm">
-                      123 Main Street, Chicago, IL 60601, United States.
+              {isLoading ? (
+                <div className="text-center py-4">Loading branches...</div>
+              ) : error ? (
+                <div className="text-center py-4 text-red-500">Error loading branches</div>
+              ) : !sortedBranches ? (
+                <div className="text-center py-4">No branches available</div>
+              ) : (
+                sortedBranches.map((branch: IBranch) => (
+                  <div
+                    key={branch._id}
+                    className="border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between mb-3"
+                  >
+                    <div className="flex flex-col">
+                      <span className="font-montserrat font-semibold text-lg underline">
+                        {branch.name}
+                      </span>
+                      <div className="text-sm">
+                        {branch.address}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="w-[200px] h-[80px] overflow-hidden rounded-md">
+                        <MapWrapper
+                          center={{
+                            lat: branch.location.coordinates[1],
+                            lng: branch.location.coordinates[0],
+                          }}
+                          zoom={15}
+                          markers={[
+                            {
+                              position: {
+                                lat: branch.location.coordinates[1],
+                                lng: branch.location.coordinates[0],
+                              },
+                              title: branch.name,
+                            },
+                          ]}
+                          options={{
+                            fullscreenControl: false,
+                            zoomControl: false,
+                            streetViewControl: false,
+                            mapTypeControl: false,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
-
-                  <div>
-                    <img src={mapImage.src} alt="map" />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
           <button
