@@ -4,33 +4,80 @@ import { persistReducer, persistStore } from 'redux-persist';
 import { combineReducers } from 'redux';
 import userReducer from './slices/user.slice';
 import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE } from 'redux-persist';
+import createSagaMiddleware from 'redux-saga';
+import { all, fork } from 'redux-saga/effects';
 
-// 1. Configure persist settings
-const persistConfig = {
-  key: 'root', // Key for local storage
-  storage,     // Storage type (can be sessionStorage, AsyncStorage, etc.)
-};
+// Import your slices
+import orderSlice from './order/order.slice';
 
-// 2. Combine reducers
+// Import your sagas
+import orderSaga from './order/order.saga';
+
+// Root saga
+function* rootSaga() {
+  yield all([
+    fork(orderSaga),
+  ]);
+}
+
+// Root reducer
 const rootReducer = combineReducers({
   user: userReducer, // Example reducer
+  order: orderSlice.reducer,
 });
 
-// 3. Create persisted reducer
+// Persist config
+const persistConfig = {
+  key: 'root',
+  storage,
+  whitelist: ['order'], // Only persist these reducers
+};
+
+// Create persisted reducer
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-// 4. Configure store
+// Create saga middleware
+const sagaMiddleware = createSagaMiddleware();
+
+// Create store
 const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }),
+      serializableCheck: false,
+    }).concat(sagaMiddleware),
 });
 
-// 5. Create persistor
+// Run saga
+sagaMiddleware.run(rootSaga);
+
+// Create persistor
 const persistor = persistStore(store);
+
+// Export types
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// Action creators for dispatching saga actions
+export const orderActions = {
+  getCart: (payload?: any) => ({ 
+    type: 'GET_CART', 
+    payload 
+  }),
+  appendCart: (params: {
+    action: string;
+    kitchenId?: string;
+    mealType?: string;
+    date?: string;
+    item?: any;
+    availableMealTimes?: any;
+    fromCart?: boolean;
+    qty?: number;
+    isForceUpdate?: boolean;
+  }) => ({
+    type: 'APPEND_CART',
+    ...params
+  })
+};
 
 export { store, persistor };

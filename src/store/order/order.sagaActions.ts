@@ -1,0 +1,4 @@
+export const ORDER_SAGA_ACTIONS = {
+  GET_CART: 'GET_CART',
+  APPEND_CART: 'APPEND_CART',
+}; 
