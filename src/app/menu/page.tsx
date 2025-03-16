@@ -28,7 +28,7 @@ const Menu = () => {
 
   // Handle success separately
   useEffect(() => {
-    const branchData: any = queryClient.getQueryData(["branch", branchId]);
+    const branchData = queryClient.getQueryData<{ data: IBranch }>(["branch", branchId]);
     if (branchData?.data) {
       setSelectedBranch(branchData.data);
     }
