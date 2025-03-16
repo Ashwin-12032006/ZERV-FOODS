@@ -5,7 +5,7 @@ import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
 import { IBranch } from "@/interfaces/branch.interface";
 import { BranchService } from "@/services/branch.service";
-import { MenuService, CategoryResponse } from "@/services/menu.service";
+import { MenuService } from "@/services/menu.service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,21 +43,6 @@ interface Product {
   __v: number;
 }
 
-interface ProductApiResponse {
-  statusCode: number;
-  timestamp: string;
-  method: string;
-  path: string;
-  message: string;
-  data: {
-    totalItems: number;
-    totalPages: number;
-    skip: number;
-    limit: number;
-    items: Product[];
-  };
-}
-
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
@@ -71,6 +56,7 @@ const Menu = () => {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Query to fetch branch details
   const { isLoading: branchLoading } = useQuery({
@@ -207,33 +193,49 @@ const Menu = () => {
               Error loading menu. Please try again.
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {products.length > 0
-                ? products.map((product, index) => (
-                    <MenuItemCard
-                      key={product._id || index}
-                      item={{
-                        _id: product._id,
-                        name: product.productName,
-                        description: product.description,
-                        price: product.price,
-                        imageUrl: product.imageUrl,
-                        isAvailable: product.isAvailable
-                      }}
-                      onPressCard={() => {
-                        setItemDetailsModal(true);
-                      }}
-                    />
-                  ))
-                : <div className="col-span-2 text-center py-8">No products found for this category</div>
-              }
-            </div>
+            <>
+              {/* Display total items count */}
+              {products.length > 0 && (
+                <div className="text-sm text-gray-600 mb-2">
+                  Found {products.length} item(s) in this category
+                </div>
+              )}
+              
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {products.length > 0
+                  ? products.map((product, index) => (
+                      <MenuItemCard
+                        key={product._id || index}
+                        item={{
+                          _id: product._id,
+                          name: product.productName,
+                          description: product.description,
+                          price: product.price,
+                          imageUrl: product.imageUrl,
+                          isAvailable: product.isAvailable,
+                          // Add additional data for display
+                          dietaryOptions: product.dietaryOptions.map(option => option.dietaryOptionName),
+                          productId: product.productId,
+                          isFeatured: product.isFeatured
+                        }}
+                        onPressCard={() => {
+                          // Store selected product for modal
+                          setSelectedProduct(product);
+                          setItemDetailsModal(true);
+                        }}
+                      />
+                    ))
+                  : <div className="col-span-2 text-center py-8">No products found for this category</div>
+                }
+              </div>
+            </>
           )}
         </div>
       </div>
       <ItemDetailsModal
         open={isItemDetailsModal}
         onOpenChange={setItemDetailsModal}
+        product={selectedProduct}
       />
     </main>
   );

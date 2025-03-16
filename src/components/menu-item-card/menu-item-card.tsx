@@ -5,7 +5,7 @@ import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const MenuItemCard = ({ onPressCard }: any) => {
+const MenuItemCard = ({ item, onPressCard }: any) => {
   const [quantity, setQuantity] = useState(0);
   const [direction, setDirection] = useState(1);
 
@@ -28,19 +28,27 @@ const MenuItemCard = ({ onPressCard }: any) => {
     >
       <div className="flex flex-col gap-1 font-inter">
         <div className="text-lg font-medium line-clamp-1">
-          Classic Wraps Bundle
+          {item.name}
         </div>
         <div className="text-lg font-medium">$10.2</div>
         <div className="line-clamp-2 md:line-clamp-3 text-sm md:text-base">
-          Grilled chicken, fresh lettuce, tomatoes, cheddar cheese, whole wheat
-          tortilla, creamy ranch sauce.
+          {item.description}
         </div>
+        {item.dietaryOptions && item.dietaryOptions.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2">
+            {item.dietaryOptions.map((option, idx) => (
+              <span key={idx} className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
+                {option}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="relative">
         <div
           className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[120px] md:min-h-[120px] rounded-lg overflow-hidden bg-cover bg-center"
-          style={{ backgroundImage: `url(${chickenWrapImage.src})` }}
+          style={{ backgroundImage: `url(${item.imageUrl})` }}
         />
         <motion.div
           initial={false}
