@@ -11,6 +11,29 @@ export interface MenuResponse {
   message: string;
 }
 
+export interface CategoryResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: Array<{
+    _id: string;
+    categoryName: string;
+    restaurantId: string;
+    description: string;
+    items: Array<{itemId: string; itemName: string}>;
+    locations: Array<{branchId: string; branchName: string}>;
+    sequence: number;
+    isAvailable: boolean;
+    isDeleted: boolean;
+    categoryId: string;
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+  }>;
+}
+
 export class MenuService {
   static async getMenuByBranchId(branchId: string): Promise<MenuResponse> {
     try {
@@ -58,6 +81,18 @@ export class MenuService {
       return response.data;
     } catch (error) {
       console.error("Error fetching menu items by category:", error);
+      throw error;
+    }
+  }
+
+  static async getCategoriesByBranchId(branchId: string): Promise<CategoryResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/category/custom?filter={"locations.branchId":"${branchId}"}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching categories by branch ID:", error);
       throw error;
     }
   }

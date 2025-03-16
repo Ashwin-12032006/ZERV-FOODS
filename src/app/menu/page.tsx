@@ -5,16 +5,30 @@ import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
 import { IBranch } from "@/interfaces/branch.interface";
 import { BranchService } from "@/services/branch.service";
-import { MenuService } from "@/services/menu.service";
+import { MenuService, CategoryResponse } from "@/services/menu.service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+
+// Add interface for category data
+interface ICategory {
+  _id: string;
+  categoryName: string;
+  description: string;
+  items: Array<{itemId: string; itemName: string}>;
+  locations: Array<{branchId: string; branchName: string}>;
+  sequence: number;
+  isAvailable: boolean;
+  categoryId: string;
+}
 
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
 
-  const [selectedCategory, setSelectedCategory] = useState("Assorted Packages");
+  // Update to use dynamic categories
+  const [categories, setCategories] = useState<ICategory[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const queryClient = useQueryClient();
@@ -56,14 +70,35 @@ const Menu = () => {
     }
   }, [branchId]);
 
+  // Update query for categories to use the service
+  const {
+    data: categoriesData,
+    isLoading: categoriesLoading,
+  } = useQuery({
+    queryKey: ["categories", branchId],
+    queryFn: () => (branchId ? MenuService.getCategoriesByBranchId(branchId) : null),
+    enabled: !!branchId,
+  });
+
+  // Set categories and default selected category when data is loaded
+  useEffect(() => {
+    if (categoriesData?.data && categoriesData.data.length > 0) {
+      setCategories(categoriesData.data);
+      // Set the first category as selected by default
+      setSelectedCategory(categoriesData.data[0].categoryName);
+    }
+  }, [categoriesData]);
+
   return (
     <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
       <OrderDetails />
       <div className="flex flex-col md:flex-row h-full w-full">
         <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
           <MenuSidebar
+            categories={categories}
             selectedCategory={selectedCategory}
             onCategorySelect={setSelectedCategory}
+            isLoading={categoriesLoading}
           />
         </aside>
         <div className="flex flex-col flex-1 w-fit p-4 gap-6">
@@ -72,10 +107,8 @@ const Menu = () => {
               {selectedCategory}
             </div>
             <div className="text-sm md:text-base font-normal">
-              Discover our curated selections, offering convenient assortments
-              of wraps, snacks, and combos, perfect for groups of any size.
-              Complete your meal with refreshing drinks like fresh-brewed iced
-              tea or lemonade.
+              {categories.find(cat => cat.categoryName === selectedCategory)?.description || 
+              "Discover our curated selections, offering convenient assortments of wraps, snacks, and combos, perfect for groups of any size."}
             </div>
             {branchLoading ? (
               <div className="mt-2 p-2 bg-gray-100 rounded-md">
