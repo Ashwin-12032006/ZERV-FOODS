@@ -1,4 +1,5 @@
 import { axiosInstance } from "@/lib/axios";
+import axios from "axios";
 
 export interface MenuResponse {
   success: boolean;
@@ -32,6 +33,41 @@ export interface CategoryResponse {
     updatedAt: string;
     __v: number;
   }>;
+}
+
+export interface Product {
+  _id: string;
+  restaurantId: string;
+  locations: {branchId: string; branchName: string}[];
+  categories: {categoryId: string; categoryName: string}[];
+  productName: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  modifierGroups: {modifierGroupId: string; modifierGroupName: string}[];
+  dietaryOptions: {dietaryOptionId: string; dietaryOptionName: string}[];
+  isFeatured: boolean;
+  isAvailable: boolean;
+  isDeleted: boolean;
+  productId: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface ProductResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: Product[];
+  };
 }
 
 export class MenuService {
@@ -93,6 +129,24 @@ export class MenuService {
       return response.data;
     } catch (error) {
       console.error("Error fetching categories by branch ID:", error);
+      throw error;
+    }
+  }
+
+  static async getProductsByBranchAndCategory(branchId: string, categoryId: string): Promise<ProductResponse> {
+    try {
+      const filter = JSON.stringify({
+        "locations.branchId": branchId,
+        "categories.categoryId": categoryId
+      });
+      
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/product?filter=${encodeURIComponent(filter)}`
+      );
+      
+      return response.data;
+    } catch (error) {
+      console.error("Error in getProductsByBranchAndCategory:", error);
       throw error;
     }
   }

@@ -22,6 +22,42 @@ interface ICategory {
   categoryId: string;
 }
 
+// Add interface for API response
+interface Product {
+  _id: string;
+  restaurantId: string;
+  locations: {branchId: string; branchName: string}[];
+  categories: {categoryId: string; categoryName: string}[];
+  productName: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  modifierGroups: {modifierGroupId: string; modifierGroupName: string}[];
+  dietaryOptions: {dietaryOptionId: string; dietaryOptionName: string}[];
+  isFeatured: boolean;
+  isAvailable: boolean;
+  isDeleted: boolean;
+  productId: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+interface ProductApiResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: Product[];
+  };
+}
+
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
@@ -32,6 +68,9 @@ const Menu = () => {
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const queryClient = useQueryClient();
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   // Query to fetch branch details
   const { isLoading: branchLoading } = useQuery({
@@ -86,8 +125,39 @@ const Menu = () => {
       setCategories(categoriesData.data);
       // Set the first category as selected by default
       setSelectedCategory(categoriesData.data[0].categoryName);
+      setSelectedCategoryId(categoriesData.data[0].categoryId);
     }
   }, [categoriesData]);
+
+  // Update the useEffect that fetches products to use the MenuService
+  useEffect(() => {
+    const fetchProductsByCategory = async () => {
+      if (!branchId || !selectedCategoryId) return;
+      
+      setIsLoadingProducts(true);
+      try {
+        const response = await MenuService.getProductsByBranchAndCategory(branchId, selectedCategoryId);
+        if (response && response.data) {
+          setProducts(response.data.items);
+        }
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setIsLoadingProducts(false);
+      }
+    };
+    
+    fetchProductsByCategory();
+  }, [branchId, selectedCategoryId]);
+
+  // Handle category selection
+  const handleCategorySelect = (categoryName: string) => {
+    setSelectedCategory(categoryName);
+    const category = categories.find(cat => cat.categoryName === categoryName);
+    if (category) {
+      setSelectedCategoryId(category.categoryId);
+    }
+  };
 
   return (
     <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
@@ -97,7 +167,7 @@ const Menu = () => {
           <MenuSidebar
             categories={categories}
             selectedCategory={selectedCategory}
-            onCategorySelect={setSelectedCategory}
+            onCategorySelect={handleCategorySelect}
             isLoading={categoriesLoading}
           />
         </aside>
@@ -130,7 +200,7 @@ const Menu = () => {
             )}
           </div>
 
-          {menuLoading ? (
+          {isLoadingProducts || menuLoading ? (
             <div className="text-center py-8">Loading menu items...</div>
           ) : menuError ? (
             <div className="text-center py-8 text-red-500">
@@ -138,24 +208,25 @@ const Menu = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {menuData?.data?.items && menuData.data.items.length > 0
-                ? menuData.data.items.map((item, index) => (
+              {products.length > 0
+                ? products.map((product, index) => (
                     <MenuItemCard
-                      key={item._id || index}
-                      item={item}
+                      key={product._id || index}
+                      item={{
+                        _id: product._id,
+                        name: product.productName,
+                        description: product.description,
+                        price: product.price,
+                        imageUrl: product.imageUrl,
+                        isAvailable: product.isAvailable
+                      }}
                       onPressCard={() => {
                         setItemDetailsModal(true);
                       }}
                     />
                   ))
-                : [...Array(31)].map((_, index) => (
-                    <MenuItemCard
-                      key={index}
-                      onPressCard={() => {
-                        setItemDetailsModal(true);
-                      }}
-                    />
-                  ))}
+                : <div className="col-span-2 text-center py-8">No products found for this category</div>
+              }
             </div>
           )}
         </div>
