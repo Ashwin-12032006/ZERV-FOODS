@@ -10,11 +10,10 @@ export interface IDaySchedule {
 }
 
 export interface IHours {
-  hours: {
-    storeHours: IDaySchedule[];
-    pickupHours: IDaySchedule[];
-    deliveryHours: IDaySchedule[];
-  };
+  day: string;
+  open: string;
+  close: string;
+  isClosed: boolean;
 }
 
 export interface ICuisineType {
@@ -57,13 +56,6 @@ export interface IBranch {
     type: string;
     coordinates: number[];
   };
-}
-
-interface IHours {
-  day: string;
-  open: string;
-  close: string;
-  isClosed: boolean;
 }
 
 export interface IBranchResponse {

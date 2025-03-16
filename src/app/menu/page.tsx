@@ -16,15 +16,14 @@ const Menu = () => {
   
   const [selectedCategory, setSelectedCategory] = useState("Assorted Packages");
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
-  const [isOrderNowModal, setIsOrderNowModal] = useState(true);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
 
   // Query to fetch branch details
-  const { data: branchData, isLoading: branchLoading } = useQuery({
+  const { isLoading: branchLoading } = useQuery({
     queryKey: ["branch", branchId],
     queryFn: () => branchId ? BranchService.getBranchById(branchId) : null,
     enabled: !!branchId,
-    onSuccess: (data) => {
+    onSuccess: (data:any) => {
       if (data?.data) {
         setSelectedBranch(data.data);
       }

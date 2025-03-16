@@ -7,14 +7,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { LocateFixed, Package, Store } from "lucide-react";
-import mapImage from "@/assets/pngs/map-box.png";
-import React from "react";
-import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { BranchService } from "@/services/branch.service";
-import { IBranch } from "@/interfaces/branch.interface";
 import MapWrapper from "@/components/map-wrapper";
+import { IBranch } from "@/interfaces/branch.interface";
+import { BranchService } from "@/services/branch.service";
+import { useQuery } from "@tanstack/react-query";
+import { LocateFixed, Package, Store } from "lucide-react";
+import { useRouter } from "next/navigation";
+import React from "react";
 
 interface OrderNowModalProps {
   open: boolean;
@@ -36,6 +35,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     queryKey: ["branches"],
     queryFn: BranchService.getAllBranches,
   });
+
+  React.useEffect(() => {
+    if (data?.data?.items) {
+      // Handle success here
+      // This is equivalent to what you might have been trying to do with onSuccess
+    }
+  }, [data]);
 
   const handleNearbySearch = () => {
     if (navigator.geolocation) {
@@ -192,12 +198,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                               title: branch.name,
                             },
                           ]}
-                          options={{
-                            fullscreenControl: false,
-                            zoomControl: false,
-                            streetViewControl: false,
-                            mapTypeControl: false,
-                          }}
+                        
                         />
                       </div>
                     </div>
@@ -218,7 +219,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   onSelectBranch(selectedBranch);
                 }
                 onOpenChange(false);
-                router.push(`/menu?branchId=${selectedBranch._id}`);
+                router.push(`/menu?branchId=${selectedBranch.branchId}`);
               }
             }}
             disabled={!selectedBranch}
