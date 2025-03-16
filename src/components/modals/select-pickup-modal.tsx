@@ -17,13 +17,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "../ui/button";
-import { format } from "date-fns";
+import { format, parse, addMinutes } from "date-fns";
 import { cn } from "@/lib/utils";
+import { BranchService } from "@/services/branch.service";
+import { IBranch } from "@/interfaces/branch.interface";
+import { useQuery } from "@tanstack/react-query";
 
 interface SelectPickupModalProps {
   open: boolean;
@@ -35,6 +38,45 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
   onOpenChange,
 }) => {
   const [date, setDate] = React.useState<Date>();
+  const [pickupTimes, setPickupTimes] = React.useState<string[]>([]);
+
+  // Correct React Query syntax
+  const {
+    data: branch,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["branch", "1A8u12jghAJLhIP4BTq9n"],
+    queryFn: () => BranchService.getBranchById("1A8u12jghAJLhIP4BTq9n"),
+    enabled: !!date, // Fetch only when a date is selected
+  });
+
+  useEffect(() => {
+    if (branch && date) {
+      const dayName = format(date, "eeee").toLowerCase();
+      const daySchedule = branch.hours.pickupHours.find(
+        (schedule) => schedule.day === dayName && !schedule.isClosed
+      );
+
+      if (daySchedule) {
+        const times: string[] = [];
+        daySchedule.activeHours.forEach(({ open, close }) => {
+          let currentTime = parse(open, "HH:mm", new Date());
+          const endTime = parse(close, "HH:mm", new Date());
+
+          while (currentTime < endTime) {
+            currentTime = addMinutes(currentTime, 15);
+            if (currentTime < endTime) {
+              times.push(format(currentTime, "hh:mm a"));
+            }
+          }
+        });
+        setPickupTimes(times);
+      } else {
+        setPickupTimes([]);
+      }
+    }
+  }, [branch, date]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -72,7 +114,6 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
                 <Calendar
                   classNames={{
                     day_today: `bg-zinc-200`,
-
                     day_selected:
                       "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50 dark:bg-neutral-50 dark:text-primary dark:hover:bg-neutral-50 dark:hover:text-primary dark:focus:bg-neutral-50 dark:focus:text-primary rounded-full",
                   }}
@@ -86,25 +127,32 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
           </div>
           <div className="w-full flex flex-col gap-1">
             <div className="font-inter text-base text-zinc-500 ">
-              Select Date
+              Select Time
             </div>
-            <Select defaultValue="1">
-              <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
-                <SelectValue placeholder="Pick a time" />
-              </SelectTrigger>
-              <SelectContent className="font-inter text-base">
-                <SelectGroup>
-                  <SelectItem value="1">20- 25 min</SelectItem>
-                  <SelectItem value="2">20- 25 min</SelectItem>
-                  <SelectItem value="3">20- 25 min</SelectItem>
-                  <SelectItem value="4">20- 25 min</SelectItem>
-                  <SelectItem value="5">20- 25 min</SelectItem>
-                  <SelectItem value="6">20- 25 min</SelectItem>
-                  <SelectItem value="7">20- 25 min</SelectItem>
-                  <SelectItem value="8">20- 25 min</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            {isLoading ? (
+              <div>Loading...</div>
+            ) : error ? (
+              <div>Error loading times</div>
+            ) : (
+              <Select>
+                <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
+                  <SelectValue placeholder="Pick a time" />
+                </SelectTrigger>
+                <SelectContent className="font-inter text-base">
+                  <SelectGroup>
+                    {pickupTimes.length > 0 ? (
+                      pickupTimes.map((time, index) => (
+                        <SelectItem key={index} value={time}>
+                          {time}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <SelectItem value="none">No available times</SelectItem>
+                    )}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
           </div>
         </div>
         <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium">
