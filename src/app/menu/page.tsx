@@ -3,14 +3,53 @@ import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
-import React, { useState } from "react";
+import { IBranch } from "@/interfaces/branch.interface";
+import { BranchService } from "@/services/branch.service";
+import { MenuService } from "@/services/menu.service";
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const Menu = () => {
+  const searchParams = useSearchParams();
+  const branchId = searchParams.get('branchId');
+  
   const [selectedCategory, setSelectedCategory] = useState("Assorted Packages");
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
+  const [isOrderNowModal, setIsOrderNowModal] = useState(true);
+  const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
+
+  // Query to fetch branch details
+  const { data: branchData, isLoading: branchLoading } = useQuery({
+    queryKey: ["branch", branchId],
+    queryFn: () => branchId ? BranchService.getBranchById(branchId) : null,
+    enabled: !!branchId,
+    onSuccess: (data) => {
+      if (data?.data) {
+        setSelectedBranch(data.data);
+      }
+    }
+  });
+
+  // Query for menu items based on selected branch
+  const { data: menuData, isLoading: menuLoading, error: menuError } = useQuery({
+    queryKey: ["branchMenu", branchId],
+    queryFn: () => branchId ? MenuService.getMenuByBranchId(branchId) : null,
+    enabled: !!branchId, // Only run query when a branch ID is available
+  });
+
+  // Default branch ID to fetch menu when page loads (if no branch is selected)
+  useEffect(() => {
+    // If no branch ID in URL, you could redirect to branch selection
+    // or use a default branch ID
+    if (!branchId) {
+      console.log("No branch selected. Consider redirecting to branch selection.");
+    }
+  }, [branchId]);
+
   return (
     <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-      <OrderDetails />
+      <OrderDetails selectedBranch={selectedBranch} />
       <div className="flex flex-col md:flex-row h-full w-full">
         <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
           <MenuSidebar
@@ -29,17 +68,50 @@ const Menu = () => {
               Complete your meal with refreshing drinks like fresh-brewed iced
               tea or lemonade.
             </div>
+            {branchLoading ? (
+              <div className="mt-2 p-2 bg-gray-100 rounded-md">Loading branch details...</div>
+            ) : selectedBranch ? (
+              <div className="mt-2 p-2 bg-primary/10 rounded-md">
+                <p className="font-medium">Selected Branch: {selectedBranch.name}</p>
+                <p className="text-sm">{selectedBranch.address}</p>
+              </div>
+            ) : (
+              <div className="mt-2 p-2 bg-yellow-100 rounded-md">
+                <p>No branch selected. Please select a branch to view the menu.</p>
+              </div>
+            )}
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {[...Array(31)].map((_, index) => (
-              <MenuItemCard
-                key={index}
-                onPressCard={() => {
-                  setItemDetailsModal(true);
-                }}
-              />
-            ))}
-          </div>
+          
+          {menuLoading ? (
+            <div className="text-center py-8">Loading menu items...</div>
+          ) : menuError ? (
+            <div className="text-center py-8 text-red-500">
+              Error loading menu. Please try again.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {menuData?.data?.items?.length > 0 ? (
+                menuData.data.items.map((item, index) => (
+                  <MenuItemCard
+                    key={item._id || index}
+                    item={item}
+                    onPressCard={() => {
+                      setItemDetailsModal(true);
+                    }}
+                  />
+                ))
+              ) : (
+                [...Array(31)].map((_, index) => (
+                  <MenuItemCard
+                    key={index}
+                    onPressCard={() => {
+                      setItemDetailsModal(true);
+                    }}
+                  />
+                ))
+              )}
+            </div>
+          )}
         </div>
       </div>
       <ItemDetailsModal

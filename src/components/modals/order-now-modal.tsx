@@ -19,15 +19,18 @@ import MapWrapper from "@/components/map-wrapper";
 interface OrderNowModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSelectBranch?: (branch: IBranch) => void;
 }
 
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
   onOpenChange,
+  onSelectBranch,
 }) => {
   const router = useRouter();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">("pickup");
   const [userLocation, setUserLocation] = React.useState<{lat: number, lng: number} | null>(null);
+  const [selectedBranch, setSelectedBranch] = React.useState<IBranch | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
@@ -84,6 +87,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       Math.sin(dLon/2) * Math.sin(dLon/2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     return R * c;
+  };
+
+  const handleSelectBranch = (branch: IBranch) => {
+    setSelectedBranch(branch);
   };
 
   return (
@@ -154,7 +161,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 sortedBranches.map((branch: IBranch) => (
                   <div
                     key={branch._id}
-                    className="border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between mb-3"
+                    className={`border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
+                      selectedBranch?._id === branch._id ? "border-primary bg-primary/10" : ""
+                    }`}
+                    onClick={() => handleSelectBranch(branch)}
                   >
                     <div className="flex flex-col">
                       <span className="font-montserrat font-semibold text-lg underline">
@@ -197,13 +207,23 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             </div>
           </div>
           <button
-            className="bg-primary hover:bg-primary-hover text-white font-montserrat font-semibold text-lg rounded-lg p-3"
+            className={`font-montserrat font-semibold text-lg rounded-lg p-3 ${
+              selectedBranch 
+                ? "bg-primary hover:bg-primary-hover text-white" 
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            }`}
             onClick={() => {
-              onOpenChange(false);
-              router.push("/menu");
+              if (selectedBranch) {
+                if (onSelectBranch) {
+                  onSelectBranch(selectedBranch);
+                }
+                onOpenChange(false);
+                router.push(`/menu?branchId=${selectedBranch._id}`);
+              }
             }}
+            disabled={!selectedBranch}
           >
-            Confirm Location
+            {selectedBranch ? "Confirm Location" : "Please Select a Location"}
           </button>
         </div>
       </DialogContent>

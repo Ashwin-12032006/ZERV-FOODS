@@ -32,23 +32,38 @@ export interface IBranch {
   name: string;
   restaurantId: string;
   address: string;
-  location: ILocation;
   phone: string;
   email: string;
   timezone: string;
   taxRate: number;
   stripeKey: string;
   doorDashKey: string;
-  cuisineType: ICuisineType[];
+  cuisineType: {
+    cuisineId: string;
+    cuisineName: string;
+  }[];
   hours: {
-    storeHours: IDaySchedule[];
-    pickupHours: IDaySchedule[];
-    deliveryHours: IDaySchedule[];
+    storeHours: IHours[];
+    pickupHours: IHours[];
+    deliveryHours: IHours[];
   };
   preparationTimeInMins: number[];
+  autoAcceptOrder: boolean;
   branchId: string;
   createdAt: string;
   updatedAt: string;
+  __v: number;
+  location: {
+    type: string;
+    coordinates: number[];
+  };
+}
+
+interface IHours {
+  day: string;
+  open: string;
+  close: string;
+  isClosed: boolean;
 }
 
 export interface IBranchResponse {
