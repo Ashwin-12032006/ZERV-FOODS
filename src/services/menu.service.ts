@@ -96,7 +96,7 @@ export class MenuService {
   static async getMenuItemById(menuItemId: string): Promise<any> {
     try {
       const response = await axiosInstance.get(
-        `/api/ohana-menu-service/menu/${menuItemId}`
+        `/api/ohana-menu-service/product/${menuItemId}`
       );
       return response.data;
     } catch (error) {
