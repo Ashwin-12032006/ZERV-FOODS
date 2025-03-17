@@ -9,6 +9,7 @@ import { all, fork } from 'redux-saga/effects';
 
 // Import your slices
 import orderSlice from './order/order.slice';
+import systemSlice from './system/system.slice';
 
 // Import your sagas
 import orderSaga from './order/order.saga';
@@ -24,13 +25,14 @@ function* rootSaga() {
 const rootReducer = combineReducers({
   user: userReducer, // Example reducer
   order: orderSlice.reducer,
+  system: systemSlice.reducer,
 });
 
 // Persist config
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['order'], // Only persist these reducers
+  whitelist: ['order', 'system'],
 };
 
 // Create persisted reducer

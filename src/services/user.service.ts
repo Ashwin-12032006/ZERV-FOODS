@@ -1,0 +1,131 @@
+import { axiosInstance } from "@/lib/axios";
+import { v4 as uuidv4 } from 'uuid';
+
+export interface UserResponse {
+  success: boolean;
+  data: any;
+  message: string;
+}
+
+export interface CartResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    branchId: string;
+    orderType: string;
+    items: Array<{
+      productId: string;
+      quantity: number;
+      modifierGroups?: Array<{
+        modifierGroupId: string;
+        modifierOptions: string[];
+      }>;
+    }>;
+    deliveryTipAmount?: number;
+  };
+}
+
+export class UserService {
+  /**
+   * Generate a new user ID if one doesn't exist
+   */
+  static generateUserId(): string {
+    // Generate a UUID for anonymous users
+    return uuidv4();
+  }
+
+  /**
+   * Get user cart by user ID
+   */
+  static async getCart(userId: string): Promise<CartResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/cart/${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching user cart:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Update user cart
+   */
+  static async updateCart(userId: string, cartData: any): Promise<CartResponse> {
+    try {
+      const response = await axiosInstance.put(
+        `/api/ohana-user-service/cart/${userId}`,
+        cartData,
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error updating user cart:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user profile
+   */
+  static async getUserProfile(userId: string): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/user/${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Update user profile
+   */
+  static async updateUserProfile(userId: string, userData: any): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.put(
+        `/api/ohana-user-service/user/${userId}`,
+        userData
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user orders
+   */
+  static async getUserOrders(userId: string): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/orders/${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching user orders:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get order details
+   */
+  static async getOrderDetails(orderId: string): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/order/${orderId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching order details:", error);
+      throw error;
+    }
+  }
+} 

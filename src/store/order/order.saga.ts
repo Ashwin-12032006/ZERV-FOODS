@@ -1,7 +1,9 @@
-import { call, put, select, takeLatest } from "redux-saga/effects";
+import { call, put, select, takeLatest, delay } from "redux-saga/effects";
 import { ORDER_SAGA_ACTIONS } from "./order.sagaActions";
 import orderSlice from "./order.slice";
 import { Product } from "@/services/menu.service";
+import { UserService } from "@/services/user.service";
+import systemSlice from "../system/system.slice";
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -32,10 +34,24 @@ export const convertCartToMap = (cart: any) => {
   }
 };
 
+// Add a debounce delay constant (in milliseconds)
+const DEBOUNCE_DELAY = 500; // 500ms debounce
+
 function* getCartInformation(props: { payload: any }) {
   try {
     const payload = props?.payload;
     const user: IUserObject = yield select(getUser);
+    
+    // Ensure userId exists
+    if (!user?.userId) {
+      yield put(systemSlice.actions.ensureUserId());
+      // Get the updated user with userId
+      const updatedUser: IUserObject = yield select(getUser);
+      if (!updatedUser?.userId) {
+        throw new Error("Failed to generate user ID");
+      }
+    }
+    
     const cartProcessing: boolean = yield select(getCartProcessing);
     if (cartProcessing) {
       return;
@@ -90,8 +106,19 @@ function* updateCartSaga({
   try {
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
-
-    if (cartUpdateProcessing) return;
+    const user: IUserObject = yield select(getUser);
+    
+    // Ensure userId exists
+    if (!user?.userId) {
+      yield put(systemSlice.actions.ensureUserId());
+      // Get the updated user with userId
+      const updatedUser: IUserObject = yield select(getUser);
+      if (!updatedUser?.userId) {
+        throw new Error("Failed to generate user ID");
+      }
+    }
+    
+    // if (cartUpdateProcessing) return;
 
     let cartPayload = JSON.parse(
       JSON.stringify(
@@ -145,7 +172,7 @@ function* updateCartSaga({
       cartPayload
     );
 
-    // Set processing state to true
+    // Set processing state to true and update local cart immediately
     yield put(
       orderSlice.actions.orderConfiguration({
         cart: cartPayload,
@@ -153,9 +180,24 @@ function* updateCartSaga({
         cartUpdateProcessing: true,
       })
     );
-    console.log(Array.isArray(cartPayload), "cartPayload", cartPayload);
-    // // Add API call to update cart in backend
-    // yield call(() => UserService.updateCart(cartPayload));
+    
+    // Add debounce delay before making API call
+    yield delay(DEBOUNCE_DELAY);
+    
+    // Convert cart format to API format
+    const apiPayload = {
+      branchId: cartPayload.branchId,
+      orderType: cartPayload.orderType || "delivery",
+      items: Object.values(cartPayload.items).map((item: any) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        modifierGroups: item.modifierGroups || []
+      })),
+      deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+    };
+    
+    // Call API to update cart in backend using the UserService
+    yield call(() => UserService.updateCart(user.userId, apiPayload));
 
     // Set processing back to false after operation is complete
     yield put(
@@ -184,8 +226,19 @@ function* updateCartItemSaga({
   try {
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
-
-    if (cartUpdateProcessing) return;
+    const user: IUserObject = yield select(getUser);
+    
+    // Ensure userId exists
+    if (!user?.userId) {
+      yield put(systemSlice.actions.ensureUserId());
+      // Get the updated user with userId
+      const updatedUser: IUserObject = yield select(getUser);
+      if (!updatedUser?.userId) {
+        throw new Error("Failed to generate user ID");
+      }
+    }
+    
+    // if (cartUpdateProcessing) return;
 
     let cartPayload = JSON.parse(
       JSON.stringify(
@@ -219,7 +272,7 @@ function* updateCartItemSaga({
         cartPayload
       );
 
-      // Set processing state to true
+      // Set processing state to true and update local cart immediately
       yield put(
         orderSlice.actions.orderConfiguration({
           cart: cartPayload,
@@ -228,8 +281,23 @@ function* updateCartItemSaga({
         })
       );
 
-      // // Add API call to update cart in backend if needed
-      // yield call(() => UserService.updateCart(cartPayload));
+      // Add debounce delay before making API call
+      yield delay(DEBOUNCE_DELAY);
+
+      // Convert cart format to API format
+      const apiPayload = {
+        branchId: cartPayload.branchId,
+        orderType: cartPayload.orderType || "delivery",
+        items: Object.values(cartPayload.items).map((item: any) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          modifierGroups: item.modifierGroups || []
+        })),
+        deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+      };
+      
+      // Call API to update cart in backend using the UserService
+      yield call(() => UserService.updateCart(user.userId, apiPayload));
 
       // Set processing back to false after operation is complete
       yield put(

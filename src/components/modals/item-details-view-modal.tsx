@@ -49,7 +49,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 }) => {
   const dispatch = useDispatch();
   const [selectedModifiers, setSelectedModifiers] = useState<{
-    [groupId: string]: ModifierOption[];
+    [modifierGroupId: string]: ModifierOption[];
   }>({});
   const [productDetails, setProductDetails] = useState<Product | null>(null);
   const [modifiersChanged, setModifiersChanged] = useState(false);
@@ -76,11 +76,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         
         if (cartItem && cartItem.modifierGroups) {
           // Convert cart modifiers to the format needed for selectedModifiers state
-          const initialModifiers: { [groupId: string]: ModifierOption[] } = {};
+          const initialModifiers: { [modifierGroupId: string]: ModifierOption[] } = {};
           
           cartItem.modifierGroups.forEach(group => {
             if (group.options && group.options.length > 0) {
-              initialModifiers[group.groupId] = group.options;
+              initialModifiers[group.modifierGroupId] = group.options;
             }
           });
           
@@ -103,12 +103,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     // Create current modifiers array from selected modifiers
     const currentModifiers = Object.entries(selectedModifiers)
       .filter(([, options]) => options.length > 0)
-      .map(([groupId, options]) => ({ 
-        groupId, 
+      .map(([modifierGroupId, options]) => ({ 
+        modifierGroupId, 
         options: options.map(opt => ({ optionId: opt.optionId }))
       }));
 
-    const cartModifiers = cartItem.modifierGroups || [];
+    const cartModifiers = cartItem.modifierGroups
+     || [];
 
     // If different number of modifier groups, they're different
     if (currentModifiers.length !== cartModifiers.length) {
@@ -118,7 +119,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     // Check each group and its options
     for (const currentGroup of currentModifiers) {
       // Find matching group in cart
-      const cartGroup = cartModifiers.find(g => g.groupId === currentGroup.groupId);
+      const cartGroup = cartModifiers.find(g => g.modifierGroupId === currentGroup.modifierGroupId);
       
       // If group not found in cart, modifiers are different
       if (!cartGroup) return true;
@@ -157,7 +158,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       ...productDetails,
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
-        .map(([groupId, options]) => ({ groupId, options })),
+        .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
     };
 
     dispatch({
@@ -180,7 +181,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         ...productDetails,
         modifierGroups: Object.entries(selectedModifiers)
           .filter(([, options]) => options.length > 0)
-          .map(([groupId, options]) => ({ groupId, options })),
+          .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
       };
 
       const hashMapKey = `${itemToAdd.productId}${branchId}`;
@@ -396,7 +397,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 ...productDetails,
                 modifierGroups: Object.entries(selectedModifiers)
                   .filter(([, options]) => options.length > 0) // Only include selected modifiers
-                  .map(([groupId, options]) => ({ groupId, options })),
+                  .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
               }}
             />
           </div>
