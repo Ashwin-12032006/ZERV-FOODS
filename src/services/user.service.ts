@@ -128,4 +128,19 @@ export class UserService {
       throw error;
     }
   }
+
+  /**
+   * Clear user cart
+   */
+  static async clearCart(userId: string): Promise<CartResponse> {
+    try {
+      const response = await axiosInstance.delete(
+        `/api/ohana-user-service/cart/${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error clearing user cart:", error);
+      throw error;
+    }
+  }
 } 

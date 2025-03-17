@@ -167,6 +167,9 @@ function* updateCartSaga({
       }
     }
 
+    // Check if this is the last item being removed
+    const isCartEmpty = Object.keys(cartPayload.items).length === 0;
+
     // Update cartMap
     const cartMap: Record<string, Product> = yield convertCartToMap(
       cartPayload
@@ -184,27 +187,42 @@ function* updateCartSaga({
     // Add debounce delay before making API call
     yield delay(DEBOUNCE_DELAY);
     
-    // Convert cart format to API format
-    const apiPayload = {
-      branchId: cartPayload.branchId,
-      orderType: cartPayload.orderType || "delivery",
-      items: Object.values(cartPayload.items).map((item: any) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        modifierGroups: item.modifierGroups || []
-      })),
-      deliveryTipAmount: cartPayload.deliveryTipAmount || 0
-    };
-    
-    // Call API to update cart in backend using the UserService
-    yield call(() => UserService.updateCart(user.userId, apiPayload));
+    if (isCartEmpty && action === "sub") {
+      // Clear cart in backend if last item was removed
+      // We don't wait for the response as requested
+      UserService.clearCart(user.userId);
+      
+      // Empty the cart immediately without waiting for API response
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cart: { items: {}, branchId: branchId },
+          cartMap: {},
+          cartUpdateProcessing: false,
+        })
+      );
+    } else {
+      // Convert cart format to API format
+      const apiPayload = {
+        branchId: cartPayload.branchId,
+        orderType: cartPayload.orderType || "delivery",
+        items: Object.values(cartPayload.items).map((item: any) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          modifierGroups: item.modifierGroups || []
+        })),
+        deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+      };
+      
+      // Call API to update cart in backend using the UserService
+      yield call(() => UserService.updateCart(user.userId, apiPayload));
 
-    // Set processing back to false after operation is complete
-    yield put(
-      orderSlice.actions.orderConfiguration({
-        cartUpdateProcessing: false,
-      })
-    );
+      // Set processing back to false after operation is complete
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cartUpdateProcessing: false,
+        })
+      );
+    }
   } catch (error) {
     console.error("Error in updateCartSaga:", error);
     yield put(
