@@ -1,43 +1,63 @@
 "use client";
 
+import { Product } from "@/services/menu.service";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import { RootState } from "@/store/store";
+import { AnimatePresence, motion } from "framer-motion";
+import { Minus, Plus } from "lucide-react";
 import React, { useState } from "react";
-import { Plus, Minus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useDispatch, useSelector } from "react-redux";
 
 interface QuantityControlProps {
-  initialQuantity?: number;
-  onQuantityChange?: (quantity: number) => void;
   stopPropagation?: boolean;
+  branchId: string;
+  item: Product;
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
-  initialQuantity = 0,
-  onQuantityChange,
   stopPropagation = true,
+  branchId,
+  item,
 }) => {
-  const [quantity, setQuantity] = useState(initialQuantity);
+  const dispatch = useDispatch();
+  const quantity = useSelector(
+    (state: RootState) =>
+      state.order.cartMap[`${item?.productId + branchId}`]?.quantity ?? 0
+  );
   const [direction, setDirection] = useState(1);
+
+  const updateCart = (action: 'add' | 'sub', qty: number) => {
+    if (!(item?.productId + branchId)) {
+      console.error('Missing productId, BranchId for item:', item, branchId);
+      return;
+    }
+    console.log('updateCart', item, branchId, qty);
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action,
+        item,
+        branchId,
+        qty
+      }
+    });
+  };
 
   const handleIncrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
     setDirection(1);
-    const newQuantity = quantity + 1;
-    setQuantity(newQuantity);
-    onQuantityChange?.(newQuantity);
+    updateCart("add", quantity + 1);
   };
 
   const handleDecrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
     setDirection(-1);
-    const newQuantity = Math.max(0, quantity - 1);
-    setQuantity(newQuantity);
-    onQuantityChange?.(newQuantity);
+    updateCart("sub", quantity - 1);
   };
 
   const handleAddFirst = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    setQuantity(1);
-    onQuantityChange?.(1);
+    updateCart("add", 1);
   };
 
   return (
@@ -90,4 +110,4 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   );
 };
 
-export default QuantityControl; 
+export default QuantityControl;

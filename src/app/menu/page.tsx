@@ -43,6 +43,19 @@ interface Product {
   __v: number;
 }
 
+// Update the item interface to match what MenuItemCard expects
+interface IMenuItem {
+  _id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  isAvailable: boolean;
+  dietaryOptions: string[];
+  productId: string;
+  isFeatured: boolean;
+}
+
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
@@ -210,30 +223,33 @@ const Menu = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {products.length > 0 ? (
-                  products.map((product, index) => (
-                    <MenuItemCard
-                      key={product._id || index}
-                      item={{
-                        _id: product._id,
-                        name: product.productName,
-                        description: product.description,
-                        price: product.price,
-                        imageUrl: product.imageUrl,
-                        isAvailable: product.isAvailable,
-                        // Add additional data for display
-                        dietaryOptions: product.dietaryOptions.map(
-                          (option) => option.dietaryOptionName
-                        ),
-                        productId: product.productId,
-                        isFeatured: product.isFeatured,
-                      }}
-                      onPressCard={() => {
-                        // Store selected product for modal
-                        setSelectedProduct(product);
-                        setItemDetailsModal(true);
-                      }}
-                    />
-                  ))
+                  products.map((product, index) => {
+                    const menuItem: IMenuItem = {
+                      _id: product._id,
+                      name: product.productName,
+                      description: product.description,
+                      price: product.price,
+                      imageUrl: product.imageUrl,
+                      isAvailable: product.isAvailable,
+                      dietaryOptions: product.dietaryOptions.map(
+                        (option) => option.dietaryOptionName
+                      ),
+                      productId: product.productId,
+                      isFeatured: product.isFeatured,
+                    };
+
+                    return (
+                      <MenuItemCard
+                        key={product._id || index}
+                        item={menuItem}
+                        branchId={branchId!}
+                        onPressCard={() => {
+                          setSelectedProduct(product);
+                          setItemDetailsModal(true);
+                        }}
+                      />
+                    );
+                  })
                 ) : (
                   <div className="col-span-2 text-center py-8">
                     No products found for this category

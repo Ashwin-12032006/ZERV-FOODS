@@ -1,9 +1,9 @@
+import { Product } from '@/services/menu.service';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ICartObject, IItemDetail } from '@utilis/interfaces/menu.interface';
 
 interface OrderState {
-  cart: Array<ICartObject>;
-  cartMap: Record<string, IItemDetail>;
+  cart: any;
+  cartMap: Record<string, Product>;
   cartLoading: boolean;
   cartProcessing: boolean;
   cartUpdateProcessing: boolean;
@@ -11,7 +11,7 @@ interface OrderState {
 }
 
 const initialState: OrderState = {
-  cart: [],
+  cart: {},
   cartMap: {},
   cartLoading: false,
   cartProcessing: false,
@@ -23,7 +23,7 @@ const orderSlice = createSlice({
   name: 'order',
   initialState,
   reducers: {
-    orderConfiguration: (state, action: PayloadAction<Partial<OrderState>>) => {
+    orderConfiguration: (state, action) => {
       return { ...state, ...action.payload };
     },
     setOrderType: (state, action: PayloadAction<'pickup' | 'delivery'>) => {

@@ -1,13 +1,22 @@
 "use client";
 
 import QuantityControl from "@/components/quantity-control/quantity-control";
+import { IItemDetail } from "@/interfaces/menu.interface";
 import { useState } from "react";
 
-const MenuItemCard = ({ item, onPressCard }: any) => {
+interface MenuItemCardProps {
+  item: IItemDetail;
+  branchId: string;
+  onPressCard: () => void;
+}
+
+const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
   const [quantity, setQuantity] = useState(0);
   
-  const handleQuantityChange = (newQuantity: number) => {
+  const handleQuantityChange = (newQuantity: number, branchId: string, item: IItemDetail) => {
     setQuantity(newQuantity);
+    // Here you can add additional logic to handle the quantity change
+    // For example, updating a cart in Redux or making an API call
   };
 
   return (
@@ -42,7 +51,9 @@ const MenuItemCard = ({ item, onPressCard }: any) => {
         <div className="absolute -bottom-4 left-0 right-0 mx-auto">
           <QuantityControl 
             initialQuantity={quantity} 
-            onQuantityChange={handleQuantityChange} 
+            onQuantityChange={handleQuantityChange}
+            branchId={branchId}
+            item={item}
           />
         </div>
       </div>

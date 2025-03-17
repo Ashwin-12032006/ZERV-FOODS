@@ -1,27 +1,37 @@
-
 import { call, put, select, takeLatest } from 'redux-saga/effects';
 import { ORDER_SAGA_ACTIONS } from './order.sagaActions';
 import orderSlice from './order.slice';
+import { Product } from '@/services/menu.service';
 
 export const getUser = (state: {system: {user: {user: IUser}}}) =>
   state.system.user.user;
 export const getZone = (state: {system: {user: {user: IUser}}}) =>
   state.system.zone;
-export const getCartData = (state: {order: {cart: Array<ICartObject>}}) =>
+export const getCartData = (state: {order: {cart: any}}) =>
   state.order.cart;
 export const getCartUpdateProcessing = (state: {
   order: {cartUpdateProcessing: boolean};
 }) => state.order.cartUpdateProcessing;
 export const getCartProcessing = (state: {order: {cartProcessing: boolean}}) =>
   state.order.cartProcessing;
-export const getUserAddress = (state: {
-  system: {userAddress: IUserAddress[]};
-}) => state.system.userAddress;
 
-const sleep = (time: any) =>
-  new Promise((resolve: any) => setTimeout(() => resolve(), time));
+export const convertCartToMap = (cart: any) => {
+  try {
+    const data: Record<string, Product> = {};
 
-function* getCartInformation(props) {
+    // Since items is already an object, we can just return it
+    if (cart?.items) {
+      return cart.items;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error converting cart to map:', error);
+    return {};
+  }
+};
+
+function* getCartInformation(props: { payload: any; }) {
   try {
     const payload = props?.payload;
     const user: IUserObject = yield select(getUser);
@@ -42,15 +52,15 @@ function* getCartInformation(props) {
         }),
       );
     }
-    const {data}: {data: Array<ICartObject>} = yield call(() =>
+    const {data}: {data: Array<anyObject>} = yield call(() =>
       UserService.getCart(user.userId),
     );
 
-    const cartMap: Record<string, IItemDetail> = yield convertCartToMap(data);
+    const cartMap: Record<string, Product> = yield convertCartToMap(data);
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
-        cart: data,
+        cart: {},
         cartMap: cartMap,
         cartUpdateProcessing: false,
       }),
@@ -59,7 +69,7 @@ function* getCartInformation(props) {
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
-        cart: [],
+        cart: {},
         cartMap: {},
       }),
     );
@@ -67,160 +77,92 @@ function* getCartInformation(props) {
 }
 
 function* updateCartSaga({
-  action,
-  kitchenId,
-  mealType,
-  date,
-  item,
-  availableMealTimes,
-  fromCart,
-  qty,
-  isForceUpdate,
+  payload: { action, item, branchId, qty }
 }: {
-  action: string;
-  kitchenId: string;
+  payload: {
+    action: 'add' | 'sub';
+    item: Product;
+    branchId: string;
+    qty: number;
+  }
 }) {
   try {
-    const userAddress = yield select(getUserAddress);
-    const user: IUser = yield select(getUser);
-    const cart: ICart = yield select(getCartData);
-    const zone: ICart = yield select(getZone);
-    const cartUpdateProcessing: IUserObject = yield select(
-      getCartUpdateProcessing,
-    );
-    if (isNonEmptyArray(cart?.items) || action === 'no-update') {
-      //changing immutable cart value to mutable
-      let cartPayloadStringify = JSON.stringify(cart ?? {});
-      let cartPayload = JSON.parse(cartPayloadStringify);
-      if (action === 'no-update') {
-        cartPayload = item;
-      } else if (action === 'local-update') {
-        cartPayload = {
-          ...cartPayload,
+    const cart: any = yield select(getCartData);
+    const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
+    
+    if (cartUpdateProcessing) return;
+
+    let cartPayload = JSON.parse(JSON.stringify(cart ?? {
+      items: {},
+      branchId: branchId,
+    }));
+
+    if (!cartPayload.items) {
+      cartPayload.items = {};
+    }
+    if (!cartPayload?.branchId) {
+      cartPayload.branchId = branchId;
+    }
+    
+    const hashMapKey = `${item.productId}${branchId}`;
+
+    // Handle quantity based on action
+    if (!cartPayload.items[hashMapKey]) {
+      // Item not in cart
+      if (action === 'add') {
+        // New item - start with quantity 1
+        cartPayload.items[hashMapKey] = {
           ...item,
+          quantity: 1,
+          hashMapKey
         };
-        return;
-      } else if (action === 'append-cart') {
-        cartPayload = {
-          ...cartPayload,
-          ...item,
-        };
-      } else if (action === 'update-item') {
-        cartPayload.items[item?.index] = {
-          ...cartPayload.items[item?.index],
-          selectedDays: item.selectedDays,
-          selectedSessions: item?.selectedSessions,
-        };
-      } else {
-        let itemIndex = cartPayload.items.findIndex(
-          (x: IItemDetail) =>
-            x?.productId +
-              (x?.customizations?.displayMeasurement ||
-                String(x?.customizations?.price)) +
-              (x?.customizations?.preference ||
-                x?.customizations?.snackOption) ===
-            item?.productId +
-              (item?.customizations?.displayMeasurement ||
-                String(item?.customizations?.price)) +
-              (item?.customizations?.preference ||
-                item?.customizations?.snackOption),
-        );
-        //if it is new item added to end of the list hi
-        if (itemIndex < 0) {
-          cartPayload.items.push({
-            ...item,
-            productId: item?.productId,
-            name: item?.name,
-            productName: item?.name || item?.productName,
-            quantity: isForceUpdate ? qty : 1,
-            customizations: item?.customizations,
-            selectedSessions: [],
-          });
+      }
+      // Ignore 'sub' action for non-existent items
+    } else {
+      // Item exists in cart
+      const currentQty = cartPayload.items[hashMapKey].quantity || 0;
+      
+      if (action === 'add') {
+        cartPayload.items[hashMapKey].quantity = currentQty + 1;
+      } else if (action === 'sub') {
+        if (currentQty <= 1) {
+          // Remove item if quantity would become 0
+          delete cartPayload.items[hashMapKey];
         } else {
-          //if existing item increment or decrement the quantity
-          if (action === 'add') {
-            cartPayload.items[itemIndex].quantity = isForceUpdate
-              ? qty
-              : (cartPayload.items[itemIndex].quantity ?? 0) + 1;
-          } else if (
-            action === 'sub' &&
-            cartPayload.items[itemIndex].quantity < 2
-          ) {
-            //if it decreasing quantity get zero remove item from cart
-            cartPayload.items = cartPayload.items.filter(
-              (cartItem: any, index: any) => {
-                return itemIndex !== index;
-              },
-            );
-          } else if (action === 'sub') {
-            cartPayload.items[itemIndex].quantity =
-              (cartPayload.items[itemIndex].quantity ?? 0) - 1;
-          } else if (action === 'update-item') {
-            cartPayload.items = {
-              ...cartPayload.items,
-              ...item,
-            };
-          }
+          // Decrease quantity
+          cartPayload.items[hashMapKey].quantity = currentQty - 1;
         }
       }
-
-      const cartMap: Record<string, IItemDetail> = yield convertCartToMap(
-        cartPayload,
-      );
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cart: cartPayload,
-          cartMap,
-        }),
-      );
-
-      // if (!cartPayload?.subscriptionId) {
-      yield call(() => UserService.putCart(cartPayload, user.userId, true));
-      //Throttling
-      if (cartPayload?.items.length === 0) {
-        DeleteCart();
-        yield put(
-          orderSlice.actions.orderConfiguration({
-            cart: [],
-            cartMap: {},
-          }),
-        );
-        return;
-      }
-      if (!fromCart) {
-        yield put(
-          orderSlice.actions.orderConfiguration({
-            cartProcessing: true,
-          }),
-        );
-      }
-      if (!cartUpdateProcessing) {
-        yield put(
-          orderSlice.actions.orderConfiguration({
-            cartUpdateProcessing: true,
-          }),
-        );
-      }
-      yield call(() => sleep(500));
-      //Api call for update
-      yield call(() => UserService.putCart(cartPayload, user.userId));
-      // }
-
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cartProcessing: false,
-          cartUpdateProcessing: false,
-        }),
-      );
     }
+
+    // Update cartMap
+    const cartMap: Record<string, Product> = yield convertCartToMap(cartPayload);
+
+    
+    // Set processing state to true
+    yield put(
+      orderSlice.actions.orderConfiguration({
+        cart: cartPayload,
+        cartMap,
+        cartUpdateProcessing: true,
+      })
+    );
+console.log(Array.isArray(cartPayload), 'cartPayload', cartPayload)
+    // // Add API call to update cart in backend
+    // yield call(() => UserService.updateCart(cartPayload));
+
+    // Set processing back to false after operation is complete
+    yield put(
+      orderSlice.actions.orderConfiguration({
+        cartUpdateProcessing: false,
+      })
+    );
   } catch (error) {
     console.error('Error in updateCartSaga:', error);
     yield put(
       orderSlice.actions.orderConfiguration({
-        cartLoading: false,
-        cart: [],
-        cartMap: {},
-      }),
+        cartUpdateProcessing: false,
+      })
     );
   }
 }
