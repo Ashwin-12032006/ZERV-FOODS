@@ -12,7 +12,6 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -21,62 +20,69 @@ import React, { useState, useEffect } from "react";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { CalendarIcon } from "lucide-react";
-import { Button } from "../ui/button";
-import { format, parse, addMinutes } from "date-fns";
+import { format, parse, addMinutes, isAfter, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
-import { BranchService } from "@/services/branch.service";
 import { IBranch } from "@/interfaces/branch.interface";
-import { useQuery } from "@tanstack/react-query";
 
 interface SelectPickupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  branch: IBranch;
+  onConfirm: (selectedDate: Date, selectedTime: string) => void;
 }
 
 const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
   open,
   onOpenChange,
+  branch,
+  onConfirm,
 }) => {
-  const [date, setDate] = React.useState<Date>();
+  const [date, setDate] = React.useState<Date>(new Date());
   const [pickupTimes, setPickupTimes] = React.useState<string[]>([]);
-
-  // Correct React Query syntax
-  const {
-    data: branch,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["branch", "1A8u12jghAJLhIP4BTq9n"],
-    queryFn: () => BranchService.getBranchById("1A8u12jghAJLhIP4BTq9n"),
-    enabled: !!date, // Fetch only when a date is selected
-  });
+  const [selectedTime, setSelectedTime] = React.useState<string>("");
 
   useEffect(() => {
     if (branch && date) {
       const dayName = format(date, "eeee").toLowerCase();
       const daySchedule = branch.hours.pickupHours.find(
-        (schedule) => schedule.day === dayName && !schedule.isClosed
+        (schedule) =>
+          schedule.day.toLowerCase() === dayName && !schedule.isClosed
       );
 
       if (daySchedule) {
         const times: string[] = [];
         daySchedule.activeHours.forEach(({ open, close }) => {
-          let currentTime = parse(open, "HH:mm", new Date());
-          const endTime = parse(close, "HH:mm", new Date());
+          if (open && close) {
+            let currentTime = parse(open, "HH:mm", new Date());
+            const endTime = parse(close, "HH:mm", new Date());
 
-          while (currentTime < endTime) {
-            currentTime = addMinutes(currentTime, 15);
-            if (currentTime < endTime) {
-              times.push(format(currentTime, "hh:mm a"));
+            while (currentTime < endTime) {
+              if (!isToday(date) || isAfter(currentTime, new Date())) {
+                times.push(format(currentTime, "hh:mm a"));
+              }
+              currentTime = addMinutes(currentTime, 15);
             }
           }
         });
         setPickupTimes(times);
+
+        // Default to the next available time
+        if (times.length > 0) {
+          setSelectedTime(times[0]);
+        }
       } else {
         setPickupTimes([]);
+        setSelectedTime("");
       }
     }
   }, [branch, date]);
+
+  const handleConfirm = () => {
+    if (selectedTime) {
+      onConfirm(date, selectedTime);
+      onOpenChange(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -86,7 +92,7 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
             Select Pickup Location
           </DialogTitle>
           <DialogDescription className="font-inter text-base">
-            Choose either your pickup location and time.
+            Choose your pickup location and time.
           </DialogDescription>
         </DialogHeader>
         <div className="flex h-full items-center justify-between gap-2">
@@ -129,33 +135,33 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
             <div className="font-inter text-base text-zinc-500 ">
               Select Time
             </div>
-            {isLoading ? (
-              <div>Loading...</div>
-            ) : error ? (
-              <div>Error loading times</div>
-            ) : (
-              <Select>
+            {pickupTimes.length > 0 ? (
+              <Select
+                value={selectedTime}
+                onValueChange={(value) => setSelectedTime(value)}
+              >
                 <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
                   <SelectValue placeholder="Pick a time" />
                 </SelectTrigger>
                 <SelectContent className="font-inter text-base">
                   <SelectGroup>
-                    {pickupTimes.length > 0 ? (
-                      pickupTimes.map((time, index) => (
-                        <SelectItem key={index} value={time}>
-                          {time}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value="none">No available times</SelectItem>
-                    )}
+                    {pickupTimes.map((time, index) => (
+                      <SelectItem key={index} value={time}>
+                        {time}
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
+            ) : (
+              <div className="text-sm text-zinc-500">No available times</div>
             )}
           </div>
         </div>
-        <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium">
+        <button
+          className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
+          onClick={handleConfirm}
+        >
           Confirm
         </button>
       </DialogContent>

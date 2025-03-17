@@ -22,7 +22,7 @@ interface ItemDetailsModalProps {
 const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   open,
   onOpenChange,
-  product
+  product,
 }) => {
   const [selectedSide, setSelectedSide] = useState("");
 
@@ -42,12 +42,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [direction, setDirection] = useState(1);
   const totalPrice = basePrice * quantity + sides.length * sidePrice * quantity;
-  const {
-    data: itemDetailsData,
-    isLoading: itemDetailsLoading,
-  } = useQuery({
+  const { data: itemDetailsData, isLoading: itemDetailsLoading } = useQuery({
     queryKey: ["menuItemId", product?.productId],
-    queryFn: () => product?.productId ? MenuService.getMenuItemById(product.productId) : null,
+    queryFn: () =>
+      product?.productId
+        ? MenuService.getMenuItemById(product.productId)
+        : null,
     enabled: !!product?.productId,
   });
   const handleIncrement = () => {
@@ -67,21 +67,19 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       >
         <DialogHeader className="">
           <DialogTitle className="text-2xl font-bold font-montserrat">
-            Classic Wraps Bundle
+            {product?.productName}
           </DialogTitle>
           <img
-            src={chickenWrapImage.src}
-            alt="Classic Wraps"
+            src={product?.imageUrl}
+            alt={product?.productName || "Product Image"}
             className="w-full h-48 rounded-lg mb-4 object-cover"
           />
         </DialogHeader>
         <p className="text-2xl font-semibold font-montserrat">
-          ${basePrice.toFixed(2)}
+          ${product?.price?.toFixed(2)}
         </p>
         <p className="text-sm">
-          Seasonal apples, dried cranberries, goat cheese, roasted almonds,
-          romaine & Chopt lettuce blend with our housemade White Balsamic
-          Vinaigrette dressing. Includes artisanal bread.
+          {product?.description || "No description available."}
         </p>
 
         <div className="">
