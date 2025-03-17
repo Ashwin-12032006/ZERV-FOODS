@@ -43,7 +43,7 @@ export interface IBranch {
   }[];
   hours: {
     storeHours: IHours[];
-    pickupHours: IHours[];
+    pickupHours: IDaySchedule[]; // Use IDaySchedule here
     deliveryHours: IHours[];
   };
   preparationTimeInMins: number[];

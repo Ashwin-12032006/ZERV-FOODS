@@ -15,8 +15,8 @@ interface ICategory {
   _id: string;
   categoryName: string;
   description: string;
-  items: Array<{itemId: string; itemName: string}>;
-  locations: Array<{branchId: string; branchName: string}>;
+  items: Array<{ itemId: string; itemName: string }>;
+  locations: Array<{ branchId: string; branchName: string }>;
   sequence: number;
   isAvailable: boolean;
   categoryId: string;
@@ -26,14 +26,14 @@ interface ICategory {
 interface Product {
   _id: string;
   restaurantId: string;
-  locations: {branchId: string; branchName: string}[];
-  categories: {categoryId: string; categoryName: string}[];
+  locations: { branchId: string; branchName: string }[];
+  categories: { categoryId: string; categoryName: string }[];
   productName: string;
   description: string;
   price: number;
   imageUrl: string;
-  modifierGroups: {modifierGroupId: string; modifierGroupName: string}[];
-  dietaryOptions: {dietaryOptionId: string; dietaryOptionName: string}[];
+  modifierGroups: { modifierGroupId: string; modifierGroupName: string }[];
+  dietaryOptions: { dietaryOptionId: string; dietaryOptionName: string }[];
   isFeatured: boolean;
   isAvailable: boolean;
   isDeleted: boolean;
@@ -46,6 +46,7 @@ interface Product {
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
+  console.log("Branch ID:", branchId);
 
   // Update to use dynamic categories
   const [categories, setCategories] = useState<ICategory[]>([]);
@@ -59,19 +60,21 @@ const Menu = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Query to fetch branch details
-  const { isLoading: branchLoading } = useQuery({
+  const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", branchId],
-    queryFn: () => (branchId ? BranchService.getBranchById(branchId) : null),
+    queryFn: () => {
+      console.log("Fetching branch data for branchId:", branchId);
+      return branchId ? BranchService.getBranchById(branchId) : null;
+    },
     enabled: !!branchId,
   });
 
-  // Handle success separately
   useEffect(() => {
-    const branchData = queryClient.getQueryData<{ data: IBranch }>(["branch", branchId]);
-    if (branchData?.data) {
-      setSelectedBranch(branchData.data);
+    if (branchData) {
+      console.log("Branch data loaded:", branchData);
+      setSelectedBranch(branchData);
     }
-  }, [branchId, queryClient]);
+  }, [branchData]);
 
   // Query for menu items based on selected branch
   const {
@@ -96,12 +99,10 @@ const Menu = () => {
   }, [branchId]);
 
   // Update query for categories to use the service
-  const {
-    data: categoriesData,
-    isLoading: categoriesLoading,
-  } = useQuery({
+  const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
     queryKey: ["categories", branchId],
-    queryFn: () => (branchId ? MenuService.getCategoriesByBranchId(branchId) : null),
+    queryFn: () =>
+      branchId ? MenuService.getCategoriesByBranchId(branchId) : null,
     enabled: !!branchId,
   });
 
@@ -119,10 +120,13 @@ const Menu = () => {
   useEffect(() => {
     const fetchProductsByCategory = async () => {
       if (!branchId || !selectedCategoryId) return;
-      
+
       setIsLoadingProducts(true);
       try {
-        const response = await MenuService.getProductsByBranchAndCategory(branchId, selectedCategoryId);
+        const response = await MenuService.getProductsByBranchAndCategory(
+          branchId,
+          selectedCategoryId
+        );
         if (response && response.data) {
           setProducts(response.data.items);
         }
@@ -132,14 +136,16 @@ const Menu = () => {
         setIsLoadingProducts(false);
       }
     };
-    
+
     fetchProductsByCategory();
   }, [branchId, selectedCategoryId]);
 
   // Handle category selection
   const handleCategorySelect = (categoryName: string) => {
     setSelectedCategory(categoryName);
-    const category = categories.find(cat => cat.categoryName === categoryName);
+    const category = categories.find(
+      (cat) => cat.categoryName === categoryName
+    );
     if (category) {
       setSelectedCategoryId(category.categoryId);
     }
@@ -147,7 +153,7 @@ const Menu = () => {
 
   return (
     <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-      <OrderDetails />
+      {selectedBranch && <OrderDetails selectedBranch={selectedBranch} />}
       <div className="flex flex-col md:flex-row h-full w-full">
         <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
           <MenuSidebar
@@ -163,8 +169,9 @@ const Menu = () => {
               {selectedCategory}
             </div>
             <div className="text-sm md:text-base font-normal">
-              {categories.find(cat => cat.categoryName === selectedCategory)?.description || 
-              "Discover our curated selections, offering convenient assortments of wraps, snacks, and combos, perfect for groups of any size."}
+              {categories.find((cat) => cat.categoryName === selectedCategory)
+                ?.description ||
+                "Discover our curated selections, offering convenient assortments of wraps, snacks, and combos, perfect for groups of any size."}
             </div>
             {branchLoading ? (
               <div className="mt-2 p-2 bg-gray-100 rounded-md">
@@ -200,33 +207,38 @@ const Menu = () => {
                   Found {products.length} item(s) in this category
                 </div>
               )}
-              
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {products.length > 0
-                  ? products.map((product, index) => (
-                      <MenuItemCard
-                        key={product._id || index}
-                        item={{
-                          _id: product._id,
-                          name: product.productName,
-                          description: product.description,
-                          price: product.price,
-                          imageUrl: product.imageUrl,
-                          isAvailable: product.isAvailable,
-                          // Add additional data for display
-                          dietaryOptions: product.dietaryOptions.map(option => option.dietaryOptionName),
-                          productId: product.productId,
-                          isFeatured: product.isFeatured
-                        }}
-                        onPressCard={() => {
-                          // Store selected product for modal
-                          setSelectedProduct(product);
-                          setItemDetailsModal(true);
-                        }}
-                      />
-                    ))
-                  : <div className="col-span-2 text-center py-8">No products found for this category</div>
-                }
+                {products.length > 0 ? (
+                  products.map((product, index) => (
+                    <MenuItemCard
+                      key={product._id || index}
+                      item={{
+                        _id: product._id,
+                        name: product.productName,
+                        description: product.description,
+                        price: product.price,
+                        imageUrl: product.imageUrl,
+                        isAvailable: product.isAvailable,
+                        // Add additional data for display
+                        dietaryOptions: product.dietaryOptions.map(
+                          (option) => option.dietaryOptionName
+                        ),
+                        productId: product.productId,
+                        isFeatured: product.isFeatured,
+                      }}
+                      onPressCard={() => {
+                        // Store selected product for modal
+                        setSelectedProduct(product);
+                        setItemDetailsModal(true);
+                      }}
+                    />
+                  ))
+                ) : (
+                  <div className="col-span-2 text-center py-8">
+                    No products found for this category
+                  </div>
+                )}
               </div>
             </>
           )}

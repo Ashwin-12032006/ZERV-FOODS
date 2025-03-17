@@ -2,9 +2,54 @@ import React, { useState } from "react";
 import { ChevronsUpDown, Info, Phone } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
+import MoreInfoModal from "@/components/modals/more-info-modal"; // Import MoreInfoModal
+import { IBranch } from "@/interfaces/branch.interface";
+import { format, parse, isAfter } from "date-fns";
 
-const OrderDetails = () => {
+const OrderDetails = ({ selectedBranch }: { selectedBranch: IBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
+  const [isMoreInfoModalOpen, setIsMoreInfoModalOpen] = useState(false); // State for MoreInfoModal
+  const [pickupDetails, setPickupDetails] = useState<{
+    date: Date;
+    time: string;
+  } | null>(null);
+
+  const handlePickupConfirm = (date: Date, time: string) => {
+    setPickupDetails({ date, time });
+  };
+
+  // Get today's schedule
+  const todayName = format(new Date(), "eeee").toLowerCase();
+  const todaySchedule = selectedBranch.hours.storeHours.find(
+    (schedule) => schedule.day.toLowerCase() === todayName
+  );
+
+  // Debugging logs
+  console.log("Today's Name:", todayName);
+  console.log("Today's Schedule:", todaySchedule);
+
+  // Determine the "Open until" or "Closed now" message
+  const now = new Date();
+  let statusMessage = "Closed now";
+  if (todaySchedule) {
+    if (todaySchedule.isClosed) {
+      console.log("Reason: Restaurant is marked as closed today.");
+    } else {
+      const closingTime = todaySchedule.close
+        ? parse(todaySchedule.close, "HH:mm", new Date())
+        : null;
+
+      console.log("Closing Time:", closingTime);
+
+      if (closingTime && isAfter(closingTime, now)) {
+        statusMessage = `Open until ${format(closingTime, "hh:mm a")}`;
+      } else {
+        console.log("Reason: Current time is after the closing time.");
+      }
+    }
+  } else {
+    console.log("Reason: No schedule found for today.");
+  }
 
   return (
     <>
@@ -14,18 +59,21 @@ const OrderDetails = () => {
             <h4 className="font-montserrat text-3xl font-semibold">
               Ordering From
             </h4>
-            <h6 className="text-lg">The Taste of Italy - US Downtown</h6>
+            <h6 className="text-lg">{selectedBranch.name}</h6>
           </div>
           <div className="text-base">
-            <div>123 Main Street, Chicago, IL 60601, United States</div>
+            <div>{selectedBranch.address}</div>
             <div className="flex items-center gap-1">
               <Phone />
-              +1 (555) 123-4567
+              {selectedBranch.phone}
             </div>
           </div>
           <div className="flex flex-col gap-3 text-base">
-            <div className="text-green-500">Open until 10:00 PM</div>
-            <div className="flex items-center gap-1 hover:underline cursor-pointer w-fit">
+            <div className="text-green-500">{statusMessage}</div>
+            <div
+              className="flex items-center gap-1 hover:underline cursor-pointer w-fit"
+              onClick={() => setIsMoreInfoModalOpen(true)} // Open MoreInfoModal
+            >
               <Info />
               More Info
             </div>
@@ -35,7 +83,15 @@ const OrderDetails = () => {
             >
               <div className="border-r border-zinc-200 pr-2">Pickup</div>
               <div className="flex items-center gap-1">
-                Today, 20-25 min <ChevronsUpDown className="w-4 h-4" />
+                {pickupDetails
+                  ? `${
+                      format(pickupDetails.date, "PPP") ===
+                      format(new Date(), "PPP")
+                        ? "Today"
+                        : format(pickupDetails.date, "PPP")
+                    }, ${pickupDetails.time}`
+                  : "Today, 20-25 min"}{" "}
+                <ChevronsUpDown className="w-4 h-4" />
               </div>
             </button>
           </div>
@@ -50,6 +106,14 @@ const OrderDetails = () => {
       <SelectPickupModal
         open={isPickupModalOpen}
         onOpenChange={setIsPickupModalOpen}
+        branch={selectedBranch}
+        onConfirm={handlePickupConfirm}
+      />
+
+      <MoreInfoModal
+        isOpen={isMoreInfoModalOpen}
+        onClose={() => setIsMoreInfoModalOpen(false)} // Close MoreInfoModal
+        branch={selectedBranch} // Pass the selected branch
       />
     </>
   );
