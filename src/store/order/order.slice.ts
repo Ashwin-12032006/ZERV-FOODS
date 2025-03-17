@@ -7,6 +7,7 @@ interface OrderState {
   cartLoading: boolean;
   cartProcessing: boolean;
   cartUpdateProcessing: boolean;
+  orderType: 'pickup' | 'delivery';
 }
 
 const initialState: OrderState = {
@@ -15,6 +16,7 @@ const initialState: OrderState = {
   cartLoading: false,
   cartProcessing: false,
   cartUpdateProcessing: false,
+  orderType: 'pickup',
 };
 
 const orderSlice = createSlice({
@@ -24,7 +26,11 @@ const orderSlice = createSlice({
     orderConfiguration: (state, action: PayloadAction<Partial<OrderState>>) => {
       return { ...state, ...action.payload };
     },
+    setOrderType: (state, action: PayloadAction<'pickup' | 'delivery'>) => {
+      state.orderType = action.payload;
+    },
   },
 });
 
+export const { orderConfiguration, setOrderType } = orderSlice.actions;
 export default orderSlice; 

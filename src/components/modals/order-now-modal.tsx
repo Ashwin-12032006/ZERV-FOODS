@@ -14,6 +14,8 @@ import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { useDispatch } from 'react-redux';
+import { setOrderType } from '@/store/order/order.slice';
 
 interface OrderNowModalProps {
   open: boolean;
@@ -27,6 +29,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onSelectBranch,
 }) => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">(
     "pickup"
   );
@@ -238,6 +241,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 if (onSelectBranch) {
                   onSelectBranch(selectedBranch);
                 }
+                dispatch(setOrderType(selected));
                 onOpenChange(false);
                 router.push(`/menu?branchId=${selectedBranch.branchId}`);
               }
