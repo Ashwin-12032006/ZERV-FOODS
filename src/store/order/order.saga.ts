@@ -22,9 +22,13 @@ export const convertCartToMap = (cart: any) => {
   try {
     const data: Record<string, Product> = {};
 
-    // Since items is already an object, we can just return it
-    if (cart?.items) {
-      return cart.items;
+    // Convert items array to a map if it exists
+    if (cart?.items && Array.isArray(cart.items)) {
+      cart.items.forEach((item: any) => {
+        const hashMapKey = `${item.productId}${item.branchId || ''}`;
+        data[hashMapKey] = item;
+      });
+      return data;
     }
 
     return data;
@@ -123,52 +127,61 @@ function* updateCartSaga({
     let cartPayload = JSON.parse(
       JSON.stringify(
         cart ?? {
-          items: {},
+          items: [],
           branchId: branchId,
         }
       )
     );
 
-    if (!cartPayload.items) {
-      cartPayload.items = {};
+    if (!Array.isArray(cartPayload.items)) {
+      // Convert existing hashmap to array if needed
+      if (cartPayload.items && typeof cartPayload.items === 'object') {
+        cartPayload.items = Object.values(cartPayload.items);
+      } else {
+        cartPayload.items = [];
+      }
     }
+    
     if (!cartPayload?.branchId) {
       cartPayload.branchId = branchId;
     }
 
     const hashMapKey = `${item.productId}${branchId}`;
+    const existingItemIndex = cartPayload.items.findIndex((cartItem: any) => 
+      cartItem.productId === item.productId && cartItem.branchId === branchId
+    );
 
     // Handle quantity based on action
-    if (!cartPayload.items[hashMapKey]) {
+    if (existingItemIndex === -1) {
       // Item not in cart
       if (action === "add") {
         // New item - start with quantity 1
-        cartPayload.items[hashMapKey] = {
+        cartPayload.items.push({
           ...item,
           quantity: 1,
-          hashMapKey,
-        };
+          branchId,
+        });
       }
       // Ignore 'sub' action for non-existent items
     } else {
       // Item exists in cart
-      const currentQty = cartPayload.items[hashMapKey].quantity || 0;
-      // Update item values except quant
+      const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
+      
       if (action === "add") {
-        cartPayload.items[hashMapKey].quantity = currentQty + 1;
+        cartPayload.items[existingItemIndex].quantity = currentQty + 1;
       } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
-          delete cartPayload.items[hashMapKey];
+          cartPayload.items.splice(existingItemIndex, 1);
         } else {
           // Decrease quantity
-          cartPayload.items[hashMapKey].quantity = currentQty - 1;
+          cartPayload.items[existingItemIndex].quantity = currentQty - 1;
         }
       }
     }
 
     // Check if this is the last item being removed
-    const isCartEmpty = Object.keys(cartPayload.items).length === 0;
+    const isCartEmpty = cartPayload.items.length === 0;
 
     // Update cartMap
     const cartMap: Record<string, Product> = yield convertCartToMap(
@@ -195,17 +208,17 @@ function* updateCartSaga({
       // Empty the cart immediately without waiting for API response
       yield put(
         orderSlice.actions.orderConfiguration({
-          cart: { items: {}, branchId: branchId },
+          cart: { items: [], branchId: branchId },
           cartMap: {},
           cartUpdateProcessing: false,
         })
       );
     } else {
-      // Convert cart format to API format
+      // Items are already in array format, just use directly
       const apiPayload = {
         branchId: cartPayload.branchId,
         orderType: cartPayload.orderType || "delivery",
-        items: Object.values(cartPayload.items).map((item: any) => ({
+        items: cartPayload.items.map((item: any) => ({
           productId: item.productId,
           quantity: item.quantity,
           modifierGroups: item.modifierGroups || []
@@ -261,28 +274,35 @@ function* updateCartItemSaga({
     let cartPayload = JSON.parse(
       JSON.stringify(
         cart ?? {
-          items: {},
+          items: [],
           branchId: branchId,
         }
       )
     );
 
-    if (!cartPayload.items) {
-      cartPayload.items = {};
+    if (!Array.isArray(cartPayload.items)) {
+      // Convert existing hashmap to array if needed
+      if (cartPayload.items && typeof cartPayload.items === 'object') {
+        cartPayload.items = Object.values(cartPayload.items);
+      } else {
+        cartPayload.items = [];
+      }
     }
 
-    const hashMapKey = `${item.productId}${branchId}`;
+    const existingItemIndex = cartPayload.items.findIndex((cartItem: any) => 
+      cartItem.productId === item.productId && cartItem.branchId === branchId
+    );
 
     // Only update if item exists in cart
-    if (cartPayload.items[hashMapKey]) {
+    if (existingItemIndex !== -1) {
       // Preserve the existing quantity
-      const currentQty = cartPayload.items[hashMapKey].quantity || 0;
+      const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
 
       // Update item with new details but keep the same quantity
-      cartPayload.items[hashMapKey] = {
+      cartPayload.items[existingItemIndex] = {
         ...item,
         quantity: currentQty,
-        hashMapKey,
+        branchId
       };
 
       // Update cartMap
@@ -302,11 +322,11 @@ function* updateCartItemSaga({
       // Add debounce delay before making API call
       yield delay(DEBOUNCE_DELAY);
 
-      // Convert cart format to API format
+      // Items are already in array format, just use directly
       const apiPayload = {
         branchId: cartPayload.branchId,
         orderType: cartPayload.orderType || "delivery",
-        items: Object.values(cartPayload.items).map((item: any) => ({
+        items: cartPayload.items.map((item: any) => ({
           productId: item.productId,
           quantity: item.quantity,
           modifierGroups: item.modifierGroups || []

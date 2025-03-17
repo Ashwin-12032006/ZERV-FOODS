@@ -10,6 +10,7 @@ import CartModal from "@/components/modals/cart-modal";
 import Link from "next/link";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import { useSelector } from 'react-redux';
 
 const Header = () => {
   const [isSignInOpen, setIsSignInOpen] = useState(false);
@@ -18,6 +19,7 @@ const Header = () => {
 
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
+  const cart = useSelector((state) => state.order.cart);
 
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
@@ -64,6 +66,11 @@ const Header = () => {
             onClick={() => setIsCartOpen(true)}
           >
             <Icons.cart color="#22252A" />
+            {cart?.items && Object.keys(cart.items).length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                {Object.keys(cart.items).length}
+              </span>
+            )}
           </button>
         </div>
       </section>

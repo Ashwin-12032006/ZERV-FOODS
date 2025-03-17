@@ -1,7 +1,9 @@
 "use client";
 
-import React from "react";
+import { RootState } from "@/store";
 import { useRouter } from "next/navigation";
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   Dialog,
@@ -10,7 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import CartItemCard from "./cart-item-card";
-import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 
 interface CartModalProps {
   isOpen: boolean;
@@ -19,10 +20,22 @@ interface CartModalProps {
 
 const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
+  const dispatch = useDispatch();
+  const cart = useSelector((state: RootState) => state.order.cart);
+  const cartItems = Array.isArray(cart?.items) ? cart.items : [];
+  
+  const totalPrice = cartItems.reduce((sum, item) => 
+    sum + ((typeof item.price === 'number' ? item.price : 0) * 
+           (typeof item.quantity === 'number' ? item.quantity : 1)), 
+    0
+  );
 
   const handleCheckout = () => {
     router.push("/checkout");
     onClose();
+  };
+  
+  const handleRemoveItem = (itemId: string) => {
   };
 
   return (
@@ -36,37 +49,34 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           </DialogHeader>
         </div>
         <div className="overflow-y-auto space-y-6 flex-1 scrollbar-hide max-h-[600px]">
-          <CartItemCard
-            name="Classic Wraps Bundle"
-            price={10.2}
-            image={chickenWrapImage.src}
-            onModify={() => console.log("Modify 1")}
-            onRemove={() => console.log("Remove 1")}
-          />
-
-          <CartItemCard
-            name="Classic Wraps Bundle"
-            price={10.2}
-            image={chickenWrapImage.src}
-            onModify={() => console.log("Modify 2")}
-            onRemove={() => console.log("Remove 2")}
-          />
-
-          <CartItemCard
-            name="Classic Wraps Bundle"
-            price={10.2}
-            image={chickenWrapImage.src}
-            onModify={() => console.log("Modify 3")}
-            onRemove={() => console.log("Remove 3")}
-          />
+          {cartItems.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              Your cart is empty
+            </div>
+          ) : (
+            cartItems.map((item, index) => (
+              <CartItemCard
+                key={`${item.productId}-${item.branchId || ''}-${index}`}
+                name={item.name}
+                price={item.price}
+                image={item.image}
+                quantity={item.quantity}
+                onModify={() => console.log(`Modify ${item.id}`)}
+                onRemove={() => handleRemoveItem(item.id)}
+                cart={cart}
+                item={item}
+              />
+            ))
+          )}
         </div>
 
         <div className="bg-background pt-2">
           <button
             onClick={handleCheckout}
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md"
+            disabled={cartItems.length === 0}
           >
-            Checkout | $ 20.2
+            Checkout | ${totalPrice.toFixed(2)}
           </button>
         </div>
       </DialogContent>

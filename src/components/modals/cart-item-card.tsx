@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, Minus, Plus, ChevronDown } from "lucide-react";
+import QuantityControl from "@/components/quantity-control/quantity-control";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store/store";
 
 interface CartItemProps {
   name: string;
@@ -9,6 +12,8 @@ interface CartItemProps {
   initialQuantity?: number;
   onModify: () => void;
   onRemove: () => void;
+  item: any;
+  cart: any;
 }
 
 const CartItemCard: React.FC<CartItemProps> = ({
@@ -18,6 +23,8 @@ const CartItemCard: React.FC<CartItemProps> = ({
   initialQuantity = 3,
   onModify,
   onRemove,
+  item,
+  cart,
 }) => {
   const [quantity, setQuantity] = useState<number>(initialQuantity || 1);
   const [direction, setDirection] = useState(1);
@@ -55,66 +62,47 @@ const CartItemCard: React.FC<CartItemProps> = ({
             className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[110px] md:min-h-[110px] rounded-lg overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: `url(${image})` }}
           />
-
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white px-2 py-1 rounded-full shadow-md">
-            {quantity === 0 ? (
-              <button
-                className="p-2 w-[40px] h-[40px] flex items-center justify-center hover:bg-gray-200 transition-colors duration-200"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setQuantity(1);
-                }}
-              >
-                <Plus className="h-5 w-5 text-gray-950" />
-              </button>
-            ) : (
-              <div className="flex items-center gap-2 p-2 ">
-                <button
-                  onClick={handleDecrement}
-                  className="hover:bg-white/10 rounded-full text-lg"
-                >
-                  <Minus className="h-5 w-5 text-gray-950" />
-                </button>
-                <AnimatePresence mode="popLayout">
-                  <motion.span
-                    key={quantity}
-                    initial={{ y: direction * 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: direction * -20, opacity: 0 }}
-                    className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base"
-                  >
-                    {quantity}
-                  </motion.span>
-                </AnimatePresence>
-                <button
-                  onClick={handleIncrement}
-                  className="hover:bg-white/10 rounded-full"
-                >
-                  <Plus className="h-5 w-5 text-gray-950" />
-                </button>
-              </div>
-            )}
-          </div>
+          <QuantityControl branchId={cart?.branchId} item={item} />
         </div>
       </div>
 
       <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
 
       <div className="flex flex-col gap-2 w-full">
-        <details className="group">
-          <summary className="flex items-center gap-1 cursor-pointer mb-2">
-            <p className="font-inter font-medium text-[18px] leading-[21.78px]">
-              Modifications
-            </p>
-            <span className="transition group-open:rotate-180">
-              <ChevronDown className="h-6 w-6 text-gray-950" />
-            </span>
-          </summary>
-          <div className="font-inter">
-            Mild, Grilled Chicken Breast($05), Crispy Bacon($05), Extra
-            Parmesan($05)
-          </div>
-        </details>
+        {item &&
+        item.modifierGroups &&
+        Array.isArray(item.modifierGroups) &&
+        item.modifierGroups.length > 0 ? (
+          <details className="group">
+            <summary className="flex items-center gap-1 cursor-pointer mb-2">
+              <p className="font-inter font-medium text-[18px] leading-[21.78px]">
+                Modifications
+              </p>
+              <span className="transition group-open:rotate-180">
+                <ChevronDown className="h-6 w-6 text-gray-950" />
+              </span>
+            </summary>
+            <div className="font-inter">
+              {item.modifierGroups.map(
+                (group, groupIndex) =>
+                  group &&
+                  group.modifiers &&
+                  Array.isArray(group.modifiers) &&
+                  group.modifiers.map((modifier, modifierIndex) => (
+                    <span key={`${groupIndex}-${modifierIndex}`}>
+                      {modifier.name || ""}
+                      {modifier.price > 0 &&
+                        `($${Number(modifier.price).toFixed(2)})`}
+                      {groupIndex === item.modifierGroups.length - 1 &&
+                      modifierIndex === group.modifiers.length - 1
+                        ? ""
+                        : ", "}
+                    </span>
+                  ))
+              )}
+            </div>
+          </details>
+        ) : null}
       </div>
     </div>
   );
