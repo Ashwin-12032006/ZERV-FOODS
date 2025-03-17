@@ -1,19 +1,20 @@
-import { call, put, select, takeLatest } from 'redux-saga/effects';
-import { ORDER_SAGA_ACTIONS } from './order.sagaActions';
-import orderSlice from './order.slice';
-import { Product } from '@/services/menu.service';
+import { call, put, select, takeLatest } from "redux-saga/effects";
+import { ORDER_SAGA_ACTIONS } from "./order.sagaActions";
+import orderSlice from "./order.slice";
+import { Product } from "@/services/menu.service";
 
-export const getUser = (state: {system: {user: {user: IUser}}}) =>
+export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
-export const getZone = (state: {system: {user: {user: IUser}}}) =>
+export const getZone = (state: { system: { user: { user: IUser } } }) =>
   state.system.zone;
-export const getCartData = (state: {order: {cart: any}}) =>
+export const getCartData = (state: { order: { cart: any } }) =>
   state.order.cart;
 export const getCartUpdateProcessing = (state: {
-  order: {cartUpdateProcessing: boolean};
+  order: { cartUpdateProcessing: boolean };
 }) => state.order.cartUpdateProcessing;
-export const getCartProcessing = (state: {order: {cartProcessing: boolean}}) =>
-  state.order.cartProcessing;
+export const getCartProcessing = (state: {
+  order: { cartProcessing: boolean };
+}) => state.order.cartProcessing;
 
 export const convertCartToMap = (cart: any) => {
   try {
@@ -26,12 +27,12 @@ export const convertCartToMap = (cart: any) => {
 
     return data;
   } catch (error) {
-    console.error('Error converting cart to map:', error);
+    console.error("Error converting cart to map:", error);
     return {};
   }
 };
 
-function* getCartInformation(props: { payload: any; }) {
+function* getCartInformation(props: { payload: any }) {
   try {
     const payload = props?.payload;
     const user: IUserObject = yield select(getUser);
@@ -43,17 +44,17 @@ function* getCartInformation(props: { payload: any; }) {
       yield put(
         orderSlice.actions.orderConfiguration({
           cartLoading: false,
-        }),
+        })
       );
     } else {
       yield put(
         orderSlice.actions.orderConfiguration({
           cartLoading: true,
-        }),
+        })
       );
     }
-    const {data}: {data: Array<anyObject>} = yield call(() =>
-      UserService.getCart(user.userId),
+    const { data }: { data: Array<anyObject> } = yield call(() =>
+      UserService.getCart(user.userId)
     );
 
     const cartMap: Record<string, Product> = yield convertCartToMap(data);
@@ -63,7 +64,7 @@ function* getCartInformation(props: { payload: any; }) {
         cart: {},
         cartMap: cartMap,
         cartUpdateProcessing: false,
-      }),
+      })
     );
   } catch (error) {
     yield put(
@@ -71,31 +72,35 @@ function* getCartInformation(props: { payload: any; }) {
         cartLoading: false,
         cart: {},
         cartMap: {},
-      }),
+      })
     );
   }
 }
 
 function* updateCartSaga({
-  payload: { action, item, branchId, qty }
+  payload: { action, item, branchId, qty },
 }: {
   payload: {
-    action: 'add' | 'sub';
+    action: "add" | "sub";
     item: Product;
     branchId: string;
     qty: number;
-  }
+  };
 }) {
   try {
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
-    
+
     if (cartUpdateProcessing) return;
 
-    let cartPayload = JSON.parse(JSON.stringify(cart ?? {
-      items: {},
-      branchId: branchId,
-    }));
+    let cartPayload = JSON.parse(
+      JSON.stringify(
+        cart ?? {
+          items: {},
+          branchId: branchId,
+        }
+      )
+    );
 
     if (!cartPayload.items) {
       cartPayload.items = {};
@@ -103,28 +108,28 @@ function* updateCartSaga({
     if (!cartPayload?.branchId) {
       cartPayload.branchId = branchId;
     }
-    
+
     const hashMapKey = `${item.productId}${branchId}`;
 
     // Handle quantity based on action
     if (!cartPayload.items[hashMapKey]) {
       // Item not in cart
-      if (action === 'add') {
+      if (action === "add") {
         // New item - start with quantity 1
         cartPayload.items[hashMapKey] = {
           ...item,
           quantity: 1,
-          hashMapKey
+          hashMapKey,
         };
       }
       // Ignore 'sub' action for non-existent items
     } else {
       // Item exists in cart
       const currentQty = cartPayload.items[hashMapKey].quantity || 0;
-      
-      if (action === 'add') {
+      // Update item values except quant
+      if (action === "add") {
         cartPayload.items[hashMapKey].quantity = currentQty + 1;
-      } else if (action === 'sub') {
+      } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
           delete cartPayload.items[hashMapKey];
@@ -136,9 +141,10 @@ function* updateCartSaga({
     }
 
     // Update cartMap
-    const cartMap: Record<string, Product> = yield convertCartToMap(cartPayload);
+    const cartMap: Record<string, Product> = yield convertCartToMap(
+      cartPayload
+    );
 
-    
     // Set processing state to true
     yield put(
       orderSlice.actions.orderConfiguration({
@@ -147,7 +153,7 @@ function* updateCartSaga({
         cartUpdateProcessing: true,
       })
     );
-console.log(Array.isArray(cartPayload), 'cartPayload', cartPayload)
+    console.log(Array.isArray(cartPayload), "cartPayload", cartPayload);
     // // Add API call to update cart in backend
     // yield call(() => UserService.updateCart(cartPayload));
 
@@ -158,7 +164,7 @@ console.log(Array.isArray(cartPayload), 'cartPayload', cartPayload)
       })
     );
   } catch (error) {
-    console.error('Error in updateCartSaga:', error);
+    console.error("Error in updateCartSaga:", error);
     yield put(
       orderSlice.actions.orderConfiguration({
         cartUpdateProcessing: false,
@@ -167,9 +173,90 @@ console.log(Array.isArray(cartPayload), 'cartPayload', cartPayload)
   }
 }
 
+function* updateCartItemSaga({
+  payload: { item, branchId },
+}: {
+  payload: {
+    item: Product;
+    branchId: string;
+  };
+}) {
+  try {
+    const cart: any = yield select(getCartData);
+    const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
+
+    if (cartUpdateProcessing) return;
+
+    let cartPayload = JSON.parse(
+      JSON.stringify(
+        cart ?? {
+          items: {},
+          branchId: branchId,
+        }
+      )
+    );
+
+    if (!cartPayload.items) {
+      cartPayload.items = {};
+    }
+
+    const hashMapKey = `${item.productId}${branchId}`;
+
+    // Only update if item exists in cart
+    if (cartPayload.items[hashMapKey]) {
+      // Preserve the existing quantity
+      const currentQty = cartPayload.items[hashMapKey].quantity || 0;
+
+      // Update item with new details but keep the same quantity
+      cartPayload.items[hashMapKey] = {
+        ...item,
+        quantity: currentQty,
+        hashMapKey,
+      };
+
+      // Update cartMap
+      const cartMap: Record<string, Product> = yield convertCartToMap(
+        cartPayload
+      );
+
+      // Set processing state to true
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cart: cartPayload,
+          cartMap,
+          cartUpdateProcessing: true,
+        })
+      );
+
+      // // Add API call to update cart in backend if needed
+      // yield call(() => UserService.updateCart(cartPayload));
+
+      // Set processing back to false after operation is complete
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cartUpdateProcessing: false,
+        })
+      );
+
+      return true; // Return success
+    }
+
+    return false; // Item not in cart
+  } catch (error) {
+    console.error("Error in updateCartItemSaga:", error);
+    yield put(
+      orderSlice.actions.orderConfiguration({
+        cartUpdateProcessing: false,
+      })
+    );
+    return false;
+  }
+}
+
 function* orderSaga() {
   yield takeLatest(ORDER_SAGA_ACTIONS.GET_CART, getCartInformation);
   yield takeLatest(ORDER_SAGA_ACTIONS.APPEND_CART, updateCartSaga);
+  yield takeLatest(ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM, updateCartItemSaga);
 }
 
-export default orderSaga; 
+export default orderSaga;

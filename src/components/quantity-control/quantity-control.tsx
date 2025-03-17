@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "sonner";
 
 interface QuantityControlProps {
   stopPropagation?: boolean;
@@ -20,10 +21,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   item,
 }) => {
   const dispatch = useDispatch();
-  const quantity = useSelector(
-    (state: RootState) =>
-      state.order.cartMap[`${item?.productId + branchId}`]?.quantity ?? 0
-  );
+  const hashMapKey = `${item?.productId}${branchId}`;
+  const cartMap = useSelector((state: RootState) => state.order.cartMap);
+  const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
 
   const updateCart = (action: 'add' | 'sub', qty: number) => {
@@ -31,7 +31,20 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       console.error('Missing productId, BranchId for item:', item, branchId);
       return;
     }
-    console.log('updateCart', item, branchId, qty);
+    
+    // If we're adding an item that's already in the cart, first update its details
+    if (action === 'add' && quantity > 0) {
+      // Update item details first
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
+        payload: {
+          item,
+          branchId
+        }
+      });
+    }
+    
+    // Then update quantity
     dispatch({
       type: ORDER_SAGA_ACTIONS.APPEND_CART,
       payload: {
@@ -41,6 +54,14 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         qty
       }
     });
+    
+    if (action === 'add') {
+      if (quantity === 0) {
+        toast.success("Item added to cart!");
+      } else {
+        toast.success("Item quantity increased!");
+      }
+    }
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -55,57 +76,57 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     updateCart("sub", quantity - 1);
   };
 
-  const handleAddFirst = (e: React.MouseEvent) => {
+  const handleAddToCart = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
     updateCart("add", 1);
   };
 
+  // If quantity is 0, show the Add To Cart button
+  if (quantity === 0) {
+    return (
+      <motion.button
+        className="bg-primary text-white font-montserrat text-base px-4 py-2 rounded-lg w-full"
+        onClick={handleAddToCart}
+        whileTap={{ scale: 0.95 }}
+      >
+        Add To Cart
+      </motion.button>
+    );
+  }
+
+  // If quantity is 1 or more, show the normal quantity controls
   return (
     <motion.div
       initial={false}
-      animate={{
-        width: quantity === 0 ? 40 : 100,
-      }}
-      transition={{
-        type: "tween",
-        duration: 0.2,
-      }}
+      animate={{ width: 100 }}
+      transition={{ type: "tween", duration: 0.2 }}
       className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md"
     >
-      {quantity === 0 ? (
+      <div className="flex items-center gap-2 p-2">
         <button
-          className="p-2 w-[40px] h-[40px] flex items-center justify-center hover:bg-gray-200 transition-colors duration-200"
-          onClick={handleAddFirst}
+          onClick={handleDecrement}
+          className="hover:bg-white/10 rounded-full text-lg"
+        >
+          <Minus className="h-5 w-5 text-gray-950" />
+        </button>
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={quantity}
+            initial={{ y: direction * 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: direction * -20, opacity: 0 }}
+            className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base"
+          >
+            {quantity}
+          </motion.span>
+        </AnimatePresence>
+        <button
+          onClick={handleIncrement}
+          className="hover:bg-white/10 rounded-full"
         >
           <Plus className="h-5 w-5 text-gray-950" />
         </button>
-      ) : (
-        <div className="flex items-center gap-2 p-2 ">
-          <button
-            onClick={handleDecrement}
-            className="hover:bg-white/10 rounded-full text-lg"
-          >
-            <Minus className="h-5 w-5 text-gray-950" />
-          </button>
-          <AnimatePresence mode="popLayout">
-            <motion.span
-              key={quantity}
-              initial={{ y: direction * 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: direction * -20, opacity: 0 }}
-              className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base"
-            >
-              {quantity}
-            </motion.span>
-          </AnimatePresence>
-          <button
-            onClick={handleIncrement}
-            className="hover:bg-white/10 rounded-full"
-          >
-            <Plus className="h-5 w-5 text-gray-950" />
-          </button>
-        </div>
-      )}
+      </div>
     </motion.div>
   );
 };

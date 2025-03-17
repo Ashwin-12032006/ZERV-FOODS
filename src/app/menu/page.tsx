@@ -264,6 +264,7 @@ const Menu = () => {
         open={isItemDetailsModal}
         onOpenChange={setItemDetailsModal}
         product={selectedProduct}
+        branchId={branchId!}
       />
     </main>
   );
