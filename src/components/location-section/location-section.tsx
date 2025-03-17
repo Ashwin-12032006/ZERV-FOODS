@@ -1,9 +1,3 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { InfoIcon, Phone } from "lucide-react";
 import MoreInfoModal from "../modals/more-info-modal";
 import { useState } from "react";
@@ -77,8 +71,8 @@ const LocationSection = () => {
                 key={branch._id}
                 className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
                   selectedBranchId === branch._id
-                    ? "border-2 border-white shadow-[0_0_15px_rgba(42,99,92,0.4)] bg-gray-50"
-                    : "border border-white hover:border-primary/20"
+                    ? "border-2 border-primary bg-gray-50"
+                    : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
                 }`}
                 onClick={() => {
                   setSelectedBranch(branch);

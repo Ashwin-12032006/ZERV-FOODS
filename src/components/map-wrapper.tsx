@@ -18,7 +18,11 @@ interface MapWrapperProps {
   }>;
 }
 
-export default function MapWrapper({ center, zoom = 15, markers = [] }: MapWrapperProps) {
+export default function MapWrapper({
+  center,
+  zoom = 15,
+  markers = [],
+}: MapWrapperProps) {
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
@@ -44,12 +48,8 @@ export default function MapWrapper({ center, zoom = 15, markers = [] }: MapWrapp
       }}
     >
       {markers.map((marker, index) => (
-        <Marker
-          key={index}
-          position={marker.position}
-          title={marker.title}
-        />
+        <Marker key={index} position={marker.position} title={marker.title} />
       ))}
     </GoogleMap>
   );
-} 
+}

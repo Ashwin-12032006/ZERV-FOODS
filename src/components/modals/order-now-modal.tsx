@@ -27,9 +27,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onSelectBranch,
 }) => {
   const router = useRouter();
-  const [selected, setSelected] = React.useState<"pickup" | "delivery">("pickup");
-  const [userLocation, setUserLocation] = React.useState<{lat: number, lng: number} | null>(null);
-  const [selectedBranch, setSelectedBranch] = React.useState<IBranch | null>(null);
+  const [selected, setSelected] = React.useState<"pickup" | "delivery">(
+    "pickup"
+  );
+  const [userLocation, setUserLocation] = React.useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+  const [selectedBranch, setSelectedBranch] = React.useState<IBranch | null>(
+    null
+  );
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
@@ -49,12 +56,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         (position) => {
           setUserLocation({
             lat: position.coords.latitude,
-            lng: position.coords.longitude
+            lng: position.coords.longitude,
           });
         },
         (error) => {
           console.error("Error getting location:", error);
-          alert("Unable to get your location. Please enable location services.");
+          alert(
+            "Unable to get your location. Please enable location services."
+          );
         }
       );
     } else {
@@ -83,15 +92,22 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   }, [data?.data?.items, userLocation]);
 
   // Helper function to calculate distance using Haversine formula
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const calculateDistance = (
+    lat1: number,
+    lon1: number,
+    lat2: number,
+    lon2: number
+  ) => {
     const R = 6371; // Earth's radius in kilometers
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = 
-      Math.sin(dLat/2) * Math.sin(dLat/2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-      Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   };
 
@@ -101,7 +117,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[745px] max-h-[650px] overflow-y-auto">
+      <DialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-montserrat font-bold text-2xl">
             Order Now
@@ -153,22 +169,29 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             <div className="font-inter">Select Location</div>
 
             <div className="h-[200px] overflow-y-auto">
-            <div className="mb-2 border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between cursor-pointer hover:bg-gray-50" onClick={handleNearbySearch}>
-              <span>Search by Nearby Locations</span>
-              <LocateFixed />
-            </div>
+              <div
+                className="mb-2 border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+                onClick={handleNearbySearch}
+              >
+                <span>Search by Nearby Locations</span>
+                <LocateFixed />
+              </div>
               {isLoading ? (
                 <div className="text-center py-4">Loading branches...</div>
               ) : error ? (
-                <div className="text-center py-4 text-red-500">Error loading branches</div>
+                <div className="text-center py-4 text-red-500">
+                  Error loading branches
+                </div>
               ) : !sortedBranches ? (
                 <div className="text-center py-4">No branches available</div>
               ) : (
                 sortedBranches.map((branch: IBranch) => (
                   <div
-                    key={branch._id}
-                    className={`border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                      selectedBranch?._id === branch._id ? "border-primary bg-primary/10" : ""
+                    key={branch.branchId}
+                    className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
+                      selectedBranch?.branchId === branch.branchId
+                        ? "border-primary bg-primary/10"
+                        : "border-zinc-300 hover:bg-zinc-100"
                     }`}
                     onClick={() => handleSelectBranch(branch)}
                   >
@@ -176,19 +199,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       <span className="font-montserrat font-semibold text-lg underline">
                         {branch.name}
                       </span>
-                      <div className="text-sm">
-                        {branch.address}
-                      </div>
+                      <div className="text-sm">{branch.address}</div>
                     </div>
 
                     <div>
-                      <div className="w-[200px] h-[80px] overflow-hidden rounded-md">
+                      <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
                         <MapWrapper
                           center={{
                             lat: branch.location.coordinates[1],
                             lng: branch.location.coordinates[0],
                           }}
-                          zoom={15}
+                          zoom={10}
                           markers={[
                             {
                               position: {
@@ -198,7 +219,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                               title: branch.name,
                             },
                           ]}
-                        
                         />
                       </div>
                     </div>
@@ -209,8 +229,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           </div>
           <button
             className={`font-montserrat font-semibold text-lg rounded-lg p-3 ${
-              selectedBranch 
-                ? "bg-primary hover:bg-primary-hover text-white" 
+              selectedBranch
+                ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
             onClick={() => {
