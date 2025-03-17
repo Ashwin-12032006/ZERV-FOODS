@@ -21,7 +21,7 @@ const LocationSection = () => {
   });
 
   useState(() => {
-    if (data?.data?.items?.length > 0) {
+    if (data && data?.data?.items?.length > 0) {
       const firstBranch = data.data.items[0];
       if (firstBranch.location?.coordinates) {
         setMapCenter({
@@ -30,7 +30,7 @@ const LocationSection = () => {
         });
       }
     }
-  }, [data]);
+  });
 
   return (
     <section className="px-4 md:px-0 mb-10">
