@@ -46,7 +46,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
       <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
           <div className="font-inter font-semibold text-lg">{name}</div>
-          <div className="text-lg font-semibold">${price.toFixed(2)}</div>
+          <div className="text-lg font-semibold">${(item?.price || 0).toFixed(2)}</div>
           <div className="flex gap-3 w-full font-inter">
             <button
               className="text-primary text-lg font-medium underline"
@@ -60,7 +60,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
         <div className="relative flex flex-col items-end">
           <div
             className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[110px] md:min-h-[110px] rounded-lg overflow-hidden bg-cover bg-center"
-            style={{ backgroundImage: `url(${image})` }}
+            style={{ backgroundImage: `url(${item?.imageUrl})` }}
           />
           <QuantityControl branchId={cart?.branchId} item={item} />
         </div>

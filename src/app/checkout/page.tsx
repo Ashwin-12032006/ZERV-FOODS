@@ -2,6 +2,8 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 import CartItemCard from "@/components/modals/cart-item-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,6 +15,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 const CheckoutPage = () => {
   const router = useRouter();
+  const cart = useSelector((state: RootState) => state.order.cart);
+  const cartItems = Array.isArray(cart?.items) ? cart.items : [];
+  
+  const totalPrice = cartItems.reduce((sum, item) => 
+    sum + ((typeof item.price === 'number' ? item.price : 0) * 
+           (typeof item.quantity === 'number' ? item.quantity : 1)), 
+    0
+  );
 
   const handleOrder = () => {
     router.push("/order");
@@ -129,16 +139,22 @@ const CheckoutPage = () => {
           <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 pl-3 ">
             <ScrollArea className="h-[500px]">
               <div className="space-y-2">
-                {Array.from({ length: 10 }).map((_, index) => (
-                  <CartItemCard
-                    key={index}
-                    name="Classic Wraps Bundle"
-                    price={10.2}
-                    image={chickenWrapImage.src}
-                    onModify={() => console.log(`Modify ${index + 1}`)}
-                    onRemove={() => console.log(`Remove ${index + 1}`)}
-                  />
-                ))}
+                {cartItems.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    Your cart is empty
+                  </div>
+                ) : (
+                  cartItems.map((item, index) => (
+                    <CartItemCard
+                      key={`${item.productId}-${item.branchId || ''}-${index}`}
+                      onModify={() => console.log(`Modify ${item.id}`)}
+                      onRemove={() => console.log(`Remove ${item.id}`)}
+                      cart={cart}
+                      item={item}
+                      isSmallButton={true}
+                    />
+                  ))
+                )}
               </div>
             </ScrollArea>
 
@@ -168,7 +184,7 @@ const CheckoutPage = () => {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <div>Subtotal</div>
-                  <div>$ 10.10</div>
+                  <div>$ {totalPrice.toFixed(2)}</div>
                 </div>
                 <div className="flex items-center justify-between">
                   <div>Taxes</div>
@@ -177,7 +193,7 @@ const CheckoutPage = () => {
                 <Separator className="bg-zinc-300" orientation="horizontal" />
                 <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                   <div>Total</div>
-                  <div>$ 5.10</div>
+                  <div>$ {(totalPrice + 5.10).toFixed(2)}</div>
                 </div>
               </div>
 

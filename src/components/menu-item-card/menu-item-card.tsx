@@ -54,7 +54,7 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
           style={{ backgroundImage: `url(${item.imageUrl})` }}
         />
         <div className="absolute -bottom-4 left-0 right-0 mx-auto">
-          <QuantityControl branchId={branchId} item={item} />
+          <QuantityControl branchId={branchId} item={item} isSmallButton={true} />
         </div>
       </div>
     </div>
