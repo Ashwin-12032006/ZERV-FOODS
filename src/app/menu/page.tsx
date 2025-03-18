@@ -3,6 +3,7 @@ import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
+import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
@@ -77,7 +78,7 @@ const Menu = () => {
     queryKey: ["branch", branchId],
     queryFn: () => {
       console.log("Fetching branch data for branchId:", branchId);
-      return branchId ? UserService.getBranchById(branchId) : null;
+      return branchId ? MenuService.getBranchById(branchId) : null;
     },
     enabled: !!branchId,
   });
@@ -85,7 +86,7 @@ const Menu = () => {
   useEffect(() => {
     if (branchData) {
       console.log("Branch data loaded:", branchData);
-      setSelectedBranch(branchData?.data);
+      setSelectedBranch(branchData);
     }
   }, [branchData]);
 
@@ -166,7 +167,11 @@ const Menu = () => {
 
   return (
     <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-      {selectedBranch && <OrderDetails selectedBranch={selectedBranch} />}
+      {branchLoading ? (
+        <SkeletonOrderDetails />
+      ) : (
+        selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
+      )}
       <div className="flex flex-col md:flex-row h-full w-full">
         <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
           <MenuSidebar
