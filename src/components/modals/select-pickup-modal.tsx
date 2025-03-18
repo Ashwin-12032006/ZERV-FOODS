@@ -23,6 +23,8 @@ import { CalendarIcon } from "lucide-react";
 import { format, parse, addMinutes, isAfter, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { IBranch } from "@/interfaces/branch.interface";
+import { useSelector, useDispatch } from "react-redux";
+import { setSelectedOrder } from "@/store/order/order.slice";
 
 interface SelectPickupModalProps {
   open: boolean;
@@ -37,48 +39,63 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
   branch,
   onConfirm,
 }) => {
-  const [date, setDate] = React.useState<Date>(new Date());
-  const [pickupTimes, setPickupTimes] = React.useState<string[]>([]);
+  const selectedOrderDate = useSelector((state) => state.selectedOrderDate);
+  const [date, setDate] = React.useState<Date>(selectedOrderDate ? new Date(selectedOrderDate) : new Date());
+  const [pickupTimes, setPickupTimes] = React.useState<Array<{
+    display: string;
+    value: { open: string; close: string }
+  }>>([]);
   const [selectedTime, setSelectedTime] = React.useState<string>("");
+  const deliveryType = useSelector((state) => state.deliveryType);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (branch && date) {
       const dayName = format(date, "eeee").toLowerCase();
-      const daySchedule = branch.hours.pickupHours.find(
-        (schedule) =>
-          schedule.day.toLowerCase() === dayName && !schedule.isClosed
-      );
+      const daySchedule = deliveryType === "pickup" 
+        ? branch.hours.pickupHours.find(schedule => schedule.day.toLowerCase() === dayName)
+        : branch.hours.deliveryHours.find(schedule => schedule.day.toLowerCase() === dayName);
 
-      if (daySchedule) {
-        const times: string[] = [];
+      if (daySchedule && !daySchedule.isClosed) {
+        const times: Array<{
+          display: string;
+          value: { open: string; close: string }
+        }> = [];
+
         daySchedule.activeHours.forEach(({ open, close }) => {
           if (open && close) {
-            let currentTime = parse(open, "HH:mm", new Date());
-            const endTime = parse(close, "HH:mm", new Date());
-
-            while (currentTime < endTime) {
-              if (!isToday(date) || isAfter(currentTime, new Date())) {
-                times.push(format(currentTime, "hh:mm a"));
-              }
-              currentTime = addMinutes(currentTime, 15);
-            }
+            // Format the display string
+            const displayTime = `${format(parse(open, "HH:mm", new Date()), "hh:mm a")} - ${format(parse(close, "HH:mm", new Date()), "hh:mm a")}`;
+            
+            // Store both display string and original values
+            times.push({
+              display: displayTime,
+              value: { open, close }
+            });
           }
         });
+
         setPickupTimes(times);
 
-        // Default to the next available time
+        // Default to the first available time range
         if (times.length > 0) {
-          setSelectedTime(times[0]);
+          setSelectedTime(JSON.stringify(times[0].value)); // Store the value as a string
         }
       } else {
         setPickupTimes([]);
         setSelectedTime("");
       }
     }
-  }, [branch, date]);
+  }, [branch, date, deliveryType]);
 
   const handleConfirm = () => {
     if (selectedTime) {
+      const timeValue = JSON.parse(selectedTime); // Parse the stored time value
+      
+      dispatch(setSelectedOrder({ 
+        date: date.toISOString().split('T')[0], 
+        time: timeValue // Already in the correct format { open, close }
+      })); 
       onConfirm(date, selectedTime);
       onOpenChange(false);
     }
@@ -89,7 +106,7 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[650px] overflow-y-auto">
         <DialogHeader className="w-fit">
           <DialogTitle className="font-montserrat font-bold text-2xl">
-            Select Pickup Location
+            Select Pickup Date And Time
           </DialogTitle>
           <DialogDescription className="font-inter text-base">
             Choose your pickup location and time.
@@ -141,15 +158,26 @@ const SelectPickupModal: React.FC<SelectPickupModalProps> = ({
                 onValueChange={(value) => setSelectedTime(value)}
               >
                 <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
-                  <SelectValue placeholder="Pick a time" />
+                  <SelectValue placeholder="Pick a time">
+                    {selectedTime && JSON.parse(selectedTime).open && (
+                      `${format(parse(JSON.parse(selectedTime).open, "HH:mm", new Date()), "hh:mm a")} - ${format(parse(JSON.parse(selectedTime).close, "HH:mm", new Date()), "hh:mm a")}`
+                    )}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="font-inter text-base">
                   <SelectGroup>
-                    {pickupTimes.map((time, index) => (
-                      <SelectItem key={index} value={time}>
-                        {time}
-                      </SelectItem>
-                    ))}
+                    {pickupTimes.length > 0 ? (
+                      pickupTimes.map((timeSlot, index) => (
+                        <SelectItem 
+                          key={index} 
+                          value={JSON.stringify(timeSlot.value)}
+                        >
+                          {timeSlot.display}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <SelectItem disabled>No available times</SelectItem>
+                    )}
                   </SelectGroup>
                 </SelectContent>
               </Select>

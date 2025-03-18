@@ -8,6 +8,10 @@ interface OrderState {
   cartProcessing: boolean;
   cartUpdateProcessing: boolean;
   orderType: 'pickup' | 'delivery';
+  selectedOrder: { 
+    date: string | null; 
+    time: { open: string | null; closed: string | null } | null;
+  };
 }
 
 const initialState: OrderState = {
@@ -17,6 +21,10 @@ const initialState: OrderState = {
   cartProcessing: false,
   cartUpdateProcessing: false,
   orderType: 'pickup',
+  selectedOrder: { 
+    date: null, 
+    time: { open: null, closed: null }
+  },
 };
 
 const orderSlice = createSlice({
@@ -29,8 +37,11 @@ const orderSlice = createSlice({
     setOrderType: (state, action: PayloadAction<'pickup' | 'delivery'>) => {
       state.orderType = action.payload;
     },
+    setSelectedOrder: (state, action: PayloadAction<{ date: string; time: { open: string; closed: string } }>) => {
+      state.selectedOrder = action.payload;
+    },
   },
 });
 
-export const { orderConfiguration, setOrderType } = orderSlice.actions;
+export const { orderConfiguration, setOrderType, setSelectedOrder } = orderSlice.actions;
 export default orderSlice; 
