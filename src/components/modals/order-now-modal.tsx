@@ -75,26 +75,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   };
 
-  const sortedBranches = React.useMemo(() => {
-    if (!data?.data?.items || !userLocation) return data?.data?.items;
-
-    return [...data.data.items].sort((a, b) => {
-      const distanceA = calculateDistance(
-        userLocation.lat,
-        userLocation.lng,
-        a.location.coordinates[1],
-        a.location.coordinates[0]
-      );
-      const distanceB = calculateDistance(
-        userLocation.lat,
-        userLocation.lng,
-        b.location.coordinates[1],
-        b.location.coordinates[0]
-      );
-      return distanceA - distanceB;
-    });
-  }, [data?.data?.items, userLocation]);
-
   // Helper function to calculate distance using Haversine formula
   const calculateDistance = (
     lat1: number,
@@ -114,6 +94,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   };
+
+  const sortedBranches = React.useMemo(() => {
+    if (!data?.data?.items || !userLocation) return data?.data?.items;
+
+    return [...data.data.items].sort((a, b) => {
+      const distanceA = calculateDistance(
+        userLocation.lat,
+        userLocation.lng,
+        a.location.coordinates[1],
+        a.location.coordinates[0]
+      );
+      const distanceB = calculateDistance(
+        userLocation.lat,
+        userLocation.lng,
+        b.location.coordinates[1],
+        b.location.coordinates[0]
+      );
+      return distanceA - distanceB;
+    });
+  }, [data?.data?.items, userLocation]);
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);

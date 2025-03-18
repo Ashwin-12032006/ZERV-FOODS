@@ -100,4 +100,4 @@ const systemSlice = createSlice({
 });
 
 export const { setUserId, setUser, setZone, setCustomerInfo, ensureUserId } = systemSlice.actions;
-export default systemSlice.reducer; 
+export default systemSlice; 
