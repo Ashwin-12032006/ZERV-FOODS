@@ -1,16 +1,88 @@
 "use client";
 
-import React from "react";
-
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { UserService, OrderDetailsResponse } from "@/services/user.service";
 import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 import OrderStatusBar from "@/components/order-status-bar/order-status-bar";
 import { Confetti } from "@/components/magicui/confetti";
 import { Compass } from "lucide-react";
+import { OrderStatus, StatusLabels } from "@/constants/order.constants";
 
-type OrderStatus = "received" | "preparing" | "readyforpickup" | "pickedup";
+const shouldShowProgress = (status: string): boolean => {
+  const progressStatuses = [
+    OrderStatus.PLACED,
+    OrderStatus.ACCEPTED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY_FOR_PICKUP,
+    OrderStatus.RIDER_ASSIGNED,
+    OrderStatus.ORDER_COMPLETED,
+  ];
+  return progressStatuses.includes(status as OrderStatus);
+};
 
 const Order = () => {
-  const currentStatus: OrderStatus = "preparing";
+  const searchParams = useSearchParams();
+  const [orderDetails, setOrderDetails] = useState<OrderDetailsResponse["data"] | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const orderId = searchParams.get("orderId");
+    if (orderId) {
+      fetchOrderDetails(orderId);
+    }
+  }, [searchParams]);
+
+  const fetchOrderDetails = async (orderId: string) => {
+    try {
+      const response = await UserService.getOrderDetails(orderId);
+      setOrderDetails(response.data);
+    } catch (error) {
+      console.error("Error fetching order details:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderOrderStatus = () => {
+    if (!orderDetails) return null;
+
+    if (!shouldShowProgress(orderDetails.orderStatus)) {
+      return (
+        <section className="flex flex-col justify-center items-center gap-2 font-inter bg-white rounded-lg p-4">
+          <div className="text-xl md:text-2xl font-semibold text-red-600">
+            {StatusLabels[orderDetails.orderStatus as OrderStatus].text} {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
+          </div>
+          <div className="text-sm text-gray-600 text-center">
+            {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section className="bg-white rounded-lg p-6">
+        <OrderStatusBar currentStatus={orderDetails.orderStatus} />
+      </section>
+    );
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!orderDetails) {
+    return <div>Order not found</div>;
+  }
+
+  const orderDate = new Date(orderDetails.orderDateTime);
+  const formattedDate = orderDate.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+  });
 
   return (
     <main className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10">
@@ -25,17 +97,17 @@ const Order = () => {
 
       <section className="flex flex-col justify-center items-center gap-2 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
-          Order Confirmed 🎉!
+          {StatusLabels[orderDetails.orderStatus as OrderStatus].text} {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
         </div>
-        <div className="text-sm">Scheduled for pickup</div>
+        <div className="text-sm text-gray-600 text-center">
+          {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
+        </div>
         <div className="text-sm md:text-base font-medium font-montserrat">
-          Tomorrow, January 18 at 1:00 PM
+          {formattedDate}
         </div>
       </section>
 
-      <section className="bg-white rounded-lg p-6">
-        <OrderStatusBar currentStatus={currentStatus} />
-      </section>
+      {renderOrderStatus()}
 
       <section className="flex flex-col gap-1 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">
@@ -69,38 +141,39 @@ const Order = () => {
 
       <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">Order Items</div>
-        <div className="flex items-center gap-2 bg-zinc-200 p-2 rounded-lg">
-          <div
-            className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] rounded-lg overflow-hidden bg-cover bg-center"
-            style={{ backgroundImage: `url(${chickenWrapImage.src})` }}
-          />
-          <div className="flex flex-col gap-1 font-inter">
-            <div className="text-base font-medium line-clamp-1">
-              Classic Wraps Bundle
-            </div>
-            <div className="text-base font-medium">$10.2</div>
-            <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
-              Grilled chicken, fresh lettuce, tomatoes, cheddar cheese, whole
-              wheat tortilla, creamy ranch sauce.
+        {orderDetails.items.map((item, index) => (
+          <div key={index} className="flex items-center gap-2 bg-zinc-200 p-2 rounded-lg">
+            <div
+              className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] rounded-lg overflow-hidden bg-cover bg-center"
+              style={{ backgroundImage: `url(${item.imageUrl})` }}
+            />
+            <div className="flex flex-col gap-1 font-inter">
+              <div className="text-base font-medium line-clamp-1">
+                {item.productName}
+              </div>
+              <div className="text-base font-medium">${item.price}</div>
+              <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
+                {item.description}
+              </div>
             </div>
           </div>
-        </div>
+        ))}
       </section>
 
       <section className="flex flex-col gap-2 text-sm md:text-base font-inter bg-white rounded-lg p-4">
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>$10.2</div>
+          <div>${orderDetails.subtotal.toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
           <div>Taxes</div>
-          <div>$5.2</div>
+          <div>${orderDetails.taxes.toFixed(2)}</div>
         </div>
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
-          <div>$10.2</div>
+          <div>${orderDetails.total.toFixed(2)}</div>
         </div>
       </section>
 

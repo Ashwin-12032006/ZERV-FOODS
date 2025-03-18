@@ -4,6 +4,7 @@ import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -41,6 +42,40 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: '#fff',
+              color: '#363636',
+              border: '1px solid #e2e8f0',
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+            },
+            success: {
+              style: {
+                background: '#dcfce7',
+                border: '1px solid #22c55e',
+                color: '#166534',
+              },
+            },
+            error: {
+              style: {
+                background: '#fee2e2',
+                border: '1px solid #ef4444',
+                color: '#991b1b',
+              },
+            },
+            warning: {
+              style: {
+                background: '#fef3c7',
+                border: '1px solid #f59e0b',
+                color: '#92400e',
+              },
+            },
+          }}
+          duration={4000}
+          closeButton
+        />
         <Providers>
           <Header />
           {children}

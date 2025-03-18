@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import CartItemCard from "@/components/modals/cart-item-card";
@@ -77,7 +77,7 @@ const CheckoutPage = () => {
     IBranchResponse["data"] | null
   >(null);
   const [tipPercentage, setTipPercentage] = React.useState<number>(0);
-  const [customTip, setCustomTip] = React.useState<string>('');
+  const [customTip, setCustomTip] = React.useState<string>("");
   const [selectedTip, setSelectedTip] = React.useState<number | null>(null);
 
   // Add userId from Redux state
@@ -91,7 +91,9 @@ const CheckoutPage = () => {
     0
   );
 
-  const totalPriceWithTip = totalPrice + (tipPercentage > 0 ? tipPercentage : customTip ? parseInt(customTip) : 0);
+  const totalPriceWithTip =
+    totalPrice +
+    (tipPercentage > 0 ? tipPercentage : customTip ? parseInt(customTip) : 0);
 
   // Query to fetch branch details using branchId from cart
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -156,30 +158,25 @@ const CheckoutPage = () => {
           firstName: customerInfo.firstName,
           lastName: customerInfo.lastName,
           email: customerInfo.email,
-          phoneNumber: customerInfo.phoneNumber
+          phoneNumber: customerInfo.phoneNumber,
         },
         address: {
           apartment: customerInfo.address?.apartment || "",
           streetAdresss: customerInfo.address?.streetAddress || "",
           city: customerInfo.address?.city || "",
-          zipCode: customerInfo.address?.zipCode || ""
-        }
+          zipCode: customerInfo.address?.zipCode || "",
+        },
       };
 
       const response = await UserService.createOrder(orderData);
-      
-      if (response.success) {
-        // Clear the cart after successful order
-        await UserService.clearCart(user.user.userId);
-        
-        toast.success("Order placed successfully!");
-        router.push(`/order/${response.data.orderId}`);
-      } else {
-        toast.error(response.message || "Failed to place order");
-      }
 
+      // Clear the cart after successful order
+      await UserService.clearCart(user.user.userId);
+
+      toast.success("Order placed successfully!");
+      router.replace(`/order?orderId=${response.data.orderId}`);
     } catch (error) {
-      console.error('Error placing order:', error);
+      console.error("Error placing order:", error);
       toast.error("Failed to place order. Please try again.");
     }
   };
@@ -196,20 +193,24 @@ const CheckoutPage = () => {
     const tipAmount = Math.floor(totalPrice * (percentage / 100));
     setTipPercentage(tipAmount);
     setSelectedTip(percentage);
-    setCustomTip('');
-    dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount }));
+    setCustomTip("");
+    dispatch(
+      setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
+    );
   };
 
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
-    
+
     // Only allow numbers
-    if (inputValue === '' || /^\d+$/.test(inputValue)) {
+    if (inputValue === "" || /^\d+$/.test(inputValue)) {
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
       setTipPercentage(0); // Reset percentage tip when custom tip is used
       setSelectedTip(null);
-      dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue }));
+      dispatch(
+        setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
+      );
     }
   };
 
@@ -228,7 +229,7 @@ const CheckoutPage = () => {
   };
 
   const subtotal = totalPrice;
-  const taxes = 5.10;
+  const taxes = 5.1;
   // Calculate the numeric value of the custom tip
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
@@ -237,6 +238,7 @@ const CheckoutPage = () => {
 
   return (
     <main className="my-4 max-w-screen-2xl mx-auto">
+      <Toaster />
       <CheckoutBreadcrumb />
       <section className="">
         <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
@@ -463,27 +465,37 @@ const CheckoutPage = () => {
               <div className="font-inter font-medium text-lg">Add a Tip</div>
               <div className="flex items-center h-16 gap-2 font-inter">
                 <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 10 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                    selectedTip === 10 ? "bg-primary text-white" : "bg-zinc-300"
+                  }`}
                   onClick={() => handleTipChange(10)}
                 >
                   <span>10%</span>
                   <span>${(totalPrice * 0.1).toFixed(2)}</span>
                 </div>
                 <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 20 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                    selectedTip === 20 ? "bg-primary text-white" : "bg-zinc-300"
+                  }`}
                   onClick={() => handleTipChange(20)}
                 >
                   <span>20%</span>
                   <span>${(totalPrice * 0.2).toFixed(2)}</span>
                 </div>
                 <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 50 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                    selectedTip === 50 ? "bg-primary text-white" : "bg-zinc-300"
+                  }`}
                   onClick={() => handleTipChange(50)}
                 >
                   <span>50%</span>
                   <span>${(totalPrice * 0.5).toFixed(2)}</span>
                 </div>
-                <div className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${customTip ? 'border-2 border-primary' : ''}`}>
+                <div
+                  className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
+                    customTip ? "border-2 border-primary" : ""
+                  }`}
+                >
                   <span>Custom</span>
                   <input
                     type="text"

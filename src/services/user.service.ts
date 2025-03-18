@@ -46,6 +46,56 @@ interface CreateOrderRequest {
   };
 }
 
+// Add this interface for the order response
+export interface OrderDetailsResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    _id: string;
+    restaurantId: string;
+    orderDateTime: string;
+    orderStatus: string;
+    items: Array<{
+      productId: string;
+      productName: string;
+      description: string;
+      price: number;
+      pointsToAdd: number;
+      pointsToRedeem: number;
+      imageUrl: string;
+      quantity: number;
+      modifierGroups?: Array<{
+        modifierGroupId: string;
+        modifierGroupName: string;
+        options: Array<{
+          modifierOptionId: string;
+          modifierOptionName: string;
+          modifierOptionPrice: number;
+        }>;
+      }>;
+    }>;
+    userId: string;
+    branchId: string;
+    address: {
+      apartment: string;
+      streetAdresss: string;
+      city: string;
+      zipCode: string;
+    };
+    subtotal: number;
+    taxes: number;
+    total: number;
+    pointsToAdd: number;
+    pointsToRedeem: number;
+    orderId: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
 export class UserService {
   /**
    * Generate a new user ID if one doesn't exist
@@ -135,10 +185,10 @@ export class UserService {
   /**
    * Get order details
    */
-  static async getOrderDetails(orderId: string): Promise<UserResponse> {
+  static async getOrderDetails(orderId: string): Promise<OrderDetailsResponse> {
     try {
       const response = await axiosInstance.get(
-        `/api/ohana-user-service/order/${orderId}`
+        `/api/ohana-user-service/orders/${orderId}`
       );
       return response.data;
     } catch (error) {

@@ -3,20 +3,41 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { StatusLabels } from "@/constants/order.constants";
 
-type OrderStatus = "received" | "preparing" | "readyforpickup" | "pickedup";
-
-interface OrderStatusBarProps {
-  currentStatus: OrderStatus;
+export enum OrderStatus {
+  PLACED = 'placed',
+  ACCEPTED = 'accepted',
+  PREPARING = 'preparing',
+  READY_FOR_PICKUP = 'ready for pickup',
+  RIDER_ASSIGNED = 'riderAssigned',
+  ORDER_COMPLETED = 'order completed',
 }
 
-const OrderStatusBar = ({ currentStatus }: OrderStatusBarProps) => {
+interface OrderStatusBarProps {
+  currentStatus: string;
+}
+
+const statusOrder = [
+  OrderStatus.PLACED,
+  OrderStatus.ACCEPTED,
+  OrderStatus.PREPARING,
+  OrderStatus.READY_FOR_PICKUP,
+  OrderStatus.RIDER_ASSIGNED,
+  OrderStatus.ORDER_COMPLETED,
+];
+
+const OrderStatusBar: React.FC<OrderStatusBarProps> = ({ currentStatus }) => {
+  const currentIndex = statusOrder.indexOf(currentStatus as OrderStatus);
+
   const getProgressValue = (status: OrderStatus) => {
     const statusMap = {
-      received: 20,
-      preparing: 40,
-      readyforpickup: 80,
-      pickedup: 100,
+      [OrderStatus.PLACED]: 10,
+      [OrderStatus.ACCEPTED]: 40,
+      [OrderStatus.PREPARING]: 60,
+      [OrderStatus.READY_FOR_PICKUP]: 80,
+      [OrderStatus.RIDER_ASSIGNED]: 90,
+      [OrderStatus.ORDER_COMPLETED]: 100,
     };
     return statusMap[status];
   };
@@ -30,47 +51,23 @@ const OrderStatusBar = ({ currentStatus }: OrderStatusBarProps) => {
         <motion.div
           className="h-full bg-secondary rounded-full"
           initial={{ width: 0 }}
-          animate={{ width: `${getProgressValue(currentStatus)}%` }}
+          animate={{ width: `${getProgressValue(currentStatus as OrderStatus)}%` }}
           transition={{ duration: 2, ease: "easeInOut" }}
         />
       </div>
       <div className="flex justify-between font-inter text-xs md:text-base">
-        <div
-          className={cn(
-            currentStatus === "received"
-              ? "text-primary animate-pulse font-medium"
-              : ""
-          )}
-        >
-          Received
-        </div>
-        <div
-          className={cn(
-            currentStatus === "preparing"
-              ? "text-primary animate-pulse font-medium"
-              : ""
-          )}
-        >
-          Preparing
-        </div>
-        <div
-          className={cn(
-            currentStatus === "readyforpickup"
-              ? "text-primary animate-pulse font-medium"
-              : ""
-          )}
-        >
-          Ready for Pickup
-        </div>
-        <div
-          className={cn(
-            currentStatus === "pickedup"
-              ? "text-primary animate-pulse font-medium"
-              : ""
-          )}
-        >
-          Picked Up
-        </div>
+        {statusOrder.map((status, index) => (
+          <div
+            key={status}
+            className={cn(
+              currentStatus === status
+                ? "text-primary animate-pulse font-medium"
+                : ""
+            )}
+          >
+            {StatusLabels[status].text}
+          </div>
+        ))}
       </div>
     </div>
   );
