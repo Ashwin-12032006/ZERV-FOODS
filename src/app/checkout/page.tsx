@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store";
 import { useQuery } from "@tanstack/react-query";
 import { MenuService } from "@/services/menu.service";
@@ -14,6 +14,7 @@ import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import { MapPin, Phone } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { setCustomerInfo } from "@/store/system/system.slice";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -65,15 +66,28 @@ interface IBranchResponse {
 
 const CheckoutPage = () => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state.order.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
-  const [selectedBranch, setSelectedBranch] = useState<IBranchResponse["data"] | null>(null);
-  
-  const totalPrice = cartItems.reduce((sum, item) => 
-    sum + ((typeof item.price === 'number' ? item.price : 0) * 
-           (typeof item.quantity === 'number' ? item.quantity : 1)), 
+  const customerInfo = useSelector(
+    (state: RootState) => state.system.customerInfo
+  );
+  const [selectedBranch, setSelectedBranch] = React.useState<
+    IBranchResponse["data"] | null
+  >(null);
+  const [tipPercentage, setTipPercentage] = React.useState<number>(0);
+  const [customTip, setCustomTip] = React.useState<string>('');
+  const [selectedTip, setSelectedTip] = React.useState<number | null>(null);
+
+  const totalPrice = cartItems.reduce(
+    (sum, item) =>
+      sum +
+      (typeof item.price === "number" ? item.price : 0) *
+        (typeof item.quantity === "number" ? item.quantity : 1),
     0
   );
+
+  const totalPriceWithTip = totalPrice + (tipPercentage > 0 ? tipPercentage : customTip ? parseInt(customTip) : 0);
 
   // Query to fetch branch details using branchId from cart
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -99,26 +113,72 @@ const CheckoutPage = () => {
   // Helper function to get current day's pickup hours
   const getCurrentDayPickupHours = () => {
     if (!selectedBranch?.hours?.pickupHours) return null;
-    
-    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+    const days = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ];
     const today = days[new Date().getDay()];
-    
+
     const todayHours = selectedBranch.hours.pickupHours.find(
       (dayHours) => dayHours.day.toLowerCase() === today
     );
-    
+
     if (!todayHours || todayHours.isClosed || !todayHours.activeHours.length) {
       return "Closed today";
     }
-    
-    return todayHours.activeHours.map(hours => 
-      `${hours.open} - ${hours.close}`
-    ).join(", ");
+
+    return todayHours.activeHours
+      .map((hours) => `${hours.open} - ${hours.close}`)
+      .join(", ");
   };
 
   const handleOrder = () => {
     router.push("/order");
   };
+
+  // Function to handle customer info change
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    console.log("name", value, name);
+    dispatch(setCustomerInfo({ ...customerInfo, [name]: value }));
+  };
+
+  // Function to calculate and set the delivery tip amount
+  const handleTipChange = (percentage: number) => {
+    const tipAmount = Math.floor(totalPrice * (percentage / 100));
+    setTipPercentage(tipAmount);
+    setSelectedTip(percentage);
+    setCustomTip('');
+    dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount }));
+  };
+
+  const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = e.target.value;
+    
+    // Only allow numbers
+    if (inputValue === '' || /^\d+$/.test(inputValue)) {
+      setCustomTip(inputValue);
+      const numericValue = parseInt(inputValue) || 0;
+      setTipPercentage(0); // Reset percentage tip when custom tip is used
+      setSelectedTip(null);
+      dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue }));
+    }
+  };
+
+  const subtotal = totalPrice;
+  const taxes = 5.10;
+  // Calculate the numeric value of the custom tip
+  const customTipValue = customTip ? parseInt(customTip) : 0;
+  // Updated to handle both tip types correctly
+  const deliveryTipAmount = customTip ? customTipValue : tipPercentage;
+  const total = subtotal + taxes + deliveryTipAmount;
+
   return (
     <main className="my-4 max-w-screen-2xl mx-auto">
       <CheckoutBreadcrumb />
@@ -132,7 +192,9 @@ const CheckoutPage = () => {
               </span>
               <div className="bg-white rounded-xl p-3 space-y-3">
                 {branchLoading ? (
-                  <div className="p-4 text-center">Loading branch information...</div>
+                  <div className="p-4 text-center">
+                    Loading branch information...
+                  </div>
                 ) : selectedBranch ? (
                   <>
                     <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
@@ -151,10 +213,14 @@ const CheckoutPage = () => {
                         <span>{selectedBranch.phone}</span>
                       </div>
                       <div className="text-sm text-gray-600">
-                        <span className="font-medium">Today's Pickup Hours:</span> {getCurrentDayPickupHours()}
+                        <span className="font-medium">
+                          Today's Pickup Hours:
+                        </span>{" "}
+                        {getCurrentDayPickupHours()}
                       </div>
                       <div className="text-sm text-gray-600">
-                        <span className="font-medium">Tax Rate:</span> {selectedBranch.taxRate}%
+                        <span className="font-medium">Tax Rate:</span>{" "}
+                        {selectedBranch.taxRate}%
                       </div>
                     </div>
                   </>
@@ -189,10 +255,11 @@ const CheckoutPage = () => {
                       <input
                         type="text"
                         id="firstName"
+                        name="firstName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., John"
-                        value={cart.customerInfo?.firstName || ""}
-                        readOnly
+                        value={customerInfo.firstName}
+                        onChange={handleInputChange}
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -202,10 +269,11 @@ const CheckoutPage = () => {
                       <input
                         type="text"
                         id="lastName"
+                        name="lastName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., Doe"
-                        value={cart.customerInfo?.lastName || ""}
-                        readOnly
+                        value={customerInfo.lastName}
+                        onChange={handleInputChange}
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -215,10 +283,11 @@ const CheckoutPage = () => {
                       <input
                         type="email"
                         id="email"
+                        name="email"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., johndoe@gmail.com"
-                        value={cart.customerInfo?.email || ""}
-                        readOnly
+                        value={customerInfo.email}
+                        onChange={handleInputChange}
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -228,10 +297,11 @@ const CheckoutPage = () => {
                       <input
                         type="tel"
                         id="phone"
+                        name="phoneNumber"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="eg: +1 (555) 000-0000"
-                        value={cart.customerInfo?.phoneNumber || ""}
-                        readOnly
+                        value={customerInfo.phoneNumber}
+                        onChange={handleInputChange}
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -241,8 +311,19 @@ const CheckoutPage = () => {
                       <input
                         type="text"
                         id="company"
+                        name="phoneNumber"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., abc (optional)"
+                        value={customerInfo.companyName || ""}
+                        onChange={(e) => {
+                          console.log("companyName", e.target.value);
+                          dispatch(
+                            setCustomerInfo({
+                              ...customerInfo,
+                              companyName: e.target.value,
+                            })
+                          );
+                        }}
                       />
                     </div>
                   </div>
@@ -262,7 +343,7 @@ const CheckoutPage = () => {
                 ) : (
                   cartItems.map((item, index) => (
                     <CartItemCard
-                      key={`${item.productId}-${item.branchId || ''}-${index}`}
+                      key={`${item.productId}-${item.branchId || ""}-${index}`}
                       onModify={() => console.log(`Modify ${item.id}`)}
                       onRemove={() => console.log(`Remove ${item.id}`)}
                       cart={cart}
@@ -277,20 +358,37 @@ const CheckoutPage = () => {
             <div className="bg-white rounded-lg p-3 space-y-2">
               <div className="font-inter font-medium text-lg">Add a Tip</div>
               <div className="flex items-center h-16 gap-2 font-inter">
-                <div className="bg-zinc-300 h-full flex flex-col rounded-lg p-2">
+                <div
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 10 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  onClick={() => handleTipChange(10)}
+                >
                   <span>10%</span>
-                  <span>$0.80</span>
+                  <span>${(totalPrice * 0.1).toFixed(2)}</span>
                 </div>
-                <div className="bg-zinc-300 h-full flex flex-col rounded-lg p-2">
-                  <span>10%</span>
-                  <span>$0.80</span>
+                <div
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 20 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  onClick={() => handleTipChange(20)}
+                >
+                  <span>20%</span>
+                  <span>${(totalPrice * 0.2).toFixed(2)}</span>
                 </div>
-                <div className="bg-zinc-300 h-full flex flex-col rounded-lg p-2">
-                  <span>10%</span>
-                  <span>$0.80</span>
+                <div
+                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${selectedTip === 50 ? 'bg-primary text-white' : 'bg-zinc-300'}`}
+                  onClick={() => handleTipChange(50)}
+                >
+                  <span>50%</span>
+                  <span>${(totalPrice * 0.5).toFixed(2)}</span>
                 </div>
-                <div className="bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2">
-                  <span>Others</span>
+                <div className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${customTip ? 'border-2 border-primary' : ''}`}>
+                  <span>Custom</span>
+                  <input
+                    type="text"
+                    value={customTip}
+                    onChange={handleCustomTipChange}
+                    className="w-full border border-gray-300 rounded-lg px-2"
+                    placeholder="Enter amount"
+                    pattern="\d*"
+                  />
                 </div>
               </div>
             </div>
@@ -300,16 +398,20 @@ const CheckoutPage = () => {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <div>Subtotal</div>
-                  <div>$ {totalPrice.toFixed(2)}</div>
+                  <div>$ {subtotal.toFixed(2)}</div>
                 </div>
                 <div className="flex items-center justify-between">
                   <div>Taxes</div>
-                  <div>$ 5.10</div>
+                  <div>$ {taxes.toFixed(2)}</div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>Tip</div>
+                  <div>${deliveryTipAmount.toFixed(2)}</div>
                 </div>
                 <Separator className="bg-zinc-300" orientation="horizontal" />
                 <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                   <div>Total</div>
-                  <div>$ {(totalPrice + 5.10).toFixed(2)}</div>
+                  <div>$ {total.toFixed(2)}</div>
                 </div>
               </div>
 

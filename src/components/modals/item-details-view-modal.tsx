@@ -164,6 +164,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     dispatch({
       type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
       payload: {
+        action: "update",  // Use "update" action now
         item: itemToUpdate,
         branchId,
       },

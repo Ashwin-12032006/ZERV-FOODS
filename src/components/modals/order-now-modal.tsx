@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useDispatch } from 'react-redux';
 import { setOrderType } from '@/store/order/order.slice';
+import { ORDER_SAGA_ACTIONS } from '@/store/order/order.sagaActions';
 
 interface OrderNowModalProps {
   open: boolean;
@@ -116,6 +117,30 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
+  };
+
+  const handleConfirmLocation = () => {
+    if (selectedBranch) {
+      if (onSelectBranch) {
+        onSelectBranch(selectedBranch);
+      }
+      
+      // First update the Redux store with the order type
+      dispatch(setOrderType(selected));
+      
+      // Then update the cart in the backend with the new order type
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.APPEND_CART,
+        payload: {
+          action: "updateOrderType",
+          orderType: selected,
+          branchId: selectedBranch.branchId
+        }
+      });
+      
+      onOpenChange(false);
+      router.push(`/menu?branchId=${selectedBranch.branchId}`);
+    }
   };
 
   return (
@@ -236,16 +261,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
-            onClick={() => {
-              if (selectedBranch) {
-                if (onSelectBranch) {
-                  onSelectBranch(selectedBranch);
-                }
-                dispatch(setOrderType(selected));
-                onOpenChange(false);
-                router.push(`/menu?branchId=${selectedBranch.branchId}`);
-              }
-            }}
+            onClick={handleConfirmLocation}
             disabled={!selectedBranch}
           >
             {selectedBranch ? "Confirm Location" : "Please Select a Location"}

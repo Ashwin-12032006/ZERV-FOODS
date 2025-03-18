@@ -17,6 +17,8 @@ export const getCartUpdateProcessing = (state: {
 export const getCartProcessing = (state: {
   order: { cartProcessing: boolean };
 }) => state.order.cartProcessing;
+export const getSelectedOrderType = (state: { order: { selectedOrderType: string } }) => 
+  state.order.selectedOrderType;
 
 export const convertCartToMap = (cart: any) => {
   try {
@@ -98,19 +100,22 @@ function* getCartInformation(props: { payload: any }) {
 }
 
 function* updateCartSaga({
-  payload: { action, item, branchId, qty },
+  payload: { action, item, branchId, qty, orderType },
 }: {
   payload: {
-    action: "add" | "sub";
-    item: Product;
-    branchId: string;
-    qty: number;
+    action: "add" | "sub" | "update" | "updateOrderType";
+    item?: Product;
+    branchId?: string;
+    qty?: number;
+    orderType?: string;
   };
 }) {
   try {
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
     const user: IUserObject = yield select(getUser);
+    // Get selectedOrderType from Redux state
+    const selectedOrderType: string = yield select(getSelectedOrderType);
     
     // Ensure userId exists
     if (!user?.userId) {
@@ -133,6 +138,58 @@ function* updateCartSaga({
       )
     );
 
+    // Special case for updating only the order type
+    if (action === "updateOrderType" && orderType) {
+      cartPayload.orderType = orderType;
+      
+      // Set processing state to true and update local cart immediately
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cart: cartPayload,
+          cartUpdateProcessing: true,
+        })
+      );
+      
+      // Add debounce delay before making API call
+      yield delay(DEBOUNCE_DELAY);
+      
+      // Only update if there are items in the cart
+      if (cartPayload.items && cartPayload.items.length > 0) {
+        const apiPayload = {
+          branchId: cartPayload.branchId,
+          orderType: cartPayload.orderType,
+          items: Array.isArray(cartPayload.items) 
+            ? cartPayload.items.map((item: any) => ({
+                productId: item.productId,
+                quantity: item.quantity,
+                modifierGroups: item.modifierGroups || []
+              }))
+            : Object.values(cartPayload.items).map((item: any) => ({
+                productId: item.productId,
+                quantity: item.quantity,
+                modifierGroups: item.modifierGroups || []
+              })),
+          deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+        };
+        
+        // Call API to update cart in backend
+        yield call(() => UserService.updateCart(user.userId, apiPayload));
+      }
+      
+      // Set processing back to false after operation is complete
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cartUpdateProcessing: false,
+        })
+      );
+      
+      return true;
+    }
+
+    // For other actions, continue with the existing logic
+    // Always set the orderType from Redux state or from payload
+    cartPayload.orderType = orderType || selectedOrderType || "delivery";
+
     if (!Array.isArray(cartPayload.items)) {
       // Convert existing hashmap to array if needed
       if (cartPayload.items && typeof cartPayload.items === 'object') {
@@ -142,8 +199,13 @@ function* updateCartSaga({
       }
     }
     
-    if (!cartPayload?.branchId) {
+    if (!cartPayload?.branchId && branchId) {
       cartPayload.branchId = branchId;
+    }
+
+    // Item-related operations require the item to be defined
+    if (!item) {
+      return false;
     }
 
     const hashMapKey = `${item.productId}${branchId}`;
@@ -151,8 +213,24 @@ function* updateCartSaga({
       cartItem.productId === item.productId && cartItem.branchId === branchId
     );
 
-    // Handle quantity based on action
-    if (existingItemIndex === -1) {
+    // Handle actions
+    if (action === "update") {
+      // Only update if item exists in cart
+      if (existingItemIndex !== -1) {
+        // Preserve the existing quantity
+        const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
+
+        // Update item with new details but keep the same quantity
+        cartPayload.items[existingItemIndex] = {
+          ...item,
+          quantity: currentQty,
+          branchId
+        };
+      } else {
+        // Item not in cart, can't update
+        return false;
+      }
+    } else if (existingItemIndex === -1) {
       // Item not in cart
       if (action === "add") {
         // New item - start with quantity 1
@@ -236,120 +314,11 @@ function* updateCartSaga({
         })
       );
     }
+    
+    // Return success for update action
+    return action === "update" ? true : undefined;
   } catch (error) {
     console.error("Error in updateCartSaga:", error);
-    yield put(
-      orderSlice.actions.orderConfiguration({
-        cartUpdateProcessing: false,
-      })
-    );
-  }
-}
-
-function* updateCartItemSaga({
-  payload: { item, branchId },
-}: {
-  payload: {
-    item: Product;
-    branchId: string;
-  };
-}) {
-  try {
-    const cart: any = yield select(getCartData);
-    const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
-    const user: IUserObject = yield select(getUser);
-    
-    // Ensure userId exists
-    if (!user?.userId) {
-      yield put(systemSlice.actions.ensureUserId());
-      // Get the updated user with userId
-      const updatedUser: IUserObject = yield select(getUser);
-      if (!updatedUser?.userId) {
-        throw new Error("Failed to generate user ID");
-      }
-    }
-    
-    // if (cartUpdateProcessing) return;
-
-    let cartPayload = JSON.parse(
-      JSON.stringify(
-        cart ?? {
-          items: [],
-          branchId: branchId,
-        }
-      )
-    );
-
-    if (!Array.isArray(cartPayload.items)) {
-      // Convert existing hashmap to array if needed
-      if (cartPayload.items && typeof cartPayload.items === 'object') {
-        cartPayload.items = Object.values(cartPayload.items);
-      } else {
-        cartPayload.items = [];
-      }
-    }
-
-    const existingItemIndex = cartPayload.items.findIndex((cartItem: any) => 
-      cartItem.productId === item.productId && cartItem.branchId === branchId
-    );
-
-    // Only update if item exists in cart
-    if (existingItemIndex !== -1) {
-      // Preserve the existing quantity
-      const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
-
-      // Update item with new details but keep the same quantity
-      cartPayload.items[existingItemIndex] = {
-        ...item,
-        quantity: currentQty,
-        branchId
-      };
-
-      // Update cartMap
-      const cartMap: Record<string, Product> = yield convertCartToMap(
-        cartPayload
-      );
-
-      // Set processing state to true and update local cart immediately
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cart: cartPayload,
-          cartMap,
-          cartUpdateProcessing: true,
-        })
-      );
-
-      // Add debounce delay before making API call
-      yield delay(DEBOUNCE_DELAY);
-
-      // Items are already in array format, just use directly
-      const apiPayload = {
-        branchId: cartPayload.branchId,
-        orderType: cartPayload.orderType || "delivery",
-        items: cartPayload.items.map((item: any) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          modifierGroups: item.modifierGroups || []
-        })),
-        deliveryTipAmount: cartPayload.deliveryTipAmount || 0
-      };
-      
-      // Call API to update cart in backend using the UserService
-      yield call(() => UserService.updateCart(user.userId, apiPayload));
-
-      // Set processing back to false after operation is complete
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cartUpdateProcessing: false,
-        })
-      );
-
-      return true; // Return success
-    }
-
-    return false; // Item not in cart
-  } catch (error) {
-    console.error("Error in updateCartItemSaga:", error);
     yield put(
       orderSlice.actions.orderConfiguration({
         cartUpdateProcessing: false,
@@ -362,7 +331,8 @@ function* updateCartItemSaga({
 function* orderSaga() {
   yield takeLatest(ORDER_SAGA_ACTIONS.GET_CART, getCartInformation);
   yield takeLatest(ORDER_SAGA_ACTIONS.APPEND_CART, updateCartSaga);
-  yield takeLatest(ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM, updateCartItemSaga);
+  yield takeLatest(ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM, updateCartSaga);
 }
 
 export default orderSaga;
+

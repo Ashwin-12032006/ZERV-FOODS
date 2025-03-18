@@ -2,6 +2,13 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UserService } from '@/services/user.service';
 
 // Define the initial state
+interface CustomerInfo {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+}
+
 interface SystemState {
   user: {
     user: {
@@ -11,6 +18,7 @@ interface SystemState {
     isAuthenticated: boolean;
   };
   zone: any;
+  customerInfo: CustomerInfo; // Add customerInfo to the state
   // other system state properties
 }
 
@@ -37,6 +45,12 @@ const initialState: SystemState = {
     isAuthenticated: false,
   },
   zone: null,
+  customerInfo: {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneNumber: "",
+  }, // Initialize customerInfo
   // Initialize other system state properties
 };
 
@@ -51,6 +65,9 @@ const systemSlice = createSlice({
     setZone: (state, action: PayloadAction<any>) => {
       state.zone = action.payload;
     },
+    setCustomerInfo: (state, action: PayloadAction<CustomerInfo>) => {
+      state.customerInfo = action.payload; // Update customerInfo
+    },
     // Add a specific action to ensure userId exists
     // ensureUserId: (state) => {
     //   if (!state.user.user.userId) {
@@ -61,5 +78,5 @@ const systemSlice = createSlice({
   },
 });
 
-export const { setUser, setZone, ensureUserId } = systemSlice.actions;
+export const { setUser, setZone, setCustomerInfo, ensureUserId } = systemSlice.actions;
 export default systemSlice; 
