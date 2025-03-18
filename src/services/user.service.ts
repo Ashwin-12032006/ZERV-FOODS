@@ -2,6 +2,7 @@ import { axiosInstance } from "@/lib/axios";
 import { v4 as uuidv4 } from 'uuid';
 
 export interface UserResponse {
+  items: any;
   success: boolean;
   data: any;
   message: string;
@@ -224,6 +225,36 @@ export class UserService {
       return response.data;
     } catch (error) {
       console.error("Error creating order:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get all branches
+   */
+  static async getAllBranches(): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/branch`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching branches:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get branch by ID
+   */
+  static async getBranchById(branchId: string): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/branch/${branchId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching branch:", error);
       throw error;
     }
   }

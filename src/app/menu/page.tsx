@@ -4,8 +4,8 @@ import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
 import { IBranch } from "@/interfaces/branch.interface";
-import { BranchService } from "@/services/branch.service";
 import { MenuService } from "@/services/menu.service";
+import { UserService } from "@/services/user.service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -77,7 +77,7 @@ const Menu = () => {
     queryKey: ["branch", branchId],
     queryFn: () => {
       console.log("Fetching branch data for branchId:", branchId);
-      return branchId ? BranchService.getBranchById(branchId) : null;
+      return branchId ? UserService.getBranchById(branchId) : null;
     },
     enabled: !!branchId,
   });
@@ -85,7 +85,7 @@ const Menu = () => {
   useEffect(() => {
     if (branchData) {
       console.log("Branch data loaded:", branchData);
-      setSelectedBranch(branchData);
+      setSelectedBranch(branchData?.data);
     }
   }, [branchData]);
 

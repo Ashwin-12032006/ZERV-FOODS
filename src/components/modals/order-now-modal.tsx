@@ -9,7 +9,7 @@ import {
 
 import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
-import { BranchService } from "@/services/branch.service";
+import { UserService } from "@/services/user.service";
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -44,7 +44,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
-    queryFn: BranchService.getAllBranches,
+    queryFn: UserService.getAllBranches,
   });
 
   React.useEffect(() => {

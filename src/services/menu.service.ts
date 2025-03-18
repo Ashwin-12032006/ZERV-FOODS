@@ -1,5 +1,4 @@
 import { axiosInstance } from "@/lib/axios";
-import axios from "axios";
 
 export interface MenuResponse {
   success: boolean;

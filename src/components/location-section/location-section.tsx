@@ -5,6 +5,7 @@ import { BranchService } from "@/services/branch.service";
 import { useQuery } from "@tanstack/react-query";
 import { IBranch } from "@/interfaces/branch.interface";
 import MapWrapper from "../map-wrapper";
+import { UserService } from "@/services/user.service";
 
 const LocationSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -17,12 +18,12 @@ const LocationSection = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
-    queryFn: BranchService.getAllBranches,
+    queryFn: UserService.getAllBranches,
   });
 
   useState(() => {
-    if (data && data?.data?.items?.length > 0) {
-      const firstBranch = data.data.items[0];
+    if (data && data?.items?.length > 0) {
+      const firstBranch = data.items[0];
       if (firstBranch.location?.coordinates) {
         setMapCenter({
           lat: firstBranch.location.coordinates[1],
