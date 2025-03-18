@@ -1,11 +1,10 @@
-import { InfoIcon, Phone } from "lucide-react";
-import MoreInfoModal from "../modals/more-info-modal";
-import { useState } from "react";
-import { BranchService } from "@/services/branch.service";
-import { useQuery } from "@tanstack/react-query";
 import { IBranch } from "@/interfaces/branch.interface";
+import { MenuService } from "@/services/menu.service";
+import { useQuery } from "@tanstack/react-query";
+import { InfoIcon, Phone } from "lucide-react";
+import { useState } from "react";
 import MapWrapper from "../map-wrapper";
-import { UserService } from "@/services/user.service";
+import MoreInfoModal from "../modals/more-info-modal";
 
 const LocationSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -18,7 +17,7 @@ const LocationSection = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
-    queryFn: UserService.getAllBranches,
+    queryFn: MenuService.getAllBranches,
   });
 
   useState(() => {

@@ -9,14 +9,14 @@ import {
 
 import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
-import { UserService } from "@/services/user.service";
+import { MenuService } from "@/services/menu.service";
+import { ORDER_SAGA_ACTIONS } from '@/store/order/order.sagaActions';
+import { setOrderType } from '@/store/order/order.slice';
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useDispatch } from 'react-redux';
-import { setOrderType } from '@/store/order/order.slice';
-import { ORDER_SAGA_ACTIONS } from '@/store/order/order.sagaActions';
 
 interface OrderNowModalProps {
   open: boolean;
@@ -44,7 +44,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
-    queryFn: UserService.getAllBranches,
+    queryFn: MenuService.getAllBranches,
   });
 
   React.useEffect(() => {

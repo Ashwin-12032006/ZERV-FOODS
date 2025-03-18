@@ -177,4 +177,15 @@ export class MenuService {
       throw error;
     }
   }
+  static async getAllBranches(): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/branch`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching branches:", error);
+      throw error;
+    }
+  }
 }
