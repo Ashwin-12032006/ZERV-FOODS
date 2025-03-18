@@ -171,6 +171,20 @@ const CheckoutPage = () => {
     }
   };
 
+  // Add this new handler for address changes
+  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    dispatch(
+      setCustomerInfo({
+        ...customerInfo,
+        address: {
+          ...customerInfo.address,
+          [name]: value,
+        },
+      })
+    );
+  };
+
   const subtotal = totalPrice;
   const taxes = 5.10;
   // Calculate the numeric value of the custom tip
@@ -304,28 +318,76 @@ const CheckoutPage = () => {
                         onChange={handleInputChange}
                       />
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="company" className="font-inter">
-                        Company Name
-                      </label>
-                      <input
-                        type="text"
-                        id="company"
-                        name="phoneNumber"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="e.g., abc (optional)"
-                        value={customerInfo.companyName || ""}
-                        onChange={(e) => {
-                          console.log("companyName", e.target.value);
-                          dispatch(
-                            setCustomerInfo({
-                              ...customerInfo,
-                              companyName: e.target.value,
-                            })
-                          );
-                        }}
-                      />
-                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* New separate Address section */}
+            <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+              Address
+            </span>
+            <div className="bg-white rounded-xl p-3 space-y-3">
+              <div className="flex flex-col gap-3">
+                <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1 md:col-span-2">
+                    <label htmlFor="streetAddress" className="font-inter">
+                      Street Address <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="streetAddress"
+                      name="streetAddress"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="e.g., 14 Oak Avenue"
+                      value={customerInfo.address?.streetAddress || ""}
+                      onChange={handleAddressChange}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="apartment" className="font-inter">
+                      Apartment/Unit
+                    </label>
+                    <input
+                      type="text"
+                      id="apartment"
+                      name="apartment"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="e.g., Unit 102"
+                      value={customerInfo.address?.apartment || ""}
+                      onChange={handleAddressChange}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="city" className="font-inter">
+                      City <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="city"
+                      name="city"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="e.g., Riverside"
+                      value={customerInfo.address?.city || ""}
+                      onChange={handleAddressChange}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="zipCode" className="font-inter">
+                      ZIP Code <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="zipCode"
+                      name="zipCode"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="e.g., 92507"
+                      value={customerInfo.address?.zipCode || ""}
+                      onChange={handleAddressChange}
+                    />
                   </div>
                 </div>
               </div>

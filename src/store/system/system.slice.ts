@@ -7,6 +7,13 @@ interface CustomerInfo {
   lastName: string;
   email: string;
   phoneNumber: string;
+  companyName?: string;
+  address: {
+    streetAddress: string;
+    apartment?: string;
+    city: string;
+    zipCode: string;
+  };
 }
 
 interface SystemState {
@@ -50,6 +57,13 @@ const initialState: SystemState = {
     lastName: "",
     email: "",
     phoneNumber: "",
+    companyName: undefined,
+    address: {
+      streetAddress: "",
+      apartment: undefined,
+      city: "",
+      zipCode: "",
+    },
   }, // Initialize customerInfo
   // Initialize other system state properties
 };
