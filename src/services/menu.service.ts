@@ -71,6 +71,18 @@ export interface ProductResponse {
 }
 
 export class MenuService {
+  static async getBranchById(branchId: string): Promise<IBranchResponse["data"]> {
+    try {
+      const response = await axiosInstance.get<IBranchResponse>(
+        `/api/ohana-menu-service/branch/${branchId}`
+      );
+      return response.data.data; // Return the data property from the response
+    } catch (error) {
+      console.error("Error fetching branch by ID:", error);
+      throw error;
+    }
+  }
+
   static async getMenuByBranchId(branchId: string): Promise<MenuResponse> {
     try {
       const response = await axiosInstance.get(

@@ -1,9 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import { useQuery } from "@tanstack/react-query";
+import { MenuService } from "@/services/menu.service";
 
 import CartItemCard from "@/components/modals/cart-item-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,16 +15,106 @@ import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadc
 import { MapPin, Phone } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
+// Define interface for branch data based on the sample response
+interface IBranchResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    _id: string;
+    name: string;
+    restaurantId: string;
+    address: string;
+    phone: string;
+    email: string;
+    timezone: string;
+    taxRate: number;
+    stripeKey: string;
+    doorDashKey: string;
+    cuisineType: string[];
+    hours: {
+      storeHours: Array<{
+        day: string;
+        activeHours: Array<{ open: string; close: string }>;
+        isClosed: boolean;
+      }>;
+      pickupHours: Array<{
+        day: string;
+        activeHours: Array<{ open: string; close: string }>;
+        isClosed: boolean;
+      }>;
+      deliveryHours: Array<{
+        day: string;
+        activeHours: Array<{ open: string; close: string }>;
+        isClosed: boolean;
+      }>;
+    };
+    preparationTimeInMins: number[];
+    branchId: string;
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+    location?: {
+      type: string;
+      coordinates: number[];
+    };
+  };
+}
+
 const CheckoutPage = () => {
   const router = useRouter();
   const cart = useSelector((state: RootState) => state.order.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
+  const [selectedBranch, setSelectedBranch] = useState<IBranchResponse["data"] | null>(null);
   
   const totalPrice = cartItems.reduce((sum, item) => 
     sum + ((typeof item.price === 'number' ? item.price : 0) * 
            (typeof item.quantity === 'number' ? item.quantity : 1)), 
     0
   );
+
+  // Query to fetch branch details using branchId from cart
+  const { data: branchData, isLoading: branchLoading } = useQuery({
+    queryKey: ["branch", cart?.branchId],
+    queryFn: async () => {
+      console.log("Fetching branch data for branchId:", cart?.branchId);
+      if (cart?.branchId) {
+        return await MenuService.getBranchById(cart.branchId);
+      }
+      return null;
+    },
+    enabled: !!cart?.branchId,
+  });
+
+  // Set branch data when it's loaded
+  useEffect(() => {
+    if (branchData) {
+      console.log("Branch data loaded:", branchData);
+      setSelectedBranch(branchData);
+    }
+  }, [branchData]);
+
+  // Helper function to get current day's pickup hours
+  const getCurrentDayPickupHours = () => {
+    if (!selectedBranch?.hours?.pickupHours) return null;
+    
+    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const today = days[new Date().getDay()];
+    
+    const todayHours = selectedBranch.hours.pickupHours.find(
+      (dayHours) => dayHours.day.toLowerCase() === today
+    );
+    
+    if (!todayHours || todayHours.isClosed || !todayHours.activeHours.length) {
+      return "Closed today";
+    }
+    
+    return todayHours.activeHours.map(hours => 
+      `${hours.open} - ${hours.close}`
+    ).join(", ");
+  };
 
   const handleOrder = () => {
     router.push("/order");
@@ -39,27 +131,43 @@ const CheckoutPage = () => {
                 Order Info
               </span>
               <div className="bg-white rounded-xl p-3 space-y-3">
-                <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
-                  <MapPin className="w-5 h-5 text-primary" />
-                  <span>Pickup from The Taste of Italy</span>
-                </div>
-                <div className="font-inter space-y-1">
-                  <div className="font-montserrat font-medium text-base lg:text-2xl">
-                    The Taste of Italy - US Downtown
+                {branchLoading ? (
+                  <div className="p-4 text-center">Loading branch information...</div>
+                ) : selectedBranch ? (
+                  <>
+                    <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
+                      <MapPin className="w-5 h-5 text-primary" />
+                      <span>Pickup from {selectedBranch.name}</span>
+                    </div>
+                    <div className="font-inter space-y-1">
+                      <div className="font-montserrat font-medium text-base lg:text-2xl">
+                        {selectedBranch.name}
+                      </div>
+                      <div className="text-sm md:text-base">
+                        {selectedBranch.address}
+                      </div>
+                      <div className="flex items-center gap-1 text-sm md:text-base">
+                        <Phone className="w-4 h-4" />
+                        <span>{selectedBranch.phone}</span>
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        <span className="font-medium">Today's Pickup Hours:</span> {getCurrentDayPickupHours()}
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        <span className="font-medium">Tax Rate:</span> {selectedBranch.taxRate}%
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-4 text-center text-red-500">
+                    No branch information available. Please select a branch.
                   </div>
-                  <div className="text-sm md:text-base">
-                    123 Main Street, Chicago, IL 60601, United States
-                  </div>
-                  <div className="flex items-center gap-1 text-sm md:text-base">
-                    <Phone className="w-4 h-4" />
-                    <span>+1 (555) 123-4567</span>
-                  </div>
-                </div>
+                )}
                 <div className="flex items-center space-x-2">
                   <Checkbox id="utensils" />
                   <label
                     htmlFor="utensils"
-                    className=" font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
+                    className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
                   >
                     Include utensils & napkins
                   </label>
@@ -83,6 +191,8 @@ const CheckoutPage = () => {
                         id="firstName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., John"
+                        value={cart.customerInfo?.firstName || ""}
+                        readOnly
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -94,6 +204,8 @@ const CheckoutPage = () => {
                         id="lastName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., Doe"
+                        value={cart.customerInfo?.lastName || ""}
+                        readOnly
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -105,6 +217,8 @@ const CheckoutPage = () => {
                         id="email"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., johndoe@gmail.com"
+                        value={cart.customerInfo?.email || ""}
+                        readOnly
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -116,6 +230,8 @@ const CheckoutPage = () => {
                         id="phone"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="eg: +1 (555) 000-0000"
+                        value={cart.customerInfo?.phoneNumber || ""}
+                        readOnly
                       />
                     </div>
                     <div className="flex flex-col gap-1">
