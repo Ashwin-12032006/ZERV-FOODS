@@ -70,10 +70,10 @@ const Rewards = () => {
         ))}
       </div>
 
-      <div className="w-full space-y-4">
+      {/* <div className="w-full space-y-4">
         <MenuItemCard />
         <MenuItemCard />
-      </div>
+      </div> */}
 
       <PointHistoryModal
         open={historyModalOpen}

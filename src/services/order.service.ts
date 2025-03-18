@@ -1,0 +1,63 @@
+import { axiosInstance } from "@/lib/axios";
+import axios from "axios";
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+export interface IModifierOption {
+  modifierOptionId: string;
+  modifierOptionName: string;
+  modifierOptionPrice: number;
+}
+
+export interface IModifierGroup {
+  modifierGroupId: string;
+  modifierGroupName: string;
+  modifierOptions: IModifierOption[];
+}
+
+export interface IOrder {
+  orderId: string;
+  orderStatus: string;
+  orderDateTime: string;
+  items: Array<{
+    productId: string;
+    productName: string;
+    description: string;
+    price: number;
+    pointsToAdd: number;
+    pointsToRedeem: number;
+    imageUrl: string;
+    quantity: number;
+    modifierGroups: IModifierGroup[];
+  }>;
+  userId: string;
+  branchId: string;
+  address: any;
+  subtotal: number;
+  taxes: number;
+  total: number;
+  pointsToAdd: number;
+  pointsToRedeem: number;
+}
+
+export interface IOrderResponse {
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: IOrder[];
+  };
+}
+
+export class OrderService {
+  static async getOrders(): Promise<IOrderResponse> {
+    try {
+      const response = await axios.get(`${BASE_URL}/ohana-user-service/orders`);
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      throw error;
+    }
+  }
+}

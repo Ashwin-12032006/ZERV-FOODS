@@ -105,7 +105,7 @@ const HeroSection = () => {
         <CarouselContent>
           {heroSections.map((section, index) => (
             <CarouselItem key={section.heroSectionId || section._id}>
-              <div className="flex flex-col items-center justify-center md:flex-row gap-6">
+              <div className="flex flex-col items-center justify-between md:flex-row gap-6 px-0 md:px-4">
                 <div className="flex flex-col gap-4 max-w-[588px] p-0 md:p-10">
                   <div className="flex flex-col gap-2 ">
                     <h1 className="font-montserrat text-4xl md:text-5xl font-bold">
