@@ -15,12 +15,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ItemDetailsModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  product: Product | null; // Receive the product object
-  branchId: string; // Receive the product object
+  productId: string | null; // Changed from product to productId
+  branchId: string;
 }
 
 // Add new interfaces for modifier groups and options
@@ -44,7 +45,7 @@ interface ModifierGroup {
 const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   open,
   onOpenChange,
-  product,
+  productId,
   branchId,
 }) => {
   const dispatch = useDispatch();
@@ -57,11 +58,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state.order.cartMap);
 
-  // Use the productId from the product object to fetch detailed data
+  // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["menuItemId", product?.productId],
-    queryFn: () => MenuService.getMenuItemById(product?.productId || ""),
-    enabled: open && !!product?.productId, // Only fetch when the modal is open and productId is available
+    queryKey: ["menuItemId", productId],
+    queryFn: () => MenuService.getMenuItemById(productId || ""),
+    enabled: open && !!productId, // Only fetch when the modal is open and productId is available
   });
 
   // Effect to set product details from the API response
@@ -70,8 +71,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       setProductDetails(data?.data); // Set the product details from the API response
       
       // Initialize selected modifiers from cart if the item exists in cart
-      if (product) {
-        const hashMapKey = `${product.productId}${branchId}`;
+      if (productId) {
+        const hashMapKey = `${productId}${branchId}`;
         const cartItem = cartMap[hashMapKey];
         
         if (cartItem && cartItem.modifierGroups) {
@@ -88,7 +89,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         }
       }
     }
-  }, [data, product, branchId, cartMap]);
+  }, [data, productId, branchId, cartMap]);
 
   // Simplified function to check if modifiers are different
   const areModifiersDifferent = () => {
@@ -292,11 +293,69 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [quantity, setQuantity] = useState(1);
 
   if (isLoading) {
-    return <div>Loading...</div>; // Display loading state
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold font-montserrat">
+              <Skeleton className="h-8 w-3/4" />
+            </DialogTitle>
+            <Skeleton className="w-full h-48 rounded-lg" />
+          </DialogHeader>
+          
+          {/* Price skeleton */}
+          <Skeleton className="h-8 w-24 mt-2" />
+          
+          {/* Description skeleton */}
+          <Skeleton className="h-4 w-full mt-4" />
+          <Skeleton className="h-4 w-3/4 mt-2" />
+          
+          {/* Modifier groups skeleton */}
+          <div className="space-y-6 mt-6">
+            {[1, 2, 3].map((index) => (
+              <div key={index} className="space-y-4">
+                <Skeleton className="h-6 w-1/2" />
+                <div className="space-y-2">
+                  {[1, 2, 3].map((optionIndex) => (
+                    <div key={optionIndex} className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-3 w-3 rounded-full" />
+                        <div className="space-y-1">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-3 w-24" />
+                        </div>
+                      </div>
+                      <Skeleton className="h-4 w-12" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* Bottom section skeleton */}
+          <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
+            <div className="flex-1">
+              <Skeleton className="h-10 w-32" />
+            </div>
+            <Skeleton className="h-10 w-24" />
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   if (isError || !productDetails) {
-    return <div>Error loading product details.</div>; // Handle error state
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-red-500">Error</DialogTitle>
+          </DialogHeader>
+          <p>Failed to load product details. Please try again later.</p>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   return (

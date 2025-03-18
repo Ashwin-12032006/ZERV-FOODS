@@ -6,8 +6,7 @@ import OrderDetails from "@/components/order-details/order-details";
 import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
-import { UserService } from "@/services/user.service";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -66,12 +65,11 @@ const Menu = () => {
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [isItemDetailsModal, setItemDetailsModal] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
-  const queryClient = useQueryClient();
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Query to fetch branch details
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -92,7 +90,6 @@ const Menu = () => {
 
   // Query for menu items based on selected branch
   const {
-    data: menuData,
     isLoading: menuLoading,
     error: menuError,
   } = useQuery({
@@ -249,7 +246,7 @@ const Menu = () => {
                         item={menuItem}
                         branchId={branchId!}
                         onPressCard={() => {
-                          setSelectedProduct(product);
+                          setSelectedProductId(product.productId);
                           setItemDetailsModal(true);
                         }}
                       />
@@ -268,7 +265,7 @@ const Menu = () => {
       <ItemDetailsModal
         open={isItemDetailsModal}
         onOpenChange={setItemDetailsModal}
-        product={selectedProduct}
+        productId={selectedProductId}
         branchId={branchId!}
       />
     </main>
