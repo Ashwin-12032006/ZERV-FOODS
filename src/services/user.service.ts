@@ -28,6 +28,24 @@ export interface CartResponse {
   };
 }
 
+// Add interface for order creation
+interface CreateOrderRequest {
+  orderDateTime: string;
+  userId: string;
+  customerInfo: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+  };
+  address: {
+    apartment: string;
+    streetAdresss: string; // Note: API expects three 's'
+    city: string;
+    zipCode: string;
+  };
+}
+
 export class UserService {
   /**
    * Generate a new user ID if one doesn't exist
@@ -140,6 +158,22 @@ export class UserService {
       return response.data;
     } catch (error) {
       console.error("Error clearing user cart:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create new order
+   */
+  static async createOrder(orderData: CreateOrderRequest): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.post(
+        `/api/ohana-user-service/orders`,
+        orderData
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error creating order:", error);
       throw error;
     }
   }

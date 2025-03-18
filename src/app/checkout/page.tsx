@@ -1,20 +1,21 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/store";
-import { useQuery } from "@tanstack/react-query";
 import { MenuService } from "@/services/menu.service";
+import { UserService } from "@/services/user.service";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "sonner";
 
+import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import CartItemCard from "@/components/modals/cart-item-card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
-import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
-import { MapPin, Phone } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
 import { setCustomerInfo } from "@/store/system/system.slice";
+import { MapPin, Phone } from "lucide-react";
+import { RootState } from "@/store/store";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -79,6 +80,9 @@ const CheckoutPage = () => {
   const [customTip, setCustomTip] = React.useState<string>('');
   const [selectedTip, setSelectedTip] = React.useState<number | null>(null);
 
+  // Add userId from Redux state
+  const user = useSelector((state: RootState) => state.system.user);
+
   const totalPrice = cartItems.reduce(
     (sum, item) =>
       sum +
@@ -138,8 +142,46 @@ const CheckoutPage = () => {
       .join(", ");
   };
 
-  const handleOrder = () => {
-    router.push("/order");
+  const handleOrder = async () => {
+    try {
+      if (!user?.user?.userId) {
+        toast.error("User ID not found. Please try again or log in.");
+        return;
+      }
+
+      const orderData = {
+        orderDateTime: new Date().toISOString(),
+        userId: user.user.userId, // Use userId from Redux user object
+        customerInfo: {
+          firstName: customerInfo.firstName,
+          lastName: customerInfo.lastName,
+          email: customerInfo.email,
+          phoneNumber: customerInfo.phoneNumber
+        },
+        address: {
+          apartment: customerInfo.address?.apartment || "",
+          streetAdresss: customerInfo.address?.streetAddress || "",
+          city: customerInfo.address?.city || "",
+          zipCode: customerInfo.address?.zipCode || ""
+        }
+      };
+
+      const response = await UserService.createOrder(orderData);
+      
+      if (response.success) {
+        // Clear the cart after successful order
+        await UserService.clearCart(user.user.userId);
+        
+        toast.success("Order placed successfully!");
+        router.push(`/order/${response.data.orderId}`);
+      } else {
+        toast.error(response.message || "Failed to place order");
+      }
+
+    } catch (error) {
+      console.error('Error placing order:', error);
+      toast.error("Failed to place order. Please try again.");
+    }
   };
 
   // Function to handle customer info change

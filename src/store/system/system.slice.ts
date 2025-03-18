@@ -14,9 +14,11 @@ interface CustomerInfo {
     city: string;
     zipCode: string;
   };
+  deliveryTipAmount?: number;
 }
 
 interface SystemState {
+  userId: string;
   user: {
     user: {
       userId: string;
@@ -44,6 +46,7 @@ const getUserId = (): string => {
 };
 
 const initialState: SystemState = {
+  userId: '', // Initialize as empty string
   user: {
     user: {
       userId: UserService.generateUserId(),
@@ -64,6 +67,7 @@ const initialState: SystemState = {
       city: "",
       zipCode: "",
     },
+    deliveryTipAmount: 0,
   }, // Initialize customerInfo
   // Initialize other system state properties
 };
@@ -72,6 +76,9 @@ const systemSlice = createSlice({
   name: 'system',
   initialState,
   reducers: {
+    setUserId: (state, action: PayloadAction<string>) => {
+      state.userId = action.payload;
+    },
     setUser: (state, action: PayloadAction<any>) => {
       state.user.user = action.payload;
       state.user.isAuthenticated = true;
@@ -92,5 +99,5 @@ const systemSlice = createSlice({
   },
 });
 
-export const { setUser, setZone, setCustomerInfo, ensureUserId } = systemSlice.actions;
-export default systemSlice; 
+export const { setUserId, setUser, setZone, setCustomerInfo, ensureUserId } = systemSlice.actions;
+export default systemSlice.reducer; 
