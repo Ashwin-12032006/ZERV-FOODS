@@ -1,7 +1,6 @@
 "use client";
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
-import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderDetails from "@/components/order-details/order-details";
 import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details";
 import { IBranch } from "@/interfaces/branch.interface";
@@ -9,6 +8,8 @@ import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { openItemDetailsModal } from "@/store/slices/modal.slice";
 
 // Add interface for category data
 interface ICategory {
@@ -61,11 +62,11 @@ const Menu = () => {
   const branchId = searchParams.get("branchId");
   console.log("Branch ID:", branchId);
 
+  const dispatch = useDispatch();
+
   // Update to use dynamic categories
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [isItemDetailsModal, setItemDetailsModal] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -246,8 +247,10 @@ const Menu = () => {
                         item={menuItem}
                         branchId={branchId!}
                         onPressCard={() => {
-                          setSelectedProductId(product.productId);
-                          setItemDetailsModal(true);
+                          dispatch(openItemDetailsModal({ 
+                            productId: product.productId,
+                            branchId: branchId!
+                          }));
                         }}
                       />
                     );
@@ -262,12 +265,6 @@ const Menu = () => {
           )}
         </div>
       </div>
-      <ItemDetailsModal
-        open={isItemDetailsModal}
-        onOpenChange={setItemDetailsModal}
-        productId={selectedProductId}
-        branchId={branchId!}
-      />
     </main>
   );
 };

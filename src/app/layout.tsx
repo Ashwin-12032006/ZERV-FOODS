@@ -5,6 +5,7 @@ import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
 import { Toaster } from "sonner";
+import GlobalModals from "@/components/modals/global-modals";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -80,6 +81,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Footer />
+          <GlobalModals />
         </Providers>
       </body>
     </html>

@@ -3,6 +3,7 @@ import storage from 'redux-persist/lib/storage'; // Use localStorage as default
 import { persistReducer, persistStore } from 'redux-persist';
 import { combineReducers } from 'redux';
 import userReducer from './slices/user.slice';
+import modalReducer from './slices/modal.slice';
 import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE } from 'redux-persist';
 import createSagaMiddleware from 'redux-saga';
 import { all, fork } from 'redux-saga/effects';
@@ -23,9 +24,10 @@ function* rootSaga() {
 
 // Root reducer
 const rootReducer = combineReducers({
-  user: userReducer, // Example reducer
+  user: userReducer,
   order: orderSlice.reducer,
   system: systemSlice.reducer,
+  modal: modalReducer,
 });
 
 // Persist config

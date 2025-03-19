@@ -1,9 +1,26 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Minus, Plus, ChevronDown } from "lucide-react";
 import QuantityControl from "@/components/quantity-control/quantity-control";
-import { useSelector } from "react-redux";
-import { RootState } from "@/store/store";
+import { Product } from "@/services/menu.service";
+import { ChevronDown } from "lucide-react";
+import React from "react";
+import { useDispatch } from "react-redux";
+import { openItemDetailsModal } from "@/store/slices/modal.slice";
+
+interface IModifierOption {
+  modifierOptionId: string;
+  modifierOptionName: string;
+  modifierOptionPrice: number;
+}
+
+interface IModifierGroup {
+  modifierGroupId: string;
+  modifierGroupName: string;
+  options: IModifierOption[];
+}
+
+interface ICart {
+  branchId: string;
+  [key: string]: any;
+}
 
 interface CartItemProps {
   name: string;
@@ -12,45 +29,36 @@ interface CartItemProps {
   initialQuantity?: number;
   onModify: () => void;
   onRemove: () => void;
-  item: any;
-  cart: any;
+  item: Product & {
+    modifierGroups?: IModifierGroup[];
+  };
+  cart: ICart;
 }
 
 const CartItemCard: React.FC<CartItemProps> = ({
-  name,
-  price,
-  image,
-  initialQuantity = 3,
   onModify,
-  onRemove,
   item,
   cart,
 }) => {
-  const [quantity, setQuantity] = useState<number>(initialQuantity || 1);
-  const [direction, setDirection] = useState(1);
+  const dispatch = useDispatch();
 
-  const handleIncrement = (e: any) => {
-    e.stopPropagation();
-    setDirection(1);
-    setQuantity((prev) => prev + 1);
+  const handleModifyClick = () => {
+    dispatch(openItemDetailsModal({
+      productId: item.productId,
+      branchId: cart.branchId
+    }));
+    onModify(); // Keep the original onModify callback if needed
   };
-
-  const handleDecrement = (e: any) => {
-    e.stopPropagation();
-    setDirection(-1);
-    setQuantity((prev) => Math.max(0, prev - 1));
-  };
-
   return (
     <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-3">
       <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
-          <div className="font-inter font-semibold text-lg">{name}</div>
+          <div className="font-inter font-semibold text-lg">{item?.productName}</div>
           <div className="text-lg font-semibold">${(item?.price || 0).toFixed(2)}</div>
           <div className="flex gap-3 w-full font-inter">
             <button
               className="text-primary text-lg font-medium underline"
-              onClick={onModify}
+              onClick={handleModifyClick}
             >
               Modify Item
             </button>
@@ -66,15 +74,13 @@ const CartItemCard: React.FC<CartItemProps> = ({
         </div>
       </div>
 
-      <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
-
       <div className="flex flex-col gap-2 w-full">
         {item &&
         item.modifierGroups &&
         Array.isArray(item.modifierGroups) &&
         item.modifierGroups.length > 0 ? (
           <details className="group">
-            <summary className="flex items-center gap-1 cursor-pointer mb-2">
+            <summary className="flex items-center justify-between cursor-pointer mb-2">
               <p className="font-inter font-medium text-[18px] leading-[21.78px]">
                 Modifications
               </p>
@@ -102,8 +108,9 @@ const CartItemCard: React.FC<CartItemProps> = ({
               )}
             </div>
           </details>
-        ) : null}
+        )}
       </div>
+      <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
     </div>
   );
 };
