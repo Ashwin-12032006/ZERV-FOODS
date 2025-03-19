@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import CartItemCard from "./cart-item-card";
+import { Leaf, ShoppingCart } from "lucide-react";
 
 interface CartModalProps {
   isOpen: boolean;
@@ -23,10 +24,12 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state.order.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
-  
-  const totalPrice = cartItems.reduce((sum, item) => 
-    sum + ((typeof item.price === 'number' ? item.price : 0) * 
-           (typeof item.quantity === 'number' ? item.quantity : 1)), 
+
+  const totalPrice = cartItems.reduce(
+    (sum, item) =>
+      sum +
+      (typeof item.price === "number" ? item.price : 0) *
+        (typeof item.quantity === "number" ? item.quantity : 1),
     0
   );
 
@@ -34,9 +37,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     router.push("/checkout");
     onClose();
   };
-  
-  const handleRemoveItem = (itemId: string) => {
-  };
+
+  const handleRemoveItem = (itemId: string) => {};
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -50,17 +52,20 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         </div>
         <div className="overflow-y-auto space-y-6 flex-1 scrollbar-hide max-h-[600px]">
           {cartItems.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              Your cart is empty
+            <div className="flex flex-col items-center gap-2 text-center py-8 text-gray-500">
+              <div className="flex flex-col items-center gap-2 text-center py-8 text-zinc-400">
+                <ShoppingCart className="w-12 h-12 " />
+                <p className="font-montserrat text-lg">Your cart is empty.</p>
+              </div>
             </div>
           ) : (
             cartItems.map((item, index) => (
               <CartItemCard
-                key={`${item.productId}-${item.branchId || ''}-${index}`}
-                name={item.name}
-                price={item.price}
-                image={item.image}
-                quantity={item.quantity}
+                key={`${item.productId}-${item.branchId || ""}-${index}`}
+                name={item?.name}
+                price={item?.price}
+                image={item?.image}
+                quantity={item?.quantity}
                 onModify={() => console.log(`Modify ${item.id}`)}
                 onRemove={() => handleRemoveItem(item.id)}
                 cart={cart}

@@ -70,7 +70,9 @@ export interface ProductResponse {
 }
 
 export class MenuService {
-  static async getBranchById(branchId: string): Promise<IBranchResponse["data"]> {
+  static async getBranchById(
+    branchId: string
+  ): Promise<IBranchResponse["data"]> {
     try {
       const response = await axiosInstance.get<IBranchResponse>(
         `/api/ohana-menu-service/branch/${branchId}`
@@ -164,7 +166,7 @@ export class MenuService {
       const filter = JSON.stringify({
         "locations.branchId": branchId,
         "categories.categoryId": categoryId,
-        isDeleted: false,
+        // isDeleted: false,
       });
 
       const response = await axiosInstance.get(

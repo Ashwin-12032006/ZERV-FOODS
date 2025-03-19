@@ -28,24 +28,24 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
 
-  const updateCart = (action: 'add' | 'sub', qty: number) => {
+  const updateCart = (action: "add" | "sub", qty: number) => {
     if (!(item?.productId + branchId)) {
-      console.error('Missing productId, BranchId for item:', item, branchId);
+      console.error("Missing productId, BranchId for item:", item, branchId);
       return;
     }
-    
+
     // If we're adding an item that's already in the cart, first update its details
-    if (action === 'add' && quantity > 0) {
+    if (action === "add" && quantity > 0) {
       // Update item details first
       dispatch({
         type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
         payload: {
           item,
-          branchId
-        }
+          branchId,
+        },
       });
     }
-    
+
     // Then update quantity
     dispatch({
       type: ORDER_SAGA_ACTIONS.APPEND_CART,
@@ -53,11 +53,11 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         action,
         item,
         branchId,
-        qty
-      }
+        qty,
+      },
     });
-    
-    if (action === 'add') {
+
+    if (action === "add") {
       if (quantity === 0) {
         toast.success("Item added to cart!");
       } else {
@@ -68,13 +68,11 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   const handleIncrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    setDirection(1);
     updateCart("add", quantity + 1);
   };
 
   const handleDecrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    setDirection(-1);
     updateCart("sub", quantity - 1);
   };
 
@@ -87,15 +85,14 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0) {
     return (
       <motion.button
-        className={`bg-primary text-white font-montserrat ${
-          isSmallButton 
-            ? "text-sm px-3 py-1 rounded-md" 
+        className={`bg-primary hover:bg-primary-hover text-white font-montserrat ${
+          isSmallButton
+            ? "text-sm p-2 rounded-full"
             : "text-base px-4 py-2 rounded-lg w-full"
         }`}
         onClick={handleAddToCart}
-        whileTap={{ scale: 0.95 }}
       >
-        {isSmallButton ? "Add" : "Add To Cart"}
+        {isSmallButton ? <Plus /> : "Add To Cart"}
       </motion.button>
     );
   }
@@ -113,15 +110,16 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
           onClick={handleDecrement}
           className="hover:bg-white/10 rounded-full text-lg"
         >
-          <Minus className={`${isSmallButton ? 'h-4 w-4' : 'h-5 w-5'} text-gray-950`} />
+          <Minus
+            className={`${isSmallButton ? "h-4 w-4" : "h-5 w-5"} text-gray-950`}
+          />
         </button>
         <AnimatePresence mode="popLayout">
           <motion.span
             key={quantity}
-            initial={{ y: direction * 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: direction * -20, opacity: 0 }}
-            className={`min-w-[20px] text-center font-inter font-medium text-gray-950 ${isSmallButton ? 'text-sm' : 'text-base'}`}
+            className={`min-w-[20px] text-center font-inter font-medium text-gray-950 ${
+              isSmallButton ? "text-sm" : "text-base"
+            }`}
           >
             {quantity}
           </motion.span>
@@ -130,7 +128,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
           onClick={handleIncrement}
           className="hover:bg-white/10 rounded-full"
         >
-          <Plus className={`${isSmallButton ? 'h-4 w-4' : 'h-5 w-5'} text-gray-950`} />
+          <Plus
+            className={`${isSmallButton ? "h-4 w-4" : "h-5 w-5"} text-gray-950`}
+          />
         </button>
       </div>
     </motion.div>

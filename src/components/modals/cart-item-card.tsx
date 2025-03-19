@@ -6,14 +6,14 @@ import { useDispatch } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 
 interface IModifierOption {
-  modifierOptionId: string;
-  modifierOptionName: string;
-  modifierOptionPrice: number;
+  optionId: string;
+  optionName: string;
+  description: string;
+  price: number;
 }
 
 interface IModifierGroup {
   modifierGroupId: string;
-  modifierGroupName: string;
   options: IModifierOption[];
 }
 
@@ -38,23 +38,62 @@ interface CartItemProps {
 const CartItemCard: React.FC<CartItemProps> = ({
   onModify,
   item,
+  name,
   cart,
 }) => {
   const dispatch = useDispatch();
 
   const handleModifyClick = () => {
-    dispatch(openItemDetailsModal({
-      productId: item.productId,
-      branchId: cart.branchId
-    }));
-    onModify(); // Keep the original onModify callback if needed
+    dispatch(
+      openItemDetailsModal({
+        productId: item.productId,
+        branchId: cart.branchId,
+      })
+    );
+    onModify();
   };
+
+  const renderModifications = () => {
+    if (!item?.modifierGroups?.length) return null;
+
+    return (
+      <details className="group">
+        <summary className="flex items-center justify-between cursor-pointer mb-2">
+          <span className="font-inter font-medium text-[18px] leading-[21.78px]">
+            Modifications
+          </span>
+          <span className="transition group-open:rotate-180">
+            <ChevronDown className="h-6 w-6 text-gray-950" />
+          </span>
+        </summary>
+        <div className="font-inter text-zinc-500 font-medium">
+          {item.modifierGroups
+            .map((group) =>
+              group.options.map((option, optionIndex, optionsArray) => (
+                <span key={option.optionId}>
+                  {option.optionName}
+                  {option.price > 0 && ` ($${option.price.toFixed(2)})`}
+                  {optionIndex < optionsArray.length - 1 ||
+                  group !== item.modifierGroups[item.modifierGroups.length - 1]
+                    ? ", "
+                    : ""}
+                </span>
+              ))
+            )
+            .flat()}
+        </div>
+      </details>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-3">
       <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
           <div className="font-inter font-semibold text-lg">{item?.productName}</div>
-          <div className="text-lg font-semibold">${(item?.price || 0).toFixed(2)}</div>
+          <div className="text-lg font-semibold">
+            ${(item?.price || 0).toFixed(2)}
+          </div>
           <div className="flex gap-3 w-full font-inter">
             <button
               className="text-primary text-lg font-medium underline"
@@ -74,42 +113,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 w-full">
-        {item &&
-        item.modifierGroups &&
-        Array.isArray(item.modifierGroups) &&
-        item.modifierGroups.length > 0 ? (
-          <details className="group">
-            <summary className="flex items-center justify-between cursor-pointer mb-2">
-              <p className="font-inter font-medium text-[18px] leading-[21.78px]">
-                Modifications
-              </p>
-              <span className="transition group-open:rotate-180">
-                <ChevronDown className="h-6 w-6 text-gray-950" />
-              </span>
-            </summary>
-            <div className="font-inter">
-              {item.modifierGroups.map(
-                (group, groupIndex) =>
-                  group &&
-                  group.modifiers &&
-                  Array.isArray(group.modifiers) &&
-                  group.modifiers.map((modifier, modifierIndex) => (
-                    <span key={`${groupIndex}-${modifierIndex}`}>
-                      {modifier.name || ""}
-                      {modifier.price > 0 &&
-                        `($${Number(modifier.price).toFixed(2)})`}
-                      {groupIndex === item.modifierGroups.length - 1 &&
-                      modifierIndex === group.modifiers.length - 1
-                        ? ""
-                        : ", "}
-                    </span>
-                  ))
-              )}
-            </div>
-          </details>
-        )}
-      </div>
+      <div className="flex flex-col gap-2 w-full">{renderModifications()}</div>
       <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
     </div>
   );

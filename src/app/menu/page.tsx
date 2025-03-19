@@ -2,13 +2,15 @@
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import MenuSidebar from "@/components/menu-side-bar/menu-side-bar";
 import OrderDetails from "@/components/order-details/order-details";
+import OrderNowModal from "@/components/modals/order-now-modal";
 import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details";
+import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 
 // Add interface for category data
@@ -64,6 +66,25 @@ const Menu = () => {
 
   const dispatch = useDispatch();
 
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
+
+  const orderType = useSelector((state) => state.order.orderType);
+
+  useEffect(() => {
+    if (!hasModalBeenShown && (!branchId || !orderType)) {
+      setIsOrderModalOpen(true);
+      setHasModalBeenShown(true);
+    }
+  }, [branchId, orderType, hasModalBeenShown]);
+
+  const handleModalOpenChange = (open: boolean) => {
+    setIsOrderModalOpen(open);
+    if (!open) {
+      setHasModalBeenShown(true);
+    }
+  };
+
   // Update to use dynamic categories
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -90,10 +111,7 @@ const Menu = () => {
   }, [branchData]);
 
   // Query for menu items based on selected branch
-  const {
-    isLoading: menuLoading,
-    error: menuError,
-  } = useQuery({
+  const { isLoading: menuLoading, error: menuError } = useQuery({
     queryKey: ["branchMenu", branchId],
     queryFn: () => (branchId ? MenuService.getMenuByBranchId(branchId) : null),
     enabled: !!branchId, // Only run query when a branch ID is available
@@ -163,67 +181,50 @@ const Menu = () => {
     }
   };
 
+  // Handle branch selection from modal
+  const handleBranchSelect = (branch: IBranch) => {
+    setSelectedBranch(branch);
+  };
+
   return (
-    <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-      {branchLoading ? (
-        <SkeletonOrderDetails />
-      ) : (
-        selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
-      )}
-      <div className="flex flex-col md:flex-row h-full w-full">
-        <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
-          <MenuSidebar
-            categories={categories}
-            selectedCategory={selectedCategory}
-            onCategorySelect={handleCategorySelect}
-            isLoading={categoriesLoading}
-          />
-        </aside>
-        <div className="flex flex-col flex-1 w-fit p-4 gap-6">
-          <div className="flex flex-col font-inter">
-            <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
-              {selectedCategory}
-            </div>
-            <div className="text-sm md:text-base font-normal">
-              {categories.find((cat) => cat.categoryName === selectedCategory)
-                ?.description ||
-                "Discover our curated selections, offering convenient assortments of wraps, snacks, and combos, perfect for groups of any size."}
-            </div>
-            {branchLoading ? (
-              <div className="mt-2 p-2 bg-gray-100 rounded-md">
-                Loading branch details...
+    <>
+      <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
+        {branchLoading ? (
+          <SkeletonOrderDetails />
+        ) : (
+          selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
+        )}
+        <div className="flex flex-col md:flex-row h-full w-full">
+          <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
+            <MenuSidebar
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onCategorySelect={handleCategorySelect}
+              isLoading={categoriesLoading}
+            />
+          </aside>
+          <div className="flex flex-col flex-1 w-fit p-4 gap-6">
+            <div className="flex flex-col font-inter">
+              <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
+                {selectedCategory}
               </div>
-            ) : selectedBranch ? (
-              <div className="mt-2 p-2 bg-primary/10 rounded-md">
-                <p className="font-medium">
-                  Selected Branch: {selectedBranch.name}
-                </p>
-                <p className="text-sm">{selectedBranch.address}</p>
+              <div className="text-sm md:text-base font-normal">
+                {categories.find((cat) => cat.categoryName === selectedCategory)
+                  ?.description || ""}
+              </div>
+            </div>
+
+            {isLoadingProducts || menuLoading ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {[...Array(4)].map((_, index) => (
+                  <SkeletonMenuItem key={index} />
+                ))}
+              </div>
+            ) : menuError ? (
+              <div className="text-center py-8 text-red-500">
+                Error loading menu. Please try again.
               </div>
             ) : (
-              <div className="mt-2 p-2 bg-yellow-100 rounded-md">
-                <p>
-                  No branch selected. Please select a branch to view the menu.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {isLoadingProducts || menuLoading ? (
-            <div className="text-center py-8">Loading menu items...</div>
-          ) : menuError ? (
-            <div className="text-center py-8 text-red-500">
-              Error loading menu. Please try again.
-            </div>
-          ) : (
-            <>
-              {/* Display total items count */}
-              {products.length > 0 && (
-                <div className="text-sm text-gray-600 mb-2">
-                  Found {products.length} item(s) in this category
-                </div>
-              )}
-
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {products.length > 0 ? (
                   products.map((product, index) => {
@@ -247,10 +248,12 @@ const Menu = () => {
                         item={menuItem}
                         branchId={branchId!}
                         onPressCard={() => {
-                          dispatch(openItemDetailsModal({ 
-                            productId: product.productId,
-                            branchId: branchId!
-                          }));
+                          dispatch(
+                            openItemDetailsModal({
+                              productId: product.productId,
+                              branchId: branchId!,
+                            })
+                          );
                         }}
                       />
                     );
@@ -261,11 +264,17 @@ const Menu = () => {
                   </div>
                 )}
               </div>
-            </>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <OrderNowModal
+        open={isOrderModalOpen}
+        onOpenChange={handleModalOpenChange}
+        onSelectBranch={handleBranchSelect}
+      />
+    </>
   );
 };
 
