@@ -10,9 +10,11 @@ import CartModal from "@/components/modals/cart-modal";
 import Link from "next/link";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
 import { useWebsiteConfig } from "@/context/webconfig-context";
-import { useSelector } from 'react-redux';
+import { useSelector } from "react-redux";
+import { useRouter } from "next/navigation";
 
 const Header = () => {
+  const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -20,6 +22,18 @@ const Header = () => {
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
   const cart = useSelector((state) => state.order.cart);
+  const isAuthenticated = useSelector(
+    (state) => state.system.user.isAuthenticated
+  );
+  const customerInfo = useSelector((state) => state.system.customerInfo);
+
+  const handleAuthClick = () => {
+    if (isAuthenticated) {
+      router.push("/profile");
+    } else {
+      setIsSignInOpen(true);
+    }
+  };
 
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
@@ -41,10 +55,14 @@ const Header = () => {
           <div className="hidden md:flex items-center gap-2">
             <button
               className="flex items-center gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 border border-gray-700 hover:bg-zinc-200 transition-all"
-              onClick={() => setIsSignInOpen(true)}
+              onClick={handleAuthClick}
             >
               <User className="w-4 h-4 md:w-5 md:h-5" />
-              Sign In
+              {isAuthenticated ? (
+                <span>Hi, {customerInfo.firstName}</span>
+              ) : (
+                "Sign In"
+              )}
             </button>
             <button
               className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
@@ -57,8 +75,10 @@ const Header = () => {
 
           {/* Mobile Menu */}
           <MobileMenuSheet
-            onSignIn={() => setIsSignInOpen(true)}
+            onSignIn={handleAuthClick}
             onOrderNow={() => setIsOrderNowOpen(true)}
+            isAuthenticated={isAuthenticated}
+            firstName={customerInfo.firstName}
           />
 
           <button
@@ -74,7 +94,9 @@ const Header = () => {
           </button>
         </div>
       </section>
-      <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
+      {!isAuthenticated && (
+        <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
+      )}
       <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
       <CartModal isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </header>

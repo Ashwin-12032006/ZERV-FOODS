@@ -46,36 +46,14 @@ export default function RootLayout({
         <Toaster
           position="top-center"
           toastOptions={{
-            style: {
-              background: '#fff',
-              color: '#363636',
-              border: '1px solid #e2e8f0',
-              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-            },
-            success: {
-              style: {
-                background: '#dcfce7',
-                border: '1px solid #22c55e',
-                color: '#166534',
-              },
-            },
-            error: {
-              style: {
-                background: '#fee2e2',
-                border: '1px solid #ef4444',
-                color: '#991b1b',
-              },
-            },
-            warning: {
-              style: {
-                background: '#fef3c7',
-                border: '1px solid #f59e0b',
-                color: '#92400e',
-              },
+            classNames: {
+              error: "!bg-red-500 !text-white",
+              success: "!text-emerald-600",
+              warning: "!text-yellow-500",
+              info: "!text-sky-500",
             },
           }}
-          duration={4000}
-          closeButton
+          duration={2000}
         />
         <Providers>
           <Header />

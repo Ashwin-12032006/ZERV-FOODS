@@ -1,14 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -19,18 +12,36 @@ import { CalendarIcon, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import ConfirmDeleteAccountModal from "@/components/modals/confirm-delete-account-modal";
-
-const countryCodes = [
-  { value: "+1", label: "US (+1)" },
-  { value: "+44", label: "UK (+44)" },
-  { value: "+91", label: "IN (+91)" },
-];
+import { useSelector } from "react-redux";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 
 const AccountDetails = () => {
+  const customerInfo = useSelector((state: any) => state.system.customerInfo);
+  const userId = useSelector((state: any) => state.system.user.user.userId);
+
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [date, setDate] = React.useState<Date>();
-  const [countryCode, setCountryCode] = React.useState("+1");
-  const [phoneNumber, setPhoneNumber] = React.useState("");
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (customerInfo) {
+      setEmail(customerInfo.email || "");
+      setFirstName(customerInfo.firstName || "");
+      setLastName(customerInfo.lastName || "");
+      setPhoneData({
+        phone: customerInfo.phoneNumber?.replace("+", "") || "",
+        country: "",
+      });
+
+      if (customerInfo.birthday) {
+        setDate(new Date(customerInfo.birthday));
+      }
+    }
+  }, [customerInfo]);
 
   const handleDeleteAccount = () => {
     console.log("Account deleted");
@@ -43,8 +54,8 @@ const AccountDetails = () => {
         Account Details
       </h1>
 
-      <div className="space-y-6">
-        <div className="flex flex-col gap-2">
+      <div className="space-y-6 font-montserrat font-medium">
+        <div className="flex flex-col gap-2 text-base">
           <label htmlFor="email" className="font-medium font-inter text-base">
             Email Address
             <span className="text-red-600"> *</span>
@@ -52,8 +63,10 @@ const AccountDetails = () => {
           <Input
             id="email"
             type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="rounded-lg"
+            className="rounded-lg text-base border-2 border-zinc-200"
           />
         </div>
 
@@ -68,8 +81,10 @@ const AccountDetails = () => {
           <Input
             id="firstName"
             type="text"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
             placeholder="Enter first name"
-            className="rounded-lg"
+            className="rounded-lg border-2 border-zinc-200"
           />
         </div>
 
@@ -84,8 +99,10 @@ const AccountDetails = () => {
           <Input
             id="lastName"
             type="text"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
             placeholder="Enter last name"
-            className="rounded-lg"
+            className="rounded-lg border-2 border-zinc-200"
           />
         </div>
 
@@ -97,28 +114,29 @@ const AccountDetails = () => {
             Phone Number
             <span className="text-red-600"> *</span>
           </label>
-          <div className="flex items-start border-2 rounded-lg p-1 border-gray-200">
-            <Select value={countryCode} onValueChange={setCountryCode}>
-              <SelectTrigger className="w-fit gap-1 border-none focus:ring-0 focus:ring-offset-0">
-                <SelectValue placeholder="Code" />
-              </SelectTrigger>
-              <SelectContent>
-                {countryCodes.map((code) => (
-                  <SelectItem key={code.value} value={code.value}>
-                    {code.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              id="phone-input"
-              type="tel"
-              placeholder="eg: +1 (555) 000-0000"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              className="flex-1 border-none focus-visible:ring-0 focus-visible:ring-offset-0"
-            />
-          </div>
+          <PhoneInput
+            country={"us"}
+            value={phoneData.phone}
+            onChange={(phone, country) => {
+              setPhoneData({
+                phone: phone,
+                country: country.countryCode,
+              });
+            }}
+            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
+            inputClass="!w-full !h-[34px] !text-base !border-2 !border-zinc-200 !rounded-lg"
+            buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
+            inputStyle={{
+              width: "100%",
+            }}
+            dropdownStyle={{
+              width: "300px",
+              maxHeight: "300px",
+              borderRadius: "8px",
+            }}
+            enableSearch={true}
+            searchPlaceholder="Search for your country"
+          />
         </div>
 
         <div className="flex flex-col gap-2">
@@ -130,7 +148,7 @@ const AccountDetails = () => {
             <PopoverTrigger className="w-full" asChild>
               <button
                 className={cn(
-                  "flex items-center gap-3 font-inter justify-between text-left font-normal border border-zinc-200 rounded-lg p-2 hover:bg-zinc-200",
+                  "flex items-center gap-3 font-medium justify-between text-left  border-2 border-zinc-200 font-montserrat text-base rounded-lg p-1 px-2 hover:bg-zinc-200",
                   !date && "text-muted-foreground"
                 )}
               >
@@ -149,9 +167,12 @@ const AccountDetails = () => {
                   day_selected:
                     "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50 dark:bg-neutral-50 dark:text-primary dark:hover:bg-neutral-50 dark:hover:text-primary dark:focus:bg-neutral-50 dark:focus:text-primary rounded-full",
                 }}
+                captionLayout="dropdown-buttons"
                 mode="single"
                 selected={date}
                 onSelect={setDate}
+                fromYear={1960}
+                toYear={new Date().getFullYear()}
               />
             </PopoverContent>
           </Popover>

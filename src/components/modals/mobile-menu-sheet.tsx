@@ -12,11 +12,15 @@ import { Menu } from "lucide-react";
 interface MobileMenuSheetProps {
   onSignIn: () => void;
   onOrderNow: () => void;
+  isAuthenticated: boolean;
+  firstName: string;
 }
 
 const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
   onSignIn,
   onOrderNow,
+  isAuthenticated,
+  firstName,
 }) => {
   return (
     <Sheet>
@@ -33,7 +37,7 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
               onClick={onSignIn}
               className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"
             >
-              Sign In
+              {isAuthenticated ? `Hi, ${firstName}` : "Sign In"}
             </button>
             <button
               onClick={onOrderNow}

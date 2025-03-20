@@ -8,7 +8,8 @@ interface CustomerInfo {
   email: string;
   phoneNumber: string;
   companyName?: string;
-  address: {
+  birthday?: string;
+  address?: {
     streetAddress: string;
     apartment?: string;
     city: string;
@@ -19,6 +20,10 @@ interface CustomerInfo {
 
 interface SystemState {
   userId: string;
+  authSession?: string; // Add authSession to store the OTP session
+  accessToken?: string; // Add token fields
+  idToken?: string;
+  refreshToken?: string;
   user: {
     user: {
       userId: string;
@@ -33,20 +38,24 @@ interface SystemState {
 
 // Get userId from localStorage or generate a new one
 const getUserId = (): string => {
-  const storedUserId = localStorage.getItem('ohana_user_id');
+  const storedUserId = localStorage.getItem("ohana_user_id");
   if (storedUserId) {
     return storedUserId;
   }
-  
+
   // Generate a new userId
   const newUserId = UserService.generateUserId();
   // Store it in localStorage for persistence
-  localStorage.setItem('ohana_user_id', newUserId);
+  localStorage.setItem("ohana_user_id", newUserId);
   return newUserId;
 };
 
 const initialState: SystemState = {
-  userId: '', // Initialize as empty string
+  userId: "", // Initialize as empty string
+  authSession: undefined, // Initialize as undefined
+  accessToken: undefined, // Initialize tokens as undefined
+  idToken: undefined,
+  refreshToken: undefined,
   user: {
     user: {
       userId: UserService.generateUserId(),
@@ -61,6 +70,7 @@ const initialState: SystemState = {
     email: "",
     phoneNumber: "",
     companyName: undefined,
+    birthday: undefined,
     address: {
       streetAddress: "",
       apartment: undefined,
@@ -73,31 +83,66 @@ const initialState: SystemState = {
 };
 
 const systemSlice = createSlice({
-  name: 'system',
+  name: "system",
   initialState,
   reducers: {
     setUserId: (state, action: PayloadAction<string>) => {
       state.userId = action.payload;
     },
     setUser: (state, action: PayloadAction<any>) => {
-      state.user.user = action.payload;
+      // Only update authentication status and userId in user object
       state.user.isAuthenticated = true;
+      state.user.user.userId = action.payload.userId;
+
+      // Update customer info with the rest of the user data
+      state.customerInfo = {
+        firstName: action.payload.firstName,
+        lastName: action.payload.lastName,
+        email: action.payload.email,
+        phoneNumber: action.payload.phoneNumber,
+        companyName: action.payload.companyName,
+        birthday: action.payload.birthday,
+        address: {
+          streetAddress: "", // Keep default or existing address
+          apartment: undefined,
+          city: "",
+          zipCode: "",
+        },
+        deliveryTipAmount: state.customerInfo.deliveryTipAmount, // Preserve existing tip amount
+      };
     },
     setZone: (state, action: PayloadAction<any>) => {
       state.zone = action.payload;
     },
     setCustomerInfo: (state, action: PayloadAction<CustomerInfo>) => {
-      state.customerInfo = action.payload; // Update customerInfo
+      state.customerInfo = action.payload;
     },
-    // Add a specific action to ensure userId exists
-    // ensureUserId: (state) => {
-    //   if (!state.user.user.userId) {
-    //     state.user.user.userId = getUserId();
-    //   }
-    // },
+    setAuthSession: (state, action: PayloadAction<string>) => {
+      state.authSession = action.payload;
+    },
+    setAuthTokens: (
+      state,
+      action: PayloadAction<{
+        accessToken: string;
+        idToken: string;
+        refreshToken: string;
+      }>
+    ) => {
+      state.accessToken = action.payload.accessToken;
+      state.idToken = action.payload.idToken;
+      state.refreshToken = action.payload.refreshToken;
+    },
     // other reducers
   },
 });
 
-export const { setUserId, setUser, setZone, setCustomerInfo, ensureUserId } = systemSlice.actions;
+export const {
+  setUserId,
+  setUser,
+  setZone,
+  setCustomerInfo,
+  ensureUserId,
+  setAuthSession,
+  setAuthTokens,
+} = systemSlice.actions;
 export default systemSlice; 
