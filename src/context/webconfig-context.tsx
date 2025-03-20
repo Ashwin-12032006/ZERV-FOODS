@@ -23,8 +23,18 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
   },
 };
 
+const getStoredTheme = () => {
+  if (typeof window === "undefined") return defaultConfig.theme;
+
+  const storedTheme = localStorage.getItem("website-theme");
+  return storedTheme ? JSON.parse(storedTheme) : defaultConfig.theme;
+};
+
 const WebsiteConfigContext = createContext<IWebsiteConfigContextType>({
-  config: defaultConfig,
+  config: {
+    ...defaultConfig,
+    theme: getStoredTheme(),
+  },
   isConfigLoaded: false,
   isLoading: true,
   error: null,
@@ -37,6 +47,13 @@ export function WebsiteConfigProvider({
 }) {
   const [isConfigLoaded, setIsConfigLoaded] = useState(false);
 
+  useEffect(() => {
+    const storedTheme = getStoredTheme();
+    const root = document.documentElement;
+    root.style.setProperty("--primary", storedTheme.primary);
+    root.style.setProperty("--secondary", storedTheme.secondary);
+  }, []);
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["websiteConfig"],
     queryFn: WebConfigService.getWebsiteConfig,
@@ -44,9 +61,25 @@ export function WebsiteConfigProvider({
 
   useEffect(() => {
     if (data?.data?.theme) {
-      const root = document.documentElement;
-      root.style.setProperty("--primary", data.data.theme.primaryColor);
-      root.style.setProperty("--secondary", data.data.theme.secondaryColor);
+      const newTheme = {
+        primary: data.data.theme.primaryColor,
+        secondary: data.data.theme.secondaryColor,
+        logo: data.data.theme.logo,
+      };
+
+      const storedTheme = getStoredTheme();
+
+      if (
+        storedTheme.primary !== newTheme.primary ||
+        storedTheme.secondary !== newTheme.secondary ||
+        storedTheme.logo !== newTheme.logo
+      ) {
+        const root = document.documentElement;
+        root.style.setProperty("--primary", newTheme.primary);
+        root.style.setProperty("--secondary", newTheme.secondary);
+        localStorage.setItem("website-theme", JSON.stringify(newTheme));
+      }
+
       setIsConfigLoaded(true);
     }
   }, [data]);
