@@ -120,7 +120,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     // Check each group and its options
     for (const currentGroup of currentModifiers) {
       // Find matching group in cart
-      const cartGroup = cartModifiers.find(g => g.modifierGroupId === currentGroup.modifierGroupId);
+      const cartGroup = cartModifiers.find(
+        (g) => g?.modifierGroupId === currentGroup.modifierGroupId
+      );
       
       // If group not found in cart, modifiers are different
       if (!cartGroup) return true;
