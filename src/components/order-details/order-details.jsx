@@ -18,14 +18,14 @@ const OrderDetails = ({ selectedBranch }) => {
 
   const formatSelectedDateTime = () => {
     if (
-      !selectedOrder.date ||
-      !selectedOrder.time?.open ||
-      !selectedOrder.time?.closed
+      !selectedOrder?.date ||
+      !selectedOrder?.time?.open ||
+      !selectedOrder?.time?.closed
     ) {
       return "Select date and time";
     }
 
-    const date = new Date(selectedOrder.date);
+    const date = new Date(selectedOrder?.date);
 
     const formatTimeString = (timeStr) => {
       const [hours, minutes] = timeStr.split(":");

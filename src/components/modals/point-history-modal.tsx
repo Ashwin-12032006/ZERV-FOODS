@@ -96,7 +96,7 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                       {status.label}
                     </div>
                     <div className="text-zinc-600">
-                      {item.orderType} | {item.date}
+                      {item?.orderType} | {item?.date}
                     </div>
                     <div className="underline text-primary cursor-pointer hover:text-primary/80">
                       View Order Details
