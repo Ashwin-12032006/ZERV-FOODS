@@ -15,7 +15,8 @@ export interface IStorySection {
 }
 
 export interface IThemeColors {
-  logo: string;
+  logo?: string;
+  logoUrl?: string;
   primaryColor: string;
   secondaryColor: string;
 }
@@ -43,7 +44,8 @@ export interface IWebsiteConfigContextType {
     theme: {
       primary: string;
       secondary: string;
-      logo: string;
+      logo?: string;
+      logoUrl?: string;
     };
     socialProfiles: ISocialProfiles;
   };

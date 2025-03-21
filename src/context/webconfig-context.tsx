@@ -14,6 +14,7 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     primary: "#2a635c",
     secondary: "#b13515",
     logo: "",
+    logoUrl: "",
   },
   socialProfiles: {
     facebook: "",
@@ -94,7 +95,7 @@ export function WebsiteConfigProvider({
         primary: configData?.theme?.primaryColor || defaultConfig.theme.primary,
         secondary:
           configData?.theme?.secondaryColor || defaultConfig.theme.secondary,
-        logo: configData?.theme?.logo || defaultConfig.theme.logo,
+        logo: configData?.theme?.logoUrl || defaultConfig.theme.logoUrl,
       },
       socialProfiles:
         configData?.socialProfiles || defaultConfig.socialProfiles,
