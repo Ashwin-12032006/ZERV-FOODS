@@ -40,6 +40,7 @@ const SignUpForm = ({ onBack, initialPhoneNumber, onOpenChange }) => {
       phoneNumber: initialPhoneNumber || "",
       birthDay: "",
     },
+    mode: "onChange",
   });
 
   const handleSubmit = (data) => {
@@ -202,6 +203,18 @@ const SignUpForm = ({ onBack, initialPhoneNumber, onOpenChange }) => {
                     className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
                     placeholder="e.g., Jan 01 1998"
                     {...field}
+                    {...form.register("birthDay", {
+                      validate: (value) => {
+                        const today = new Date();
+                        const birthDate = new Date(value);
+                        const age = today.getFullYear() - birthDate.getFullYear();
+                        const monthDiff = today.getMonth() - birthDate.getMonth();
+                        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                          age--;
+                        }
+                        return age >= 13 || "You must be at least 13 years old";
+                      },
+                    })}
                   />
                 </FormControl>
                 <FormMessage />
