@@ -1,58 +1,67 @@
 export enum OrderStatus {
-  PLACED = 'placed',
-  ACCEPTED = 'accepted',
-  PREPARING = 'preparing',
-  READY_FOR_PICKUP = 'ready for pickup',
-  RIDER_ASSIGNED = 'riderAssigned',
-  ORDER_COMPLETED = 'order completed',
-  REFUNDED = 'orderRefunded',
-  CANCELLED = 'cancelled',
+  PENDING = "pending",
+  PLACED = "placed",
+  ACCEPTED = "accepted",
+  PREPARING = "preparing",
+  READY_FOR_PICKUP = "ready for pickup",
+  RIDER_ASSIGNED = "riderAssigned",
+  ORDER_COMPLETED = "order completed",
+  REFUNDED = "orderRefunded",
+  CANCELLED = "cancelled",
 }
 
-export const StatusLabels: Record<OrderStatus, { 
-  text: string, 
-  emoji: string,
-  description: string 
-}> = {
-  [OrderStatus.PLACED]: { 
-    text: 'Order Placed', 
-    emoji: '📝',
-    description: 'Your order has been received and is being processed'
+export const StatusLabels: Record<
+  OrderStatus,
+  {
+    text: string;
+    emoji: string;
+    description: string;
+  }
+> = {
+  [OrderStatus.PENDING]: {
+    text: "Pending",
+    emoji: "⏳",
+    description: "Your order is pending",
   },
-  [OrderStatus.ACCEPTED]: { 
-    text: 'Order Accepted', 
-    emoji: '✅',
-    description: 'Restaurant has confirmed your order'
+  [OrderStatus.PLACED]: {
+    text: "Order Placed",
+    emoji: "📝",
+    description: "Your order has been received and is being processed",
   },
-  [OrderStatus.PREPARING]: { 
-    text: 'Preparing Your Order', 
-    emoji: '👨‍🍳',
-    description: 'Our chefs are preparing your delicious meal'
+  [OrderStatus.ACCEPTED]: {
+    text: "Order Accepted",
+    emoji: "✅",
+    description: "Restaurant has confirmed your order",
   },
-  [OrderStatus.READY_FOR_PICKUP]: { 
-    text: 'Ready for Pickup', 
-    emoji: '🎉',
-    description: 'Your order is ready! You can pick it up now'
+  [OrderStatus.PREPARING]: {
+    text: "Preparing Your Order",
+    emoji: "👨‍🍳",
+    description: "Our chefs are preparing your delicious meal",
   },
-  [OrderStatus.RIDER_ASSIGNED]: { 
-    text: 'Rider Assigned', 
-    emoji: '🛵',
-    description: 'A delivery partner is assigned to your order'
+  [OrderStatus.READY_FOR_PICKUP]: {
+    text: "Ready for Pickup",
+    emoji: "🎉",
+    description: "Your order is ready! You can pick it up now",
   },
-  [OrderStatus.ORDER_COMPLETED]: { 
-    text: 'Order Completed', 
-    emoji: '✨',
-    description: 'Thank you for ordering with us!'
+  [OrderStatus.RIDER_ASSIGNED]: {
+    text: "Rider Assigned",
+    emoji: "🛵",
+    description: "A delivery partner is assigned to your order",
   },
-  [OrderStatus.REFUNDED]: { 
-    text: 'Order Refunded', 
-    emoji: '💰',
-    description: 'Your payment has been refunded'
+  [OrderStatus.ORDER_COMPLETED]: {
+    text: "Order Completed",
+    emoji: "✨",
+    description: "Thank you for ordering with us!",
   },
-  [OrderStatus.CANCELLED]: { 
-    text: 'Order Cancelled', 
-    emoji: '❌',
-    description: 'This order has been cancelled'
+  [OrderStatus.REFUNDED]: {
+    text: "Order Refunded",
+    emoji: "💰",
+    description: "Your payment has been refunded",
+  },
+  [OrderStatus.CANCELLED]: {
+    text: "Order Cancelled",
+    emoji: "❌",
+    description: "This order has been cancelled",
   },
 };
 

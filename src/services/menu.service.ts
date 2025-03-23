@@ -17,21 +17,21 @@ export interface CategoryResponse {
   method: string;
   path: string;
   message: string;
-  data: Array<{
-    _id: string;
-    categoryName: string;
-    restaurantId: string;
-    description: string;
-    items: Array<{ itemId: string; itemName: string }>;
-    locations: Array<{ branchId: string; branchName: string }>;
-    sequence: number;
-    isAvailable: boolean;
-    isDeleted: boolean;
-    categoryId: string;
-    createdAt: string;
-    updatedAt: string;
-    __v: number;
-  }>;
+  data: {
+    items: {
+      categoryName: string;
+      restaurantId: string;
+      description: string;
+      items: Array<{ itemId: string; itemName: string }>;
+      locations: Array<{ branchId: string; branchName: string }>;
+      sequence: number;
+      isAvailable: boolean;
+      isDeleted: boolean;
+      categoryId: string;
+      createdAt: string;
+      updatedAt: string;
+    }[];
+  };
 }
 
 export interface Product {
@@ -149,7 +149,7 @@ export class MenuService {
   ): Promise<CategoryResponse> {
     try {
       const response = await axiosInstance.get(
-        `/api/ohana-menu-service/category/custom?filter={"locations.branchId":"${branchId}", "isDeleted":false}`
+        `/api/ohana-menu-service/category?filter={"locations":"${branchId}", "isDeleted":false}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
@@ -164,9 +164,8 @@ export class MenuService {
   ): Promise<ProductResponse> {
     try {
       const filter = JSON.stringify({
-        "locations.branchId": branchId,
-        "categories.categoryId": categoryId,
-        // isDeleted: false,
+        "locations": branchId,
+        "categories": categoryId,
       });
 
       const response = await axiosInstance.get(

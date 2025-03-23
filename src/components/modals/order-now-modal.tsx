@@ -11,12 +11,14 @@ import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { ORDER_SAGA_ACTIONS } from '@/store/order/order.sagaActions';
-import { setOrderType } from '@/store/order/order.slice';
+import orderSlice, { clearCart, setOrderType } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from "react-redux";
+import { Button } from "../ui/button";
+import { UserService } from "@/services/user.service";
 
 interface OrderNowModalProps {
   open: boolean;
@@ -41,6 +43,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [selectedBranch, setSelectedBranch] = React.useState<IBranch | null>(
     null
   );
+  const currentBranchId = useSelector(
+    (state: any) => state?.order?.cart?.branchId
+  );
+  const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
@@ -121,23 +127,28 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleConfirmLocation = () => {
     if (selectedBranch) {
+      if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
+        // Alert the user that the cart will be cleared
+        dispatch(clearCart());
+        UserService.clearCart(userId);
+      }
       if (onSelectBranch) {
         onSelectBranch(selectedBranch);
       }
-      
+
       // First update the Redux store with the order type
       dispatch(setOrderType(selected));
-      
+
       // Then update the cart in the backend with the new order type
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
         payload: {
           action: "updateOrderType",
           orderType: selected,
-          branchId: selectedBranch.branchId
-        }
+          branchId: selectedBranch.branchId,
+        },
       });
-      
+
       onOpenChange(false);
       router.push(`/menu?branchId=${selectedBranch.branchId}`);
     }

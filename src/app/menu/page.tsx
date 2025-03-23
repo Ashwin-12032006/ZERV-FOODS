@@ -12,6 +12,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
+import { Sandwich } from "lucide-react";
+import NoData from "@/components/empty-states/no-data";
 
 // Add interface for category data
 interface ICategory {
@@ -69,7 +71,7 @@ const Menu = () => {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
 
-  const orderType = useSelector((state) => state.order.orderType);
+  const orderType = useSelector((state: any) => state.order.orderType);
 
   useEffect(() => {
     if (!hasModalBeenShown && (!branchId || !orderType)) {
@@ -86,7 +88,7 @@ const Menu = () => {
   };
 
   // Update to use dynamic categories
-  const [categories, setCategories] = useState<ICategory[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
@@ -138,11 +140,11 @@ const Menu = () => {
 
   // Set categories and default selected category when data is loaded
   useEffect(() => {
-    if (categoriesData?.data && categoriesData.data.length > 0) {
-      setCategories(categoriesData.data);
-      // Set the first category as selected by default
-      setSelectedCategory(categoriesData.data[0].categoryName);
-      setSelectedCategoryId(categoriesData.data[0].categoryId);
+    console.log("The categories data is:", categoriesData?.data?.items);
+    if (categoriesData?.data?.items && categoriesData.data.items.length > 0) {
+      setCategories(categoriesData?.data?.items);
+      setSelectedCategory(categoriesData.data.items[0].categoryName);
+      setSelectedCategoryId(categoriesData.data.items[0].categoryId);
     }
   }, [categoriesData]);
 
@@ -203,7 +205,7 @@ const Menu = () => {
               isLoading={categoriesLoading}
             />
           </aside>
-          <div className="flex flex-col flex-1 w-fit p-4 gap-6">
+          <div className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6">
             <div className="flex flex-col font-inter">
               <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
                 {selectedCategory}
@@ -259,8 +261,8 @@ const Menu = () => {
                     );
                   })
                 ) : (
-                  <div className="col-span-2 text-center py-8">
-                    No products found for this category
+                  <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                    <NoData text="It seems our menu is on a diet today!" />
                   </div>
                 )}
               </div>

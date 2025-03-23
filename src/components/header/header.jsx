@@ -59,7 +59,7 @@ const Header = () => {
             >
               <User className="w-4 h-4 md:w-5 md:h-5" />
               {isAuthenticated ? (
-                <span>Hi, {customerInfo.firstName}</span>
+                <span>Hi, {customerInfo?.firstName}</span>
               ) : (
                 "Sign In"
               )}
@@ -86,10 +86,16 @@ const Header = () => {
             onClick={() => setIsCartOpen(true)}
           >
             <Icons.cart color="#22252A" />
+
             {cart?.items && Object.keys(cart.items).length > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                {Object.keys(cart.items).length}
-              </span>
+              <>
+                <div className="absolute -top-2 -right-2">
+                  <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
+                    {Object.keys(cart.items).length}
+                  </span>
+                </div>
+                <span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-red-500/50 animate-ping delay-[5000ms]"></span>
+              </>
             )}
           </button>
         </div>

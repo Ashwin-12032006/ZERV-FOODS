@@ -28,20 +28,31 @@ const initialState: OrderState = {
 };
 
 const orderSlice = createSlice({
-  name: 'order',
+  name: "order",
   initialState,
   reducers: {
     orderConfiguration: (state, action) => {
       return { ...state, ...action.payload };
     },
-    setOrderType: (state, action: PayloadAction<'pickup' | 'delivery'>) => {
+    setOrderType: (state, action: PayloadAction<"pickup" | "delivery">) => {
       state.orderType = action.payload;
     },
-    setSelectedOrder: (state, action: PayloadAction<{ date: string; time: { open: string; closed: string } }>) => {
+    setSelectedOrder: (
+      state,
+      action: PayloadAction<{
+        date: string;
+        time: { open: string; closed: string };
+      }>
+    ) => {
       state.selectedOrder = action.payload;
+    },
+    clearCart: (state) => {
+      state.cart = {};
+      state.cartMap = {};
     },
   },
 });
 
-export const { orderConfiguration, setOrderType, setSelectedOrder } = orderSlice.actions;
+export const { orderConfiguration, setOrderType, setSelectedOrder, clearCart } =
+  orderSlice.actions;
 export default orderSlice; 

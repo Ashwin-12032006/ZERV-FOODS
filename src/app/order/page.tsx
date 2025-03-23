@@ -97,7 +97,8 @@ const Order = () => {
 
       <section className="flex flex-col justify-center items-center gap-2 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].text} {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus].text}{" "}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
         </div>
         <div className="text-sm text-gray-600 text-center">
           {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
@@ -131,7 +132,7 @@ const Order = () => {
 
       <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">Rewards</div>
-        <div className="bg-mint rounded-lg text-center p-4 flex flex-col justify-between items-center">
+        <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
           <div className="font-medium text-xs md:text-base">
             <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
             You've earned 500 bonus points.
@@ -142,7 +143,10 @@ const Order = () => {
       <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">Order Items</div>
         {orderDetails.items.map((item, index) => (
-          <div key={index} className="flex items-center gap-2 bg-zinc-200 p-2 rounded-lg">
+          <div
+            key={index}
+            className="flex items-center gap-2 bg-zinc-200 p-2 rounded-lg"
+          >
             <div
               className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] rounded-lg overflow-hidden bg-cover bg-center"
               style={{ backgroundImage: `url(${item.imageUrl})` }}
@@ -164,16 +168,16 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${orderDetails.subtotal.toFixed(2)}</div>
+          <div>${100}</div>
         </div>
         <div className="flex justify-between items-center">
           <div>Taxes</div>
-          <div>${orderDetails.taxes.toFixed(2)}</div>
+          <div>${10}</div>
         </div>
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
-          <div>${orderDetails.total.toFixed(2)}</div>
+          <div>${110}</div>
         </div>
       </section>
 

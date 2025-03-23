@@ -57,13 +57,6 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       },
     });
 
-    if (action === "add") {
-      if (quantity === 0) {
-        toast.success("Item added to cart!");
-      } else {
-        toast.success("Item quantity increased!");
-      }
-    }
   };
 
   const handleIncrement = (e: React.MouseEvent) => {

@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
 import { setCustomerInfo } from "@/store/system/system.slice";
 import { MapPin, Phone } from "lucide-react";
+import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -67,88 +68,18 @@ interface IBranchResponse {
   };
 }
 
-console.log("Stripe key being used:", process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+console.log(
+  "Stripe key being used:",
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+);
 
 // Ensure that you are loading Stripe with the correct publishable key
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
-  .catch(err => {
-    console.error("Error loading Stripe:", err);
-    return null;
-  });
-
-// Create a new Payment form component
-const CheckoutForm = ({ orderId, total, onSuccess, onError }) => {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [loading, setLoading] = React.useState(false);
-  const [errorMessage, setErrorMessage] = React.useState('');
-  const [isReady, setIsReady] = React.useState(false);
-
-  // Add this effect to check when elements are ready
-  useEffect(() => {
-    if (stripe && elements) {
-      setIsReady(true);
-    }
-  }, [stripe, elements]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!stripe || !elements) {
-      console.log("Stripe.js hasn't loaded yet or elements is missing");
-      setErrorMessage("Payment system is initializing. Please try again in a moment.");
-      return;
-    }
-    
-    setLoading(true);
-    
-    try {
-      console.log("Confirming payment for order:", orderId);
-      const result = await stripe.confirmPayment({
-        elements,
-        confirmParams: {
-          return_url: `${window.location.origin}/order-complete?orderId=${orderId}`,
-        },
-        redirect: 'if_required',
-      });
-      
-      console.log("Payment confirmation result:", result);
-      
-      if (result.error) {
-        console.error("Payment error:", result.error);
-        setErrorMessage(result.error.message || 'An error occurred during payment');
-        onError(result.error);
-      } else {
-        console.log("Payment succeeded:", result.paymentIntent);
-        onSuccess(result.paymentIntent);
-      }
-    } catch (error) {
-      console.error("Exception during payment confirmation:", error);
-      setErrorMessage("An unexpected error occurred. Please try again.");
-      onError(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-  
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement onReady={() => setIsReady(true)} />
-      
-      {errorMessage && (
-        <div className="text-red-500 text-sm">{errorMessage}</div>
-      )}
-      
-      <button 
-        type="submit" 
-        disabled={!stripe || !isReady || loading}
-        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-70"
-      >
-        {loading ? 'Processing...' : `Pay $${total.toFixed(2)}`}
-      </button>
-    </form>
-  );
-};
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+).catch((err) => {
+  console.error("Error loading Stripe:", err);
+  return null;
+});
 
 const CheckoutPage = () => {
   const router = useRouter();
@@ -167,6 +98,8 @@ const CheckoutPage = () => {
   const [clientSecret, setClientSecret] = React.useState<string | null>(null);
   const [orderId, setOrderId] = React.useState<string | null>(null);
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
+  const [isCheckoutModalOpen, setCheckoutModalOpen] = React.useState(false);
+  const [isProcessing, setIsProcessing] = React.useState(false);
 
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state.system.user);
@@ -236,7 +169,7 @@ const CheckoutPage = () => {
     try {
       if (!user?.user?.userId) {
         toast.error("User ID not found. Please try again or log in.");
-        return;
+        throw new Error("User ID not found");
       }
 
       const orderData = {
@@ -261,39 +194,41 @@ const CheckoutPage = () => {
       };
 
       console.log("Creating order with data:", orderData);
-      
+
       // Create order first
       const response = await UserService.createOrder(orderData);
       console.log("Order creation response:", response);
-      
-      if (response.data.order.orderId) {
-        setOrderId(response.data.orderId);
-        
+
+      if (response?.data?.order?.orderId) {
+        setOrderId(response.data.order.orderId);
+
         // Then create a payment intent for this order
         const paymentData = {
           orderId: response.data.orderId,
           amount: Math.round(totalPriceWithTip * 100), // Convert to cents for Stripe
-          currency: 'usd'
+          currency: "usd",
         };
-        
+
         console.log("Creating payment intent with data:", paymentData);
-       
-        
+
         if (response?.data?.clientSecret) {
-          console.log("Client secret received, showing payment form");
+          console.log("Client secret received:", response.data.clientSecret);
           setClientSecret(response.data.clientSecret);
-          setShowPaymentForm(true);
+          return true;
         } else {
           console.error("No client secret in response", response);
           toast.error("Could not initialize payment. Please try again.");
+          throw new Error("No client secret in response");
         }
       } else {
         console.error("No orderId in response", response);
         toast.error("Could not create order. Please try again.");
+        throw new Error("No orderId in response");
       }
     } catch (error) {
       console.error("Error creating order or payment intent:", error);
       toast.error("Failed to place order. Please try again.");
+      throw error;
     }
   };
 
@@ -301,13 +236,15 @@ const CheckoutPage = () => {
   const handlePaymentSuccess = async (paymentIntent) => {
     try {
       // Update order status to paid
-    console.log("Payment success:", paymentIntent);
+      console.log("Payment success:", paymentIntent);
     } catch (error) {
       console.error("Error updating order status:", error);
-      toast.error("Payment was successful, but there was an issue updating your order. Please contact support.");
+      toast.error(
+        "Payment was successful, but there was an issue updating your order. Please contact support."
+      );
     }
   };
-  
+
   // Handle payment error
   const handlePaymentError = (error) => {
     console.error("Payment error:", error);
@@ -369,9 +306,25 @@ const CheckoutPage = () => {
   const deliveryTipAmount = customTip ? customTipValue : tipPercentage;
   const total = subtotal + taxes + deliveryTipAmount;
 
+  const handleProceedToPayment = async () => {
+    // Start loading
+    setIsProcessing(true);
+
+    try {
+      // Call handleOrder which will get the client secret
+      await handleOrder();
+      // If successful (no errors thrown), open the modal
+      setCheckoutModalOpen(true);
+    } catch (error) {
+      console.error("Failed to initialize payment:", error);
+      toast.error("Failed to initialize payment. Please try again.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <main className="my-4 max-w-screen-2xl mx-auto">
-      <Toaster />
       <CheckoutBreadcrumb />
       <section className="">
         <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
@@ -449,7 +402,7 @@ const CheckoutPage = () => {
                         name="firstName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., John"
-                        value={customerInfo.firstName}
+                        value={customerInfo?.firstName}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -463,7 +416,7 @@ const CheckoutPage = () => {
                         name="lastName"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., Doe"
-                        value={customerInfo.lastName}
+                        value={customerInfo?.lastName}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -477,7 +430,7 @@ const CheckoutPage = () => {
                         name="email"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="e.g., johndoe@gmail.com"
-                        value={customerInfo.email}
+                        value={customerInfo?.email}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -491,7 +444,7 @@ const CheckoutPage = () => {
                         name="phoneNumber"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="eg: +1 (555) 000-0000"
-                        value={customerInfo.phoneNumber}
+                        value={customerInfo?.phoneNumber}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -517,7 +470,7 @@ const CheckoutPage = () => {
                       name="streetAddress"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="e.g., 14 Oak Avenue"
-                      value={customerInfo.address?.streetAddress || ""}
+                      value={customerInfo?.address?.streetAddress || ""}
                       onChange={handleAddressChange}
                     />
                   </div>
@@ -532,7 +485,7 @@ const CheckoutPage = () => {
                       name="apartment"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="e.g., Unit 102"
-                      value={customerInfo.address?.apartment || ""}
+                      value={customerInfo?.address?.apartment || ""}
                       onChange={handleAddressChange}
                     />
                   </div>
@@ -547,7 +500,7 @@ const CheckoutPage = () => {
                       name="city"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="e.g., Riverside"
-                      value={customerInfo.address?.city || ""}
+                      value={customerInfo?.address?.city || ""}
                       onChange={handleAddressChange}
                     />
                   </div>
@@ -562,7 +515,7 @@ const CheckoutPage = () => {
                       name="zipCode"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="e.g., 92507"
-                      value={customerInfo.address?.zipCode || ""}
+                      value={customerInfo?.address?.zipCode || ""}
                       onChange={handleAddressChange}
                     />
                   </div>
@@ -668,27 +621,28 @@ const CheckoutPage = () => {
                 Awesome 🎉! This order earns you rewards 200 points
               </div>
 
-              {showPaymentForm && clientSecret ? (
-                <Elements stripe={stripePromise} options={{ clientSecret }}>
-                  <CheckoutForm 
-                    orderId={orderId} 
-                    total={total}
-                    onSuccess={handlePaymentSuccess}
-                    onError={handlePaymentError}
-                  />
-                </Elements>
-              ) : (
-                <button
-                  onClick={handleOrder}
-                  className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg"
-                >
-                  Proceed to Payment
-                </button>
-              )}
+              <button
+                onClick={handleProceedToPayment}
+                disabled={isProcessing}
+                className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isProcessing ? "Processing..." : "Proceed to Payment"}
+              </button>
             </div>
           </div>
         </div>
       </section>
+
+      <CheckoutConfirmationModal
+        open={isCheckoutModalOpen}
+        onOpenChange={setCheckoutModalOpen}
+        clientSecret={clientSecret}
+        stripePromise={stripePromise}
+        orderId={orderId}
+        total={total}
+        onSuccess={handlePaymentSuccess}
+        onError={handlePaymentError}
+      />
     </main>
   );
 };

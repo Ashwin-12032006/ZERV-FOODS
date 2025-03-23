@@ -19,10 +19,10 @@ const OrderCard = ({ order }: { order: IOrder }) => {
     <article className="bg-white p-3 rounded-lg space-y-2 text-sm md:text-base font-inter mb-4 capitalize">
       <div
         className={`px-3 py-1 rounded-lg w-fit ${getStatusColor(
-          order.orderStatus
+          order?.orderStatus
         )}`}
       >
-        {order.orderStatus}
+        {order?.orderStatus}
       </div>
       <p>
         Pickup from {order?.address?.city} |{" "}
@@ -67,15 +67,15 @@ const OrderCard = ({ order }: { order: IOrder }) => {
             <div className="space-y-2 font-montserrat font-medium">
               <div className="flex justify-between">
                 <div>Subtotal</div>
-                <div>${order.subtotal.toFixed(2)}</div>
+                <div>${order?.subtotal?.toFixed(2)}</div>
               </div>
               <div className="flex justify-between">
                 <div>Taxes</div>
-                <div>${order.taxes.toFixed(2)}</div>
+                <div>${order?.taxes?.toFixed(2)}</div>
               </div>
               <div className="flex justify-between font-montserrat font-semibold">
                 <div>Total</div>
-                <div>${order.total.toFixed(2)}</div>
+                <div>${order?.total?.toFixed(2)}</div>
               </div>
             </div>
           </div>
@@ -119,7 +119,7 @@ const OrderHistory = () => {
       <h1 className="font-montserrat text-3xl font-semibold">Order History</h1>
       <ScrollArea className="h-[500px] rounded-lg">
         {orders?.data?.items.map((order: IOrder) => (
-          <OrderCard key={order.orderId} order={order} />
+          <OrderCard key={order?.orderId} order={order} />
         ))}
       </ScrollArea>
     </main>

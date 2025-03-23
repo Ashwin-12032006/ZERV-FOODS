@@ -124,11 +124,14 @@ export class UserService {
   /**
    * Update user cart
    */
-  static async updateCart(userId: string, cartData: any): Promise<CartResponse> {
+  static async updateCart(
+    userId: string,
+    cartData: any
+  ): Promise<CartResponse> {
     try {
       const response = await axiosInstance.put(
         `/api/ohana-user-service/cart/${userId}`,
-        cartData,
+        cartData
       );
       return response.data;
     } catch (error) {
@@ -136,6 +139,7 @@ export class UserService {
       throw error;
     }
   }
+
 
   /**
    * Get user profile
@@ -155,7 +159,10 @@ export class UserService {
   /**
    * Update user profile
    */
-  static async updateUserProfile(userId: string, userData: any): Promise<UserResponse> {
+  static async updateUserProfile(
+    userId: string,
+    userData: any
+  ): Promise<UserResponse> {
     try {
       const response = await axiosInstance.put(
         `/api/ohana-user-service/user/${userId}`,
@@ -216,7 +223,9 @@ export class UserService {
   /**
    * Create new order
    */
-  static async createOrder(orderData: CreateOrderRequest): Promise<UserResponse> {
+  static async createOrder(
+    orderData: CreateOrderRequest
+  ): Promise<UserResponse> {
     try {
       const response = await axiosInstance.post(
         `/api/ohana-user-service/orders`,
@@ -232,5 +241,4 @@ export class UserService {
   /**
    * Get all branches
    */
-
 } 

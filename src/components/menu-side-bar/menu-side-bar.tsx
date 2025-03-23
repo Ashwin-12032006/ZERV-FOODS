@@ -1,12 +1,13 @@
 import React from "react";
+import NoData from "../empty-states/no-data";
 
 // Add interface for category data
 interface ICategory {
   _id: string;
   categoryName: string;
   description: string;
-  items: Array<{itemId: string; itemName: string}>;
-  locations: Array<{branchId: string; branchName: string}>;
+  items: Array<{ itemId: string; itemName: string }>;
+  locations: Array<{ branchId: string; branchName: string }>;
   sequence: number;
   isAvailable: boolean;
   categoryId: string;
@@ -39,7 +40,7 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
   if (categories.length === 0) {
     return (
       <div className="text-center py-4 text-gray-500">
-        No categories available
+        <NoData text="No categories available" />
       </div>
     );
   }

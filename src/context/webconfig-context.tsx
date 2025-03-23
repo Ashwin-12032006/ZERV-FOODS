@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IWebsiteConfigContextType } from "@/interfaces/webconfig.interface";
 import { WebConfigService } from "@/services/webconfig.service";
+import { useFavicon } from "@/hooks/use-favicon";
 
 const defaultConfig: IWebsiteConfigContextType["config"] = {
   heroSections: [],
@@ -47,13 +48,20 @@ export function WebsiteConfigProvider({
   children: React.ReactNode;
 }) {
   const [isConfigLoaded, setIsConfigLoaded] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const storedTheme = getStoredTheme();
     const root = document.documentElement;
     root.style.setProperty("--primary", storedTheme.primary);
     root.style.setProperty("--secondary", storedTheme.secondary);
+
+    if (storedTheme.logo) {
+      setLogoUrl(storedTheme.logo);
+    }
   }, []);
+
+  useFavicon(logoUrl);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["websiteConfig"],
@@ -65,7 +73,7 @@ export function WebsiteConfigProvider({
       const newTheme = {
         primary: data.data.theme.primaryColor,
         secondary: data.data.theme.secondaryColor,
-        logo: data.data.theme.logo,
+        logo: data.data.theme.logoUrl,
       };
 
       const storedTheme = getStoredTheme();
@@ -79,6 +87,10 @@ export function WebsiteConfigProvider({
         root.style.setProperty("--primary", newTheme.primary);
         root.style.setProperty("--secondary", newTheme.secondary);
         localStorage.setItem("website-theme", JSON.stringify(newTheme));
+
+        if (newTheme.logo) {
+          setLogoUrl(newTheme.logo);
+        }
       }
 
       setIsConfigLoaded(true);
