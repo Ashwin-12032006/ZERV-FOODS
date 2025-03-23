@@ -10,7 +10,8 @@ import {
 import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import { Phone } from "lucide-react";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
 interface MoreInfoModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   branch,
 }) => {
   const [activeTab, setActiveTab] = useState<"pickup" | "delivery">("pickup");
+  const [expandedDay, setExpandedDay] = useState<string | null>(null);
 
   const formatHours = (schedule: IDaySchedule) => {
     if (schedule.isClosed) return "Closed";
@@ -61,10 +63,31 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
 
   const currentDay = getCurrentDay();
 
+  useEffect(() => {
+    setExpandedDay(currentDay.charAt(0).toUpperCase() + currentDay.slice(1));
+  }, [currentDay]);
+
   const getDaySchedules = (hoursArray: IDaySchedule[] | undefined) => {
     if (!hoursArray) return [];
 
-    return hoursArray.map((schedule) => ({
+    const sortedSchedules = [...hoursArray].sort((a, b) => {
+      const dayOrder = [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+      ];
+      const currentDayIndex = dayOrder.indexOf(currentDay);
+      const aIndex = dayOrder.indexOf(a.day.toLowerCase());
+      const bIndex = dayOrder.indexOf(b.day.toLowerCase());
+
+      return (aIndex - currentDayIndex + 7) % 7 - (bIndex - currentDayIndex + 7) % 7;
+    });
+
+    return sortedSchedules.map((schedule) => ({
       day: schedule.day.charAt(0).toUpperCase() + schedule.day.slice(1),
       time: formatHours(schedule),
       isToday: schedule.day.toLowerCase() === currentDay,
@@ -80,6 +103,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     width: "100%",
     height: "200px",
     borderRadius: "10px",
+  };
+
+  const toggleDay = (day: string) => {
+    setExpandedDay(expandedDay === day ? null : day);
   };
 
   if (!branch) return null;
@@ -161,12 +188,33 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               (schedule, index) => (
                 <div
                   key={index}
-                  className={`flex justify-between text-lg text-gray-700 ${
+                  className={`flex flex-col text-lg text-gray-700 ${
                     schedule.isToday ? "font-medium text-gray-900" : ""
                   }`}
                 >
-                  <span>{schedule.isToday ? "Today" : schedule.day}</span>
-                  <span>{schedule.time}</span>
+                  <div
+                    className="flex justify-between cursor-pointer"
+                    onClick={() => toggleDay(schedule.day)}
+                  >
+                    <span>
+                      {schedule.isToday ? "Today" : schedule.day} -{" "}
+                      {schedule.time === "Closed" ? "Closed" : "Opened"}
+                    </span>
+                    <span>
+                      {expandedDay === schedule.day ? (
+                        <FaChevronUp />
+                      ) : (
+                        <FaChevronDown />
+                      )}
+                    </span>
+                  </div>
+                  {expandedDay === schedule.day && schedule.time !== "Closed" && (
+                    <div className="flex flex-col items-end pl-4">
+                      {schedule.time.split(", ").map((timeRange, idx) => (
+                        <div key={idx}>{timeRange}</div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )
             )}

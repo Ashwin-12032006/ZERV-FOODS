@@ -48,15 +48,6 @@ function* getCartInformation(props: { payload: any }) {
     const payload = props?.payload;
     const user: IUserObject = yield select(getUser);
     
-    // Ensure userId exists
-    if (!user?.userId) {
-      yield put(systemSlice.actions.ensureUserId());
-      // Get the updated user with userId
-      const updatedUser: IUserObject = yield select(getUser);
-      if (!updatedUser?.userId) {
-        throw new Error("Failed to generate user ID");
-      }
-    }
     
     const cartProcessing: boolean = yield select(getCartProcessing);
     if (cartProcessing) {

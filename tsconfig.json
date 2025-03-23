@@ -28,8 +28,6 @@
     ".next/types/**/*.ts",
     "next-env.d.ts",
     "build/types/**/*.ts",
-    "src/components/modals/auth-modals/sign-up-form.jsx",
-    "src/components/modals/auth-modals/sign-in-modal.jsx",
     "src/components/modals/auth-modals/sign-in-modal.jsx"
   ],
   "exclude": ["node_modules"]
