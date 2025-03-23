@@ -11,10 +11,12 @@ import {
 import Autoplay from "embla-carousel-autoplay";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import SkeletonHero from "../skeletons/skeleton-hero";
+import OrderNowModal from "@/components/modals/order-now-modal";
 
 const HeroSection = () => {
   const [api, setApi] = useState<CarouselApi>();
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const autoplayDelay = 4000;
 
   const { config, isLoading, error } = useWebsiteConfig();
@@ -84,6 +86,10 @@ const HeroSection = () => {
     }
   }, [api, isPlaying]);
 
+  const handleOrderNowClick = () => {
+    setIsOrderNowOpen(true);
+  };
+
   if (isLoading) return <SkeletonHero />;
   if (error)
     return <div className="p-8 text-center">Error loading hero sections</div>;
@@ -118,7 +124,10 @@ const HeroSection = () => {
 
                   {section.displayButton && (
                     <div>
-                      <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium">
+                      <button
+                        className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium"
+                        onClick={handleOrderNowClick}
+                      >
                         {section.buttonLabel}
                         <ArrowRight className="transition-transform group-hover:translate-x-1" />
                       </button>
@@ -200,6 +209,8 @@ const HeroSection = () => {
           </button>
         </div>
       </Carousel>
+
+      <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
     </section>
   );
 };

@@ -2,7 +2,7 @@ import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
 import { InfoIcon, Phone } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MapWrapper from "../map-wrapper";
 import MoreInfoModal from "../modals/more-info-modal";
 
@@ -20,9 +20,12 @@ const LocationSection = () => {
     queryFn: MenuService.getAllBranches,
   });
 
-  useState(() => {
-    if (data && data?.items?.length > 0) {
-      const firstBranch = data.items[0];
+  useEffect(() => {
+    if (data?.data?.items?.length > 0) {
+      const firstBranch = data.data.items[0];
+      setSelectedBranch(firstBranch);
+      setSelectedBranchId(firstBranch.branchId);
+
       if (firstBranch.location?.coordinates) {
         setMapCenter({
           lat: firstBranch.location.coordinates[1],
@@ -30,7 +33,7 @@ const LocationSection = () => {
         });
       }
     }
-  });
+  }, [data]);
 
   return (
     <section className="px-4 md:px-0 mb-10">
@@ -68,15 +71,15 @@ const LocationSection = () => {
           <div className="space-y-2">
             {data.data.items.map((branch: IBranch) => (
               <div
-                key={branch._id}
+                key={branch.branchId}
                 className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
-                  selectedBranchId === branch._id
+                  selectedBranchId === branch.branchId
                     ? "border-2 border-primary bg-gray-50"
                     : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
                 }`}
                 onClick={() => {
                   setSelectedBranch(branch);
-                  setSelectedBranchId(branch._id);
+                  setSelectedBranchId(branch.branchId);
                   setMapCenter({
                     lat: branch.location.coordinates[1],
                     lng: branch.location.coordinates[0],
@@ -100,7 +103,7 @@ const LocationSection = () => {
                     <button
                       onClick={() => {
                         setSelectedBranch(branch);
-                        setSelectedBranchId(branch._id);
+                        setSelectedBranchId(branch.branchId);
                         setMapCenter({
                           lat: branch.location.coordinates[1],
                           lng: branch.location.coordinates[0],

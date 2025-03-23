@@ -36,6 +36,7 @@ const formatTimeDisplay = (timeStr) => {
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [date, setDate] = React.useState(new Date());
   const [selectedTime, setSelectedTime] = React.useState("");
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state.order.orderType);
 
@@ -45,6 +46,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const handleDateChange = (newDate) => {
     setDate(newDate);
     setSelectedTime("");
+    setCalendarOpen(false);
   };
 
   // Get available hours based on selected date and order type
@@ -99,7 +101,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
             <div className="font-inter text-base text-zinc-500 ">
               Select Date
             </div>
-            <Popover>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger className="w-full" asChild>
                 <button
                   className={cn(
