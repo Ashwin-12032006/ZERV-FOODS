@@ -68,18 +68,7 @@ interface IBranchResponse {
   };
 }
 
-console.log(
-  "Stripe key being used:",
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-);
 
-// Ensure that you are loading Stripe with the correct publishable key
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-).catch((err) => {
-  console.error("Error loading Stripe:", err);
-  return null;
-});
 
 const CheckoutPage = () => {
   const router = useRouter();
@@ -100,7 +89,11 @@ const CheckoutPage = () => {
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
   const [isCheckoutModalOpen, setCheckoutModalOpen] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
-
+  const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(null);
+  console.log(
+    "Stripe key being used:",stripePromise,
+    process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  );
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state.system.user);
 
@@ -136,6 +129,20 @@ const CheckoutPage = () => {
       setSelectedBranch(branchData);
     }
   }, [branchData]);
+
+  useEffect(() => {
+    const loadStripeLibrary = async () => {
+      try {
+        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+        setStripePromise(stripe);
+      } catch (err) {
+        console.error("Error loading Stripe:", err);
+        setStripePromise(null);
+      }
+    };
+
+    loadStripeLibrary();
+  }, []);
 
   // Helper function to get current day's pickup hours
   const getCurrentDayPickupHours = () => {
