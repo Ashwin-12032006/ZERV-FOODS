@@ -201,11 +201,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         },
       });
 
-      if (currentQuantity > 0) {
-        toast.success("Item quantity increased!");
-      } else {
-        toast.success("Item added to cart!");
-      }
 
       // Close modal if it's a new item
       if (currentQuantity === 0) {

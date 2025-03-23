@@ -94,7 +94,6 @@ const Header = () => {
                     {Object.keys(cart.items).length}
                   </span>
                 </div>
-                <span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-red-500/50 animate-ping delay-[5000ms]"></span>
               </>
             )}
           </button>
