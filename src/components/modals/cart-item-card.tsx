@@ -58,12 +58,12 @@ const CartItemCard: React.FC<CartItemProps> = ({
 
     return (
       <details className="group">
-        <summary className="flex items-center justify-between cursor-pointer mb-2">
-          <span className="font-inter font-medium text-[18px] leading-[21.78px]">
+        <summary className="flex items-center gap-1 cursor-pointer mt-4">
+          <span className="font-inter font-semibold leading-[21.78px]">
             Modifications
           </span>
           <span className="transition group-open:rotate-180">
-            <ChevronDown className="h-6 w-6 text-gray-950" />
+            <ChevronDown className="h-5 w-5 text-gray-950" />
           </span>
         </summary>
         <div className="font-inter text-zinc-500 font-medium">
@@ -113,7 +113,9 @@ const CartItemCard: React.FC<CartItemProps> = ({
             className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[110px] md:min-h-[110px] rounded-lg overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: `url(${item?.imageUrl})` }}
           />
-          <QuantityControl branchId={cart?.branchId} item={item} />
+          <div className="absolute -bottom-6 left-0 right-0 mx-auto w-fit">
+            <QuantityControl branchId={cart?.branchId} item={item} />
+          </div>
         </div>
       </div>
 
