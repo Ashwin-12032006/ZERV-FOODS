@@ -68,7 +68,7 @@ const Order = () => {
 
     return (
       <section className="bg-white rounded-lg p-6">
-        <OrderStatusBar currentStatus={orderDetails.orderStatus} />
+        <OrderStatusBar currentStatus={orderDetails?.orderStatus} />
       </section>
     );
   };
@@ -96,7 +96,7 @@ const Order = () => {
     );
   }
 
-  const orderDate = new Date(orderDetails.orderDate);
+  const orderDate = new Date(orderDetails?.orderDate);
   const formattedDate = orderDate.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -130,11 +130,11 @@ const Order = () => {
 
       <section className="flex flex-col justify-center items-center gap-1 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].text}
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.text}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.emoji}
         </div>
         <div className="text-xs font-inter text-zinc-600 text-center">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.description}
         </div>
         <div className="text-sm md:text-base font-medium font-montserrat">
           {formattedDate}
@@ -193,11 +193,11 @@ const Order = () => {
             />
             <div className="flex flex-col gap-1 font-inter">
               <div className="text-base font-medium line-clamp-1">
-                {item.productName}
+                {item?.productName}
               </div>
-              <div className="text-base font-medium">${item.price}</div>
+              <div className="text-base font-medium">${item?.price}</div>
               <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
-                {item.description}
+                {item?.description}
               </div>
             </div>
           </div>

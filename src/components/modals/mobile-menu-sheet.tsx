@@ -8,6 +8,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
+import { useState } from "react";
 
 interface MobileMenuSheetProps {
   onSignIn: () => void;
@@ -22,8 +23,20 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
   isAuthenticated,
   firstName,
 }) => {
+  const [open, setOpen] = useState(false);
+
+  const handleSignInClick = () => {
+    setOpen(false);
+    onSignIn();
+  };
+
+  const handleOrderNowClick = () => {
+    setOpen(false);
+    onOrderNow();
+  };
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button className="flex md:hidden items-center gap-2 h-fit rounded-lg p-2 hover:bg-zinc-100">
           <Menu className="w-6 h-6" />
@@ -34,13 +47,13 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
           <div className="space-y-2 w-full">
             <button
-              onClick={onSignIn}
+              onClick={handleSignInClick}
               className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"
             >
               {isAuthenticated ? `Hi, ${firstName}` : "Sign In"}
             </button>
             <button
-              onClick={onOrderNow}
+              onClick={handleOrderNowClick}
               className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
             >
               Order Now
