@@ -341,6 +341,13 @@ function* updateCartSaga({
         cartUpdateProcessing: false,
       })
     );
+    
+    // Fetch the latest cart state after error
+    yield put({
+      type: ORDER_SAGA_ACTIONS.GET_CART,
+      payload: { loader: true }
+    });
+    
     return false;
   }
 }

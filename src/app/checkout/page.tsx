@@ -408,12 +408,18 @@ const CheckoutPage = () => {
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="specialInstructions" className="font-inter text-sm md:text-base">
-                    Special Instructions
+                    Special Instructions ({100 - specialInstructions.length} characters remaining)
                   </label>
                   <textarea
                     id="specialInstructions"
                     value={specialInstructions}
-                    onChange={(e) => setSpecialInstructions(e.target.value)}
+                    onChange={(e) => {
+                      // Limit input to 100 characters
+                      if (e.target.value.length <= 100) {
+                        setSpecialInstructions(e.target.value);
+                      }
+                    }}
+                    maxLength={100}
                     placeholder="Add any special instructions for your order here..."
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
                   />

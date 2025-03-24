@@ -159,17 +159,25 @@ export class MenuService {
   }
 
   static async getProductsByBranchAndCategory(
-    branchId: string,
-    categoryId: string
+    branchId?: string,
+    categoryId?: string,
+    options?: Record<string, any>
   ): Promise<ProductResponse> {
     try {
-      const filter = JSON.stringify({
-        "locations": branchId,
-        "categories": categoryId,
-      });
+      const filter: Record<string, any> = {
+        ...options // Spread all options directly into filter
+      };
+      
+      // Add branch and category if provided
+      if (branchId) {
+        filter.locations = branchId;
+      }
+      if (categoryId) {
+        filter.categories = categoryId;
+      }
 
       const response = await axiosInstance.get(
-        `/api/ohana-menu-service/product?filter=${encodeURIComponent(filter)}`
+        `/api/ohana-menu-service/product?filter=${encodeURIComponent(JSON.stringify(filter))}`
       );
 
       return response.data;
