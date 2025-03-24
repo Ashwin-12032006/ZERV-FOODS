@@ -10,15 +10,16 @@ import {
 import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
-import { ORDER_SAGA_ACTIONS } from '@/store/order/order.sagaActions';
-import orderSlice, { clearCart, setOrderType } from "@/store/order/order.slice";
+
+import { UserService } from "@/services/user.service";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import { clearCart, setOrderType } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button } from "../ui/button";
-import { UserService } from "@/services/user.service";
+import moment from 'moment';
 
 interface OrderNowModalProps {
   open: boolean;
@@ -123,6 +124,118 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
+    
+    const now = moment();
+    const currentDay = now.format('dddd').toLowerCase();
+    
+    // Get hours based on order type
+    const hoursToCheck = selected === 'pickup' 
+      ? branch.hours.pickupHours 
+      : branch.hours.deliveryHours;
+
+    // Find today's schedule
+    const todaySchedule = hoursToCheck.find(schedule => 
+      schedule.day === currentDay && !schedule.isClosed
+    );
+
+    if (todaySchedule) {
+      // Find the first available time slot for today
+      const availableSlot = todaySchedule.activeHours.find(slot => {
+        const slotTime = moment(slot.open, 'HH:mm');
+        const slotDateTime = moment(now).set({
+          hour: slotTime.get('hour'),
+          minute: slotTime.get('minute'),
+          second: 0
+        });
+        return slotDateTime.isAfter(now);
+      });
+
+      if (availableSlot) {
+        // If we found an available slot for today
+        dispatch({
+          type: ORDER_SAGA_ACTIONS.APPEND_CART,
+          payload: {
+            action: "updateDateTime",
+            branchId: branch.branchId,
+            date: now.format('YYYY-MM-DD'),
+            time: {
+              open: availableSlot.open,
+              closed: availableSlot.close
+            }
+          },
+        });
+      } else {
+        // If no slots available today, look for next available day
+        let nextAvailableDay = moment().add(1, 'days');
+        let found = false;
+        
+        // Look up to 7 days ahead
+        for (let i = 1; i <= 7; i++) {
+          const nextDay = nextAvailableDay.format('dddd').toLowerCase();
+          const nextDaySchedule = hoursToCheck.find(schedule => 
+            schedule.day === nextDay && !schedule.isClosed
+          );
+
+          if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
+            // Use the first time slot of the next available day
+            dispatch({
+              type: ORDER_SAGA_ACTIONS.APPEND_CART,
+              payload: {
+                action: "updateDateTime",
+                branchId: branch.branchId,
+                date: nextAvailableDay.format('YYYY-MM-DD'),
+                time: {
+                  open: nextDaySchedule.activeHours[0].open,
+                  closed: nextDaySchedule.activeHours[0].close
+                }
+              },
+            });
+            found = true;
+            break;
+          }
+          nextAvailableDay.add(1, 'days');
+        }
+
+        // If no available slots found in the next 7 days
+        if (!found) {
+          console.log('No available time slots found in the next 7 days');
+        }
+      }
+    } else {
+      // If today is closed, find next available day
+      let nextAvailableDay = moment().add(1, 'days');
+      let found = false;
+      
+      // Look up to 7 days ahead
+      for (let i = 1; i <= 7; i++) {
+        const nextDay = nextAvailableDay.format('dddd').toLowerCase();
+        const nextDaySchedule = hoursToCheck.find(schedule => 
+          schedule.day === nextDay && !schedule.isClosed
+        );
+
+        if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
+          dispatch({
+            type: ORDER_SAGA_ACTIONS.APPEND_CART,
+            payload: {
+              action: "updateDateTime",
+              branchId: branch.branchId,
+              date: nextAvailableDay.format('YYYY-MM-DD'),
+              time: {
+                open: nextDaySchedule.activeHours[0].open,
+                closed: nextDaySchedule.activeHours[0].close
+              }
+            },
+          });
+          found = true;
+          break;
+        }
+        nextAvailableDay.add(1, 'days');
+      }
+
+      if (!found) {
+        console.log('No available time slots found in the next 7 days');
+      }
+    }
   };
 
   const handleConfirmLocation = () => {

@@ -99,6 +99,10 @@ const CheckoutPage = () => {
   );
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state.system.user);
+  // Add state for utensils preference
+  const [includeUtensils, setIncludeUtensils] = React.useState(false);
+  // Add new state for special instructions
+  const [specialInstructions, setSpecialInstructions] = React.useState("");
 
   const totalPrice = cartItems.reduce(
     (sum, item) =>
@@ -203,6 +207,8 @@ const CheckoutPage = () => {
           city: customerInfo.address?.city || "",
           zipCode: customerInfo.address?.zipCode || "",
         },
+        includeUtensilsAndNapkins: includeUtensils,
+        specialInstructions: specialInstructions, // Add special instructions to order data
       };
 
       console.log("Creating order with data:", orderData);
@@ -388,13 +394,29 @@ const CheckoutPage = () => {
                   </div>
                 )}
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="utensils" />
+                  <Checkbox 
+                    id="utensils" 
+                    checked={includeUtensils}
+                    onCheckedChange={(checked) => setIncludeUtensils(checked as boolean)}
+                  />
                   <label
                     htmlFor="utensils"
                     className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
                   >
                     Include utensils & napkins
                   </label>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="specialInstructions" className="font-inter text-sm md:text-base">
+                    Special Instructions
+                  </label>
+                  <textarea
+                    id="specialInstructions"
+                    value={specialInstructions}
+                    onChange={(e) => setSpecialInstructions(e.target.value)}
+                    placeholder="Add any special instructions for your order here..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                  />
                 </div>
               </div>
             </div>
@@ -468,7 +490,7 @@ const CheckoutPage = () => {
             </div>
 
             {/* New separate Address section */}
-            {orderType === "delivery" && (
+            {cart?.orderType === "delivery" && (
               <div className="flex flex-col gap-2">
                 <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
                   Address
@@ -641,9 +663,9 @@ const CheckoutPage = () => {
                     </div>
                   </div>
 
-                  <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
-                    Awesome 🎉! This order earns you rewards 200 points
-                  </div>
+                  {cart?.pointsToBeRedeemed && <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                    Awesome 🎉! This order earns you rewards {cart?.pointsToBeRedeemed} points
+                  </div>}
 
                   <button
                     onClick={handleProceedToPayment}

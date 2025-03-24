@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ChevronsUpDown, Info, Phone, ImageIcon } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { format, isToday } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -13,6 +14,7 @@ const OrderDetails = ({ selectedBranch }) => {
   const orderType = useSelector((state) => state.order.orderType);
   const selectedOrder = useSelector((state) => state.order.selectedOrder);
   const { config } = useWebsiteConfig();
+  const dispatch = useDispatch();
 
   const heroImage = config.heroSections?.[0]?.imageUrl;
 
@@ -40,6 +42,40 @@ const OrderDetails = ({ selectedBranch }) => {
     const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
     return `${dateDisplay}, ${openTime} - ${closeTime}`;
   };
+
+  useEffect(() => {
+    if (selectedBranch?.timings) {
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinutes = now.getMinutes();
+      const currentTime = `${currentHour}:${currentMinutes}`;
+
+      const availableSlot = selectedBranch.timings.find(timing => {
+        const [hours, minutes] = timing.open.split(':');
+        const slotTime = new Date();
+        slotTime.setHours(parseInt(hours), parseInt(minutes));
+        
+        return slotTime > now;
+      });
+
+      if (availableSlot) {
+        dispatch({
+          type: ORDER_SAGA_ACTIONS
+          .APPEND_CART,
+          payload: {
+            action: "updateOrderType",
+            orderType: "pickup",
+            branchId: selectedBranch.branchId,
+            date: now,
+            time: {
+              open: availableSlot.open,
+              closed: availableSlot.closed
+            }
+          },
+        });
+      }
+    }
+  }, [selectedBranch]);
 
   return (
     <>

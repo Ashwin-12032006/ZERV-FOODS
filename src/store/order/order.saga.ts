@@ -18,7 +18,7 @@ export const getCartProcessing = (state: {
   order: { cartProcessing: boolean };
 }) => state.order.cartProcessing;
 export const getSelectedOrderType = (state: { order: { selectedOrderType: string } }) => 
-  state.order.selectedOrderType;
+  state.order.orderType;
 export const getSelectedOrderData = (state: {
   order: { selectedOrder: any };
 }) => state.order.selectedOrder;
@@ -76,12 +76,16 @@ function* getCartInformation(props: { payload: any }) {
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
-        cart: {},
+        cart: data,
         cartMap: cartMap,
         cartUpdateProcessing: false,
+        orderDate: data?.orderDate,
+        orderTime: data?.orderTime,
+        orderType: data?.orderType,
       })
     );
   } catch (error) {
+    console.error("Error in getCartInformation:", error);
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
@@ -197,7 +201,7 @@ function* updateCartSaga({
 
     // For other actions, continue with the existing logic
     // Always set the orderType from Redux state or from payload
-    cartPayload.orderType = orderType || selectedOrderType || "delivery";
+    cartPayload.orderType = selectedOrderType;
 
     if (!Array.isArray(cartPayload.items)) {
       // Convert existing hashmap to array if needed

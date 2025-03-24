@@ -40,8 +40,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state.order.orderType);
 
-  const orderTypeDisplay =
-    orderType.charAt(0).toUpperCase() + orderType.slice(1);
+  const orderTypeDisplay = orderType
+    ? orderType.charAt(0).toUpperCase() + orderType.slice(1)
+    : "";
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
