@@ -624,7 +624,7 @@ const CheckoutPage = () => {
                 </div>
               </div>
 
-              <div className="bg-mint p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+              <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
                 Awesome 🎉! This order earns you rewards 200 points
               </div>
 
