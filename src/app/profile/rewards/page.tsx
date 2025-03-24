@@ -19,7 +19,7 @@ const Rewards = () => {
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
       <div className="font-montserrat text-3xl font-semibold">Rewards</div>
-      <div className="bg-mint flex flex-col justify-center gap-4 p-4 rounded-lg">
+      <div className="bg-primary-light flex flex-col justify-center gap-4 p-4 rounded-lg">
         <div className="flex justify-between items-center font-inter text-sm md:text-base">
           <div className="font-medium">Points Available</div>
           <button
