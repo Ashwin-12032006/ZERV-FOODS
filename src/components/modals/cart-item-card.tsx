@@ -86,11 +86,15 @@ const CartItemCard: React.FC<CartItemProps> = ({
     );
   };
 
+  console.log("ITEM IN CART ITEM CARD", item);
+
   return (
-    <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-3">
+    <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-2">
       <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
-          <div className="font-inter font-semibold text-lg">{item?.productName}</div>
+          <div className="font-inter font-semibold text-lg">
+            {item?.name || item?.productName}
+          </div>
           <div className="text-lg font-semibold">
             ${(item?.price || 0).toFixed(2)}
           </div>

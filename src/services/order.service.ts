@@ -18,7 +18,8 @@ export interface IModifierGroup {
 export interface IOrder {
   orderId: string;
   orderStatus: string;
-  orderDateTime: string;
+  orderDate: string;
+  orderDateTime?: string;
   items: Array<{
     productId: string;
     productName: string;
@@ -51,9 +52,22 @@ export interface IOrderResponse {
 }
 
 export class OrderService {
-  static async getOrders(): Promise<IOrderResponse> {
+  static async getOrders({
+    skip = 0,
+    limit = 10,
+    userId,
+  }: {
+    skip?: number;
+    limit?: number;
+    userId?: string;
+  } = {}): Promise<IOrderResponse> {
     try {
-      const response = await axios.get(`${BASE_URL}/ohana-user-service/orders`);
+      const filterParam = userId
+        ? `&filter=${encodeURIComponent(JSON.stringify({ userId }))}`
+        : "";
+      const response = await axios.get(
+        `${BASE_URL}/ohana-user-service/orders?skip=${skip}&limit=${limit}${filterParam}`
+      );
       return response.data;
     } catch (error) {
       console.error("Error fetching orders:", error);

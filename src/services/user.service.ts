@@ -112,7 +112,7 @@ export class UserService {
   static async getCart(userId: string): Promise<CartResponse> {
     try {
       const response = await axiosInstance.get(
-        `/api/ohana-user-service/cart/${userId}`
+        `/api/ohana-user-service/cart/user/${userId}`
       );
       return response.data;
     } catch (error) {

@@ -42,7 +42,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[745px] max-h-[600px] flex flex-col">
+      <DialogContent className="sm:max-w-[580px] max-h-[600px] flex flex-col">
         <div className="bg-white pb-2">
           <DialogHeader>
             <DialogTitle className="font-montserrat font-semibold text-3xl">
@@ -50,7 +50,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             </DialogTitle>
           </DialogHeader>
         </div>
-        <div className="overflow-y-auto space-y-6 flex-1 scrollbar-hide max-h-[600px]">
+        <div className="overflow-y-auto space-y-2 flex-1 scrollbar-hide max-h-[600px]">
           {cartItems.length === 0 ? (
             <div className="flex flex-col items-center gap-2 text-center py-8 text-gray-500">
               <div className="flex flex-col items-center gap-2 text-center py-8 text-zinc-400">

@@ -2,8 +2,8 @@
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { IOrder, OrderService } from "@/services/order.service";
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import React, { useRef, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/dialog";
 import SkeletonOrderHistory from "@/components/skeletons/skeleton-order-history";
 import SomethingWentWrong from "@/components/empty-states/something-went-wrong";
+import { format } from "date-fns";
+import Link from "next/link";
+import { useSelector } from "react-redux";
+import NoData from "@/components/empty-states/no-data";
 
 const OrderCard = ({ order }: { order: IOrder }) => {
   return (
@@ -26,7 +30,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
       </div>
       <p>
         Pickup from {order?.address?.city} |{" "}
-        {new Date(order?.orderDateTime).toLocaleDateString()}
+        {format(new Date(order?.orderDate), "MM/dd/yyyy")}
       </p>
       <h2 className="font-medium">{order?.items[0]?.productName}</h2>
       <Dialog>
@@ -47,7 +51,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
               {order?.items?.map((item: any, index: number) => (
                 <div
                   key={index}
-                  className="flex justify-between items-center font-montserrat font-medium"
+                  className="flex justify-between gap-2 items-center font-montserrat font-medium"
                 >
                   <div className="flex flex-col text-lg">
                     <div className="">
@@ -63,7 +67,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
             </div>
           </div>
 
-          <div className="border-y-2 border-zinc-200 py-2">
+          {/* <div className="border-y-2 border-zinc-200 py-2">
             <div className="space-y-2 font-montserrat font-medium">
               <div className="flex justify-between">
                 <div>Subtotal</div>
@@ -78,18 +82,22 @@ const OrderCard = ({ order }: { order: IOrder }) => {
                 <div>${order?.total?.toFixed(2)}</div>
               </div>
             </div>
-          </div>
+          </div> */}
         </DialogContent>
       </Dialog>
-      <button className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg">
-        Reorder
-      </button>
+      <Link href={`/menu`}>
+        <button className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg">
+          Reorder
+        </button>
+      </Link>
     </article>
   );
 };
 
 const getStatusColor = (status: string) => {
   switch (status) {
+    case "pending":
+      return "bg-orange-100";
     case "placed":
       return "bg-zinc-100";
     case "preparing":
@@ -102,25 +110,96 @@ const getStatusColor = (status: string) => {
 };
 
 const OrderHistory = () => {
+  const userId = useSelector((state: any) => state.system.user.user.userId);
+
   const {
-    data: orders,
+    data,
     isLoading,
     error,
-  } = useQuery({
-    queryKey: ["orders"],
-    queryFn: OrderService.getOrders,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["orders", userId],
+    queryFn: ({ pageParam = 0 }) =>
+      OrderService.getOrders({
+        skip: pageParam,
+        limit: 10,
+        userId: userId,
+      }),
+    getNextPageParam: (lastPage, allPages) => {
+      const { totalItems, limit, skip } = lastPage.data;
+      if (skip + limit >= totalItems) {
+        return undefined;
+      }
+      return skip + limit;
+    },
+    initialPageParam: 0,
+    enabled: !!userId,
   });
+
+  const observer = useRef<IntersectionObserver | null>(null);
+
+  const lastOrderElementRef = useCallback(
+    (node: HTMLElement | null) => {
+      if (isFetchingNextPage) return;
+
+      if (observer.current) observer.current.disconnect();
+
+      observer.current = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && hasNextPage) {
+            fetchNextPage();
+          }
+        },
+        { threshold: 0.5 }
+      );
+
+      if (node) observer.current.observe(node);
+    },
+    [fetchNextPage, hasNextPage, isFetchingNextPage]
+  );
 
   if (isLoading) return <SkeletonOrderHistory />;
   if (error) return <SomethingWentWrong />;
 
+  const orders = data?.pages.flatMap((page) => page.data.items) || [];
+
+  if (orders.length === 0) {
+    return (
+      <main className="max-w-2xl mx-auto space-y-6">
+        <h1 className="font-montserrat text-3xl font-semibold">
+          Order History
+        </h1>
+        <div className="h-[300px] flex flex-col gap-3 items-center justify-center">
+          <NoData text="Your flavor journey is waiting to begin! Place your first order and start building your tasty history." />
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="max-w-2xl mx-auto space-y-4">
       <h1 className="font-montserrat text-3xl font-semibold">Order History</h1>
-      <ScrollArea className="h-[500px] rounded-lg">
-        {orders?.data?.items.map((order: IOrder) => (
-          <OrderCard key={order?.orderId} order={order} />
-        ))}
+      <ScrollArea className="h-[500px] rounded-lg pr-4">
+        {orders.map((order: IOrder, index: number) => {
+          const isLastElement = index === orders.length - 1;
+
+          return (
+            <div
+              key={order?.orderId}
+              ref={isLastElement ? lastOrderElementRef : null}
+            >
+              <OrderCard order={order} />
+            </div>
+          );
+        })}
+
+        {isFetchingNextPage && (
+          <div className="flex justify-center py-4">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+          </div>
+        )}
       </ScrollArea>
     </main>
   );
