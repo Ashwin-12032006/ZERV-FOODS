@@ -27,6 +27,7 @@ import { authService } from "@/services/auth.service";
 import {
   setAuthSession,
   setAuthTokens,
+  setCustomerInfo,
   setUser,
 } from "@/store/system/system.slice";
 import { useMutation } from "@tanstack/react-query";
@@ -177,6 +178,7 @@ export function SignInModal({
       );
 
       dispatch(setUser(response.data.user));
+      dispatch(setCustomerInfo(response.data.user));
 
       toast.success(response.data.message || "Successfully verified!");
       resetStates();
