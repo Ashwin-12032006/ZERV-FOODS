@@ -29,6 +29,7 @@ import "react-phone-input-2/lib/style.css";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
+import { ArrowLeft } from "lucide-react";
 
 const countryCodes = [
   { value: "+1", label: "US (+1)" },
@@ -56,6 +57,18 @@ export function SignInModal({ open, onOpenChange }) {
     },
     mode: "onChange",
   });
+
+  const isFormValid = () => {
+    const values = form.getValues();
+    return (
+      values.email &&
+      values.firstName &&
+      values.lastName &&
+      values.phoneNumber &&
+      values.birthDay &&
+      !Object.keys(form.formState.errors).length
+    );
+  };
 
   const resetStates = () => {
     setStep("phone");
@@ -122,7 +135,8 @@ export function SignInModal({ open, onOpenChange }) {
       dispatch(setAuthSession(data?.data?.session));
     },
     onError: (error) => {
-      const errorMessage = error.response?.data?.message || "Failed to create account";
+      const errorMessage =
+        error.response?.data?.message || "Failed to create account";
       if (errorMessage.includes("User already exists")) {
         toast.info("User already exists. Please sign in.");
         setStep("phone");
@@ -315,19 +329,7 @@ export function SignInModal({ open, onOpenChange }) {
             className="p-2 hover:bg-gray-100 rounded-full"
             aria-label="Go back"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="w-6 h-6" />
           </button>
           Create an Account! ✨
         </DialogTitle>
@@ -388,7 +390,9 @@ export function SignInModal({ open, onOpenChange }) {
             name="lastName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Last Name</FormLabel>
+                <FormLabel>
+                  Last Name <span className="text-red-500"> *</span>
+                </FormLabel>
                 <FormControl>
                   <Input
                     placeholder="e.g., Doe"
@@ -457,9 +461,15 @@ export function SignInModal({ open, onOpenChange }) {
                       validate: (value) => {
                         const today = new Date();
                         const birthDate = new Date(value);
-                        const age = today.getFullYear() - birthDate.getFullYear();
-                        const monthDiff = today.getMonth() - birthDate.getMonth();
-                        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                        const age =
+                          today.getFullYear() - birthDate.getFullYear();
+                        const monthDiff =
+                          today.getMonth() - birthDate.getMonth();
+                        if (
+                          monthDiff < 0 ||
+                          (monthDiff === 0 &&
+                            today.getDate() < birthDate.getDate())
+                        ) {
                           age--;
                         }
                         return age >= 13 || "You must be at least 13 years old";
@@ -474,8 +484,8 @@ export function SignInModal({ open, onOpenChange }) {
 
           <button
             type="submit"
-            disabled={createUserMutation.isPending}
-            className="w-full py-2 mt-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={createUserMutation.isPending || !isFormValid()}
+            className="w-full py-2 mt-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
           >
             {createUserMutation.isPending ? (
               <div className="flex items-center justify-center gap-2">
