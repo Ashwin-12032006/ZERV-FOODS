@@ -103,6 +103,7 @@ const Menu = () => {
       return branchId ? MenuService.getBranchById(branchId) : null;
     },
     enabled: !!branchId,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -136,6 +137,7 @@ const Menu = () => {
     queryFn: () =>
       branchId ? MenuService.getCategoriesByBranchId(branchId) : null,
     enabled: !!branchId,
+    refetchOnWindowFocus: false,
   });
 
   // Set categories and default selected category when data is loaded

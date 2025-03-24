@@ -411,8 +411,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                           selectedModifiers[group.modifierGroupId]?.some(
                             (selected) => selected.optionId === option.optionId
                           )
-                            ? "bg-green-600 border-green-600"
-                            : "border-gray-400"
+                            ? "bg-primary border-2 border-transparent"
+                            : "border-gray-400 border-2"
                         }`}
                       >
                         {selectedModifiers[group.modifierGroupId]?.some(
@@ -423,7 +423,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                               group.maxLimit === 1
                                 ? "w-1.5 h-1.5 rounded-full"
                                 : "w-2 h-2 rounded"
-                            } bg-white`}
+                            } border-transparent`}
                           />
                         )}
                       </div>
@@ -465,7 +465,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           {modifiersChanged && (
             <Button
               onClick={updateItemDetails}
-              className="bg-primary hover:bg-primary-hover text-white"
+              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium"
             >
               Update Item
             </Button>
