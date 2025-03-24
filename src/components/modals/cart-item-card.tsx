@@ -24,6 +24,7 @@ interface ICart {
 
 interface CartItemProps {
   name: string;
+  productName: string;
   price: number;
   image: string;
   initialQuantity?: number;
@@ -42,6 +43,24 @@ const CartItemCard: React.FC<CartItemProps> = ({
   cart,
 }) => {
   const dispatch = useDispatch();
+
+  const calculateItemPrice = () => {
+    let itemPrice = typeof item.price === "number" ? item.price : 0;
+
+    if (item.modifierGroups && Array.isArray(item.modifierGroups)) {
+      item.modifierGroups.forEach((group) => {
+        if (group.options && Array.isArray(group.options)) {
+          group.options.forEach((option) => {
+            if (typeof option.price === "number") {
+              itemPrice += option.price;
+            }
+          });
+        }
+      });
+    }
+
+    return itemPrice.toFixed(2);
+  };
 
   const handleModifyClick = () => {
     dispatch(
@@ -69,24 +88,25 @@ const CartItemCard: React.FC<CartItemProps> = ({
         <div className="font-inter text-zinc-500 font-medium">
           {item.modifierGroups
             .map((group) =>
-              group.options.map((option, optionIndex, optionsArray) => (
-                <span key={option.optionId}>
-                  {option.optionName}
-                  {option.price > 0 && ` ($${option.price.toFixed(2)})`}
-                  {optionIndex < optionsArray.length - 1 ||
-                  group !== item.modifierGroups[item.modifierGroups.length - 1]
-                    ? ", "
-                    : ""}
-                </span>
-              ))
+              group.options.map(
+                (option: any, optionIndex: any, optionsArray: any) => (
+                  <span key={option.optionId}>
+                    {option.optionName}
+                    {option.price > 0 && ` ($${option.price.toFixed(2)})`}
+                    {optionIndex < optionsArray.length - 1 ||
+                    group !==
+                      item.modifierGroups[item.modifierGroups.length - 1]
+                      ? ", "
+                      : ""}
+                  </span>
+                )
+              )
             )
             .flat()}
         </div>
       </details>
     );
   };
-
-  console.log("ITEM IN CART ITEM CARD", item);
 
   return (
     <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-2">
@@ -95,12 +115,10 @@ const CartItemCard: React.FC<CartItemProps> = ({
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}
           </div>
-          <div className="text-lg font-semibold">
-            ${(item?.price || 0).toFixed(2)}
-          </div>
+          <div className="text-lg font-semibold">${item?.price}</div>
           <div className="flex gap-3 w-full font-inter">
             <button
-              className="text-primary text-lg font-medium underline"
+              className="text-primary text-lg font-medium underline hover:text-primary-hover"
               onClick={handleModifyClick}
             >
               Modify Item
