@@ -292,21 +292,24 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter">
+        <DialogContent
+          className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
+          style={{ scrollbarWidth: "none" }}
+        >
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold font-montserrat">
               <Skeleton className="h-8 w-3/4" />
             </DialogTitle>
             <Skeleton className="w-full h-48 rounded-lg" />
           </DialogHeader>
-          
+
           {/* Price skeleton */}
           <Skeleton className="h-8 w-24 mt-2" />
-          
+
           {/* Description skeleton */}
           <Skeleton className="h-4 w-full mt-4" />
           <Skeleton className="h-4 w-3/4 mt-2" />
-          
+
           {/* Modifier groups skeleton */}
           <div className="space-y-6 mt-6">
             {[1, 2, 3].map((index) => (
@@ -314,7 +317,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 <Skeleton className="h-6 w-1/2" />
                 <div className="space-y-2">
                   {[1, 2, 3].map((optionIndex) => (
-                    <div key={optionIndex} className="flex items-center justify-between">
+                    <div
+                      key={optionIndex}
+                      className="flex items-center justify-between"
+                    >
                       <div className="flex items-center gap-3">
                         <Skeleton className="h-3 w-3 rounded-full" />
                         <div className="space-y-1">
@@ -329,7 +335,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               </div>
             ))}
           </div>
-          
+
           {/* Bottom section skeleton */}
           <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
             <div className="flex-1">
