@@ -11,7 +11,7 @@ const Footer = () => {
 
   return (
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-primary min-h-20">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-2">
+      <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
         {logo ? (
           <img src={logo} alt="logo" className="h-[50px] object-contain" />
         ) : (
@@ -19,7 +19,7 @@ const Footer = () => {
         )}
 
         <span className="text-white">
-          Privacy Policy | Terms of Service | © 2024 ABC | All Rights Reserved
+          Privacy Policy | Terms of Service | All Rights Reserved
         </span>
 
         <div className="flex items-center gap-2 text-white">
@@ -64,6 +64,9 @@ const Footer = () => {
             </a>
           )}
         </div>
+      </div>
+      <div className="bg-zinc-50 w-full flex justify-center font-montserrat font-medium text-zinc-600 text-sm py-1">
+        Powered by Ohana
       </div>
     </footer>
   );

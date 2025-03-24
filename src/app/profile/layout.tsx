@@ -22,9 +22,12 @@ export default function ProfileLayout({
         <ProfileBreadcrumb />
       </div>
       <div className="flex flex-col md:flex-row px-2">
-        <aside className="w-full md:w-1/5 min-w-[200px] border-r border-gray-200 h-full  md:min-h-[calc(100vh-10vh)] pr-4 overflow-x-auto">
+        <aside className="w-full md:w-1/5 min-w-[200px] border-r border-gray-200 h-full  md:min-h-[calc(100vh-10vh)] pr-4 overflow-x-auto mb-10">
           <nav>
-            <ul className="flex flex-row md:flex-col gap-2">
+            <ul
+              className="flex flex-row md:flex-col gap-2"
+              style={{ scrollbarWidth: "none" }}
+            >
               {sidebarItems.map((item) => (
                 <li key={item.path}>
                   <Link

@@ -58,7 +58,17 @@ export interface OrderDetailsResponse {
     _id: string;
     restaurantId: string;
     orderDateTime: string;
+    orderDate: string;
     orderStatus: string;
+    branchInfo: {
+      branchId: string;
+      name: string;
+      address: string;
+      phone: string;
+      email: string;
+      timezone: string;
+    };
+    orderType: string;
     items: Array<{
       productId: string;
       productName: string;

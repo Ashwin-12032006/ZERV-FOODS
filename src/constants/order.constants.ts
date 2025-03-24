@@ -10,6 +10,12 @@ export enum OrderStatus {
   CANCELLED = "cancelled",
 }
 
+export const ORDER_STATUSES_WITH_CONFETTI = [
+  OrderStatus.PLACED,
+  OrderStatus.ACCEPTED,
+  OrderStatus.REFUNDED,
+];
+
 export const StatusLabels: Record<
   OrderStatus,
   {
@@ -25,17 +31,17 @@ export const StatusLabels: Record<
   },
   [OrderStatus.PLACED]: {
     text: "Order Placed",
-    emoji: "📝",
+    emoji: "🥳",
     description: "Your order has been received and is being processed",
   },
   [OrderStatus.ACCEPTED]: {
     text: "Order Accepted",
-    emoji: "✅",
+    emoji: "🎉",
     description: "Restaurant has confirmed your order",
   },
   [OrderStatus.PREPARING]: {
     text: "Preparing Your Order",
-    emoji: "👨‍🍳",
+    emoji: "🥗",
     description: "Our chefs are preparing your delicious meal",
   },
   [OrderStatus.READY_FOR_PICKUP]: {
@@ -55,12 +61,12 @@ export const StatusLabels: Record<
   },
   [OrderStatus.REFUNDED]: {
     text: "Order Refunded",
-    emoji: "💰",
+    emoji: "💸",
     description: "Your payment has been refunded",
   },
   [OrderStatus.CANCELLED]: {
     text: "Order Cancelled",
-    emoji: "❌",
+    emoji: "😭",
     description: "This order has been cancelled",
   },
 };
@@ -72,4 +78,4 @@ export const statusOrder = [
   OrderStatus.READY_FOR_PICKUP,
   OrderStatus.RIDER_ASSIGNED,
   OrderStatus.ORDER_COMPLETED,
-]; 
+];

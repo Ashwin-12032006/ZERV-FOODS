@@ -68,7 +68,10 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             </DialogTitle>
           </DialogHeader>
         </div>
-        <div className="overflow-y-auto space-y-2 flex-1 scrollbar-hide max-h-[600px]">
+        <div
+          className="overflow-y-auto space-y-2 flex-1 max-h-[600px]"
+          style={{ scrollbarWidth: "none" }}
+        >
           {cartItems.length === 0 ? (
             <div className="flex flex-col items-center gap-2 text-center py-8 text-gray-500">
               <div className="flex flex-col items-center gap-2 text-center py-8 text-zinc-400">
