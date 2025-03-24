@@ -418,7 +418,7 @@ export function SignInModal({
                   <Input
                     type="email"
                     placeholder="e.g., johndoe@gmail.com"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -438,7 +438,7 @@ export function SignInModal({
                 <FormControl>
                   <Input
                     placeholder="e.g., john"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -458,7 +458,7 @@ export function SignInModal({
                 <FormControl>
                   <Input
                     placeholder="e.g., Doe"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -485,7 +485,7 @@ export function SignInModal({
                       form.trigger("phoneNumber");
                     }}
                     containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-                    inputClass="!w-full !py-1 !text-sm !border-2 !border-zinc-200 !rounded-lg"
+                    inputClass="!w-full !py-1 !h-9 !text-sm !border-2 !border-zinc-200 !rounded-lg"
                     buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
                     inputStyle={{
                       width: "100%",
@@ -526,7 +526,7 @@ export function SignInModal({
                       <FormControl>
                         <button
                           className={cn(
-                            "flex items-center gap-3 font-medium justify-between text-left border-2 border-zinc-200 font-montserrat text-sm rounded-lg p-2 px-3 hover:bg-zinc-100",
+                            "flex items-center gap-3 font-medium justify-between text-left border-2 border-zinc-200 font-montserrat text-sm rounded-lg py-1 h-9 px-3 hover:bg-zinc-100",
                             !field.value && "text-muted-foreground"
                           )}
                           type="button"
@@ -535,7 +535,9 @@ export function SignInModal({
                           {field.value ? (
                             format(new Date(field.value), "PPP")
                           ) : (
-                            <span className="font-inter">Pick a date</span>
+                            <span className="font-montserrat text-zinc-500">
+                              Pick a date
+                            </span>
                           )}
                           <CalendarIcon className="h-4 w-4" />
                         </button>
