@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { IWebsiteConfigContextType } from "@/interfaces/webconfig.interface";
 import { WebConfigService } from "@/services/webconfig.service";
 import { useFavicon } from "@/hooks/use-favicon";
+import ErrorPopUp from "@/app/error-popup/ErrorPopUp";
+
 
 const defaultConfig: IWebsiteConfigContextType["config"] = {
   heroSections: [],
@@ -96,6 +98,10 @@ export function WebsiteConfigProvider({
       setIsConfigLoaded(true);
     }
   }, [data]);
+
+  if (error) {
+    return <ErrorPopUp/>;
+  }
 
   const configData = data?.data;
 
