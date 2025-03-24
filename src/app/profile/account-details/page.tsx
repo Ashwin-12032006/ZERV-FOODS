@@ -15,10 +15,12 @@ import ConfirmDeleteAccountModal from "@/components/modals/confirm-delete-accoun
 import { useSelector } from "react-redux";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import axios from "axios";
 
 const AccountDetails = () => {
   const customerInfo = useSelector((state: any) => state.system.customerInfo);
   const userId = useSelector((state: any) => state.system.user.user.userId);
+  console.log(userId)
 
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -26,6 +28,7 @@ const AccountDetails = () => {
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [date, setDate] = React.useState<Date>();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (customerInfo) {
@@ -42,6 +45,39 @@ const AccountDetails = () => {
       }
     }
   }, [customerInfo]);
+
+  const handleUpdateAccount = async () => {
+    setIsLoading(true);
+  try {
+    const payload = {
+      email,
+      firstName,
+      lastName,
+      phoneNumber: `+${phoneData.phone}`,
+      birthday: date ? date.toISOString().split("T")[0] : null, // Format date as YYYY-MM-DD
+    };
+
+    const response = await axios.put(
+      `https://api.dev.ohanadashboard.com/api/ohana-user-service/user/${userId}`,
+      payload,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://admin-dev.ohanadashboard.com",
+        },
+      }
+    );
+
+    console.log("Account updated successfully:", response.data);
+    alert("Account details updated successfully!");
+  } catch (error) {
+    console.error("Error updating account:", error);
+    alert("Failed to update account. Please try again.");
+  }
+  finally{
+    setIsLoading(false);
+  }
+};
 
   const handleDeleteAccount = () => {
     console.log("Account deleted");
@@ -182,8 +218,9 @@ const AccountDetails = () => {
           <button className="w-full rounded-lg py-2 bg-zinc-400 text-white font-montserrat hover:bg-primary-hover text-base font-medium">
             Discard
           </button>
-          <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium">
-            Save Changes
+          <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
+          onClick={handleUpdateAccount} disabled={isLoading}>
+            {isLoading ? "Saving..." : "Save Changes"}
           </button>
         </div>
 
