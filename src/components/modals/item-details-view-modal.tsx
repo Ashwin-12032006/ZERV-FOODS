@@ -454,21 +454,24 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 ...productDetails,
                 modifierGroups: Object.entries(selectedModifiers)
                   .filter(([, options]) => options.length > 0) // Only include selected modifiers
-                  .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
+                  .map(([modifierGroupId, options]) => ({
+                    modifierGroupId,
+                    options,
+                  })),
               }}
             />
           </div>
-          
+
           {modifiersChanged && (
-            <Button 
+            <Button
               onClick={updateItemDetails}
-              className="bg-amber-500 hover:bg-amber-600 text-white"
+              className="bg-primary hover:bg-primary-hover text-white"
             >
               Update Item
             </Button>
           )}
-          
-          <div className="text-lg font-semibold whitespace-nowrap">
+
+          <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
           </div>
         </div>
