@@ -109,6 +109,14 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     setExpandedDay(expandedDay === day ? null : day);
   };
 
+  const handleGetDirections = () => {
+    if (branch) {
+      const destination = encodeURIComponent(branch.address);
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   if (!branch) return null;
 
   return (
@@ -154,7 +162,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </div>
         </div>
 
-        <button className="w-full h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-2 rounded-md">
+        <button 
+          onClick={handleGetDirections}
+          className="w-full h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-2 rounded-md"
+        >
           Get Directions
         </button>
         <div className="w-full border-t-2 border-zinc-300 mx-auto"></div>
