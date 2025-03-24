@@ -6,7 +6,6 @@ import { useFavicon } from "@/hooks/use-favicon";
 import ErrorPopUp from "@/app/error-popup/ErrorPopUp";
 
 
-
 const defaultConfig: IWebsiteConfigContextType["config"] = {
   heroSections: [],
   storySection: {
