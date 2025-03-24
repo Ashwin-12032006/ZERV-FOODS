@@ -3,6 +3,7 @@
 import React from "react";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import Link from "next/link";
 
 const Footer = () => {
   const { config, isLoading } = useWebsiteConfig();
@@ -65,8 +66,16 @@ const Footer = () => {
           )}
         </div>
       </div>
-      <div className="bg-zinc-50 w-full flex justify-center font-montserrat font-medium text-zinc-600 text-sm py-1">
-        Powered by Ohana
+      <div className="bg-primary w-full flex justify-center font-montserrat font-medium text-zinc-50 text-xs py-1">
+        Powered by&nbsp;
+        <Link
+          href="https://www.pickohana.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:underline"
+        >
+          Ohana
+        </Link>
       </div>
     </footer>
   );

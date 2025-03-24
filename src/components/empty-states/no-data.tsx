@@ -1,4 +1,4 @@
-import { Utensils, Sandwich, Bird } from "lucide-react";
+import { Utensils, Sandwich, Bird, ShoppingCart } from "lucide-react";
 import React from "react";
 
 interface NoDataProps {
@@ -12,6 +12,8 @@ const NoData: React.FC<NoDataProps> = ({
 }) => {
   const renderIcon = () => {
     switch (icon.toLowerCase()) {
+      case "cart":
+        return <ShoppingCart className="w-12 h-12" />;
       case "sandwich":
         return <Sandwich className="w-12 h-12" />;
       case "sparrow":

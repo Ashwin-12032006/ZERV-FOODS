@@ -3,22 +3,24 @@ import axios from "axios";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export type SendOTPResponse = {
-  message: string;
-  user: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber: string;
-    userType: string;
-    birthday: string;
-    restaurantId: string;
-    isDeleted: boolean;
-    userId: string;
-    createdAt: string;
-    updatedAt: string;
+  data: {
+    message: string;
+    user: {
+      firstName: string;
+      lastName: string;
+      email: string;
+      phoneNumber: string;
+      userType: string;
+      birthday: string;
+      restaurantId: string;
+      isDeleted: boolean;
+      userId: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+    challengeName: string;
+    session: string;
   };
-  challengeName: string;
-  session: string;
 };
 
 export type SignInResponse = {
@@ -53,19 +55,21 @@ export type CreateUserRequest = {
 };
 
 export type CreateUserResponse = {
-  message: string;
-  user: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber: string;
-    userType: string;
-    birthday: string;
-    restaurantId: string;
-    isDeleted: boolean;
-    userId: string;
-    createdAt: string;
-    updatedAt: string;
+  data: {
+    message: string;
+    user: {
+      firstName: string;
+      lastName: string;
+      email: string;
+      phoneNumber: string;
+      userType: string;
+      birthday: string;
+      restaurantId: string;
+      isDeleted: boolean;
+      userId: string;
+      createdAt: string;
+      updatedAt: string;
+    };
   };
 };
 
