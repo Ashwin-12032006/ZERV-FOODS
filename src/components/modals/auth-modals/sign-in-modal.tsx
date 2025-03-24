@@ -14,6 +14,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { CalendarIcon, ArrowLeft } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
 import {
   setAuthSession,
@@ -31,8 +40,6 @@ import "react-phone-input-2/lib/style.css";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
-import { ArrowLeft } from "lucide-react";
-import { RootState } from "@/store/store";
 
 const signUpFormSchema = z.object({
   email: z.string().email({
@@ -476,7 +483,7 @@ export function SignInModal({
                       form.trigger("phoneNumber");
                     }}
                     containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-                    inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
+                    inputClass="!w-full !py-1 !text-sm !border-2 !border-zinc-200 !rounded-lg"
                     buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
                     inputStyle={{
                       width: "100%",
@@ -504,22 +511,70 @@ export function SignInModal({
           <FormField
             control={form.control}
             name="birthDay"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Birthday <span className="text-red-500"> *</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    type="date"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
-                    placeholder="e.g., Jan 01 1998"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            render={({ field }) => {
+              const [calendarOpen, setCalendarOpen] = useState(false);
+
+              return (
+                <FormItem className="flex flex-col">
+                  <FormLabel>
+                    Birthday <span className="text-red-500"> *</span>
+                  </FormLabel>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <button
+                          className={cn(
+                            "flex items-center gap-3 font-medium justify-between text-left border-2 border-zinc-200 font-montserrat text-sm rounded-lg p-2 px-3 hover:bg-zinc-100",
+                            !field.value && "text-muted-foreground"
+                          )}
+                          type="button"
+                          onClick={() => setCalendarOpen(true)}
+                        >
+                          {field.value ? (
+                            format(new Date(field.value), "PPP")
+                          ) : (
+                            <span className="font-inter">Pick a date</span>
+                          )}
+                          <CalendarIcon className="h-4 w-4" />
+                        </button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={
+                          field.value ? new Date(field.value) : undefined
+                        }
+                        onSelect={(date) => {
+                          field.onChange(
+                            date ? format(date, "yyyy-MM-dd") : ""
+                          );
+                          form.trigger("birthDay");
+                          setCalendarOpen(false);
+                        }}
+                        disabled={(date) => {
+                          const today = new Date();
+                          const hundredYearsAgo = new Date();
+                          hundredYearsAgo.setFullYear(
+                            today.getFullYear() - 100
+                          );
+                          return date > today || date < hundredYearsAgo;
+                        }}
+                        captionLayout="dropdown-buttons"
+                        fromYear={new Date().getFullYear() - 100}
+                        toYear={new Date().getFullYear()}
+                        classNames={{
+                          day_today: `bg-zinc-200`,
+                          day_selected:
+                            "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50",
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
 
           <button
