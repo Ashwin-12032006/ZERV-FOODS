@@ -25,11 +25,29 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const cart = useSelector((state: RootState) => state.order.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
 
+  const calculateItemPrice = (item: any) => {
+    // Base item price
+    let itemPrice = typeof item.price === "number" ? item.price : 0;
+
+    // Add modifier prices
+    if (item.modifierGroups && Array.isArray(item.modifierGroups)) {
+      item.modifierGroups.forEach((group: any) => {
+        if (group.options && Array.isArray(group.options)) {
+          group.options.forEach((option: any) => {
+            if (typeof option.price === "number") {
+              itemPrice += option.price;
+            }
+          });
+        }
+      });
+    }
+
+    // Multiply by quantity
+    return itemPrice * (typeof item.quantity === "number" ? item.quantity : 1);
+  };
+
   const totalPrice = cartItems.reduce(
-    (sum, item) =>
-      sum +
-      (typeof item.price === "number" ? item.price : 0) *
-        (typeof item.quantity === "number" ? item.quantity : 1),
+    (sum, item) => sum + calculateItemPrice(item),
     0
   );
 
