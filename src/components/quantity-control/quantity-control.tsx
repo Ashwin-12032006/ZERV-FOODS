@@ -14,6 +14,8 @@ interface QuantityControlProps {
   branchId: string;
   item: Product;
   isSmallButton?: boolean;
+  modifiersChanged?: boolean;
+  onAddToCartClick?: (e: React.MouseEvent) => void;
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
@@ -21,6 +23,8 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   branchId,
   item,
   isSmallButton = false,
+  modifiersChanged = false,
+  onAddToCartClick,
 }) => {
   const dispatch = useDispatch();
   const hashMapKey = `${item?.productId}${branchId}`;
@@ -56,7 +60,6 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         qty,
       },
     });
-
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -71,7 +74,12 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   const handleAddToCart = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    updateCart("add", 1);
+
+    if (onAddToCartClick) {
+      onAddToCartClick(e);
+    } else {
+      updateCart("add", 1);
+    }
   };
 
   // If quantity is 0, show the Add To Cart button
