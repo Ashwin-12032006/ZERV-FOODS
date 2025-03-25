@@ -82,7 +82,7 @@ const Header = () => {
           />
 
           <button
-            className="flex items-center gap-2 relative"
+            className="flex items-center gap-2 relative hover:opacity-60"
             onClick={() => setIsCartOpen(true)}
           >
             <Icons.cart color="#22252A" />

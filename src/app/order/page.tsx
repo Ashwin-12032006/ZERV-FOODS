@@ -8,6 +8,10 @@ import OrderStatusBar from "@/components/order-status-bar/order-status-bar";
 import { Confetti } from "@/components/magicui/confetti";
 import { Compass } from "lucide-react";
 import { OrderStatus, StatusLabels } from "@/constants/order.constants";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import NoData from "@/components/empty-states/no-data";
+import confetti from "canvas-confetti";
+import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -23,7 +27,9 @@ const shouldShowProgress = (status: string): boolean => {
 
 const Order = () => {
   const searchParams = useSearchParams();
-  const [orderDetails, setOrderDetails] = useState<OrderDetailsResponse["data"] | null>(null);
+  const [orderDetails, setOrderDetails] = useState<
+    OrderDetailsResponse["data"] | null
+  >(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,9 +55,9 @@ const Order = () => {
 
     if (!shouldShowProgress(orderDetails.orderStatus)) {
       return (
-        <section className="flex flex-col justify-center items-center gap-2 font-inter bg-white rounded-lg p-4">
+        <section className="flex flex-col justify-center items-center gap-1 font-montserrat bg-white rounded-lg p-4">
           <div className="text-xl md:text-2xl font-semibold text-red-600">
-            {StatusLabels[orderDetails.orderStatus as OrderStatus].text} {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
+            {StatusLabels[orderDetails.orderStatus as OrderStatus].text}{" "}
           </div>
           <div className="text-sm text-gray-600 text-center">
             {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
@@ -62,20 +68,35 @@ const Order = () => {
 
     return (
       <section className="bg-white rounded-lg p-6">
-        <OrderStatusBar currentStatus={orderDetails.orderStatus} />
+        <OrderStatusBar currentStatus={orderDetails?.orderStatus} />
       </section>
     );
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10 h-[90vh]">
+        <div className="flex flex-col gap-2 justify-center items-center h-full font-montserrat">
+          <LoadingSpinner size={60} className="text-primary" />
+          <div className="text-lg text-zinc-500 font-medium">
+            Hold on tight, we're almost there!
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!orderDetails) {
-    return <div>Order not found</div>;
+    return (
+      <div className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10 h-[90vh]">
+        <div className="flex flex-col gap-2 justify-center items-center h-full font-montserrat">
+          <NoData text="Oh Dear! We couldn't find your order." icon="sparrow" />
+        </div>
+      </div>
+    );
   }
 
-  const orderDate = new Date(orderDetails.orderDateTime);
+  const orderDate = new Date(orderDetails?.orderDate);
   const formattedDate = orderDate.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -83,25 +104,37 @@ const Order = () => {
     hour: "numeric",
     minute: "numeric",
   });
+  const scalar = 2;
+  const money = confetti.shapeFromText({ text: "💸", scalar });
+
+  console.log("Order Details", orderDetails);
 
   return (
     <main className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10">
-      <Confetti
-        options={{
-          startVelocity: 30,
-          spread: 150,
-          particleCount: 100,
-        }}
-        className="pointer-events-none absolute h-[300px] right-0 -top-8 z-10 size-full"
-      />
+      {ORDER_STATUSES_WITH_CONFETTI.includes(
+        orderDetails?.orderStatus as OrderStatus
+      ) && (
+        <Confetti
+          options={{
+            startVelocity: 30,
+            spread: 150,
+            particleCount: 100,
+            shapes:
+              orderDetails?.orderStatus === OrderStatus.REFUNDED
+                ? [money]
+                : undefined,
+          }}
+          className="pointer-events-none absolute h-[300px] right-0 -top-8 z-10 size-full"
+        />
+      )}
 
-      <section className="flex flex-col justify-center items-center gap-2 font-inter bg-white rounded-lg p-4">
+      <section className="flex flex-col justify-center items-center gap-1 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].text}{" "}
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].emoji}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.text}
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.emoji}
         </div>
-        <div className="text-sm text-gray-600 text-center">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
+        <div className="text-xs font-inter text-zinc-600 text-center">
+          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.description}
         </div>
         <div className="text-sm md:text-base font-medium font-montserrat">
           {formattedDate}
@@ -112,11 +145,13 @@ const Order = () => {
 
       <section className="flex flex-col gap-1 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">
-          Pickup from The Taste of Italy - US Downtown
+          <span className="capitalize">{orderDetails?.orderType}</span> from{" "}
+          {orderDetails?.branchInfo?.name}
         </div>
         <div className="flex text-xs md:text-sm justify-between items-center">
           <div>
-            123 Main Street, Chicago, IL 60601, United States. +1 (555) 123-4567
+            {orderDetails?.branchInfo?.address + ""}{" "}
+            {orderDetails?.branchInfo?.phone}
           </div>
           <div className="flex items-center gap-1 underline">
             <Compass />
@@ -125,20 +160,25 @@ const Order = () => {
         </div>
 
         <div className="border-t border-gray-200 my-2" />
-        <div className="font-semibold text-sm md:text-base">
-          ! Once you arrive, visit the pickup shelf or cashier to get your order
-        </div>
+        {orderDetails?.orderType === "pickup" && (
+          <div className="font-semibold text-sm md:text-base">
+            ! Once you arrive, visit the pickup shelf or cashier to get your
+            order
+          </div>
+        )}
       </section>
 
-      <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
-        <div className="font-medium text-sm md:text-base">Rewards</div>
-        <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
-          <div className="font-medium text-xs md:text-base">
-            <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
-            You've earned 500 bonus points.
+      {orderDetails?.pointsToAdd > 0 && (
+        <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
+          <div className="font-medium text-sm md:text-base">Rewards</div>
+          <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
+            <div className="font-medium text-xs md:text-base">
+              <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
+              You've earned {orderDetails?.pointsToAdd} bonus points.
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
         <div className="font-medium text-sm md:text-base">Order Items</div>
@@ -153,11 +193,11 @@ const Order = () => {
             />
             <div className="flex flex-col gap-1 font-inter">
               <div className="text-base font-medium line-clamp-1">
-                {item.productName}
+                {item?.productName}
               </div>
-              <div className="text-base font-medium">${item.price}</div>
+              <div className="text-base font-medium">${item?.price}</div>
               <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
-                {item.description}
+                {item?.description}
               </div>
             </div>
           </div>
@@ -168,16 +208,16 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${100}</div>
+          <div>${orderDetails?.subtotal.toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
           <div>Taxes</div>
-          <div>${10}</div>
+          <div>${orderDetails?.taxes.toFixed(2)}</div>
         </div>
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
-          <div>${110}</div>
+          <div>${orderDetails?.total.toFixed(2)}</div>
         </div>
       </section>
 
@@ -186,8 +226,8 @@ const Order = () => {
           Need Some Help ?
         </div>
         <div className="text-sm">
-          For questions about your placed order, call the The Taste of Italy at
-          629-702-1996
+          For questions about your placed order, call the{" "}
+          {orderDetails?.branchInfo?.name} at {orderDetails?.branchInfo?.phone}
         </div>
       </section>
     </main>

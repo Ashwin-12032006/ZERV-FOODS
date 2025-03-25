@@ -2,8 +2,13 @@
 
 import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
+import {
+  Elements,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
@@ -17,8 +22,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
 import { setCustomerInfo } from "@/store/system/system.slice";
-import { MapPin, Phone } from "lucide-react";
+import { LocateFixed, MapPin, Phone } from "lucide-react";
 import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
+import NoData from "@/components/empty-states/no-data";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -68,12 +74,11 @@ interface IBranchResponse {
   };
 }
 
-
-
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state.order.cart);
+  const orderType = useSelector((state: RootState) => state.order.orderType);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
     (state: RootState) => state.system.customerInfo
@@ -89,13 +94,20 @@ const CheckoutPage = () => {
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
   const [isCheckoutModalOpen, setCheckoutModalOpen] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
-  const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(null);
+  const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(
+    null
+  );
   console.log(
-    "Stripe key being used:",stripePromise,
+    "Stripe key being used:",
+    stripePromise,
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   );
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state.system.user);
+  // Add state for utensils preference
+  const [includeUtensils, setIncludeUtensils] = React.useState(false);
+  // Add new state for special instructions
+  const [specialInstructions, setSpecialInstructions] = React.useState("");
 
   const totalPrice = cartItems.reduce(
     (sum, item) =>
@@ -133,7 +145,9 @@ const CheckoutPage = () => {
   useEffect(() => {
     const loadStripeLibrary = async () => {
       try {
-        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+        const stripe = await loadStripe(
+          process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        );
         setStripePromise(stripe);
       } catch (err) {
         console.error("Error loading Stripe:", err);
@@ -192,14 +206,18 @@ const CheckoutPage = () => {
           email: customerInfo.email,
           phoneNumber: customerInfo.phoneNumber,
         },
-        address: {
+
+        includeUtensilsAndNapkins: includeUtensils,
+        specialInstructions: specialInstructions, // Add special instructions to order data
+      };
+      if (cart?.orderType === "delivery") {
+        orderData.address = {
           apartment: customerInfo.address?.apartment || "",
           streetAdresss: customerInfo.address?.streetAddress || "",
           city: customerInfo.address?.city || "",
           zipCode: customerInfo.address?.zipCode || "",
-        },
-      };
-
+        };
+      }
       console.log("Creating order with data:", orderData);
 
       // Create order first
@@ -350,7 +368,9 @@ const CheckoutPage = () => {
                   <>
                     <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
                       <MapPin className="w-5 h-5 text-primary" />
-                      <span>Pickup from {selectedBranch.name}</span>
+                      <span className="capitalize">
+                        {orderType} from {selectedBranch.name}
+                      </span>
                     </div>
                     <div className="font-inter space-y-1">
                       <div className="font-montserrat font-medium text-base lg:text-2xl">
@@ -381,13 +401,41 @@ const CheckoutPage = () => {
                   </div>
                 )}
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="utensils" />
+                  <Checkbox
+                    id="utensils"
+                    checked={includeUtensils}
+                    onCheckedChange={(checked) =>
+                      setIncludeUtensils(checked as boolean)
+                    }
+                  />
                   <label
                     htmlFor="utensils"
                     className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
                   >
                     Include utensils & napkins
                   </label>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="specialInstructions"
+                    className="font-inter text-sm md:text-base"
+                  >
+                    Special Instructions ({100 - specialInstructions.length}{" "}
+                    characters remaining)
+                  </label>
+                  <textarea
+                    id="specialInstructions"
+                    value={specialInstructions}
+                    onChange={(e) => {
+                      // Limit input to 100 characters
+                      if (e.target.value.length <= 100) {
+                        setSpecialInstructions(e.target.value);
+                      }
+                    }}
+                    maxLength={100}
+                    placeholder="Add any special instructions for your order here..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                  />
                 </div>
               </div>
             </div>
@@ -461,74 +509,82 @@ const CheckoutPage = () => {
             </div>
 
             {/* New separate Address section */}
-            <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
-              Address
-            </span>
-            <div className="bg-white rounded-xl p-3 space-y-3">
-              <div className="flex flex-col gap-3">
-                <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1 md:col-span-2">
-                    <label htmlFor="streetAddress" className="font-inter">
-                      Street Address <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="streetAddress"
-                      name="streetAddress"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                      placeholder="e.g., 14 Oak Avenue"
-                      value={customerInfo?.address?.streetAddress || ""}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
+            {cart?.orderType === "delivery" && (
+              <div className="flex flex-col gap-2">
+                <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                  Address
+                </span>
+                <div className="bg-white rounded-xl p-3 space-y-3">
+                  <div className="flex flex-col gap-3">
+                    <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="md:col-span-2 border-[1px] w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-gray-50">
+                        <span>Search by Nearby Locations</span>
+                        <LocateFixed />
+                      </div>
+                      <div className="flex flex-col gap-1 md:col-span-2">
+                        <label htmlFor="streetAddress" className="font-inter">
+                          Street Address <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="streetAddress"
+                          name="streetAddress"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                          placeholder="e.g., 14 Oak Avenue"
+                          value={customerInfo?.address?.streetAddress || ""}
+                          onChange={handleAddressChange}
+                        />
+                      </div>
 
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="apartment" className="font-inter">
-                      Apartment/Unit
-                    </label>
-                    <input
-                      type="text"
-                      id="apartment"
-                      name="apartment"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                      placeholder="e.g., Unit 102"
-                      value={customerInfo?.address?.apartment || ""}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor="apartment" className="font-inter">
+                          Apartment/Unit
+                        </label>
+                        <input
+                          type="text"
+                          id="apartment"
+                          name="apartment"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                          placeholder="e.g., Unit 102"
+                          value={customerInfo?.address?.apartment || ""}
+                          onChange={handleAddressChange}
+                        />
+                      </div>
 
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="city" className="font-inter">
-                      City <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="city"
-                      name="city"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                      placeholder="e.g., Riverside"
-                      value={customerInfo?.address?.city || ""}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor="city" className="font-inter">
+                          City <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="city"
+                          name="city"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                          placeholder="e.g., Riverside"
+                          value={customerInfo?.address?.city || ""}
+                          onChange={handleAddressChange}
+                        />
+                      </div>
 
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="zipCode" className="font-inter">
-                      ZIP Code <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="zipCode"
-                      name="zipCode"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                      placeholder="e.g., 92507"
-                      value={customerInfo?.address?.zipCode || ""}
-                      onChange={handleAddressChange}
-                    />
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor="zipCode" className="font-inter">
+                          ZIP Code <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="zipCode"
+                          name="zipCode"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                          placeholder="e.g., 92507"
+                          value={customerInfo?.address?.zipCode || ""}
+                          onChange={handleAddressChange}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* cart items section */}
@@ -536,8 +592,8 @@ const CheckoutPage = () => {
             <ScrollArea className="h-[500px]">
               <div className="space-y-2">
                 {cartItems.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    Your cart is empty
+                  <div className="h-[200px] flex items-center justify-center">
+                    <NoData icon="cart" text="Your cart is empty" />
                   </div>
                 ) : (
                   cartItems.map((item, index) => (
@@ -554,88 +610,106 @@ const CheckoutPage = () => {
               </div>
             </ScrollArea>
 
-            <div className="bg-white rounded-lg p-3 space-y-2">
-              <div className="font-inter font-medium text-lg">Add a Tip</div>
-              <div className="flex items-center h-16 gap-2 font-inter">
-                <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                    selectedTip === 10 ? "bg-primary text-white" : "bg-zinc-300"
-                  }`}
-                  onClick={() => handleTipChange(10)}
-                >
-                  <span>10%</span>
-                  <span>${(totalPrice * 0.1).toFixed(2)}</span>
+            {cartItems.length > 0 && (
+              <>
+                <div className="bg-white rounded-lg p-3 space-y-2">
+                  <div className="font-inter font-medium text-lg">
+                    Add a Tip
+                  </div>
+                  <div className="flex items-center h-16 gap-2 font-inter">
+                    <div
+                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                        selectedTip === 10
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
+                      }`}
+                      onClick={() => handleTipChange(10)}
+                    >
+                      <span>10%</span>
+                      <span>${(totalPrice * 0.1).toFixed(2)}</span>
+                    </div>
+                    <div
+                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                        selectedTip === 20
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
+                      }`}
+                      onClick={() => handleTipChange(20)}
+                    >
+                      <span>20%</span>
+                      <span>${(totalPrice * 0.2).toFixed(2)}</span>
+                    </div>
+                    <div
+                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                        selectedTip === 50
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
+                      }`}
+                      onClick={() => handleTipChange(50)}
+                    >
+                      <span>50%</span>
+                      <span>${(totalPrice * 0.5).toFixed(2)}</span>
+                    </div>
+                    <div
+                      className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
+                        customTip ? "border-2 border-primary" : ""
+                      }`}
+                    >
+                      <span>Custom</span>
+                      <input
+                        type="text"
+                        value={customTip}
+                        onChange={handleCustomTipChange}
+                        className="w-full border border-gray-300 rounded-lg px-2"
+                        placeholder="Enter amount"
+                        pattern="\d*"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                    selectedTip === 20 ? "bg-primary text-white" : "bg-zinc-300"
-                  }`}
-                  onClick={() => handleTipChange(20)}
-                >
-                  <span>20%</span>
-                  <span>${(totalPrice * 0.2).toFixed(2)}</span>
-                </div>
-                <div
-                  className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                    selectedTip === 50 ? "bg-primary text-white" : "bg-zinc-300"
-                  }`}
-                  onClick={() => handleTipChange(50)}
-                >
-                  <span>50%</span>
-                  <span>${(totalPrice * 0.5).toFixed(2)}</span>
-                </div>
-                <div
-                  className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                    customTip ? "border-2 border-primary" : ""
-                  }`}
-                >
-                  <span>Custom</span>
-                  <input
-                    type="text"
-                    value={customTip}
-                    onChange={handleCustomTipChange}
-                    className="w-full border border-gray-300 rounded-lg px-2"
-                    placeholder="Enter amount"
-                    pattern="\d*"
-                  />
-                </div>
-              </div>
-            </div>
 
-            <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
-              <div className="font-medium text-lg">Order Summary</div>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <div>Subtotal</div>
-                  <div>$ {subtotal.toFixed(2)}</div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>Taxes</div>
-                  <div>$ {taxes.toFixed(2)}</div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>Tip</div>
-                  <div>${deliveryTipAmount.toFixed(2)}</div>
-                </div>
-                <Separator className="bg-zinc-300" orientation="horizontal" />
-                <div className="flex items-center justify-between text-lg font-montserrat font-medium">
-                  <div>Total</div>
-                  <div>$ {total.toFixed(2)}</div>
-                </div>
-              </div>
+                <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
+                  <div className="font-medium text-lg">Order Summary</div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <div>Subtotal</div>
+                      <div>$ {subtotal.toFixed(2)}</div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>Taxes</div>
+                      <div>$ {taxes.toFixed(2)}</div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>Tip</div>
+                      <div>${deliveryTipAmount.toFixed(2)}</div>
+                    </div>
+                    <Separator
+                      className="bg-zinc-300"
+                      orientation="horizontal"
+                    />
+                    <div className="flex items-center justify-between text-lg font-montserrat font-medium">
+                      <div>Total</div>
+                      <div>$ {total.toFixed(2)}</div>
+                    </div>
+                  </div>
 
-              <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
-                Awesome 🎉! This order earns you rewards 200 points
-              </div>
+                  {cart?.pointsToBeRedeemed && (
+                    <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                      Awesome 🎉! This order earns you rewards{" "}
+                      {cart?.pointsToBeRedeemed} points
+                    </div>
+                  )}
 
-              <button
-                onClick={handleProceedToPayment}
-                disabled={isProcessing}
-                className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isProcessing ? "Processing..." : "Proceed to Payment"}
-              </button>
-            </div>
+                  <button
+                    onClick={handleProceedToPayment}
+                    disabled={isProcessing}
+                    className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {isProcessing ? "Processing..." : "Proceed to Payment"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

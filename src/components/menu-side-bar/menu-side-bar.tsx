@@ -46,7 +46,7 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
   }
 
   return (
-    <div className="flex w-full flex-row md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-slate-300 ">
+    <div className="flex w-full flex-row pb-5 md:pb-2 md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-transparent ">
       {categories.map((category) => (
         <button
           key={category._id}

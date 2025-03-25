@@ -85,8 +85,8 @@ const OrderCard = ({ order }: { order: IOrder }) => {
           </div> */}
         </DialogContent>
       </Dialog>
-      <Link href={`/menu`}>
-        <button className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg">
+      <Link href={`/order?orderId=${order?.orderId}`}>
+        <button className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg mt-2">
           Reorder
         </button>
       </Link>
@@ -104,6 +104,8 @@ const getStatusColor = (status: string) => {
       return "bg-yellow-100";
     case "accepted":
       return "bg-green-100";
+    case "orderRefunded":
+      return "bg-green-200";
     default:
       return "";
   }

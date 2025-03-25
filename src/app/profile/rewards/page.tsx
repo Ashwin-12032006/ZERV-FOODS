@@ -1,6 +1,8 @@
 "use client";
 import { Icons } from "@/components/icons";
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
+import { MenuService } from "@/services/menu.service";
+import { useQuery } from "@tanstack/react-query";
 import {
   Select,
   SelectContent,
@@ -9,12 +11,78 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PointHistoryModal from "@/components/modals/point-history-modal";
+import { useDispatch } from "react-redux";
+import { openItemDetailsModal } from "@/store/slices/modal.slice";
+import NoData from "@/components/empty-states/no-data";
+import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
+import { IBranch } from "@/interfaces/branch.interface";
+
+// Add the interfaces from menu page
+interface Product {
+  _id: string;
+  restaurantId: string;
+  locations: { branchId: string; branchName: string }[];
+  productName: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  dietaryOptions: { dietaryOptionId: string; dietaryOptionName: string }[];
+  isFeatured: boolean;
+  isAvailable: boolean;
+  productId: string;
+}
+
+interface IMenuItem {
+  _id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  isAvailable: boolean;
+  dietaryOptions: string[];
+  productId: string;
+  isFeatured: boolean;
+}
 
 const Rewards = () => {
-  const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
+  const dispatch = useDispatch();
+  const [selectedPoints, setSelectedPoints] = useState<number>(500);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState<string>("");
+
+  // Query for branches
+  const { data: branchData } = useQuery({
+    queryKey: ["branches"],
+    queryFn: MenuService.getAllBranches,
+  });
+
+  // Set first branch as default when data loads
+  useEffect(() => {
+    if (branchData?.data?.items?.length > 0) {
+      const firstBranch = branchData.data.items[0];
+      setSelectedBranch(firstBranch.branchId);
+    }
+  }, [branchData]);
+
+  // Products query with any filter values
+  const { data: products, isLoading } = useQuery({
+    queryKey: ["rewardProducts", selectedBranch, selectedPoints],
+    queryFn: async () => {
+      const response = await MenuService.getProductsByBranchAndCategory(
+        selectedBranch || undefined,
+        undefined,
+        {
+          pointsToRedeem: selectedPoints,
+          isAvailable: true,
+          isFeatured: true,
+        }
+      );
+      return response?.data?.items || [];
+    },
+    enabled: true,
+  });
 
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
@@ -36,15 +104,20 @@ const Rewards = () => {
       </div>
       <div className="flex justify-between items-center">
         <div className="text-xl font-medium font-montserrat">Redeem Points</div>
-        <Select>
+        <Select 
+          value={selectedBranch} 
+          onValueChange={(value) => setSelectedBranch(value)}
+        >
           <SelectTrigger className="w-[180px] font-inter">
-            <SelectValue placeholder="All Locations" />
+            <SelectValue placeholder="Select Location" />
           </SelectTrigger>
           <SelectContent className="font-inter">
             <SelectGroup>
-              <SelectItem value="downtown">Downtown</SelectItem>
-              <SelectItem value="suburbs">Suburbs</SelectItem>
-              <SelectItem value="uptown">Uptown</SelectItem>
+              {branchData?.data?.items?.map((branch: IBranch) => (
+                <SelectItem key={branch.branchId} value={branch.branchId}>
+                  {branch.name}
+                </SelectItem>
+              ))}
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -70,10 +143,55 @@ const Rewards = () => {
         ))}
       </div>
 
-      {/* <div className="w-full space-y-4">
-        <MenuItemCard />
-        <MenuItemCard />
-      </div> */}
+      <div className="w-full space-y-4">
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-8">
+            {[...Array(2)].map((_, index) => (
+              <SkeletonMenuItem key={index} />
+            ))}
+          </div>
+        ) : products && products.length > 0 ? (
+          <div className="grid grid-cols-1 gap-8">
+            {products.map((product: Product) => {
+              const menuItem: IMenuItem = {
+                _id: product._id,
+                name: product.productName,
+                description: product.description,
+                price: product.price,
+                imageUrl: product.imageUrl,
+                isAvailable: product.isAvailable,
+                dietaryOptions: product.dietaryOptions.map(
+                  (option) => option.dietaryOptionName
+                ),
+                productId: product.productId,
+                isFeatured: product.isFeatured,
+              };
+
+              return (
+                <MenuItemCard
+                  key={product._id}
+                  item={menuItem}
+                  branchId={selectedBranch}
+                  pointsToRedeem={selectedPoints}
+                  onPressCard={() => {
+                    dispatch(
+                      openItemDetailsModal({
+                        productId: product.productId,
+                        branchId: selectedBranch,
+                        pointsToRedeem: selectedPoints,
+                      })
+                    );
+                  }}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+            <NoData text={`No items available for ${selectedPoints} points!`} />
+          </div>
+        )}
+      </div>
 
       <PointHistoryModal
         open={historyModalOpen}

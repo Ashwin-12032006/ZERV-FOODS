@@ -157,7 +157,7 @@ const Menu = () => {
 
       setIsLoadingProducts(true);
       try {
-        const response = await MenuService.getProductsByBranchAndCategory(
+        const response = await MenuService.getProductsByCategory(
           branchId,
           selectedCategoryId
         );

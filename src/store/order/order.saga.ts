@@ -18,7 +18,10 @@ export const getCartProcessing = (state: {
   order: { cartProcessing: boolean };
 }) => state.order.cartProcessing;
 export const getSelectedOrderType = (state: { order: { selectedOrderType: string } }) => 
-  state.order.selectedOrderType;
+  state.order.orderType;
+export const getSelectedOrderData = (state: {
+  order: { selectedOrder: any };
+}) => state.order.selectedOrder;
 
 export const convertCartToMap = (cart: any) => {
   try {
@@ -27,7 +30,7 @@ export const convertCartToMap = (cart: any) => {
     // Convert items array to a map if it exists
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
-        const hashMapKey = `${item.productId}${item.branchId || ''}`;
+        const hashMapKey = `${item.productId}${item.branchId || ""}`;
         data[hashMapKey] = item;
       });
       return data;
@@ -47,8 +50,7 @@ function* getCartInformation(props: { payload: any }) {
   try {
     const payload = props?.payload;
     const user: IUserObject = yield select(getUser);
-    
-    
+
     const cartProcessing: boolean = yield select(getCartProcessing);
     if (cartProcessing) {
       return;
@@ -74,12 +76,16 @@ function* getCartInformation(props: { payload: any }) {
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
-        cart: {},
+        cart: data,
         cartMap: cartMap,
         cartUpdateProcessing: false,
+        orderDate: data?.orderDate,
+        orderTime: data?.orderTime,
+        orderType: data?.orderType,
       })
     );
   } catch (error) {
+    console.error("Error in getCartInformation:", error);
     yield put(
       orderSlice.actions.orderConfiguration({
         cartLoading: false,
@@ -107,7 +113,20 @@ function* updateCartSaga({
     const user: IUserObject = yield select(getUser);
     // Get selectedOrderType from Redux state
     const selectedOrderType: string = yield select(getSelectedOrderType);
-    
+    // Get selectedOrder data (date and time) from Redux state
+    const selectedOrder: {
+      date: string | null;
+      time: { open: string | null; closed: string | null } | null;
+    } = yield select(getSelectedOrderData);
+
+    // Format the orderTime object to change keys from open/closed to from/to
+    const formattedOrderTime = selectedOrder?.time
+      ? {
+          from: selectedOrder.time.open,
+          to: selectedOrder.time.closed,
+        }
+      : null;
+
     // Ensure userId exists
     if (!user?.userId) {
       yield put(systemSlice.actions.ensureUserId());
@@ -117,7 +136,7 @@ function* updateCartSaga({
         throw new Error("Failed to generate user ID");
       }
     }
-    
+
     // if (cartUpdateProcessing) return;
 
     let cartPayload = JSON.parse(
@@ -132,7 +151,7 @@ function* updateCartSaga({
     // Special case for updating only the order type
     if (action === "updateOrderType" && orderType) {
       cartPayload.orderType = orderType;
-      
+
       // Set processing state to true and update local cart immediately
       yield put(
         orderSlice.actions.orderConfiguration({
@@ -140,56 +159,59 @@ function* updateCartSaga({
           cartUpdateProcessing: true,
         })
       );
-      
+
       // Add debounce delay before making API call
       yield delay(DEBOUNCE_DELAY);
-      
+
       // Only update if there are items in the cart
       if (cartPayload.items && cartPayload.items.length > 0) {
         const apiPayload = {
           branchId: cartPayload.branchId,
           orderType: cartPayload.orderType,
-          items: Array.isArray(cartPayload.items) 
+          items: Array.isArray(cartPayload.items)
             ? cartPayload.items.map((item: any) => ({
                 productId: item.productId,
                 quantity: item.quantity,
-                modifierGroups: item.modifierGroups || []
+                modifierGroups: item.modifierGroups || [],
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
                 quantity: item.quantity,
-                modifierGroups: item.modifierGroups || []
+                modifierGroups: item.modifierGroups || [],
               })),
-          deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+          deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
+          // Add orderDate and formatted orderTime
+          orderDate: selectedOrder?.date || null,
+          orderTime: formattedOrderTime,
         };
-        
+
         // Call API to update cart in backend
         yield call(() => UserService.updateCart(user.userId, apiPayload));
       }
-      
+
       // Set processing back to false after operation is complete
       yield put(
         orderSlice.actions.orderConfiguration({
           cartUpdateProcessing: false,
         })
       );
-      
+
       return true;
     }
 
     // For other actions, continue with the existing logic
     // Always set the orderType from Redux state or from payload
-    cartPayload.orderType = orderType || selectedOrderType || "delivery";
+    cartPayload.orderType = selectedOrderType;
 
     if (!Array.isArray(cartPayload.items)) {
       // Convert existing hashmap to array if needed
-      if (cartPayload.items && typeof cartPayload.items === 'object') {
+      if (cartPayload.items && typeof cartPayload.items === "object") {
         cartPayload.items = Object.values(cartPayload.items);
       } else {
         cartPayload.items = [];
       }
     }
-    
+
     if (!cartPayload?.branchId && branchId) {
       cartPayload.branchId = branchId;
     }
@@ -200,8 +222,9 @@ function* updateCartSaga({
     }
 
     const hashMapKey = `${item.productId}${branchId}`;
-    const existingItemIndex = cartPayload.items.findIndex((cartItem: any) => 
-      cartItem.productId === item.productId && cartItem.branchId === branchId
+    const existingItemIndex = cartPayload.items.findIndex(
+      (cartItem: any) =>
+        cartItem.productId === item.productId && cartItem.branchId === branchId
     );
 
     // Handle actions
@@ -215,7 +238,7 @@ function* updateCartSaga({
         cartPayload.items[existingItemIndex] = {
           ...item,
           quantity: currentQty,
-          branchId
+          branchId,
         };
       } else {
         // Item not in cart, can't update
@@ -235,7 +258,7 @@ function* updateCartSaga({
     } else {
       // Item exists in cart
       const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
-      
+
       if (action === "add") {
         cartPayload.items[existingItemIndex].quantity = currentQty + 1;
       } else if (action === "sub") {
@@ -265,15 +288,15 @@ function* updateCartSaga({
         cartUpdateProcessing: true,
       })
     );
-    
+
     // Add debounce delay before making API call
     yield delay(DEBOUNCE_DELAY);
-    
+
     if (isCartEmpty && action === "sub") {
       // Clear cart in backend if last item was removed
       // We don't wait for the response as requested
       UserService.clearCart(user.userId);
-      
+
       // Empty the cart immediately without waiting for API response
       yield put(
         orderSlice.actions.orderConfiguration({
@@ -290,11 +313,14 @@ function* updateCartSaga({
         items: cartPayload.items.map((item: any) => ({
           productId: item.productId,
           quantity: item.quantity,
-          modifierGroups: item.modifierGroups || []
+          modifierGroups: item.modifierGroups || [],
         })),
-        deliveryTipAmount: cartPayload.deliveryTipAmount || 0
+        deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
+        // Add orderDate and formatted orderTime
+        orderDate: selectedOrder?.date || null,
+        orderTime: formattedOrderTime,
       };
-      
+
       // Call API to update cart in backend using the UserService
       yield call(() => UserService.updateCart(user.userId, apiPayload));
 
@@ -305,7 +331,7 @@ function* updateCartSaga({
         })
       );
     }
-    
+
     // Return success for update action
     return action === "update" ? true : undefined;
   } catch (error) {
@@ -315,6 +341,13 @@ function* updateCartSaga({
         cartUpdateProcessing: false,
       })
     );
+    
+    // Fetch the latest cart state after error
+    yield put({
+      type: ORDER_SAGA_ACTIONS.GET_CART,
+      payload: { loader: true }
+    });
+    
     return false;
   }
 }

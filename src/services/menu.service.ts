@@ -69,6 +69,52 @@ export interface ProductResponse {
   };
 }
 
+export interface CategoryDetailsResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    _id: string;
+    categoryId: string;
+    categoryName: string;
+    restaurantId: string;
+    description: string;
+    items: Array<{
+      _id: string;
+      restaurantId: string;
+      locations: string[];
+      categories: string[];
+      productId: string;
+      productName: string;
+      description: string;
+      price: number;
+      imageUrl: string;
+      modifierGroups: string[];
+      dietaryOptions: string[];
+      isFeatured: boolean;
+      isAvailable: boolean;
+      isDeleted: boolean;
+      pointsToAdd: number;
+      pointsToRedeem: number;
+      createdAt: string;
+      updatedAt: string;
+      __v: number;
+    }>;
+    locations: Array<{ 
+      branchId: string; 
+      branchName: string 
+    }>;
+    sequence: number;
+    isAvailable: boolean;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+  };
+}
+
 export class MenuService {
   static async getBranchById(
     branchId: string
@@ -157,19 +203,68 @@ export class MenuService {
       throw error;
     }
   }
+  static async getItemsByCategoriesByBranchId(
+    branchId: string
+  ): Promise<CategoryResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/category?filter={"locations":"${branchId}", "isDeleted":false}&nonPaginated=true`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching categories by branch ID:", error);
+      throw error;
+    }
+  }
 
   static async getProductsByBranchAndCategory(
-    branchId: string,
-    categoryId: string
+    branchId?: string,
+    categoryId?: string,
+    options?: Record<string, any>
   ): Promise<ProductResponse> {
     try {
-      const filter = JSON.stringify({
-        "locations": branchId,
-        "categories": categoryId,
-      });
+      const filter: Record<string, any> = {
+        ...options // Spread all options directly into filter
+      };
+      
+      // Add branch and category if provided
+      if (branchId) {
+        filter.locations = branchId;
+      }
+      if (categoryId) {
+        filter.categories = categoryId;
+      }
 
       const response = await axiosInstance.get(
-        `/api/ohana-menu-service/product?filter=${encodeURIComponent(filter)}`
+        `/api/ohana-menu-service/product?filter=${encodeURIComponent(JSON.stringify(filter))}`
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error in getProductsByBranchAndCategory:", error);
+      throw error;
+    }
+  }
+  static async getProductsByCategory(
+    branchId?: string,
+    categoryId?: string,
+    options?: Record<string, any>
+  ): Promise<ProductResponse> {
+    try {
+      const filter: Record<string, any> = {
+        ...options // Spread all options directly into filter
+      };
+      
+      // Add branch and category if provided
+      if (branchId) {
+        filter.locations = branchId;
+      }
+      if (categoryId) {
+        filter.categories = categoryId;
+      }
+
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/category/${categoryId}/details?filter=${encodeURIComponent(JSON.stringify(filter))}`
       );
 
       return response.data;
@@ -186,6 +281,18 @@ export class MenuService {
       return response.data;
     } catch (error) {
       console.error("Error fetching branches:", error);
+      throw error;
+    }
+  }
+
+  static async getCategoryDetails(categoryId: string): Promise<CategoryDetailsResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/category/${categoryId}/details`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching category details:", error);
       throw error;
     }
   }

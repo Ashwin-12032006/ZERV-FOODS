@@ -109,8 +109,8 @@ const CartItemCard: React.FC<CartItemProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full bg-white rounded-lg p-2">
-      <div className="flex items-center w-full">
+    <div className="flex flex-col gap-3 w-full bg-whiterounded-lg px-4 pt-4">
+      <div className="flex items-center w-full pb-2">
         <div className="flex flex-col w-full">
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}

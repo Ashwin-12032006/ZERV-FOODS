@@ -14,30 +14,79 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { CalendarIcon, ArrowLeft } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
 import {
   setAuthSession,
   setAuthTokens,
+  setCustomerInfo,
   setUser,
 } from "@/store/system/system.slice";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
-import { ArrowLeft } from "lucide-react";
+import { RootState } from "@/store/store";
 
-const countryCodes = [
-  { value: "+1", label: "US (+1)" },
-  { value: "+44", label: "UK (+44)" },
-  { value: "+91", label: "IN (+91)" },
-];
+const signUpFormSchema = z.object({
+  email: z.string().email({
+    message: "Please enter a valid email address",
+  }),
+  firstName: z.string().min(2, {
+    message: "First name must be at least 2 characters",
+  }),
+  lastName: z.string().min(2, {
+    message: "Last name must be at least 2 characters",
+  }),
+  phoneNumber: z.string().min(8, {
+    message: "Please enter a valid phone number",
+  }),
+  birthDay: z.string().refine(
+    (date) => {
+      const today = new Date();
+      const birthDate = new Date(date);
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
 
-export function SignInModal({ open, onOpenChange }) {
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < birthDate.getDate())
+      ) {
+        age--;
+      }
+
+      return age >= 13;
+    },
+    {
+      message: "You must be at least 13 years old",
+    }
+  ),
+});
+
+type SignUpFormValues = z.infer<typeof signUpFormSchema>;
+
+export function SignInModal({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const router = useRouter();
   const [step, setStep] = useState("phone");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
@@ -45,14 +94,17 @@ export function SignInModal({ open, onOpenChange }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const dispatch = useDispatch();
-  const authSession = useSelector((state) => state.system.authSession);
+  const authSession = useSelector(
+    (state: RootState) => state.system.authSession
+  );
 
-  const form = useForm({
+  const form = useForm<SignUpFormValues>({
+    resolver: zodResolver(signUpFormSchema),
     defaultValues: {
       email: "",
       firstName: "",
       lastName: "",
-      phoneNumber: "",
+      phoneNumber: phoneData.phone || "",
       birthDay: "",
     },
     mode: "onChange",
@@ -60,14 +112,14 @@ export function SignInModal({ open, onOpenChange }) {
 
   const isFormValid = () => {
     const values = form.getValues();
-    return (
+    const hasAllRequired =
       values.email &&
       values.firstName &&
       values.lastName &&
-      values.phoneNumber &&
-      values.birthDay &&
-      !Object.keys(form.formState.errors).length
-    );
+      (values.phoneNumber || phoneData.phone) &&
+      values.birthDay;
+
+    return hasAllRequired && Object.keys(form.formState.errors).length === 0;
   };
 
   const resetStates = () => {
@@ -76,9 +128,17 @@ export function SignInModal({ open, onOpenChange }) {
     setOtp("");
     setName("");
     setEmail("");
+
+    form.reset({
+      email: "",
+      firstName: "",
+      lastName: "",
+      phoneNumber: "",
+      birthDay: "",
+    });
   };
 
-  const handleOpenChange = (open) => {
+  const handleOpenChange = (open: any) => {
     if (!open) {
       resetStates();
     }
@@ -92,11 +152,13 @@ export function SignInModal({ open, onOpenChange }) {
       toast.success("OTP sent successfully");
       setStep("otp");
     },
-    onError: (error) => {
+    onError: (error: any) => {
       if (
         error.response?.status === 400 &&
         error.response?.data?.message === "User does not exist"
       ) {
+        form.setValue("phoneNumber", phoneData.phone);
+        form.trigger("phoneNumber");
         setStep("create-account");
         toast.info("Please create an account to continue");
       } else {
@@ -117,12 +179,13 @@ export function SignInModal({ open, onOpenChange }) {
       );
 
       dispatch(setUser(response.data.user));
+      dispatch(setCustomerInfo(response.data.user));
 
       toast.success(response.data.message || "Successfully verified!");
       resetStates();
       onOpenChange(false);
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.response?.data?.message || "Failed to verify OTP");
     },
   });
@@ -134,7 +197,7 @@ export function SignInModal({ open, onOpenChange }) {
       setStep("otp");
       dispatch(setAuthSession(data?.data?.session));
     },
-    onError: (error) => {
+    onError: (error: any) => {
       const errorMessage =
         error.response?.data?.message || "Failed to create account";
       if (errorMessage.includes("User already exists")) {
@@ -164,7 +227,7 @@ export function SignInModal({ open, onOpenChange }) {
     });
   };
 
-  const handleCreateAccount = (data) => {
+  const handleCreateAccount = (data: SignUpFormValues) => {
     console.log("Form data before submission:", data);
 
     const formattedData = {
@@ -201,7 +264,7 @@ export function SignInModal({ open, onOpenChange }) {
         <PhoneInput
           country={"us"}
           value={phoneData.phone}
-          onChange={(phone, country) => {
+          onChange={(phone, country: any) => {
             setPhoneData({
               phone: phone,
               country: country.countryCode,
@@ -356,7 +419,7 @@ export function SignInModal({ open, onOpenChange }) {
                   <Input
                     type="email"
                     placeholder="e.g., johndoe@gmail.com"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -376,7 +439,7 @@ export function SignInModal({ open, onOpenChange }) {
                 <FormControl>
                   <Input
                     placeholder="e.g., john"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -396,7 +459,7 @@ export function SignInModal({ open, onOpenChange }) {
                 <FormControl>
                   <Input
                     placeholder="e.g., Doe"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
+                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
                 </FormControl>
@@ -417,13 +480,13 @@ export function SignInModal({ open, onOpenChange }) {
                   <PhoneInput
                     country={"us"}
                     value={field.value || phoneData.phone}
-                    onChange={(phone, country) => {
-                      form.setValue("phoneNumber", phone);
+                    onChange={(phone, country: any) => {
+                      field.onChange(phone);
                       setPhoneData({ phone, country: country.countryCode });
-                      console.log("Phone number updated:", phone);
+                      form.trigger("phoneNumber");
                     }}
                     containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-                    inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
+                    inputClass="!w-full !py-1 !h-9 !text-sm !border-2 !border-zinc-200 !rounded-lg"
                     buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
                     inputStyle={{
                       width: "100%",
@@ -436,6 +499,11 @@ export function SignInModal({ open, onOpenChange }) {
                     }}
                     enableSearch={true}
                     searchPlaceholder="Search for your country"
+                    onMount={() => {
+                      if (field.value) {
+                        form.trigger("phoneNumber");
+                      }
+                    }}
                   />
                 </FormControl>
                 <FormMessage />
@@ -446,40 +514,72 @@ export function SignInModal({ open, onOpenChange }) {
           <FormField
             control={form.control}
             name="birthDay"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Birthday <span className="text-red-500"> *</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    type="date"
-                    className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg"
-                    placeholder="e.g., Jan 01 1998"
-                    {...field}
-                    {...form.register("birthDay", {
-                      validate: (value) => {
-                        const today = new Date();
-                        const birthDate = new Date(value);
-                        const age =
-                          today.getFullYear() - birthDate.getFullYear();
-                        const monthDiff =
-                          today.getMonth() - birthDate.getMonth();
-                        if (
-                          monthDiff < 0 ||
-                          (monthDiff === 0 &&
-                            today.getDate() < birthDate.getDate())
-                        ) {
-                          age--;
+            render={({ field }) => {
+              const [calendarOpen, setCalendarOpen] = useState(false);
+
+              return (
+                <FormItem className="flex flex-col">
+                  <FormLabel>
+                    Birthday <span className="text-red-500"> *</span>
+                  </FormLabel>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <button
+                          className={cn(
+                            "flex items-center gap-3 font-medium justify-between text-left border-2 border-zinc-200 font-montserrat text-sm rounded-lg py-1 h-9 px-3 hover:bg-zinc-100",
+                            !field.value && "text-muted-foreground"
+                          )}
+                          type="button"
+                          onClick={() => setCalendarOpen(true)}
+                        >
+                          {field.value ? (
+                            format(new Date(field.value), "PPP")
+                          ) : (
+                            <span className="font-montserrat text-zinc-500">
+                              Pick a date
+                            </span>
+                          )}
+                          <CalendarIcon className="h-4 w-4" />
+                        </button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={
+                          field.value ? new Date(field.value) : undefined
                         }
-                        return age >= 13 || "You must be at least 13 years old";
-                      },
-                    })}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+                        onSelect={(date) => {
+                          field.onChange(
+                            date ? format(date, "yyyy-MM-dd") : ""
+                          );
+                          form.trigger("birthDay");
+                          setCalendarOpen(false);
+                        }}
+                        disabled={(date) => {
+                          const today = new Date();
+                          const hundredYearsAgo = new Date();
+                          hundredYearsAgo.setFullYear(
+                            today.getFullYear() - 100
+                          );
+                          return date > today || date < hundredYearsAgo;
+                        }}
+                        captionLayout="dropdown-buttons"
+                        fromYear={new Date().getFullYear() - 100}
+                        toYear={new Date().getFullYear()}
+                        classNames={{
+                          day_today: `bg-zinc-200`,
+                          day_selected:
+                            "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50",
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
 
           <button
@@ -500,6 +600,13 @@ export function SignInModal({ open, onOpenChange }) {
       </Form>
     </>
   );
+
+  useEffect(() => {
+    if (step === "create-account" && phoneData.phone) {
+      form.setValue("phoneNumber", phoneData.phone);
+      form.trigger("phoneNumber");
+    }
+  }, [step, phoneData.phone]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
