@@ -40,6 +40,7 @@ const persistConfig = {
 // Create persisted reducer
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
+
 // Create saga middleware
 const sagaMiddleware = createSagaMiddleware();
 

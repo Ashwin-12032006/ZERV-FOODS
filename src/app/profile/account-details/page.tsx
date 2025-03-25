@@ -12,9 +12,11 @@ import { CalendarIcon, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import ConfirmDeleteAccountModal from "@/components/modals/confirm-delete-account-modal";
-import { useSelector } from "react-redux";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { useDispatch, useSelector } from "react-redux";
+import { setUser } from "@/store/system/system.slice";
+import { UserService } from "@/services/user.service";
 
 const AccountDetails = () => {
   const customerInfo = useSelector((state: any) => state.system.customerInfo);
@@ -26,6 +28,8 @@ const AccountDetails = () => {
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [date, setDate] = React.useState<Date>();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (customerInfo) {
@@ -42,6 +46,44 @@ const AccountDetails = () => {
       }
     }
   }, [customerInfo]);
+
+
+const handleUpdateAccount = async () => {
+  setIsLoading(true);
+  try {
+    const payload = {
+      email,
+      firstName,
+      lastName,
+      phoneNumber: `+${phoneData.phone}`,
+      birthday: date ? date.toISOString().split("T")[0] : null, 
+    };
+
+    
+    const response = await UserService.updateUserProfile(userId, payload);
+
+    console.log("Account updated successfully:", response);
+    dispatch(setUser(response.data));
+
+    // Update LocalStorage
+    const systemData = localStorage.getItem("system");
+    const updatedSystem = systemData ? JSON.parse(systemData) : {}; 
+
+    if (updatedSystem) {
+      updatedSystem.user = { user: response.data, isAuthenticated: true };
+      localStorage.setItem("system", JSON.stringify(updatedSystem));
+    }
+
+    localStorage.setItem("user", JSON.stringify(response.data));
+    alert("Account details updated successfully!");
+  } catch (error) {
+    console.error("Error updating account:", error);
+    alert("Failed to update account. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   const handleDeleteAccount = () => {
     console.log("Account deleted");
@@ -120,7 +162,7 @@ const AccountDetails = () => {
             onChange={(phone, country) => {
               setPhoneData({
                 phone: phone,
-                country: country.countryCode,
+                country: (country as any).countryCode,
               });
             }}
             containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
@@ -182,8 +224,9 @@ const AccountDetails = () => {
           <button className="w-full rounded-lg py-2 bg-zinc-400 text-white font-montserrat hover:bg-primary-hover text-base font-medium">
             Discard
           </button>
-          <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium">
-            Save Changes
+          <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
+          onClick={handleUpdateAccount} disabled={isLoading}>
+            {isLoading ? "Saving..." : "Save Changes"}
           </button>
         </div>
 

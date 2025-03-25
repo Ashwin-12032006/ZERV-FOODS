@@ -41,6 +41,8 @@ import "react-phone-input-2/lib/style.css";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
+import { RootState } from "@/store/store";
+
 
 const signUpFormSchema = z.object({
   email: z.string().email({
