@@ -2,8 +2,13 @@
 
 import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
+import {
+  Elements,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
@@ -201,16 +206,18 @@ const CheckoutPage = () => {
           email: customerInfo.email,
           phoneNumber: customerInfo.phoneNumber,
         },
-        address: {
+
+        includeUtensilsAndNapkins: includeUtensils,
+        specialInstructions: specialInstructions, // Add special instructions to order data
+      };
+      if (cart?.orderType === "delivery") {
+        orderData.address = {
           apartment: customerInfo.address?.apartment || "",
           streetAdresss: customerInfo.address?.streetAddress || "",
           city: customerInfo.address?.city || "",
           zipCode: customerInfo.address?.zipCode || "",
-        },
-        includeUtensilsAndNapkins: includeUtensils,
-        specialInstructions: specialInstructions, // Add special instructions to order data
-      };
-
+        };
+      }
       console.log("Creating order with data:", orderData);
 
       // Create order first
@@ -394,10 +401,12 @@ const CheckoutPage = () => {
                   </div>
                 )}
                 <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="utensils" 
+                  <Checkbox
+                    id="utensils"
                     checked={includeUtensils}
-                    onCheckedChange={(checked) => setIncludeUtensils(checked as boolean)}
+                    onCheckedChange={(checked) =>
+                      setIncludeUtensils(checked as boolean)
+                    }
                   />
                   <label
                     htmlFor="utensils"
@@ -407,8 +416,12 @@ const CheckoutPage = () => {
                   </label>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="specialInstructions" className="font-inter text-sm md:text-base">
-                    Special Instructions ({100 - specialInstructions.length} characters remaining)
+                  <label
+                    htmlFor="specialInstructions"
+                    className="font-inter text-sm md:text-base"
+                  >
+                    Special Instructions ({100 - specialInstructions.length}{" "}
+                    characters remaining)
                   </label>
                   <textarea
                     id="specialInstructions"
@@ -600,11 +613,15 @@ const CheckoutPage = () => {
             {cartItems.length > 0 && (
               <>
                 <div className="bg-white rounded-lg p-3 space-y-2">
-                  <div className="font-inter font-medium text-lg">Add a Tip</div>
+                  <div className="font-inter font-medium text-lg">
+                    Add a Tip
+                  </div>
                   <div className="flex items-center h-16 gap-2 font-inter">
                     <div
                       className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 10 ? "bg-primary text-white" : "bg-zinc-300"
+                        selectedTip === 10
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
                       }`}
                       onClick={() => handleTipChange(10)}
                     >
@@ -613,7 +630,9 @@ const CheckoutPage = () => {
                     </div>
                     <div
                       className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 20 ? "bg-primary text-white" : "bg-zinc-300"
+                        selectedTip === 20
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
                       }`}
                       onClick={() => handleTipChange(20)}
                     >
@@ -622,7 +641,9 @@ const CheckoutPage = () => {
                     </div>
                     <div
                       className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 50 ? "bg-primary text-white" : "bg-zinc-300"
+                        selectedTip === 50
+                          ? "bg-primary text-white"
+                          : "bg-zinc-300"
                       }`}
                       onClick={() => handleTipChange(50)}
                     >
@@ -662,16 +683,22 @@ const CheckoutPage = () => {
                       <div>Tip</div>
                       <div>${deliveryTipAmount.toFixed(2)}</div>
                     </div>
-                    <Separator className="bg-zinc-300" orientation="horizontal" />
+                    <Separator
+                      className="bg-zinc-300"
+                      orientation="horizontal"
+                    />
                     <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                       <div>Total</div>
                       <div>$ {total.toFixed(2)}</div>
                     </div>
                   </div>
 
-                  {cart?.pointsToBeRedeemed && <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
-                    Awesome 🎉! This order earns you rewards {cart?.pointsToBeRedeemed} points
-                  </div>}
+                  {cart?.pointsToBeRedeemed && (
+                    <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                      Awesome 🎉! This order earns you rewards{" "}
+                      {cart?.pointsToBeRedeemed} points
+                    </div>
+                  )}
 
                   <button
                     onClick={handleProceedToPayment}
