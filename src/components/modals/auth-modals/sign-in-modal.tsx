@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
 import { RootState } from "@/store/store";
 
+
 const signUpFormSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address",
