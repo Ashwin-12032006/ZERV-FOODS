@@ -16,6 +16,11 @@ interface CustomerInfo {
     zipCode: string;
   };
   deliveryTipAmount?: number;
+  location?: {
+    // Add new location property
+    lat: number;
+    long: number;
+  };
 }
 
 interface SystemState {
@@ -78,6 +83,7 @@ const initialState: SystemState = {
       zipCode: "",
     },
     deliveryTipAmount: 0,
+    location: undefined, // Initialize location as undefined
   }, // Initialize customerInfo
   // Initialize other system state properties
 };
@@ -109,6 +115,7 @@ const systemSlice = createSlice({
           zipCode: "",
         },
         deliveryTipAmount: state.customerInfo.deliveryTipAmount, // Preserve existing tip amount
+        location: state.customerInfo.location, // Preserve existing location
       };
     },
     setZone: (state, action: PayloadAction<any>) => {
@@ -132,6 +139,12 @@ const systemSlice = createSlice({
       state.idToken = action.payload.idToken;
       state.refreshToken = action.payload.refreshToken;
     },
+    updateCustomerLocation: (
+      state,
+      action: PayloadAction<{ lat: number; long: number }>
+    ) => {
+      state.customerInfo.location = action.payload;
+    },
     // other reducers
   },
 });
@@ -144,5 +157,6 @@ export const {
   ensureUserId,
   setAuthSession,
   setAuthTokens,
+  updateCustomerLocation, // Export the new action
 } = systemSlice.actions;
 export default systemSlice; 

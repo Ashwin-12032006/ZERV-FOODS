@@ -11,7 +11,7 @@ import {
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast, Toaster } from "sonner";
 
@@ -21,10 +21,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
-import { setCustomerInfo } from "@/store/system/system.slice";
+import {
+  setCustomerInfo,
+  updateCustomerLocation,
+} from "@/store/system/system.slice";
 import { LocateFixed, MapPin, Phone } from "lucide-react";
 import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
 import NoData from "@/components/empty-states/no-data";
+import LocationSearchModal from "@/components/modals/location-search-modal";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -74,6 +78,13 @@ interface IBranchResponse {
   };
 }
 
+// Update the interface to include the address data type
+interface AddressData {
+  address: string;
+  pincode: string;
+  locality: string;
+}
+
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -108,6 +119,14 @@ const CheckoutPage = () => {
   const [includeUtensils, setIncludeUtensils] = React.useState(false);
   // Add new state for special instructions
   const [specialInstructions, setSpecialInstructions] = React.useState("");
+  // Add new state for controlling the location modal
+  const [isLocationModalOpen, setLocationModalOpen] = React.useState(false);
+  // Add state for user's location and location error
+  const [userLocation, setUserLocation] = React.useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+  const [locationError, setLocationError] = React.useState<string | null>(null);
 
   const totalPrice = cartItems.reduce(
     (sum, item) =>
@@ -348,6 +367,69 @@ const CheckoutPage = () => {
     }
   };
 
+  // Get user location when the modal opens
+  useEffect(() => {
+    if (isLocationModalOpen) {
+      getUserLocation();
+    }
+  }, [isLocationModalOpen]);
+
+  // Function to get the user's current location
+  const getUserLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+          setLocationError(null);
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          setLocationError(
+            "Unable to get your current location. Please allow location access."
+          );
+        }
+      );
+    } else {
+      setLocationError("Geolocation is not supported by your browser.");
+    }
+  };
+
+  // Update the handler to use the address data
+  const handleLocationConfirm = (locationData: {
+    lat: number;
+    lng: number;
+    addressData?: AddressData | null;
+  }) => {
+    console.log("Location confirmed:", locationData);
+
+    // If address data is available from the modal
+    if (locationData.addressData) {
+      const { locality, pincode } = locationData.addressData;
+
+      // Update Redux store with both location and address fields
+      dispatch(
+        setCustomerInfo({
+          ...customerInfo,
+          address: {
+            ...customerInfo.address,
+            city: locality || customerInfo.address?.city || "",
+            zipCode: pincode || customerInfo.address?.zipCode || "",
+          },
+        })
+      );
+
+      toast.success("Location and address details updated successfully!");
+    } else {
+      // Just update the location if no address data
+      toast.success("Location updated successfully!");
+    }
+
+    setLocationModalOpen(false);
+  };
+
   return (
     <main className="my-4 max-w-screen-2xl mx-auto">
       <CheckoutBreadcrumb />
@@ -517,8 +599,11 @@ const CheckoutPage = () => {
                 <div className="bg-white rounded-xl p-3 space-y-3">
                   <div className="flex flex-col gap-3">
                     <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="md:col-span-2 border-[1px] w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-gray-50">
-                        <span>Search by Nearby Locations</span>
+                      <div
+                        className="md:col-span-2 border-[1px] bg-zinc-200 w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-zinc-100"
+                        onClick={() => setLocationModalOpen(true)}
+                      >
+                        <span>Find Your Location</span>
                         <LocateFixed />
                       </div>
                       <div className="flex flex-col gap-1 md:col-span-2">
@@ -538,7 +623,7 @@ const CheckoutPage = () => {
 
                       <div className="flex flex-col gap-1">
                         <label htmlFor="apartment" className="font-inter">
-                          Apartment/Unit
+                          Apartment/Unit <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -589,7 +674,7 @@ const CheckoutPage = () => {
 
           {/* cart items section */}
           <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 pl-3 ">
-            <ScrollArea className="h-[500px]">
+            <ScrollArea className="max-h-[500px]">
               <div className="space-y-2">
                 {cartItems.length === 0 ? (
                   <div className="h-[200px] flex items-center justify-center">
@@ -693,7 +778,7 @@ const CheckoutPage = () => {
                     </div>
                   </div>
 
-                  {cart?.pointsToBeRedeemed && (
+                  {cart?.pointsToBeRedeemed > 0 && (
                     <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
                       Awesome 🎉! This order earns you rewards{" "}
                       {cart?.pointsToBeRedeemed} points
@@ -723,6 +808,15 @@ const CheckoutPage = () => {
         total={total}
         onSuccess={handlePaymentSuccess}
         onError={handlePaymentError}
+      />
+
+      {/* Add the location search modal */}
+      <LocationSearchModal
+        isOpen={isLocationModalOpen}
+        onClose={() => setLocationModalOpen(false)}
+        userLocation={userLocation}
+        locationError={locationError}
+        onLocationConfirm={handleLocationConfirm}
       />
     </main>
   );
