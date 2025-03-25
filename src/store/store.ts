@@ -39,8 +39,6 @@ const persistConfig = {
 
 // Create persisted reducer
 const persistedReducer = persistReducer(persistConfig, rootReducer);
-// const persistedReducer =
-//   typeof window !== 'undefined' ? persistReducer(persistConfig, rootReducer) : rootReducer;
 
 
 // Create saga middleware

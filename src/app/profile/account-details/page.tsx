@@ -12,15 +12,16 @@ import { CalendarIcon, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import ConfirmDeleteAccountModal from "@/components/modals/confirm-delete-account-modal";
-import { useSelector } from "react-redux";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { setUser } from "@/store/system/system.slice";
+import { UserService } from "@/services/user.service";
 
 const AccountDetails = () => {
   const customerInfo = useSelector((state: any) => state.system.customerInfo);
   const userId = useSelector((state: any) => state.system.user.user.userId);
-  console.log(userId)
 
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -29,6 +30,7 @@ const AccountDetails = () => {
   const [date, setDate] = React.useState<Date>();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (customerInfo) {
@@ -46,8 +48,51 @@ const AccountDetails = () => {
     }
   }, [customerInfo]);
 
-  const handleUpdateAccount = async () => {
-    setIsLoading(true);
+//   const handleUpdateAccount = async () => {
+//     setIsLoading(true);
+//   try {
+//     const payload = {
+//       email,
+//       firstName,
+//       lastName,
+//       phoneNumber: `+${phoneData.phone}`,
+//       birthday: date ? date.toISOString().split("T")[0] : null, // Format date as YYYY-MM-DD
+//     };
+
+//     const response = await axios.put(
+//       `https://api.dev.ohanadashboard.com/api/ohana-user-service/user/${userId}`,
+//       payload,
+//       {
+//         headers: {
+//           "Content-Type": "application/json",
+//           Origin: "https://admin-dev.ohanadashboard.com",
+//         },
+//       }
+//     );
+
+//     console.log("Account updated successfully:", response.data);
+//    dispatch(setUser(response.data.data));
+//    // Update LocalStorage
+// const updatedSystem = JSON.parse(localStorage.getItem('system'));
+// if (updatedSystem) {
+//   updatedSystem.user = { user: response.data.data, isAuthenticated: true };
+//   localStorage.setItem('system', JSON.stringify(updatedSystem));
+// }
+
+// localStorage.setItem('user', JSON.stringify(response.data.data));
+//     alert("Account details updated successfully!");
+//   } catch (error) {
+//     console.error("Error updating account:", error);
+//     alert("Failed to update account. Please try again.");
+//   }
+//   finally{
+//     setIsLoading(false);
+//   }
+// };
+
+
+const handleUpdateAccount = async () => {
+  setIsLoading(true);
   try {
     const payload = {
       email,
@@ -57,27 +102,32 @@ const AccountDetails = () => {
       birthday: date ? date.toISOString().split("T")[0] : null, // Format date as YYYY-MM-DD
     };
 
-    const response = await axios.put(
-      `https://api.dev.ohanadashboard.com/api/ohana-user-service/user/${userId}`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Origin: "https://admin-dev.ohanadashboard.com",
-        },
-      }
-    );
+    // Call the service function instead of making a direct API request
+    const response = await UserService.updateUserProfile(userId, payload);
 
-    console.log("Account updated successfully:", response.data);
+    console.log("Account updated successfully:", response);
+    dispatch(setUser(response.data));
+
+    // Update LocalStorage
+    // const updatedSystem = JSON.parse(localStorage.getItem("system"));
+    const systemData = localStorage.getItem("system");
+    const updatedSystem = systemData ? JSON.parse(systemData) : {}; // Ensure it's always an object
+
+    if (updatedSystem) {
+      updatedSystem.user = { user: response.data, isAuthenticated: true };
+      localStorage.setItem("system", JSON.stringify(updatedSystem));
+    }
+
+    localStorage.setItem("user", JSON.stringify(response.data));
     alert("Account details updated successfully!");
   } catch (error) {
     console.error("Error updating account:", error);
     alert("Failed to update account. Please try again.");
-  }
-  finally{
+  } finally {
     setIsLoading(false);
   }
 };
+
 
   const handleDeleteAccount = () => {
     console.log("Account deleted");
@@ -156,7 +206,7 @@ const AccountDetails = () => {
             onChange={(phone, country) => {
               setPhoneData({
                 phone: phone,
-                country: country.countryCode,
+                country: (country as any).countryCode,
               });
             }}
             containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
