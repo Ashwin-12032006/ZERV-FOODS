@@ -13,13 +13,17 @@ import { MenuService } from "@/services/menu.service";
 
 import { UserService } from "@/services/user.service";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
-import { clearCart, setOrderType } from "@/store/order/order.slice";
+import {
+  clearCart,
+  setOrderType,
+  setSelectedOrder,
+} from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import moment from 'moment';
+import moment from "moment";
 
 interface OrderNowModalProps {
   open: boolean;
@@ -124,28 +128,29 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
-    
+
     const now = moment();
-    const currentDay = now.format('dddd').toLowerCase();
-    
+    const currentDay = now.format("dddd").toLowerCase();
+
     // Get hours based on order type
-    const hoursToCheck = selected === 'pickup' 
-      ? branch.hours.pickupHours 
-      : branch.hours.deliveryHours;
+    const hoursToCheck =
+      selected === "pickup"
+        ? branch.hours.pickupHours
+        : branch.hours.deliveryHours;
 
     // Find today's schedule
-    const todaySchedule = hoursToCheck.find(schedule => 
-      schedule.day === currentDay && !schedule.isClosed
+    const todaySchedule = hoursToCheck.find(
+      (schedule) => schedule.day === currentDay && !schedule.isClosed
     );
 
     if (todaySchedule) {
       // Find the first available time slot for today
-      const availableSlot = todaySchedule.activeHours.find(slot => {
-        const slotTime = moment(slot.open, 'HH:mm');
+      const availableSlot = todaySchedule.activeHours.find((slot) => {
+        const slotTime = moment(slot.open, "HH:mm");
         const slotDateTime = moment(now).set({
-          hour: slotTime.get('hour'),
-          minute: slotTime.get('minute'),
-          second: 0
+          hour: slotTime.get("hour"),
+          minute: slotTime.get("minute"),
+          second: 0,
         });
         return slotDateTime.isAfter(now);
       });
@@ -157,23 +162,23 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           payload: {
             action: "updateDateTime",
             branchId: branch.branchId,
-            date: now.format('YYYY-MM-DD'),
+            date: now.format("YYYY-MM-DD"),
             time: {
               open: availableSlot.open,
-              closed: availableSlot.close
-            }
+              closed: availableSlot.close,
+            },
           },
         });
       } else {
         // If no slots available today, look for next available day
-        let nextAvailableDay = moment().add(1, 'days');
+        let nextAvailableDay = moment().add(1, "days");
         let found = false;
-        
+
         // Look up to 7 days ahead
         for (let i = 1; i <= 7; i++) {
-          const nextDay = nextAvailableDay.format('dddd').toLowerCase();
-          const nextDaySchedule = hoursToCheck.find(schedule => 
-            schedule.day === nextDay && !schedule.isClosed
+          const nextDay = nextAvailableDay.format("dddd").toLowerCase();
+          const nextDaySchedule = hoursToCheck.find(
+            (schedule) => schedule.day === nextDay && !schedule.isClosed
           );
 
           if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
@@ -183,34 +188,34 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               payload: {
                 action: "updateDateTime",
                 branchId: branch.branchId,
-                date: nextAvailableDay.format('YYYY-MM-DD'),
+                date: nextAvailableDay.format("YYYY-MM-DD"),
                 time: {
                   open: nextDaySchedule.activeHours[0].open,
-                  closed: nextDaySchedule.activeHours[0].close
-                }
+                  closed: nextDaySchedule.activeHours[0].close,
+                },
               },
             });
             found = true;
             break;
           }
-          nextAvailableDay.add(1, 'days');
+          nextAvailableDay.add(1, "days");
         }
 
         // If no available slots found in the next 7 days
         if (!found) {
-          console.log('No available time slots found in the next 7 days');
+          console.log("No available time slots found in the next 7 days");
         }
       }
     } else {
       // If today is closed, find next available day
-      let nextAvailableDay = moment().add(1, 'days');
+      let nextAvailableDay = moment().add(1, "days");
       let found = false;
-      
+
       // Look up to 7 days ahead
       for (let i = 1; i <= 7; i++) {
-        const nextDay = nextAvailableDay.format('dddd').toLowerCase();
-        const nextDaySchedule = hoursToCheck.find(schedule => 
-          schedule.day === nextDay && !schedule.isClosed
+        const nextDay = nextAvailableDay.format("dddd").toLowerCase();
+        const nextDaySchedule = hoursToCheck.find(
+          (schedule) => schedule.day === nextDay && !schedule.isClosed
         );
 
         if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
@@ -219,21 +224,21 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             payload: {
               action: "updateDateTime",
               branchId: branch.branchId,
-              date: nextAvailableDay.format('YYYY-MM-DD'),
+              date: nextAvailableDay.format("YYYY-MM-DD"),
               time: {
                 open: nextDaySchedule.activeHours[0].open,
-                closed: nextDaySchedule.activeHours[0].close
-              }
+                closed: nextDaySchedule.activeHours[0].close,
+              },
             },
           });
           found = true;
           break;
         }
-        nextAvailableDay.add(1, 'days');
+        nextAvailableDay.add(1, "days");
       }
 
       if (!found) {
-        console.log('No available time slots found in the next 7 days');
+        console.log("No available time slots found in the next 7 days");
       }
     }
   };
@@ -251,6 +256,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
       // First update the Redux store with the order type
       dispatch(setOrderType(selected));
+
+      // Reset the selectedOrder date and time
+      dispatch(
+        setSelectedOrder({
+          date: "",
+          time: { open: "", closed: "" },
+        })
+      );
 
       // Then update the cart in the backend with the new order type
       dispatch({
@@ -358,17 +371,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
                         <MapWrapper
                           center={{
-                            lat: branch.location.coordinates[1],
-                            lng: branch.location.coordinates[0],
+                            lat: branch?.location?.coordinates[1],
+                            lng: branch?.location?.coordinates[0],
                           }}
                           zoom={10}
                           markers={[
                             {
                               position: {
-                                lat: branch.location.coordinates[1],
-                                lng: branch.location.coordinates[0],
+                                lat: branch?.location?.coordinates[1],
+                                lng: branch?.location?.coordinates[0],
                               },
-                              title: branch.name,
+                              title: branch?.name,
                             },
                           ]}
                         />

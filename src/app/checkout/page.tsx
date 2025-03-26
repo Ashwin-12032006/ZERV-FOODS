@@ -304,13 +304,22 @@ const CheckoutPage = () => {
 
   // Function to calculate and set the delivery tip amount
   const handleTipChange = (percentage: number) => {
-    const tipAmount = Math.floor(totalPrice * (percentage / 100));
-    setTipPercentage(tipAmount);
-    setSelectedTip(percentage);
-    setCustomTip("");
-    dispatch(
-      setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
-    );
+    // If the same tip percentage is clicked again, deselect it
+    if (selectedTip === percentage) {
+      setTipPercentage(0);
+      setSelectedTip(null);
+      setCustomTip("");
+      dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
+    } else {
+      // Otherwise, select the new percentage
+      const tipAmount = Math.floor(totalPrice * (percentage / 100));
+      setTipPercentage(tipAmount);
+      setSelectedTip(percentage);
+      setCustomTip("");
+      dispatch(
+        setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
+      );
+    }
   };
 
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {

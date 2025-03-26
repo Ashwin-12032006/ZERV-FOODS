@@ -52,10 +52,10 @@ const LocationSection = () => {
           zoom={11}
           markers={data?.data?.items?.map((branch: IBranch) => ({
             position: {
-              lat: branch.location.coordinates[1],
-              lng: branch.location.coordinates[0],
+              lat: branch?.location?.coordinates[1],
+              lng: branch?.location?.coordinates[0],
             },
-            title: branch.name,
+            title: branch?.name,
           }))}
         />
       </div>
@@ -81,8 +81,8 @@ const LocationSection = () => {
                   setSelectedBranch(branch);
                   setSelectedBranchId(branch.branchId);
                   setMapCenter({
-                    lat: branch.location.coordinates[1],
-                    lng: branch.location.coordinates[0],
+                    lat: branch?.location?.coordinates[1],
+                    lng: branch?.location?.coordinates[0],
                   });
                 }}
               >
@@ -105,8 +105,8 @@ const LocationSection = () => {
                         setSelectedBranch(branch);
                         setSelectedBranchId(branch.branchId);
                         setMapCenter({
-                          lat: branch.location.coordinates[1],
-                          lng: branch.location.coordinates[0],
+                          lat: branch?.location?.coordinates[1],
+                          lng: branch?.location?.coordinates[0],
                         });
                         setIsModalOpen(true);
                       }}
