@@ -195,7 +195,7 @@ export class MenuService {
   ): Promise<CategoryResponse> {
     try {
       const response = await axiosInstance.get(
-        `/api/ohana-menu-service/category?filter={"locations":"${branchId}", "isDeleted":false}&nonPaginated=true`
+        `/api/ohana-menu-service/category?filter={"locations":"${branchId}", "isDeleted":false, "isAvailable":true}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
