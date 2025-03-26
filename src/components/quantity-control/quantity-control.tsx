@@ -27,7 +27,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   onAddToCartClick,
 }) => {
   const dispatch = useDispatch();
-  const hashMapKey = `${item?.productId}${branchId}`;
+  const hashMapKey = `${item?.productId}`;
   const cartMap = useSelector((state: RootState) => state.order.cartMap);
   const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);

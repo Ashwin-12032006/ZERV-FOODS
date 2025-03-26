@@ -17,8 +17,9 @@ export const getCartUpdateProcessing = (state: {
 export const getCartProcessing = (state: {
   order: { cartProcessing: boolean };
 }) => state.order.cartProcessing;
-export const getSelectedOrderType = (state: { order: { selectedOrderType: string } }) => 
-  state.order.orderType;
+export const getSelectedOrderType = (state: {
+  order: { selectedOrderType: string };
+}) => state.order.orderType;
 export const getSelectedOrderData = (state: {
   order: { selectedOrder: any };
 }) => state.order.selectedOrder;
@@ -30,7 +31,7 @@ export const convertCartToMap = (cart: any) => {
     // Convert items array to a map if it exists
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
-        const hashMapKey = `${item.productId}${item.branchId || ""}`;
+        const hashMapKey = item?.productId;
         data[hashMapKey] = item;
       });
       return data;
@@ -231,10 +232,9 @@ function* updateCartSaga({
       return false;
     }
 
-    const hashMapKey = `${item.productId}${branchId}`;
+    const hashMapKey = `${item.productId}`;
     const existingItemIndex = cartPayload.items.findIndex(
-      (cartItem: any) =>
-        cartItem.productId === item.productId && cartItem.branchId === branchId
+      (cartItem: any) => cartItem.productId === item.productId
     );
 
     // Handle actions
@@ -248,7 +248,6 @@ function* updateCartSaga({
         cartPayload.items[existingItemIndex] = {
           ...item,
           quantity: currentQty,
-          branchId,
         };
       } else {
         // Item not in cart, can't update
@@ -261,7 +260,6 @@ function* updateCartSaga({
         cartPayload.items.push({
           ...item,
           quantity: 1,
-          branchId,
         });
       }
       // Ignore 'sub' action for non-existent items
@@ -361,13 +359,13 @@ function* updateCartSaga({
         cartUpdateProcessing: false,
       })
     );
-    
+
     // Fetch the latest cart state after error
     yield put({
       type: ORDER_SAGA_ACTIONS.GET_CART,
-      payload: { loader: true }
+      payload: { loader: true },
     });
-    
+
     return false;
   }
 }
@@ -379,4 +377,3 @@ function* orderSaga() {
 }
 
 export default orderSaga;
-
