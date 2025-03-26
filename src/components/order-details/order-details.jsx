@@ -43,6 +43,37 @@ const OrderDetails = ({ selectedBranch }) => {
     return `${dateDisplay}, ${openTime} - ${closeTime}`;
   };
 
+  const getBranchStatus = () => {
+    if (!selectedBranch?.hours?.storeHours)
+      return { isOpen: false, text: "Closed" };
+
+    const days = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ];
+    const currentDay = days[new Date().getDay()];
+
+    const todaySchedule = selectedBranch.hours.storeHours.find(
+      (schedule) => schedule.day === currentDay
+    );
+
+    if (todaySchedule) {
+      return {
+        isOpen: !todaySchedule.isClosed,
+        text: todaySchedule.isClosed ? "Closed" : "Open",
+      };
+    }
+
+    return { isOpen: false, text: "Closed" };
+  };
+
+  const branchStatus = getBranchStatus();
+
   useEffect(() => {
     if (selectedBranch?.timings) {
       const now = new Date();
@@ -50,18 +81,17 @@ const OrderDetails = ({ selectedBranch }) => {
       const currentMinutes = now.getMinutes();
       const currentTime = `${currentHour}:${currentMinutes}`;
 
-      const availableSlot = selectedBranch.timings.find(timing => {
-        const [hours, minutes] = timing.open.split(':');
+      const availableSlot = selectedBranch.timings.find((timing) => {
+        const [hours, minutes] = timing.open.split(":");
         const slotTime = new Date();
         slotTime.setHours(parseInt(hours), parseInt(minutes));
-        
+
         return slotTime > now;
       });
 
       if (availableSlot) {
         dispatch({
-          type: ORDER_SAGA_ACTIONS
-          .APPEND_CART,
+          type: ORDER_SAGA_ACTIONS.APPEND_CART,
           payload: {
             action: "updateOrderType",
             orderType: "pickup",
@@ -69,8 +99,8 @@ const OrderDetails = ({ selectedBranch }) => {
             date: now,
             time: {
               open: availableSlot.open,
-              closed: availableSlot.closed
-            }
+              closed: availableSlot.closed,
+            },
           },
         });
       }
@@ -95,10 +125,16 @@ const OrderDetails = ({ selectedBranch }) => {
             </div>
           </div>
           <div className="flex flex-col gap-3 text-base">
-            <div className="text-green-500">Open</div>
+            <div
+              className={
+                branchStatus.isOpen ? "text-green-500" : "text-red-500"
+              }
+            >
+              {branchStatus.text}
+            </div>
             <div
               className="flex items-center gap-1 hover:underline cursor-pointer w-fit"
-              onClick={() => setIsMoreInfoModalOpen(true)} // Open MoreInfoModal
+              onClick={() => setIsMoreInfoModalOpen(true)}
             >
               <Info />
               More Info

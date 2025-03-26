@@ -44,7 +44,13 @@ const orderSlice = createSlice({
         time: { open: string; closed: string };
       }>
     ) => {
-      state.selectedOrder = action.payload;
+      state.selectedOrder = {
+        date: action.payload.date || null,
+        time: {
+          open: action.payload.time.open || null,
+          closed: action.payload.time.closed || null,
+        },
+      };
     },
     clearCart: (state) => {
       state.cart = {};

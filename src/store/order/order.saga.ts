@@ -165,7 +165,7 @@ function* updateCartSaga({
 
       // Only update if there are items in the cart
       if (cartPayload.items && cartPayload.items.length > 0) {
-        const apiPayload = {
+        const apiPayload: any = {
           branchId: cartPayload.branchId,
           orderType: cartPayload.orderType,
           items: Array.isArray(cartPayload.items)
@@ -180,10 +180,20 @@ function* updateCartSaga({
                 modifierGroups: item.modifierGroups || [],
               })),
           deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
-          // Add orderDate and formatted orderTime
-          orderDate: selectedOrder?.date || null,
-          orderTime: formattedOrderTime,
         };
+
+        // Only add date/time if they're not null
+        if (selectedOrder?.date) {
+          apiPayload.orderDate = selectedOrder.date;
+        }
+
+        if (
+          formattedOrderTime &&
+          formattedOrderTime.from &&
+          formattedOrderTime.to
+        ) {
+          apiPayload.orderTime = formattedOrderTime;
+        }
 
         // Call API to update cart in backend
         yield call(() => UserService.updateCart(user.userId, apiPayload));
@@ -307,7 +317,7 @@ function* updateCartSaga({
       );
     } else {
       // Items are already in array format, just use directly
-      const apiPayload = {
+      const apiPayload: any = {
         branchId: cartPayload.branchId,
         orderType: cartPayload.orderType || "delivery",
         items: cartPayload.items.map((item: any) => ({
@@ -316,10 +326,20 @@ function* updateCartSaga({
           modifierGroups: item.modifierGroups || [],
         })),
         deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
-        // Add orderDate and formatted orderTime
-        orderDate: selectedOrder?.date || null,
-        orderTime: formattedOrderTime,
       };
+
+      // Only add date/time if they're not null
+      if (selectedOrder?.date) {
+        apiPayload.orderDate = selectedOrder.date;
+      }
+
+      if (
+        formattedOrderTime &&
+        formattedOrderTime.from &&
+        formattedOrderTime.to
+      ) {
+        apiPayload.orderTime = formattedOrderTime;
+      }
 
       // Call API to update cart in backend using the UserService
       yield call(() => UserService.updateCart(user.userId, apiPayload));

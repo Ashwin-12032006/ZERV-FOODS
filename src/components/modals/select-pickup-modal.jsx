@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { CalendarIcon } from "lucide-react";
@@ -39,6 +39,13 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [calendarOpen, setCalendarOpen] = React.useState(false);
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state.order.orderType);
+  const selectedOrder = useSelector((state) => state.order.selectedOrder);
+
+  // Check if the modal should be forcibly kept open
+  const isMissingDateOrTime =
+    !selectedOrder?.date ||
+    !selectedOrder?.time?.open ||
+    !selectedOrder?.time?.closed;
 
   const orderTypeDisplay = orderType
     ? orderType.charAt(0).toUpperCase() + orderType.slice(1)
@@ -46,6 +53,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
+    // Reset time selection when date changes
     setSelectedTime("");
     setCalendarOpen(false);
   };
@@ -69,6 +77,16 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     }));
   };
 
+  // Set first available time slot when component mounts or modal opens
+  useEffect(() => {
+    if (open) {
+      const availableSlots = getAvailableHours();
+      if (availableSlots.length > 0 && !selectedTime) {
+        setSelectedTime(availableSlots[0].value);
+      }
+    }
+  }, [open, date, orderType]);
+
   const handleConfirm = () => {
     if (selectedTime) {
       const [open, closed] = selectedTime.split("-");
@@ -86,17 +104,26 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const isConfirmDisabled = !date || !selectedTime;
 
+  // Prevent closing if date/time is missing
+  const handleOpenChange = (isOpen) => {
+    if (isMissingDateOrTime && !isOpen) {
+      // Don't allow closing if date/time is missing
+      return;
+    }
+    onOpenChange(isOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[650px] overflow-y-auto">
-        <DialogHeader className="w-fit">
-          <DialogTitle className="font-montserrat font-bold text-2xl">
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
+      <AlertDialogContent className="sm:max-w-[600px] max-h-[650px] overflow-y-auto">
+        <AlertDialogHeader className="w-fit">
+          <AlertDialogTitle className="font-montserrat font-bold text-2xl">
             Select {orderTypeDisplay} Date And Time
-          </DialogTitle>
-          <DialogDescription className="font-inter text-base">
+          </AlertDialogTitle>
+          <AlertDialogDescription className="font-inter text-base">
             Choose your {orderType} location and time.
-          </DialogDescription>
-        </DialogHeader>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
         <div className="flex h-full items-center justify-between gap-2">
           <div className="w-full flex flex-col gap-1 ">
             <div className="font-inter text-base text-zinc-500 ">
@@ -172,8 +199,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         >
           Confirm
         </button>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };
 
