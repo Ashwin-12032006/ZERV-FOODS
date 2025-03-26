@@ -7,11 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader, Loader2, X } from "lucide-react";
+import { Loader, Loader2, X, Search } from "lucide-react";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import { AddressService } from "@/services/address.service";
 import { useDispatch } from "react-redux";
 import { updateCustomerLocation } from "@/store/system/system.slice";
+import { useQuery } from "@tanstack/react-query";
+import debounce from "lodash.debounce";
 
 interface LocationSearchModalProps {
   isOpen: boolean;
@@ -31,6 +33,15 @@ interface AddressData {
   locality: string;
 }
 
+interface Prediction {
+  description: string;
+  place_id: string;
+  structured_formatting: {
+    main_text: string;
+    secondary_text: string;
+  };
+}
+
 const LocationSearchModal = ({
   isOpen,
   onClose,
@@ -48,11 +59,103 @@ const LocationSearchModal = ({
   const [isAddressLoading, setIsAddressLoading] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
 
+  // Search related states
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [showPredictions, setShowPredictions] = useState<boolean>(false);
+  const [selectedPrediction, setSelectedPrediction] =
+    useState<Prediction | null>(null);
+
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
 
   const mapRef = useRef<google.maps.Map | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    data: predictions,
+    isLoading: isPredictionsLoading,
+    error: predictionsError,
+  } = useQuery({
+    queryKey: ["autocomplete", searchQuery],
+    queryFn: async () => {
+      if (!searchQuery || searchQuery.length < 3)
+        return { data: { predictions: [] } };
+      const result = await AddressService.autoComplete(searchQuery);
+      return result;
+    },
+    enabled: searchQuery.length >= 3,
+  });
+
+  const fetchPlaceDetails = async (placeId: string) => {
+    try {
+      // 1. Get place details with coordinates
+      const placeDetails = await AddressService.getPlaceDetails(placeId);
+      const { lat, lng } = placeDetails.data.result.geometry.location;
+
+      // 2. Set the marker position to these coordinates
+      setMarkerPosition({ lat, lng });
+
+      // 3. Center the map on these coordinates
+      if (mapRef.current) {
+        mapRef.current.panTo({ lat, lng });
+        mapRef.current.setZoom(16);
+      }
+
+      // 4. Fetch address details using the coordinates
+      await fetchAddressFromCoordinates(lat, lng);
+    } catch (error) {
+      console.error("Error fetching place details:", error);
+      setAddressError("Failed to fetch location details. Please try again.");
+    }
+  };
+
+  const fetchAddressFromCoordinates = async (lat: number, lng: number) => {
+    try {
+      setIsAddressLoading(true);
+      setAddressError(null);
+      const response = await AddressService.locateUser(lat, lng);
+      setAddressData(response?.data);
+
+      // Update Redux store with the selected location
+      dispatch(
+        updateCustomerLocation({
+          lat,
+          long: lng,
+        })
+      );
+    } catch (error) {
+      console.error("Error fetching address:", error);
+      setAddressError("Failed to fetch address information. Please try again.");
+    } finally {
+      setIsAddressLoading(false);
+    }
+  };
+
+  const debouncedSetSearchQuery = useCallback(
+    debounce((value: string) => {
+      setSearchQuery(value);
+      if (value.length >= 3) {
+        setShowPredictions(true);
+      } else {
+        setShowPredictions(false);
+      }
+    }, 300),
+    []
+  );
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    debouncedSetSearchQuery(value);
+  };
+
+  const handlePredictionSelect = (prediction: Prediction) => {
+    setSelectedPrediction(prediction);
+    setSearchQuery(prediction.description);
+    setShowPredictions(false);
+
+    fetchPlaceDetails(prediction.place_id);
+  };
 
   useEffect(() => {
     if (userLocation) {
@@ -60,13 +163,9 @@ const LocationSearchModal = ({
     }
   }, [userLocation]);
 
-  // Modify the useEffect to fetch address whenever marker position changes
   useEffect(() => {
-    // Only fetch address if the modal is open and we have a valid marker position
     if (markerPosition && isOpen) {
-      // Reset any existing address data and fetch new data
-      setAddressData(null);
-      handleLocateMe();
+      fetchAddressFromCoordinates(markerPosition.lat, markerPosition.lng);
     }
   }, [markerPosition, isOpen]);
 
@@ -82,7 +181,6 @@ const LocationSearchModal = ({
       };
       setMarkerPosition(newPosition);
       console.log("Marker moved to:", newPosition);
-      // No need to call handleLocateMe here as the useEffect will handle it
     }
   };
 
@@ -94,32 +192,11 @@ const LocationSearchModal = ({
       };
       setMarkerPosition(newPosition);
       console.log("Marker set to clicked position:", newPosition);
-      // No need to call handleLocateMe here as the useEffect will handle it
-    }
-  };
-
-  const handleLocateMe = async () => {
-    if (!markerPosition) return;
-
-    try {
-      setIsAddressLoading(true);
-      setAddressError(null);
-      const data = await AddressService.locateUser(
-        markerPosition.lat,
-        markerPosition.lng
-      );
-      setAddressData(data?.data);
-    } catch (error) {
-      console.error("Error fetching address:", error);
-      setAddressError("Failed to fetch address information. Please try again.");
-    } finally {
-      setIsAddressLoading(false);
     }
   };
 
   const handleConfirmLocation = () => {
     if (markerPosition) {
-      // Update Redux store with the selected location
       dispatch(
         updateCustomerLocation({
           lat: markerPosition.lat,
@@ -127,13 +204,11 @@ const LocationSearchModal = ({
         })
       );
 
-      // Call the passed onLocationConfirm callback with the location AND address data
       onLocationConfirm({
         ...markerPosition,
         addressData: addressData,
       });
 
-      // Close the modal
       onClose();
     }
   };
@@ -143,6 +218,22 @@ const LocationSearchModal = ({
     height: "300px",
     borderRadius: "10px",
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target as Node)
+      ) {
+        setShowPredictions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -157,6 +248,55 @@ const LocationSearchModal = ({
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Search bar */}
+          <div className="relative" ref={searchInputRef}>
+            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+              <input
+                type="text"
+                placeholder="Search for an address"
+                className="w-full py-2 px-4 outline-none text-sm"
+                onChange={handleSearchChange}
+                defaultValue={searchQuery}
+                onFocus={() =>
+                  searchQuery.length >= 3 && setShowPredictions(true)
+                }
+              />
+              <div className="bg-primary p-2 text-white">
+                <Search size={20} />
+              </div>
+            </div>
+
+            {/* Predictions dropdown */}
+            {showPredictions && predictions?.data?.predictions && (
+              <div className="absolute z-10 bg-white w-full mt-1 rounded-lg shadow-lg border border-gray-200">
+                {isPredictionsLoading ? (
+                  <div className="p-3 text-center text-sm text-gray-500">
+                    <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1" />
+                    Loading suggestions...
+                  </div>
+                ) : predictions.data.predictions.length > 0 ? (
+                  <ul>
+                    {predictions.data.predictions
+                      .slice(0, 6)
+                      .map((prediction) => (
+                        <li
+                          key={prediction.place_id}
+                          className="p-2 hover:bg-gray-100 cursor-pointer text-sm truncate line-clamp-1"
+                          onClick={() => handlePredictionSelect(prediction)}
+                        >
+                          {prediction.description}
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <div className="p-3 text-center text-sm text-gray-500">
+                    No suggestions found
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {locationError ? (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
               <p>{locationError}</p>
@@ -201,7 +341,7 @@ const LocationSearchModal = ({
               )}
 
               {/* Address details section - always visible with placeholder state */}
-              <div className="min-h-[100px] bg-gray-50 rounded-lg">
+              <div className="min-h-[100px] bg-gray-50 rounded-lg p-3">
                 <h3 className="font-medium text-sm text-gray-800 font-montserrat">
                   Address Details
                 </h3>
@@ -230,13 +370,13 @@ const LocationSearchModal = ({
                   </div>
                 ) : (
                   <p className="text-sm mt-1 text-gray-500">
-                    Click "Locate Me" to get address details for the selected
-                    location
+                    Search or select a location on the map to get address
+                    details
                   </p>
                 )}
               </div>
 
-              {/* Buttons in a side-by-side layout */}
+              {/* Confirm button */}
               <div className="grid grid-cols-1 gap-3">
                 <button
                   className="border border-primary bg-primary text-white hover:bg-primary-hover font-montserrat font-medium py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"

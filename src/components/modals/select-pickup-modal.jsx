@@ -53,16 +53,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
+    // Reset time selection when date changes
     setSelectedTime("");
     setCalendarOpen(false);
-
-    // Set first available time slot after date change
-    setTimeout(() => {
-      const availableSlots = getAvailableHours();
-      if (availableSlots.length > 0) {
-        setSelectedTime(availableSlots[0].value);
-      }
-    }, 0);
   };
 
   // Get available hours based on selected date and order type
