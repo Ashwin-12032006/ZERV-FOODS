@@ -44,7 +44,8 @@ export default function MapWrapper({
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: true,
-        zoomControl: true,
+        zoomControl: false,
+        cameraControl: false,
       }}
     >
       {markers.map((marker, index) => (
