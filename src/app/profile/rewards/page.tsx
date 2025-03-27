@@ -56,6 +56,7 @@ const Rewards = () => {
   const { data: branchData } = useQuery({
     queryKey: ["branches"],
     queryFn: MenuService.getAllBranches,
+    retry: false,
   });
 
   // Set first branch as default when data loads

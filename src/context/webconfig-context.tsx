@@ -68,6 +68,7 @@ export function WebsiteConfigProvider({
   const { data, isLoading, error } = useQuery({
     queryKey: ["websiteConfig"],
     queryFn: WebConfigService.getWebsiteConfig,
+    retry: false,
   });
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export function WebsiteConfigProvider({
   }, [data]);
 
   if (error) {
-    return <ErrorPopUp/>;
+    return <ErrorPopUp />;
   }
 
   const configData = data?.data;
