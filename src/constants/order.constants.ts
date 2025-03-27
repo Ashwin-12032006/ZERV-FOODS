@@ -3,9 +3,9 @@ export enum OrderStatus {
   PLACED = "placed",
   ACCEPTED = "accepted",
   PREPARING = "preparing",
-  READY_FOR_PICKUP = "ready for pickup",
+  READY_FOR_PICKUP = "readyForPickup",
   RIDER_ASSIGNED = "riderAssigned",
-  ORDER_COMPLETED = "order completed",
+  ORDER_COMPLETED = "orderCompleted",
   REFUNDED = "orderRefunded",
   CANCELLED = "cancelled",
 }

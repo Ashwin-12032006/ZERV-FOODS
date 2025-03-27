@@ -58,7 +58,7 @@ const Order = () => {
       return (
         <section className="flex flex-col justify-center items-center gap-1 font-montserrat bg-white rounded-lg p-4">
           <div className="text-xl md:text-2xl font-semibold text-red-600">
-            {StatusLabels[orderDetails.orderStatus as OrderStatus].text}{" "}
+            {StatusLabels[orderDetails.orderStatus as OrderStatus]?.text}{" "}
           </div>
           <div className="text-sm text-gray-600 text-center">
             {StatusLabels[orderDetails.orderStatus as OrderStatus].description}

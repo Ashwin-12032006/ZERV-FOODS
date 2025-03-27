@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import React, { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInView } from "react-intersection-observer";
+import { useRouter } from "next/navigation";
 
 interface RewardTransactionLog {
   _id: string;
@@ -72,6 +73,7 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
     (state: RootState) => state?.system?.user?.user?.userId
   );
   const { ref, inView } = useInView();
+  const router = useRouter();
 
   const {
     data,
@@ -118,6 +120,11 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
 
   const allTransactionLogs = data?.pages.flatMap(page => page.data.items) || [];
 
+  const handleViewOrderDetails = (reason: string) => {
+    router.push(`/order?orderId=${reason?.orderId}`);
+    onOpenChange(false);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px]">
@@ -147,9 +154,17 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                       <div className="text-zinc-600">
                         {moment(log.createdAt).format("MMM DD, YYYY HH:mm")}
                       </div>
-                      <div className="text-zinc-600 text-sm">
+                      {log.reason.includes('order') && (
+                        <div 
+                          className="underline text-primary cursor-pointer hover:text-primary/80"
+                          onClick={() => handleViewOrderDetails(log.reason)}
+                        >
+                          View Order Details
+                        </div>
+                      )}
+                      {/* <div className="text-zinc-600 text-sm">
                         {log.reason}
-                      </div>
+                      </div> */}
                     </div>
                     <div className={`${status.pointsColor} font-medium text-lg`}>
                       {log.adjustType === 'add' ? '+' : '-'}

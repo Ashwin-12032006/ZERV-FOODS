@@ -135,7 +135,7 @@ const OrderDetails = ({ selectedBranch }) => {
                 branchStatus.isOpen ? "text-green-500" : "text-red-500"
               }
             >
-              {branchStatus.text}
+              {branchStatus?.text}
             </div>
             <div
               className="flex items-center gap-1 hover:underline cursor-pointer w-fit"

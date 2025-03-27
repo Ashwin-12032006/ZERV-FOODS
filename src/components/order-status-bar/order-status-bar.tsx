@@ -65,7 +65,7 @@ const OrderStatusBar: React.FC<OrderStatusBarProps> = ({ currentStatus }) => {
                 : ""
             )}
           >
-            {StatusLabels[status].text}
+            {StatusLabels[status]?.text}
           </div>
         ))}
       </div>
