@@ -233,8 +233,8 @@ const CheckoutPage = () => {
           phoneNumber: customerInfo.phoneNumber,
         },
 
-        includeUtensilsAndNapkins: includeUtensils,
-        specialInstructions: specialInstructions, // Add special instructions to order data
+        includeUtensils: includeUtensils,
+        specialInstruction: specialInstructions, // Add special instructions to order data
       };
       if (cart?.orderType === "delivery") {
         const addressData: any = {
