@@ -99,6 +99,17 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         // Keep slot if closing time is in the future (with buffer)
         return closeTotalMinutes > currentTotalMinutes + bufferMinutes;
       });
+
+      // Add ASAP option at the top for today only
+      if (timeSlots.length > 0) {
+        const currentTime = format(now, "HH:mm");
+        timeSlots.unshift({
+          value: `${currentTime}-${currentTime}`,
+          label: "ASAP",
+          openTime: currentTime,
+          closeTime: currentTime,
+        });
+      }
     }
 
     return timeSlots;
@@ -115,15 +126,19 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   }, [open, date, orderType]);
 
   const handleConfirm = () => {
+    console.log("selectedTime", selectedTime);
     if (selectedTime) {
-      const [open, closed] = selectedTime.split("-");
+      const [openTime, closedTime] = selectedTime.split("-");
       const formattedDate = format(date, "yyyy-MM-dd");
 
       // 1. First, update Redux state with new date/time
       dispatch(
         setSelectedOrder({
           date: formattedDate,
-          time: { open, closed },
+          time: {
+            open: openTime,
+            closed: closedTime,
+          },
         })
       );
 
@@ -211,7 +226,20 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
               onValueChange={(value) => setSelectedTime(value)}
             >
               <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
-                <SelectValue placeholder="Pick a time" />
+                <SelectValue placeholder="Pick a time">
+                  {selectedTime &&
+                    (() => {
+                      // If it's the ASAP option (open and close times are the same)
+                      const [open, close] = selectedTime.split("-");
+                      if (open === close) {
+                        return "ASAP";
+                      }
+                      // Otherwise show the regular time format
+                      return `${formatTimeDisplay(open)} - ${formatTimeDisplay(
+                        close
+                      )}`;
+                    })()}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="font-inter text-base">
                 <SelectGroup>

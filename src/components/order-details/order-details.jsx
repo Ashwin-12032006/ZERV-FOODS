@@ -29,6 +29,11 @@ const OrderDetails = ({ selectedBranch }) => {
 
     const date = new Date(selectedOrder?.date);
 
+    if (selectedOrder.time.open === selectedOrder.time.closed) {
+      const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
+      return `${dateDisplay}, ASAP`;
+    }
+
     const formatTimeString = (timeStr) => {
       const [hours, minutes] = timeStr.split(":");
       const timeDate = new Date();
