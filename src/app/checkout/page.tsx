@@ -583,8 +583,6 @@ const CheckoutPage = () => {
                 </div>
               </div>
 
-             
-
               {!user?.isAuthenticated && (
                 <div className="flex flex-col gap-2">
                   <span className="font-montserrat font-bold text-lg md:text-xl px-3">
@@ -783,7 +781,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(10)}
                       >
                         <span>10%</span>
-                        <span>${(totalPrice * 0.1).toFixed(2)}</span>
+                        <span>${(totalPrice * 0.1)?.toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -794,7 +792,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(20)}
                       >
                         <span>20%</span>
-                        <span>${(totalPrice * 0.2).toFixed(2)}</span>
+                        <span>${(totalPrice * 0.2)?.toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -805,7 +803,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(50)}
                       >
                         <span>50%</span>
-                        <span>${(totalPrice * 0.5).toFixed(2)}</span>
+                        <span>${(totalPrice * 0.5)?.toFixed(2)}</span>
                       </div>
                       <div
                         className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
@@ -830,15 +828,15 @@ const CheckoutPage = () => {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <div>Subtotal</div>
-                        <div>$ {subtotal.toFixed(2)}</div>
+                        <div>$ {subtotal?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Taxes</div>
-                        <div>$ {taxes.toFixed(2)}</div>
+                        <div>$ {taxes?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Tip</div>
-                        <div>${deliveryTipAmount.toFixed(2)}</div>
+                        <div>${deliveryTipAmount?.toFixed(2)}</div>
                       </div>
                       <Separator
                         className="bg-zinc-300"
@@ -846,7 +844,7 @@ const CheckoutPage = () => {
                       />
                       <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                         <div>Total</div>
-                        <div>$ {total.toFixed(2)}</div>
+                        <div>$ {total?.toFixed(2)}</div>
                       </div>
                     </div>
 
