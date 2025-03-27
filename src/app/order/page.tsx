@@ -12,6 +12,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import NoData from "@/components/empty-states/no-data";
 import confetti from "canvas-confetti";
 import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
+import Link from "next/link";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -153,17 +154,20 @@ const Order = () => {
             {orderDetails?.branchInfo?.address + ""}{" "}
             {orderDetails?.branchInfo?.phone}
           </div>
-          <div className="flex items-center gap-1 underline">
+          <Link href="/" className="flex items-center gap-1 underline">
             <Compass />
             <div>Get Directions</div>
-          </div>
+          </Link>
         </div>
 
         <div className="border-t border-gray-200 my-2" />
-        {orderDetails?.orderType === "pickup" && (
+        {orderDetails?.orderType === "pickup" ? (
           <div className="font-semibold text-sm md:text-base">
-            ! Once you arrive, visit the pickup shelf or cashier to get your
-            order
+            Once you arrive, visit the pickup shelf or cashier to get your order
+          </div>
+        ) : (
+          <div className="font-semibold text-sm md:text-base">
+            The delivery person will call you once they are on their way
           </div>
         )}
       </section>
