@@ -47,10 +47,10 @@ export default function RootLayout({
           position="top-center"
           toastOptions={{
             classNames: {
-              error: "!bg-red-500 !text-white",
-              success: "!text-emerald-600",
-              warning: "!text-yellow-500",
-              info: "!text-sky-500",
+              error: "!bg-red-500 !text-white !border-transparent",
+              success: "!text-emerald-600 !border-transparent",
+              warning: "!text-yellow-500 !border-transparent",
+              info: "!text-sky-500 !border-transparent",
             },
           }}
           duration={2000}

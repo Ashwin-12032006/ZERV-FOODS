@@ -11,7 +11,7 @@ import {
 
 const CheckoutBreadcrumb = () => {
   return (
-    <Breadcrumb className="font-inter font-medium">
+    <Breadcrumb className="font-inter font-medium px-3">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="/">

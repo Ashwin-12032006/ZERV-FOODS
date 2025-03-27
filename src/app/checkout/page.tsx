@@ -220,10 +220,10 @@ const CheckoutPage = () => {
       }
 
       const orderData = {
-        orderDate: new Date().toISOString(),
+        orderDate: selectedOrder?.date,
         orderTime: {
-          from: "09:30",
-          to: "10:00",
+          from: selectedOrder?.time?.open,
+          to: selectedOrder?.time?.closed,
         },
         userId: user.user.userId,
         customerInfo: {
@@ -237,12 +237,25 @@ const CheckoutPage = () => {
         specialInstructions: specialInstructions, // Add special instructions to order data
       };
       if (cart?.orderType === "delivery") {
-        orderData.address = {
+        const addressData: any = {
           apartment: customerInfo.address?.apartment || "",
-          streetAdresss: customerInfo.address?.streetAddress || "",
+          streetAddress: customerInfo.address?.streetAddress || "",
           city: customerInfo.address?.city || "",
           zipCode: customerInfo.address?.zipCode || "",
         };
+
+        // Only add location if both lat and long exist
+        if (customerInfo.location?.lat && customerInfo.location?.long) {
+          addressData.location = {
+            type: "Point",
+            coordinates: [
+              customerInfo.location.long,
+              customerInfo.location.lat,
+            ],
+          };
+        }
+
+        orderData.address = addressData;
       }
       console.log("Creating order with data:", orderData);
 
@@ -377,7 +390,7 @@ const CheckoutPage = () => {
       setCheckoutModalOpen(true);
     } catch (error) {
       console.error("Failed to initialize payment:", error);
-      toast.error("Failed to initialize payment. Please try again.");
+      toast.error(error?.response?.data?.message);
     } finally {
       setIsProcessing(false);
     }
@@ -467,7 +480,7 @@ const CheckoutPage = () => {
             {/* info section */}
             <div className="w-full md:w-[60%] py-6 space-y-3">
               <div className="flex flex-col gap-2">
-                <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                <span className="font-montserrat font-bold text-lg md:text-xl px-3">
                   Order Info
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
@@ -515,9 +528,9 @@ const CheckoutPage = () => {
                   {/* Add pickup/delivery time selection button */}
                   <button
                     onClick={() => setIsPickupModalOpen(true)}
-                    className="w-full rounded-lg py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-montserrat font-medium flex items-center justify-center gap-2 mb-2"
+                    className="w-full rounded-lg py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-montserrat font-medium flex flex-col md:flex-row items-center justify-center gap-2 mb-2 text-sm md:text-base"
                   >
-                    <CalendarIcon className="w-4 h-4" />
+                    <CalendarIcon className="w-4 h-4 hidden md:block" />
                     {selectedOrder?.date && selectedOrder?.time?.open
                       ? `${
                           orderType === "pickup" ? "Pickup" : "Delivery"
@@ -571,7 +584,7 @@ const CheckoutPage = () => {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                <span className="font-montserrat font-bold text-lg md:text-xl px-3">
                   Your Info
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
@@ -641,7 +654,7 @@ const CheckoutPage = () => {
               {/* New separate Address section */}
               {cart?.orderType === "delivery" && (
                 <div className="flex flex-col gap-2">
-                  <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
                     Address
                   </span>
                   <div className="bg-white rounded-xl p-3 space-y-3">
@@ -723,7 +736,7 @@ const CheckoutPage = () => {
             </div>
 
             {/* cart items section */}
-            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 pl-3 ">
+            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
               <ScrollArea className="max-h-[500px]">
                 <div className="space-y-2">
                   {cartItems.length === 0 ? (
@@ -753,7 +766,10 @@ const CheckoutPage = () => {
                     <div className="font-inter font-medium text-lg">
                       Add a Tip
                     </div>
-                    <div className="flex items-center h-16 gap-2 font-inter">
+                    <div
+                      className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                      style={{ scrollbarWidth: "none" }}
+                    >
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
                           selectedTip === 10
