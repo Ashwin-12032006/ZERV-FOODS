@@ -96,6 +96,8 @@ export interface OrderDetailsResponse {
       city: string;
       zipCode: string;
     };
+    specialInstructions?: string;
+    includeUtensils?: boolean;
     subtotal: number;
     taxes: number;
     total: number;

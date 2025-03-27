@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useSearchParams } from "next/navigation";
 import { UserService, OrderDetailsResponse } from "@/services/user.service";
 import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
@@ -13,6 +13,7 @@ import NoData from "@/components/empty-states/no-data";
 import confetti from "canvas-confetti";
 import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -28,28 +29,36 @@ const shouldShowProgress = (status: string): boolean => {
 
 const Order = () => {
   const searchParams = useSearchParams();
-  const [orderDetails, setOrderDetails] = useState<
-    OrderDetailsResponse["data"] | null
-  >(null);
-  const [loading, setLoading] = useState(true);
+  const orderId = searchParams.get("orderId");
 
-  useEffect(() => {
-    const orderId = searchParams.get("orderId");
-    if (orderId) {
-      fetchOrderDetails(orderId);
-    }
-  }, [searchParams]);
-
-  const fetchOrderDetails = async (orderId: string) => {
-    try {
+  const {
+    data: orderDetails,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["orderDetails", orderId],
+    queryFn: async () => {
+      if (!orderId) throw new Error("Order ID is required");
       const response = await UserService.getOrderDetails(orderId);
-      setOrderDetails(response.data);
-    } catch (error) {
-      console.error("Error fetching order details:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      return response.data;
+    },
+    enabled: !!orderId,
+    refetchInterval: (data: any) => {
+      if (data) {
+        const terminalStatuses = [
+          OrderStatus.ORDER_COMPLETED,
+          OrderStatus.REFUNDED,
+          OrderStatus.CANCELLED,
+        ];
+
+        if (terminalStatuses.includes(data.orderStatus as OrderStatus)) {
+          return false;
+        }
+      }
+
+      return 60000;
+    },
+  });
 
   const renderOrderStatus = () => {
     if (!orderDetails) return null;
@@ -74,7 +83,15 @@ const Order = () => {
     );
   };
 
-  if (loading) {
+  const handleGetDirections = () => {
+    if (orderDetails?.branchInfo?.address) {
+      const destination = encodeURIComponent(orderDetails.branchInfo.address);
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  if (isLoading) {
     return (
       <div className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10 h-[90vh]">
         <div className="flex flex-col gap-2 justify-center items-center h-full font-montserrat">
@@ -87,7 +104,7 @@ const Order = () => {
     );
   }
 
-  if (!orderDetails) {
+  if (error || !orderDetails) {
     return (
       <div className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10 h-[90vh]">
         <div className="flex flex-col gap-2 justify-center items-center h-full font-montserrat">
@@ -107,8 +124,6 @@ const Order = () => {
   });
   const scalar = 2;
   const money = confetti.shapeFromText({ text: "💸", scalar });
-
-  console.log("Order Details", orderDetails);
 
   return (
     <main className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10">
@@ -154,10 +169,13 @@ const Order = () => {
             {orderDetails?.branchInfo?.address + ""}{" "}
             {orderDetails?.branchInfo?.phone}
           </div>
-          <Link href="/" className="flex items-center gap-1 underline">
+          <button
+            onClick={handleGetDirections}
+            className="flex items-center gap-1 underline cursor-pointer bg-transparent border-none text-left"
+          >
             <Compass />
             <div>Get Directions</div>
-          </Link>
+          </button>
         </div>
 
         <div className="border-t border-gray-200 my-2" />
@@ -171,6 +189,17 @@ const Order = () => {
           </div>
         )}
       </section>
+
+      {orderDetails?.specialInstructions && (
+        <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
+          <div className="font-medium text-sm md:text-base">
+            Special Instructions
+          </div>
+          <div className="font-semibold text-sm md:text-base">
+            {orderDetails?.specialInstructions}
+          </div>
+        </section>
+      )}
 
       {orderDetails?.pointsToAdd > 0 && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">

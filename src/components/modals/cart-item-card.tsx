@@ -116,14 +116,17 @@ const CartItemCard: React.FC<CartItemProps> = ({
             {item?.name || item?.productName}
           </div>
           <div className="text-lg font-semibold">${item?.price}</div>
-          <div className="flex gap-3 w-full font-inter">
-            <button
-              className="text-primary text-lg font-medium underline hover:text-primary-hover"
-              onClick={handleModifyClick}
-            >
-              Modify Item
-            </button>
-          </div>
+
+          {item?.modifierGroups?.length > 0 && (
+            <div className="flex gap-3 w-full font-inter">
+              <button
+                className="text-primary text-lg font-medium underline hover:text-primary-hover"
+                onClick={handleModifyClick}
+              >
+                Modify Item
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="relative flex flex-col items-end">
