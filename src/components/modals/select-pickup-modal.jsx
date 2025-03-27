@@ -79,19 +79,25 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       value: `${open}-${close}`,
       label: `${formatTimeDisplay(open)} - ${formatTimeDisplay(close)}`,
       openTime: open, // Keep raw values for comparison
+      closeTime: close, // Add close time for comparison
     }));
 
     // Filter out past time slots if the selected date is today
     if (isToday) {
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
+      const currentTotalMinutes = currentHour * 60 + currentMinute;
+      const bufferMinutes = 15; // 15-minute buffer for preparation
 
       timeSlots = timeSlots.filter((slot) => {
-        const [hours, minutes] = slot.openTime.split(":").map(Number);
-        // Allow a 15-minute buffer for preparation
-        if (hours > currentHour) return true;
-        if (hours === currentHour) return minutes > currentMinute + 15;
-        return false;
+        // Parse closing time
+        const [closeHours, closeMinutes] = slot.closeTime
+          .split(":")
+          .map(Number);
+        const closeTotalMinutes = closeHours * 60 + closeMinutes;
+
+        // Keep slot if closing time is in the future (with buffer)
+        return closeTotalMinutes > currentTotalMinutes + bufferMinutes;
       });
     }
 
