@@ -468,6 +468,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     options,
                   })),
               }}
+              selectedModifiers={selectedModifiers}
+              productDetails={productDetails}
             />
           </div>
 

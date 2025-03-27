@@ -25,12 +25,27 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   isSmallButton = false,
   modifiersChanged = false,
   onAddToCartClick,
+  productDetails,
+  selectedModifiers
 }) => {
   const dispatch = useDispatch();
   const hashMapKey = `${item?.productId}`;
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
   const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
+  // Add this function to validate required modifiers
+  const validateRequiredModifiers = () => {
+    const requiredGroups = productDetails?.modifierGroups?.filter(
+      (group) => group.isRequired
+    );
+    const missingGroups = requiredGroups?.filter(
+      (group) => !selectedModifiers[group.modifierGroupId]?.length
+    );
+
+    if (missingGroups?.length) {
+      throw new Error("Please select all required modifier groups.");
+    }
+  };
 
   const updateCart = (action: "add" | "sub", qty: number) => {
     if (!(item?.productId + branchId)) {
@@ -78,7 +93,14 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     if (onAddToCartClick) {
       onAddToCartClick(e);
     } else {
-      updateCart("add", 1);
+      try {
+        validateRequiredModifiers();
+        updateCart("add", 1);
+        
+      } catch (error) {
+        toast.error(error.message);
+      }
+
     }
   };
 
