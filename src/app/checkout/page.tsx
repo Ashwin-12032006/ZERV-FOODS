@@ -847,10 +847,10 @@ const CheckoutPage = () => {
                       </div>
                     </div>
 
-                    {cart?.pointsToBeRedeemed > 0 && (
+                    {cart?.totalPointsToBeAdded > 0 && (
                       <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
                         Awesome 🎉! This order earns you rewards{" "}
-                        {cart?.pointsToBeRedeemed} points
+                        {cart?.totalPointsToBeAdded} points
                       </div>
                     )}
 
