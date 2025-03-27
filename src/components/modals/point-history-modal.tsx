@@ -7,71 +7,117 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
+import moment from "moment";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { UserService } from "@/services/user.service";
+import { useSelector } from "react-redux";
+import React, { useEffect } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useInView } from "react-intersection-observer";
+
+interface RewardTransactionLog {
+  _id: string;
+  userId: string;
+  adjustType: "add" | "subtract";
+  quantity: number;
+  reason: string;
+  adjustedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  restaurantId: string;
+}
 
 interface PointHistoryModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-type PointHistoryItem = {
-  type: "earned" | "rewarded" | "refunded";
-  points: number;
-  date: string;
-  orderType: "Pickup" | "Delivery";
-};
-
-const pointHistory: PointHistoryItem[] = [
-  {
-    type: "earned",
-    points: 100,
-    date: "Jan 01, 2025 13:00",
-    orderType: "Pickup",
-  },
-  {
-    type: "rewarded",
-    points: 500,
-    date: "Dec 31, 2024 15:30",
-    orderType: "Delivery",
-  },
-  {
-    type: "refunded",
-    points: -100,
-    date: "Dec 30, 2024 12:00",
-    orderType: "Pickup",
-  },
-  {
-    type: "earned",
-    points: 150,
-    date: "Dec 29, 2024 18:45",
-    orderType: "Delivery",
-  },
-];
-
 const statusConfig = {
-  earned: {
+  add: {
     label: "Earned",
     bgColor: "bg-green-100",
     textColor: "text-green-800",
     pointsColor: "text-green-600",
   },
-  rewarded: {
-    label: "Rewarded",
-    bgColor: "bg-blue-100",
-    textColor: "text-blue-800",
-    pointsColor: "text-blue-600",
-  },
-  refunded: {
-    label: "Refunded",
+  subtract: {
+    label: "Redeemed",
     bgColor: "bg-red-100",
     textColor: "text-red-800",
     pointsColor: "text-red-600",
   },
 };
 
+const PAGE_SIZE = 10;
+
+const SkeletonLoader = () => (
+  <div className="space-y-3">
+    {[1, 2, 3].map((index) => (
+      <div key={index} className="bg-zinc-50 p-3 rounded-lg flex justify-between">
+        <div className="space-y-2 w-full">
+          <Skeleton className="h-7 w-20" />
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <Skeleton className="h-7 w-16 ml-4" />
+      </div>
+    ))}
+  </div>
+);
+
 const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
   open,
   onOpenChange,
 }) => {
+  const userId = useSelector(
+    (state: RootState) => state?.system?.user?.user?.userId
+  );
+  const { ref, inView } = useInView();
+
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch
+  } = useInfiniteQuery({
+    queryKey: ["rewardTransactionLogs", userId],
+    queryFn: async ({ pageParam = 0 }) => {
+      const skip = Math.max(0, pageParam * PAGE_SIZE);
+      const response = await UserService.getRewardTransactionLogs(
+        userId,
+        skip,
+        PAGE_SIZE
+      );
+      return response;
+    },
+    getNextPageParam: (lastPage) => {
+      if (!lastPage?.data) return undefined;
+      
+      const currentPage = Math.floor(lastPage.data.skip / PAGE_SIZE);
+      const totalPages = Math.ceil(lastPage.data.totalItems / PAGE_SIZE);
+      
+      return currentPage < totalPages - 1 ? currentPage + 1 : undefined;
+    },
+    enabled: false,
+  });
+
+  // Fetch initial data when modal opens
+  useEffect(() => {
+    if (open && userId) {
+      refetch();
+    }
+  }, [open, userId, refetch]);
+
+  // Fetch next page when scrolled to bottom
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const allTransactionLogs = data?.pages.flatMap(page => page.data.items) || [];
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px]">
@@ -81,35 +127,51 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
           </DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[400px]">
-          <div className="space-y-3">
-            {pointHistory.map((item, i) => {
-              const status = statusConfig[item.type];
-              return (
-                <div
-                  key={i}
-                  className="bg-zinc-50 p-3 rounded-lg flex justify-between font-inter"
-                >
-                  <div className="space-y-2">
-                    <div
-                      className={`${status.bgColor} ${status.textColor} w-fit px-2 py-1 rounded-lg text-sm`}
-                    >
-                      {status.label}
+          {isLoading ? (
+            <SkeletonLoader />
+          ) : (
+            <div className="space-y-3">
+              {allTransactionLogs.map((log, index) => {
+                const status = statusConfig[log.adjustType];
+                return (
+                  <div
+                    key={log._id}
+                    className="bg-zinc-50 p-3 rounded-lg flex justify-between font-inter"
+                  >
+                    <div className="space-y-2">
+                      <div
+                        className={`${status.bgColor} ${status.textColor} w-fit px-2 py-1 rounded-lg text-sm`}
+                      >
+                        {status.label}
+                      </div>
+                      <div className="text-zinc-600">
+                        {moment(log.createdAt).format("MMM DD, YYYY HH:mm")}
+                      </div>
+                      <div className="text-zinc-600 text-sm">
+                        {log.reason}
+                      </div>
                     </div>
-                    <div className="text-zinc-600">
-                      {item?.orderType} | {item?.date}
-                    </div>
-                    <div className="underline text-primary cursor-pointer hover:text-primary/80">
-                      View Order Details
+                    <div className={`${status.pointsColor} font-medium text-lg`}>
+                      {log.adjustType === 'add' ? '+' : '-'}
+                      {log.quantity}
                     </div>
                   </div>
-                  <div className={`${status.pointsColor} font-medium text-lg`}>
-                    {item.points > 0 ? "+" : ""}
-                    {item.points}
-                  </div>
+                );
+              })}
+
+              {/* Loading more indicator */}
+              {isFetchingNextPage && <SkeletonLoader />}
+
+              {/* Intersection observer target */}
+              <div ref={ref} className="h-1" />
+
+              {!isLoading && allTransactionLogs.length === 0 && (
+                <div className="text-center py-8 text-zinc-500">
+                  No point history available
                 </div>
-              );
-            })}
-          </div>
+              )}
+            </div>
+          )}
         </ScrollArea>
       </DialogContent>
     </Dialog>

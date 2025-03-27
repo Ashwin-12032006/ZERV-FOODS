@@ -106,7 +106,7 @@ const Rewards = () => {
         <div className="flex justify-between items-center font-inter text-sm md:text-base">
           <div className="font-medium">Points Available</div>
           <button
-            onClick={() => setHistoryModalOpen(!selectedPoints)}
+            onClick={() => setHistoryModalOpen(true)}
             className="underline hover:text-primary"
           >
             History

@@ -132,6 +132,38 @@ interface RewardsResponse {
   };
 }
 
+export enum RewardAdjustmentTypes {
+  ADD = 'add',
+  SUBTRACT = 'subtract'
+}
+
+interface RewardTransactionLog {
+  _id: string;
+  userId: string;
+  adjustType: 'add' | 'subtract';
+  quantity: number;
+  reason: string;
+  adjustedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  restaurantId: string;
+}
+
+interface RewardTransactionLogsResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: RewardTransactionLog[];
+  };
+}
+
 export class UserService {
   /**
    * Generate a new user ID if one doesn't exist
@@ -303,6 +335,32 @@ export class UserService {
       return response.data;
     } catch (error) {
       console.error("Error fetching user rewards:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user reward transaction logs
+   */
+  static async getRewardTransactionLogs(
+    userId: string, 
+    skip: number = 0, 
+    limit: number = 10
+  ): Promise<RewardTransactionLogsResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/rewards/transaction-logs`,
+        {
+          params: {
+            filter: JSON.stringify({ userId }),
+            skip: Math.max(0, skip), // Ensure skip is never negative
+            limit
+          }
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching reward transaction logs:", error);
       throw error;
     }
   }

@@ -26,7 +26,7 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
         onClick={onPressCard}
       >
         <div className="flex flex-col gap-1 font-inter">
-          <div className="text-lg font-medium line-clamp-1">{item.name}</div>
+          <div className="text-lg font-medium line-clamp-1">{item?.name || item?.productName}</div>
           <div className="text-lg font-medium">${item.price.toFixed(2)}</div>
           <div className="line-clamp-2 md:line-clamp-3 text-sm md:text-base">
             {item.description}
