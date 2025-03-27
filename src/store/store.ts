@@ -22,13 +22,24 @@ function* rootSaga() {
   ]);
 }
 
-// Root reducer
-const rootReducer = combineReducers({
-  user: userReducer,
-  order: orderSlice.reducer,
-  system: systemSlice.reducer,
-  modal: modalReducer,
-});
+// Add a root action type for resetting the entire store
+export const RESET_STATE = 'RESET_STATE';
+
+// Root reducer with reset capability
+const rootReducer = (state, action) => {
+  if (action.type === RESET_STATE) {
+    // Clear persisted storage
+    storage.removeItem('persist:root');
+    // Return undefined to reset reducers to their initial state
+    return undefined;
+  }
+  return combineReducers({
+    user: userReducer,
+    order: orderSlice.reducer,
+    system: systemSlice.reducer,
+    modal: modalReducer,
+  })(state, action);
+};
 
 // Persist config
 const persistConfig = {
@@ -84,5 +95,10 @@ export const orderActions = {
     ...params
   })
 };
+
+// Add this to your exported actions
+export const resetStore = () => ({
+  type: RESET_STATE
+});
 
 export { store, persistor };

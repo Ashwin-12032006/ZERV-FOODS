@@ -91,11 +91,11 @@ interface AddressData {
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const cart = useSelector((state: RootState) => state.order.cart);
-  const orderType = useSelector((state: RootState) => state.order.orderType);
+  const cart = useSelector((state: RootState) => state?.order?.cart);
+  const orderType = useSelector((state: RootState) => state?.order?.orderType);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
-    (state: RootState) => state.system.customerInfo
+    (state: RootState) => state?.system?.customerInfo
   );
   const [selectedBranch, setSelectedBranch] = React.useState<
     IBranchResponse["data"] | null
@@ -117,7 +117,7 @@ const CheckoutPage = () => {
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   );
   // Add userId from Redux state
-  const user = useSelector((state: RootState) => state.system.user);
+  const user = useSelector((state: RootState) => state?.system?.user);
   // Add state for utensils preference
   const [includeUtensils, setIncludeUtensils] = React.useState(false);
   // Add new state for special instructions
@@ -132,7 +132,7 @@ const CheckoutPage = () => {
   const [locationError, setLocationError] = React.useState<string | null>(null);
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
   const selectedOrder = useSelector(
-    (state: RootState) => state.order.selectedOrder
+    (state: RootState) => state?.order?.selectedOrder
   );
 
   const totalPrice = cartItems.reduce(

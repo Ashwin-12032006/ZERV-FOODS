@@ -11,8 +11,8 @@ import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
   const [isMoreInfoModalOpen, setIsMoreInfoModalOpen] = useState(false);
-  const orderType = useSelector((state) => state.order.orderType);
-  const selectedOrder = useSelector((state) => state.order.selectedOrder);
+  const orderType = useSelector((state) => state?.order?.orderType);
+  const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
   const { config } = useWebsiteConfig();
   const dispatch = useDispatch();
 

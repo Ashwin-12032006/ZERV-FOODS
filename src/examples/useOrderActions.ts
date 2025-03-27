@@ -3,7 +3,7 @@ import { orderActions, RootState } from '@/store/store';
 
 export const useOrderActions = () => {
   const dispatch = useDispatch();
-  const cart = useSelector((state: RootState) => state.order.cart);
+  const cart = useSelector((state: RootState) => state?.order?.cart);
 
   return {
     // Add any necessary methods here

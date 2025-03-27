@@ -71,7 +71,7 @@ const Menu = () => {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
 
-  const orderType = useSelector((state: any) => state.order.orderType);
+  const orderType = useSelector((state: any) => state?.order?.orderType);
 
   useEffect(() => {
     if (!hasModalBeenShown && (!branchId || !orderType)) {

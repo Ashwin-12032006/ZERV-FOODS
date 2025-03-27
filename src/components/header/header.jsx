@@ -21,11 +21,11 @@ const Header = () => {
 
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
-  const cart = useSelector((state) => state.order.cart);
+  const cart = useSelector((state) => state?.order?.cart);
   const isAuthenticated = useSelector(
-    (state) => state.system.user.isAuthenticated
+    (state) => state?.system?.user?.isAuthenticated
   );
-  const customerInfo = useSelector((state) => state.system.customerInfo);
+  const customerInfo = useSelector((state) => state?.system?.customerInfo);
 
   const handleAuthClick = () => {
     if (isAuthenticated) {
@@ -78,7 +78,7 @@ const Header = () => {
             onSignIn={handleAuthClick}
             onOrderNow={() => setIsOrderNowOpen(true)}
             isAuthenticated={isAuthenticated}
-            firstName={customerInfo.firstName}
+            firstName={customerInfo?.firstName}
           />
 
           <button

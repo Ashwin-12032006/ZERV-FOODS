@@ -150,7 +150,6 @@ export class UserService {
     }
   }
 
-
   /**
    * Get user profile
    */
@@ -249,6 +248,17 @@ export class UserService {
   }
 
   /**
-   * Get all branches
+   * Delete user account
    */
+  static async deleteUser(userId: string): Promise<UserResponse> {
+    try {
+      const response = await axiosInstance.delete(
+        `/api/ohana-user-service/user/${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error deleting user account:", error);
+      throw error;
+    }
+  }
 } 

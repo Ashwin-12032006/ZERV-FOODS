@@ -56,7 +56,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [modifiersChanged, setModifiersChanged] = useState(false);
 
   // Get cart data from Redux
-  const cartMap = useSelector((state: RootState) => state.order.cartMap);
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({

@@ -8,7 +8,7 @@ import { closeItemDetailsModal } from "@/store/slices/modal.slice";
 const GlobalModals = () => {
   const dispatch = useDispatch();
   const { isOpen, productId, branchId } = useSelector(
-    (state: RootState) => state.modal.itemDetailsModal
+    (state: RootState) => state?.modal?.itemDetailsModal
   );
 
   return (

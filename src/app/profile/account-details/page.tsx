@@ -17,10 +17,12 @@ import "react-phone-input-2/lib/style.css";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "@/store/system/system.slice";
 import { UserService } from "@/services/user.service";
+import { toast } from "sonner";
+import { resetStore } from "@/store/store";
 
 const AccountDetails = () => {
-  const customerInfo = useSelector((state: any) => state.system.customerInfo);
-  const userId = useSelector((state: any) => state.system.user.user.userId);
+  const customerInfo = useSelector((state: any) => state?.system?.customerInfo);
+  const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
 
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -47,47 +49,60 @@ const AccountDetails = () => {
     }
   }, [customerInfo]);
 
+  const handleUpdateAccount = async () => {
+    setIsLoading(true);
+    try {
+      const payload = {
+        email,
+        firstName,
+        lastName,
+        phoneNumber: `+${phoneData.phone}`,
+        birthday: date ? date.toISOString().split("T")[0] : null,
+      };
 
-const handleUpdateAccount = async () => {
-  setIsLoading(true);
-  try {
-    const payload = {
-      email,
-      firstName,
-      lastName,
-      phoneNumber: `+${phoneData.phone}`,
-      birthday: date ? date.toISOString().split("T")[0] : null, 
-    };
+      const response = await UserService.updateUserProfile(userId, payload);
 
-    
-    const response = await UserService.updateUserProfile(userId, payload);
+      console.log("Account updated successfully:", response);
+      dispatch(setUser(response.data));
 
-    console.log("Account updated successfully:", response);
-    dispatch(setUser(response.data));
+      const systemData = localStorage.getItem("system");
+      const updatedSystem = systemData ? JSON.parse(systemData) : {};
 
-    // Update LocalStorage
-    const systemData = localStorage.getItem("system");
-    const updatedSystem = systemData ? JSON.parse(systemData) : {}; 
+      if (updatedSystem) {
+        updatedSystem.user = { user: response.data, isAuthenticated: true };
+        localStorage.setItem("system", JSON.stringify(updatedSystem));
+      }
 
-    if (updatedSystem) {
-      updatedSystem.user = { user: response.data, isAuthenticated: true };
-      localStorage.setItem("system", JSON.stringify(updatedSystem));
+      localStorage.setItem("user", JSON.stringify(response.data));
+      toast.success("Account details updated successfully!");
+    } catch (error) {
+      console.error("Error updating account:", error);
+      toast.error("Failed to update account. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    localStorage.setItem("user", JSON.stringify(response.data));
-    alert("Account details updated successfully!");
-  } catch (error) {
-    console.error("Error updating account:", error);
-    alert("Failed to update account. Please try again.");
-  } finally {
-    setIsLoading(false);
-  }
-};
+  const handleDeleteAccount = async () => {
+    try {
+      toast.loading("Deleting account...");
 
+      await UserService.deleteUser(userId);
 
-  const handleDeleteAccount = () => {
-    console.log("Account deleted");
-    setDeleteModalOpen(false);
+      toast.dismiss();
+      toast.success("Account deleted successfully");
+
+      dispatch(resetStore());
+      localStorage.removeItem("user");
+      localStorage.removeItem("system");
+
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      toast.dismiss();
+      toast.error("Failed to delete account. Please try again.");
+      setDeleteModalOpen(false);
+    }
   };
 
   return (
@@ -224,8 +239,11 @@ const handleUpdateAccount = async () => {
           <button className="w-full rounded-lg py-2 bg-zinc-400 text-white font-montserrat hover:bg-primary-hover text-base font-medium">
             Discard
           </button>
-          <button className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
-          onClick={handleUpdateAccount} disabled={isLoading}>
+          <button
+            className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+            onClick={handleUpdateAccount}
+            disabled={isLoading}
+          >
             {isLoading ? "Saving..." : "Save Changes"}
           </button>
         </div>

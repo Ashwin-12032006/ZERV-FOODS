@@ -22,7 +22,7 @@ interface CartModalProps {
 const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const cart = useSelector((state: RootState) => state.order.cart);
+  const cart = useSelector((state: RootState) => state?.order?.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
 
   const calculateItemPrice = (item: any) => {

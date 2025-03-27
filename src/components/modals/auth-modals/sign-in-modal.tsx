@@ -96,7 +96,7 @@ export function SignInModal({
   const [email, setEmail] = useState("");
   const dispatch = useDispatch();
   const authSession = useSelector(
-    (state: RootState) => state.system.authSession
+    (state: RootState) => state?.system?.authSession
   );
 
   const form = useForm<SignUpFormValues>({
@@ -290,7 +290,7 @@ export function SignInModal({
       <button
         onClick={handleGetOTP}
         disabled={sendOTPMutation.isPending || !phoneData.phone}
-        className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+        className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
       >
         {sendOTPMutation.isPending ? (
           <div className="flex items-center justify-center gap-2">
@@ -369,7 +369,7 @@ export function SignInModal({
         <button
           onClick={handleVerifyOTP}
           disabled={!otp || otp.length !== 4 || verifyOTPMutation.isPending}
-          className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
         >
           {verifyOTPMutation.isPending ? (
             <div className="flex items-center justify-center gap-2">

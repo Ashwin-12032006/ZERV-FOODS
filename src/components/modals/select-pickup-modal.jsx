@@ -38,8 +38,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [selectedTime, setSelectedTime] = React.useState("");
   const [calendarOpen, setCalendarOpen] = React.useState(false);
   const dispatch = useDispatch();
-  const orderType = useSelector((state) => state.order.orderType);
-  const selectedOrder = useSelector((state) => state.order.selectedOrder);
+  const orderType = useSelector((state) => state?.order?.orderType);
+  const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
 
   // Check if the modal should be forcibly kept open
   const isMissingDateOrTime =

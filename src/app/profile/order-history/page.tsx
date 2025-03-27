@@ -84,7 +84,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
 
 
 const OrderHistory = () => {
-  const userId = useSelector((state: any) => state.system.user.user.userId);
+  const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
 
   const {
     data,

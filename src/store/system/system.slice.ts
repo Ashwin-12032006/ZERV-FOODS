@@ -17,7 +17,6 @@ interface CustomerInfo {
   };
   deliveryTipAmount?: number;
   location?: {
-    // Add new location property
     lat: number;
     long: number;
   };
@@ -25,20 +24,18 @@ interface CustomerInfo {
 
 interface SystemState {
   userId: string;
-  authSession?: string; // Add authSession to store the OTP session
-  accessToken?: string; // Add token fields
+  authSession?: string;
+  accessToken?: string;
   idToken?: string;
   refreshToken?: string;
   user: {
     user: {
       userId: string;
-      // other user properties
     };
     isAuthenticated: boolean;
   };
   zone: any;
-  customerInfo: CustomerInfo; // Add customerInfo to the state
-  // other system state properties
+  customerInfo: CustomerInfo;
 }
 
 // Get userId from localStorage or generate a new one
@@ -48,23 +45,20 @@ const getUserId = (): string => {
     return storedUserId;
   }
 
-  // Generate a new userId
   const newUserId = UserService.generateUserId();
-  // Store it in localStorage for persistence
   localStorage.setItem("ohana_user_id", newUserId);
   return newUserId;
 };
 
 const initialState: SystemState = {
-  userId: "", // Initialize as empty string
-  authSession: undefined, // Initialize as undefined
-  accessToken: undefined, // Initialize tokens as undefined
+  userId: "",
+  authSession: undefined,
+  accessToken: undefined,
   idToken: undefined,
   refreshToken: undefined,
   user: {
     user: {
       userId: UserService.generateUserId(),
-      // Initialize other user properties
     },
     isAuthenticated: false,
   },
@@ -83,9 +77,8 @@ const initialState: SystemState = {
       zipCode: "",
     },
     deliveryTipAmount: 0,
-    location: undefined, // Initialize location as undefined
-  }, // Initialize customerInfo
-  // Initialize other system state properties
+    location: undefined,
+  },
 };
 
 const systemSlice = createSlice({
@@ -96,11 +89,9 @@ const systemSlice = createSlice({
       state.userId = action.payload;
     },
     setUser: (state, action: PayloadAction<any>) => {
-      // Only update authentication status and userId in user object
       state.user.isAuthenticated = true;
       state.user.user.userId = action.payload.userId;
 
-      // Update customer info with the rest of the user data
       state.customerInfo = {
         firstName: action.payload.firstName,
         lastName: action.payload.lastName,
@@ -109,13 +100,13 @@ const systemSlice = createSlice({
         companyName: action.payload.companyName,
         birthday: action.payload.birthday,
         address: {
-          streetAddress: "", // Keep default or existing address
+          streetAddress: "",
           apartment: undefined,
           city: "",
           zipCode: "",
         },
-        deliveryTipAmount: state.customerInfo.deliveryTipAmount, // Preserve existing tip amount
-        location: state.customerInfo.location, // Preserve existing location
+        deliveryTipAmount: state.customerInfo.deliveryTipAmount,
+        location: state.customerInfo.location,
       };
     },
     setZone: (state, action: PayloadAction<any>) => {
@@ -145,7 +136,7 @@ const systemSlice = createSlice({
     ) => {
       state.customerInfo.location = action.payload;
     },
-    // other reducers
+    logout: () => initialState,
   },
 });
 
@@ -157,6 +148,7 @@ export const {
   ensureUserId,
   setAuthSession,
   setAuthTokens,
-  updateCustomerLocation, // Export the new action
+  updateCustomerLocation,
+  logout,
 } = systemSlice.actions;
 export default systemSlice; 
