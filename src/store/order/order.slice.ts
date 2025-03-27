@@ -56,9 +56,15 @@ const orderSlice = createSlice({
       state.cart = {};
       state.cartMap = {};
     },
+    resetOrder: () => initialState,
   },
 });
 
-export const { orderConfiguration, setOrderType, setSelectedOrder, clearCart } =
-  orderSlice.actions;
+export const {
+  orderConfiguration,
+  setOrderType,
+  setSelectedOrder,
+  clearCart,
+  resetOrder,
+} = orderSlice.actions;
 export default orderSlice; 

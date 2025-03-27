@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { resetOrder } from "@/store/order/order.slice";
 
 export default function ProfileLayout({
   children,
@@ -37,6 +38,7 @@ export default function ProfileLayout({
     setIsLogoutDialogOpen(false);
 
     dispatch(resetStore());
+    dispatch(resetOrder());
 
     localStorage.removeItem("user");
     localStorage.removeItem("system");
