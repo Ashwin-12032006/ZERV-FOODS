@@ -13,11 +13,13 @@ import {
 } from "@/components/ui/select";
 import { useState, useEffect } from "react";
 import PointHistoryModal from "@/components/modals/point-history-modal";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
 import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
+import { UserService } from "@/services/user.service";
+import { selectUserId } from "@/store/slices/user.slice";
 
 // Add the interfaces from menu page
 interface Product {
@@ -48,9 +50,21 @@ interface IMenuItem {
 
 const Rewards = () => {
   const dispatch = useDispatch();
+  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
   const [selectedPoints, setSelectedPoints] = useState<number>(500);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<string>("");
+
+  // Update the rewards query to include userId
+  const { data: rewardsData } = useQuery({
+    queryKey: ["userRewards", userId],
+    queryFn: () => UserService.getUserRewards(userId),
+    retry: false,
+    enabled: !!userId,
+  });
+
+  // Get the user's reward points
+  const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
   // Query for branches
   const { data: branchData } = useQuery({
@@ -99,7 +113,7 @@ const Rewards = () => {
           </button>
         </div>
         <div className="flex items-center justify-between gap-2 text-4xl font-bold font-montserrat">
-          <div className="text-primary">502</div>
+          <div className="text-primary">{userPoints}</div>
           <Icons.reward className="w-10 h-10 text-primary" />
         </div>
       </div>

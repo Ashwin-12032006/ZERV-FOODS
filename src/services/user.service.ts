@@ -107,6 +107,31 @@ export interface OrderDetailsResponse {
   };
 }
 
+// Add this interface after the other interfaces
+interface RewardsResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: Array<{
+      _id: string;
+      userId: string;
+      rewardPoints: number;
+      restaurantId: string;
+      isDeleted: boolean;
+      rewardId: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  };
+}
+
 export class UserService {
   /**
    * Generate a new user ID if one doesn't exist
@@ -258,6 +283,26 @@ export class UserService {
       return response.data;
     } catch (error) {
       console.error("Error deleting user account:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user rewards
+   */
+  static async getUserRewards(userId: string): Promise<RewardsResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-user-service/rewards`,
+        {
+          params: {
+            filter: JSON.stringify({ userId })
+          }
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching user rewards:", error);
       throw error;
     }
   }
