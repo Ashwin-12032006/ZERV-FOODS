@@ -174,11 +174,13 @@ function* updateCartSaga({
                 productId: item.productId,
                 quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
+                IsAddedFromRewards: item?.IsAddedFromRewards,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
                 quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
+                IsAddedFromRewards: item?.IsAddedFromRewards,
               })),
           deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
         };
@@ -322,6 +324,7 @@ function* updateCartSaga({
           productId: item.productId,
           quantity: item.quantity,
           modifierGroups: item.modifierGroups || [],
+          IsAddedFromRewards: item?.IsAddedFromRewards,
         })),
         deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
       };

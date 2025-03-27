@@ -12,7 +12,7 @@ interface MenuItemCardProps {
 
 const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  console.log(item, "MenuItemCard");
   // Handler for opening the modal
   const handleOpenModal = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -55,6 +55,7 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
         onOpenChange={setIsModalOpen}
         productId={item.productId}
         branchId={branchId}
+        IsAddedFromRewards={item?.IsAddedFromRewards}
       />
     </>
   );

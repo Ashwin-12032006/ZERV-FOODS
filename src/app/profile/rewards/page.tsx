@@ -105,8 +105,8 @@ const Rewards = () => {
       </div>
       <div className="flex justify-between items-center">
         <div className="text-xl font-medium font-montserrat">Redeem Points</div>
-        <Select 
-          value={selectedBranch} 
+        <Select
+          value={selectedBranch}
           onValueChange={(value) => setSelectedBranch(value)}
         >
           <SelectTrigger className="w-[180px] font-inter">
@@ -154,24 +154,11 @@ const Rewards = () => {
         ) : products && products.length > 0 ? (
           <div className="grid grid-cols-1 gap-8">
             {products.map((product: Product) => {
-              const menuItem: IMenuItem = {
-                _id: product._id,
-                name: product.productName,
-                description: product.description,
-                price: product.price,
-                imageUrl: product.imageUrl,
-                isAvailable: product.isAvailable,
-                dietaryOptions: product.dietaryOptions.map(
-                  (option) => option.dietaryOptionName
-                ),
-                productId: product.productId,
-                isFeatured: product.isFeatured,
-              };
-
+             
               return (
                 <MenuItemCard
                   key={product._id}
-                  item={menuItem}
+                  item={{ ...product, IsAddedFromRewards: true }}
                   branchId={selectedBranch}
                   pointsToRedeem={selectedPoints}
                   onPressCard={() => {

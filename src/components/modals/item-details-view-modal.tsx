@@ -22,6 +22,7 @@ interface ItemDetailsModalProps {
   onOpenChange: (open: boolean) => void;
   productId: string | null; // Changed from product to productId
   branchId: string;
+  IsAddedFromRewards: boolean;
 }
 
 // Add new interfaces for modifier groups and options
@@ -47,6 +48,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   onOpenChange,
   productId,
   branchId,
+  IsAddedFromRewards
 }) => {
   const dispatch = useDispatch();
   const [selectedModifiers, setSelectedModifiers] = useState<{
@@ -458,6 +460,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               modifiersChanged={modifiersChanged}
               item={{
                 ...productDetails,
+                IsAddedFromRewards,
                 modifierGroups: Object.entries(selectedModifiers)
                   .filter(([, options]) => options.length > 0) // Only include selected modifiers
                   .map(([modifierGroupId, options]) => ({
