@@ -25,6 +25,7 @@ interface LocationSearchModalProps {
     lng: number;
     addressData?: AddressData | null;
   }) => void;
+  openedFromValidation?: boolean;
 }
 
 interface AddressData {
@@ -48,6 +49,7 @@ const LocationSearchModal = ({
   userLocation,
   locationError,
   onLocationConfirm,
+  openedFromValidation = false,
 }: LocationSearchModalProps) => {
   const dispatch = useDispatch();
   const [markerPosition, setMarkerPosition] = useState<{
@@ -158,10 +160,15 @@ const LocationSearchModal = ({
   };
 
   useEffect(() => {
-    if (userLocation) {
+    if (isOpen && openedFromValidation) {
+      setMarkerPosition(null);
+      setAddressData(null);
+      setSearchQuery('');
+      setSelectedPrediction(null);
+    } else if (isOpen && userLocation) {
       setMarkerPosition(userLocation);
     }
-  }, [userLocation]);
+  }, [isOpen, openedFromValidation, userLocation]);
 
   useEffect(() => {
     if (markerPosition && isOpen) {
@@ -308,8 +315,8 @@ const LocationSearchModal = ({
             <div className="flex justify-center items-center h-[200px]">
               <Loader className="h-12 w-12 animate-spin text-primary" />
             </div>
-          ) : (
-            <div className="space-y-4">
+          ) : null}
+          <div className="space-y-4">
               {isLoaded ? (
                 <div>
                   <GoogleMap
@@ -387,7 +394,6 @@ const LocationSearchModal = ({
                 </button>
               </div>
             </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>

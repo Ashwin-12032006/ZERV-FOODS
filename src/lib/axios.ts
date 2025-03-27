@@ -34,7 +34,7 @@ axiosInstance.interceptors.response.use(
     if (error.response) {
       // The request was made and the server responded with a status code
       // that falls out of the range of 2xx
-      console.error('API Error:', error.response.status, error.response.data);
+      console.log('API Error:', error.response.status, error.response.data);
       
       // Handle authentication errors
       if (error.response.status === 401) {
@@ -43,10 +43,10 @@ axiosInstance.interceptors.response.use(
       }
     } else if (error.request) {
       // The request was made but no response was received
-      console.error('Network Error:', error.request);
+      console.log('Network Error:', error.request);
     } else {
       // Something happened in setting up the request that triggered an Error
-      console.error('Request Error:', error.message);
+      console.log('Request Error:', error.message);
     }
     
     return Promise.reject(error);

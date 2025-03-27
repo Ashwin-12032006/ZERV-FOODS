@@ -212,16 +212,16 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${orderDetails?.subtotal.toFixed(2)}</div>
+          <div>${(orderDetails?.subtotal || 0).toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
           <div>Taxes</div>
-          <div>${orderDetails?.taxes.toFixed(2)}</div>
+          <div>${(orderDetails?.taxes || 0).toFixed(2)}</div>
         </div>
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
-          <div>${orderDetails?.total.toFixed(2)}</div>
+          <div>${(orderDetails?.total || 0).toFixed(2)}</div>
         </div>
       </section>
 

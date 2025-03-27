@@ -379,17 +379,55 @@ const CheckoutPage = () => {
   const total = subtotal + taxes + deliveryTipAmount;
 
   const handleProceedToPayment = async () => {
-    // Start loading
     setIsProcessing(true);
 
     try {
+      // Validate user information
+      if (
+        !customerInfo?.firstName?.trim() ||
+        !customerInfo?.lastName?.trim() ||
+        !customerInfo?.email?.trim() ||
+        !customerInfo?.phoneNumber?.trim()
+      ) {
+        throw new Error(
+          "Please fill in all required user information (First Name, Last Name, Email, Phone Number)"
+        );
+      }
+
+      // Validate delivery address if order type is delivery
+      if (cart?.orderType === "delivery") {
+        // First check if we have location coordinates
+        if (!customerInfo?.location?.lat || !customerInfo?.location?.long) {
+          setIsProcessing(false);
+          setLocationModalOpen(true);
+          toast.error(
+            "Please select your delivery location using the location picker"
+          );
+          return;
+        }
+
+        // Then check other address fields
+        if (
+          !customerInfo?.address?.streetAddress?.trim() ||
+          !customerInfo?.address?.apartment?.trim() ||
+          !customerInfo?.address?.city?.trim() ||
+          !customerInfo?.address?.zipCode?.trim()
+        ) {
+          throw new Error(
+            "Please fill in all required delivery address information"
+          );
+        }
+      }
+
       // Call handleOrder which will get the client secret
       await handleOrder();
       // If successful (no errors thrown), open the modal
       setCheckoutModalOpen(true);
     } catch (error) {
       console.error("Failed to initialize payment:", error);
-      toast.error(error?.response?.data?.message);
+      toast.error(
+        error?.message || error?.response?.data?.message || "An error occurred"
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -827,15 +865,15 @@ const CheckoutPage = () => {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <div>Subtotal</div>
-                        <div>$ {subtotal?.toFixed(2)}</div>
+                        <div>${(subtotal || 0)?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Taxes</div>
-                        <div>$ {taxes?.toFixed(2)}</div>
+                        <div>${(taxes || 0)?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Tip</div>
-                        <div>${deliveryTipAmount?.toFixed(2)}</div>
+                        <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
                       </div>
                       <Separator
                         className="bg-zinc-300"
