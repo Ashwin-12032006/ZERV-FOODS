@@ -174,6 +174,7 @@ const AccountDetails = () => {
           <PhoneInput
             country={"us"}
             value={phoneData.phone}
+            disabled={true}
             onChange={(phone, country) => {
               setPhoneData({
                 phone: phone,

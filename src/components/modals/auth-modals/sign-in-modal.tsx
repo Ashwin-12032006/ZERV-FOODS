@@ -308,7 +308,7 @@ export function SignInModal({
     <>
       <DialogHeader>
         <DialogTitle className="font-montserrat gap-1 flex items-center font-bold text-2xl">
-          OTP Verification!{" "}
+          Welcome Back!{" "}
           <span className="text-3xl animate-wave-animation origin-[70%_70%] inline-block">
             👋
           </span>

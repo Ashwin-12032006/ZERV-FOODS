@@ -372,7 +372,7 @@ const CheckoutPage = () => {
   };
 
   const subtotal = totalPrice;
-  const taxes = 5.1;
+  const taxes = cart?.taxes;
   // Calculate the numeric value of the custom tip
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
@@ -583,73 +583,77 @@ const CheckoutPage = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <span className="font-montserrat font-bold text-lg md:text-xl px-3">
-                  Your Info
-                </span>
-                <div className="bg-white rounded-xl p-3 space-y-3">
-                  <div className="flex flex-col gap-3">
-                    <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor="firstName" className="font-inter">
-                          First Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="firstName"
-                          name="firstName"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., John"
-                          value={customerInfo?.firstName}
-                          onChange={handleInputChange}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor="lastName" className="font-inter">
-                          Last Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="lastName"
-                          name="lastName"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., Doe"
-                          value={customerInfo?.lastName}
-                          onChange={handleInputChange}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor="email" className="font-inter">
-                          Email <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          name="email"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., johndoe@gmail.com"
-                          value={customerInfo?.email}
-                          onChange={handleInputChange}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor="phone" className="font-inter">
-                          Phone Number <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="tel"
-                          id="phone"
-                          name="phoneNumber"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="eg: +1 (555) 000-0000"
-                          value={customerInfo?.phoneNumber}
-                          onChange={handleInputChange}
-                        />
+             
+
+              {!user?.isAuthenticated && (
+                <div className="flex flex-col gap-2">
+                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
+                    Your Info
+                  </span>
+                  <div className="bg-white rounded-xl p-3 space-y-3">
+                    <div className="flex flex-col gap-3">
+                      <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="firstName" className="font-inter">
+                            First Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="firstName"
+                            name="firstName"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., John"
+                            value={customerInfo?.firstName}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="lastName" className="font-inter">
+                            Last Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="lastName"
+                            name="lastName"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., Doe"
+                            value={customerInfo?.lastName}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="email" className="font-inter">
+                            Email <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., johndoe@gmail.com"
+                            value={customerInfo?.email}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="phone" className="font-inter">
+                            Phone Number <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="tel"
+                            id="phone"
+                            name="phoneNumber"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="eg: +1 (555) 000-0000"
+                            value={customerInfo?.phoneNumber}
+                            onChange={handleInputChange}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* New separate Address section */}
               {cart?.orderType === "delivery" && (
