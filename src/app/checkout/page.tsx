@@ -15,7 +15,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast, Toaster } from "sonner";
 import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, ChevronsUpDown } from "lucide-react";
 
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import CartItemCard from "@/components/modals/cart-item-card";
@@ -527,11 +527,33 @@ const CheckoutPage = () => {
                     </div>
                   ) : selectedBranch ? (
                     <>
-                      <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
-                        <MapPin className="w-5 h-5 text-primary" />
-                        <span className="capitalize">
-                          {orderType} from {selectedBranch.name}
-                        </span>
+                      <div className="bg-zinc-200 flex flex-col md:flex-row justify-between gap-3 font-montserrat font-medium md:text-lg p-2 rounded-lg">
+                        <div className="flex items-center gap-1">
+                          <MapPin className="w-5 h-5 text-primary" />
+                          <span className="capitalize">
+                            {orderType} from {selectedBranch.name}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => setIsPickupModalOpen(true)}
+                          className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-col md:flex-row items-center justify-center gap-1 text-sm flex-nowrap"
+                        >
+                          {selectedOrder?.date && selectedOrder?.time?.open
+                            ? `${
+                                orderType === "pickup" ? "Pickup" : "Delivery"
+                              } | ${format(
+                                selectedOrder.date,
+                                "MMMM do"
+                              )} at ${formatTimeDisplay(
+                                selectedOrder.time.open
+                              )}`
+                            : `Schedule ${
+                                orderType === "pickup" ? "Pickup" : "Delivery"
+                              } Time`}
+
+                          <ChevronsUpDown className="w-4 h-4" />
+                        </button>
                       </div>
                       <div className="font-inter space-y-1">
                         <div className="font-montserrat font-medium text-base lg:text-2xl">
@@ -561,24 +583,6 @@ const CheckoutPage = () => {
                       No branch information available. Please select a branch.
                     </div>
                   )}
-
-                  {/* Add pickup/delivery time selection button */}
-                  <button
-                    onClick={() => setIsPickupModalOpen(true)}
-                    className="w-full rounded-lg py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-montserrat font-medium flex flex-col md:flex-row items-center justify-center gap-2 mb-2 text-sm md:text-base"
-                  >
-                    <CalendarIcon className="w-4 h-4 hidden md:block" />
-                    {selectedOrder?.date && selectedOrder?.time?.open
-                      ? `${
-                          orderType === "pickup" ? "Pickup" : "Delivery"
-                        } on ${format(
-                          selectedOrder.date,
-                          "PPP"
-                        )} at ${formatTimeDisplay(selectedOrder.time.open)}`
-                      : `Schedule ${
-                          orderType === "pickup" ? "Pickup" : "Delivery"
-                        } Time`}
-                  </button>
 
                   <div className="flex items-center space-x-2">
                     <Checkbox
@@ -700,11 +704,11 @@ const CheckoutPage = () => {
                     <div className="flex flex-col gap-3">
                       <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div
-                          className="md:col-span-2 border-[1px] bg-zinc-200 w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-zinc-100"
+                          className="md:col-span-2 font-montserrat font-medium bg-primary w-fit text-white rounded-lg p-2 flex items-center justify-between cursor-pointer gap-1 hover:bg-primary-hover"
                           onClick={() => setLocationModalOpen(true)}
                         >
-                          <span>Find Your Location</span>
                           <LocateFixed />
+                          <span>Find Your Location</span>
                         </div>
                         <div className="flex flex-col gap-1 md:col-span-2">
                           <label htmlFor="streetAddress" className="font-inter">

@@ -14,6 +14,7 @@ export const ORDER_STATUSES_WITH_CONFETTI = [
   OrderStatus.PLACED,
   OrderStatus.ACCEPTED,
   OrderStatus.REFUNDED,
+  OrderStatus.READY_FOR_PICKUP,
 ];
 
 export const StatusLabels: Record<
