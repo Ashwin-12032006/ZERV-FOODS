@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { IBranch } from "@/interfaces/branch.interface";
 import { useSelector, useDispatch } from "react-redux";
 import { setSelectedOrder } from "@/store/order/order.slice";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
 const formatTimeDisplay = (timeStr) => {
   const [hours, minutes] = timeStr.split(":");
@@ -64,6 +65,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
+    const now = new Date();
+    const isToday = format(date, "yyyy-MM-dd") === format(now, "yyyy-MM-dd");
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
@@ -71,10 +74,28 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     if (!daySchedule) return [];
 
-    return daySchedule.activeHours.map(({ open, close }) => ({
+    // Get all time slots for this day
+    let timeSlots = daySchedule.activeHours.map(({ open, close }) => ({
       value: `${open}-${close}`,
       label: `${formatTimeDisplay(open)} - ${formatTimeDisplay(close)}`,
+      openTime: open, // Keep raw values for comparison
     }));
+
+    // Filter out past time slots if the selected date is today
+    if (isToday) {
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+
+      timeSlots = timeSlots.filter((slot) => {
+        const [hours, minutes] = slot.openTime.split(":").map(Number);
+        // Allow a 15-minute buffer for preparation
+        if (hours > currentHour) return true;
+        if (hours === currentHour) return minutes > currentMinute + 15;
+        return false;
+      });
+    }
+
+    return timeSlots;
   };
 
   // Set first available time slot when component mounts or modal opens
@@ -90,12 +111,27 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const handleConfirm = () => {
     if (selectedTime) {
       const [open, closed] = selectedTime.split("-");
+      const formattedDate = format(date, "yyyy-MM-dd");
+
+      // 1. First, update Redux state with new date/time
       dispatch(
         setSelectedOrder({
-          date: format(date, "yyyy-MM-dd"),
+          date: formattedDate,
           time: { open, closed },
         })
       );
+
+      // 2. Use the updateOrderType action since it properly handles date/time in saga
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.APPEND_CART,
+        payload: {
+          action: "updateOrderType",
+          orderType: orderType, // Need to include current orderType
+          branchId: branch.branchId,
+          // No need to include date/time here - the saga will get it from Redux state
+        },
+      });
+
       onOpenChange(false);
     }
   };
@@ -180,7 +216,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                       </SelectItem>
                     ))
                   ) : (
-                    <SelectItem disabled>No available times</SelectItem>
+                    <SelectItem disabled>No Slots Available</SelectItem>
                   )}
                 </SelectGroup>
               </SelectContent>

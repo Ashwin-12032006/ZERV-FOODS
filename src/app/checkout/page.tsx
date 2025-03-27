@@ -291,7 +291,6 @@ const CheckoutPage = () => {
       }
     } catch (error) {
       console.error("Error creating order or payment intent:", error);
-      toast.error("Failed to place order. Please try again.");
       throw error;
     }
   };
@@ -371,8 +370,8 @@ const CheckoutPage = () => {
     );
   };
 
-  const subtotal = totalPrice;
-  const taxes = cart?.taxes;
+  const subtotal = cart?.subtotal || 0;
+  const taxes = cart?.taxes || 0;
   // Calculate the numeric value of the custom tip
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
