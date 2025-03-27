@@ -14,6 +14,8 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast, Toaster } from "sonner";
+import { format } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import CartItemCard from "@/components/modals/cart-item-card";
@@ -29,6 +31,7 @@ import { LocateFixed, MapPin, Phone } from "lucide-react";
 import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
 import NoData from "@/components/empty-states/no-data";
 import LocationSearchModal from "@/components/modals/location-search-modal";
+import SelectPickupModal from "@/components/modals/select-pickup-modal";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -127,6 +130,10 @@ const CheckoutPage = () => {
     lng: number;
   } | null>(null);
   const [locationError, setLocationError] = React.useState<string | null>(null);
+  const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
+  const selectedOrder = useSelector(
+    (state: RootState) => state.order.selectedOrder
+  );
 
   const totalPrice = cartItems.reduce(
     (sum, item) =>
@@ -439,396 +446,448 @@ const CheckoutPage = () => {
     setLocationModalOpen(false);
   };
 
+  // Check if pickup/delivery details are missing
+  useEffect(() => {
+    // Check if any required pickup/delivery details are missing
+    if (
+      !selectedOrder?.date ||
+      !selectedOrder?.time?.open ||
+      !selectedOrder?.time?.closed
+    ) {
+      setIsPickupModalOpen(true);
+    }
+  }, [selectedOrder]);
+
   return (
-    <main className="my-4 max-w-screen-2xl mx-auto">
-      <CheckoutBreadcrumb />
-      <section className="">
-        <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
-          {/* info section */}
-          <div className="w-full md:w-[60%] py-6 space-y-3">
-            <div className="flex flex-col gap-2">
-              <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
-                Order Info
-              </span>
-              <div className="bg-white rounded-xl p-3 space-y-3">
-                {branchLoading ? (
-                  <div className="p-4 text-center">
-                    Loading branch information...
-                  </div>
-                ) : selectedBranch ? (
-                  <>
-                    <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
-                      <MapPin className="w-5 h-5 text-primary" />
-                      <span className="capitalize">
-                        {orderType} from {selectedBranch.name}
-                      </span>
-                    </div>
-                    <div className="font-inter space-y-1">
-                      <div className="font-montserrat font-medium text-base lg:text-2xl">
-                        {selectedBranch.name}
-                      </div>
-                      <div className="text-sm md:text-base">
-                        {selectedBranch.address}
-                      </div>
-                      <div className="flex items-center gap-1 text-sm md:text-base">
-                        <Phone className="w-4 h-4" />
-                        <span>{selectedBranch.phone}</span>
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium">
-                          Today's Pickup Hours:
-                        </span>{" "}
-                        {getCurrentDayPickupHours()}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium">Tax Rate:</span>{" "}
-                        {selectedBranch.taxRate}%
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="p-4 text-center text-red-500">
-                    No branch information available. Please select a branch.
-                  </div>
-                )}
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="utensils"
-                    checked={includeUtensils}
-                    onCheckedChange={(checked) =>
-                      setIncludeUtensils(checked as boolean)
-                    }
-                  />
-                  <label
-                    htmlFor="utensils"
-                    className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
-                  >
-                    Include utensils & napkins
-                  </label>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor="specialInstructions"
-                    className="font-inter text-sm md:text-base"
-                  >
-                    Special Instructions ({100 - specialInstructions.length}{" "}
-                    characters remaining)
-                  </label>
-                  <textarea
-                    id="specialInstructions"
-                    value={specialInstructions}
-                    onChange={(e) => {
-                      // Limit input to 100 characters
-                      if (e.target.value.length <= 100) {
-                        setSpecialInstructions(e.target.value);
-                      }
-                    }}
-                    maxLength={100}
-                    placeholder="Add any special instructions for your order here..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
-                Your Info
-              </span>
-              <div className="bg-white rounded-xl p-3 space-y-3">
-                <div className="flex flex-col gap-3">
-                  <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="firstName" className="font-inter">
-                        First Name <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="firstName"
-                        name="firstName"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="e.g., John"
-                        value={customerInfo?.firstName}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="lastName" className="font-inter">
-                        Last Name <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="lastName"
-                        name="lastName"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="e.g., Doe"
-                        value={customerInfo?.lastName}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="email" className="font-inter">
-                        Email <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="e.g., johndoe@gmail.com"
-                        value={customerInfo?.email}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="phone" className="font-inter">
-                        Phone Number <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        id="phone"
-                        name="phoneNumber"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="eg: +1 (555) 000-0000"
-                        value={customerInfo?.phoneNumber}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* New separate Address section */}
-            {cart?.orderType === "delivery" && (
+    <>
+      <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
+        <CheckoutBreadcrumb />
+        <section className="">
+          <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
+            {/* info section */}
+            <div className="w-full md:w-[60%] py-6 space-y-3">
               <div className="flex flex-col gap-2">
                 <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
-                  Address
+                  Order Info
+                </span>
+                <div className="bg-white rounded-xl p-3 space-y-3">
+                  {branchLoading ? (
+                    <div className="p-4 text-center">
+                      Loading branch information...
+                    </div>
+                  ) : selectedBranch ? (
+                    <>
+                      <div className="bg-zinc-200 flex items-center gap-1 font-montserrat font-medium md:text-lg p-2 rounded-lg">
+                        <MapPin className="w-5 h-5 text-primary" />
+                        <span className="capitalize">
+                          {orderType} from {selectedBranch.name}
+                        </span>
+                      </div>
+                      <div className="font-inter space-y-1">
+                        <div className="font-montserrat font-medium text-base lg:text-2xl">
+                          {selectedBranch.name}
+                        </div>
+                        <div className="text-sm md:text-base">
+                          {selectedBranch.address}
+                        </div>
+                        <div className="flex items-center gap-1 text-sm md:text-base">
+                          <Phone className="w-4 h-4" />
+                          <span>{selectedBranch.phone}</span>
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">
+                            Today's Pickup Hours:
+                          </span>{" "}
+                          {getCurrentDayPickupHours()}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Tax Rate:</span>{" "}
+                          {selectedBranch.taxRate}%
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-4 text-center text-red-500">
+                      No branch information available. Please select a branch.
+                    </div>
+                  )}
+
+                  {/* Add pickup/delivery time selection button */}
+                  <button
+                    onClick={() => setIsPickupModalOpen(true)}
+                    className="w-full rounded-lg py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-montserrat font-medium flex items-center justify-center gap-2 mb-2"
+                  >
+                    <CalendarIcon className="w-4 h-4" />
+                    {selectedOrder?.date && selectedOrder?.time?.open
+                      ? `${
+                          orderType === "pickup" ? "Pickup" : "Delivery"
+                        } on ${format(
+                          selectedOrder.date,
+                          "PPP"
+                        )} at ${formatTimeDisplay(selectedOrder.time.open)}`
+                      : `Schedule ${
+                          orderType === "pickup" ? "Pickup" : "Delivery"
+                        } Time`}
+                  </button>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="utensils"
+                      checked={includeUtensils}
+                      onCheckedChange={(checked) =>
+                        setIncludeUtensils(checked as boolean)
+                      }
+                    />
+                    <label
+                      htmlFor="utensils"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
+                    >
+                      Include utensils & napkins
+                    </label>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor="specialInstructions"
+                      className="font-inter text-sm md:text-base"
+                    >
+                      Special Instructions ({100 - specialInstructions.length}{" "}
+                      characters remaining)
+                    </label>
+                    <textarea
+                      id="specialInstructions"
+                      value={specialInstructions}
+                      onChange={(e) => {
+                        // Limit input to 100 characters
+                        if (e.target.value.length <= 100) {
+                          setSpecialInstructions(e.target.value);
+                        }
+                      }}
+                      maxLength={100}
+                      placeholder="Add any special instructions for your order here..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                  Your Info
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
                   <div className="flex flex-col gap-3">
                     <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div
-                        className="md:col-span-2 border-[1px] bg-zinc-200 w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-zinc-100"
-                        onClick={() => setLocationModalOpen(true)}
-                      >
-                        <span>Find Your Location</span>
-                        <LocateFixed />
-                      </div>
-                      <div className="flex flex-col gap-1 md:col-span-2">
-                        <label htmlFor="streetAddress" className="font-inter">
-                          Street Address <span className="text-red-500">*</span>
+                      <div className="flex flex-col gap-1">
+                        <label htmlFor="firstName" className="font-inter">
+                          First Name <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
-                          id="streetAddress"
-                          name="streetAddress"
+                          id="firstName"
+                          name="firstName"
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., 14 Oak Avenue"
-                          value={customerInfo?.address?.streetAddress || ""}
-                          onChange={handleAddressChange}
+                          placeholder="e.g., John"
+                          value={customerInfo?.firstName}
+                          onChange={handleInputChange}
                         />
                       </div>
-
                       <div className="flex flex-col gap-1">
-                        <label htmlFor="apartment" className="font-inter">
-                          Apartment/Unit <span className="text-red-500">*</span>
+                        <label htmlFor="lastName" className="font-inter">
+                          Last Name <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
-                          id="apartment"
-                          name="apartment"
+                          id="lastName"
+                          name="lastName"
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., Unit 102"
-                          value={customerInfo?.address?.apartment || ""}
-                          onChange={handleAddressChange}
+                          placeholder="e.g., Doe"
+                          value={customerInfo?.lastName}
+                          onChange={handleInputChange}
                         />
                       </div>
-
                       <div className="flex flex-col gap-1">
-                        <label htmlFor="city" className="font-inter">
-                          City <span className="text-red-500">*</span>
+                        <label htmlFor="email" className="font-inter">
+                          Email <span className="text-red-500">*</span>
                         </label>
                         <input
-                          type="text"
-                          id="city"
-                          name="city"
+                          type="email"
+                          id="email"
+                          name="email"
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., Riverside"
-                          value={customerInfo?.address?.city || ""}
-                          onChange={handleAddressChange}
+                          placeholder="e.g., johndoe@gmail.com"
+                          value={customerInfo?.email}
+                          onChange={handleInputChange}
                         />
                       </div>
-
                       <div className="flex flex-col gap-1">
-                        <label htmlFor="zipCode" className="font-inter">
-                          ZIP Code <span className="text-red-500">*</span>
+                        <label htmlFor="phone" className="font-inter">
+                          Phone Number <span className="text-red-500">*</span>
                         </label>
                         <input
-                          type="text"
-                          id="zipCode"
-                          name="zipCode"
+                          type="tel"
+                          id="phone"
+                          name="phoneNumber"
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                          placeholder="e.g., 92507"
-                          value={customerInfo?.address?.zipCode || ""}
-                          onChange={handleAddressChange}
+                          placeholder="eg: +1 (555) 000-0000"
+                          value={customerInfo?.phoneNumber}
+                          onChange={handleInputChange}
                         />
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* cart items section */}
-          <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 pl-3 ">
-            <ScrollArea className="max-h-[500px]">
-              <div className="space-y-2">
-                {cartItems.length === 0 ? (
-                  <div className="h-[200px] flex items-center justify-center">
-                    <NoData icon="cart" text="Your cart is empty" />
-                  </div>
-                ) : (
-                  cartItems.map((item, index) => (
-                    <CartItemCard
-                      key={`${item.productId}-${item.branchId || ""}-${index}`}
-                      onModify={() => console.log(`Modify ${item.id}`)}
-                      onRemove={() => console.log(`Remove ${item.id}`)}
-                      cart={cart}
-                      item={item}
-                      isSmallButton={true}
-                    />
-                  ))
-                )}
-              </div>
-            </ScrollArea>
+              {/* New separate Address section */}
+              {cart?.orderType === "delivery" && (
+                <div className="flex flex-col gap-2">
+                  <span className="font-montserrat font-bold text-lg md:text-xl px-2 md:px-0">
+                    Address
+                  </span>
+                  <div className="bg-white rounded-xl p-3 space-y-3">
+                    <div className="flex flex-col gap-3">
+                      <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div
+                          className="md:col-span-2 border-[1px] bg-zinc-200 w-full border-zinc-300 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:bg-zinc-100"
+                          onClick={() => setLocationModalOpen(true)}
+                        >
+                          <span>Find Your Location</span>
+                          <LocateFixed />
+                        </div>
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                          <label htmlFor="streetAddress" className="font-inter">
+                            Street Address{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="streetAddress"
+                            name="streetAddress"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., 14 Oak Avenue"
+                            value={customerInfo?.address?.streetAddress || ""}
+                            onChange={handleAddressChange}
+                          />
+                        </div>
 
-            {cartItems.length > 0 && (
-              <>
-                <div className="bg-white rounded-lg p-3 space-y-2">
-                  <div className="font-inter font-medium text-lg">
-                    Add a Tip
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="apartment" className="font-inter">
+                            Apartment/Unit{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="apartment"
+                            name="apartment"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., Unit 102"
+                            value={customerInfo?.address?.apartment || ""}
+                            onChange={handleAddressChange}
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="city" className="font-inter">
+                            City <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., Riverside"
+                            value={customerInfo?.address?.city || ""}
+                            onChange={handleAddressChange}
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <label htmlFor="zipCode" className="font-inter">
+                            ZIP Code <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="zipCode"
+                            name="zipCode"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder="e.g., 92507"
+                            value={customerInfo?.address?.zipCode || ""}
+                            onChange={handleAddressChange}
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center h-16 gap-2 font-inter">
-                    <div
-                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 10
-                          ? "bg-primary text-white"
-                          : "bg-zinc-300"
-                      }`}
-                      onClick={() => handleTipChange(10)}
-                    >
-                      <span>10%</span>
-                      <span>${(totalPrice * 0.1).toFixed(2)}</span>
+                </div>
+              )}
+            </div>
+
+            {/* cart items section */}
+            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 pl-3 ">
+              <ScrollArea className="max-h-[500px]">
+                <div className="space-y-2">
+                  {cartItems.length === 0 ? (
+                    <div className="h-[200px] flex items-center justify-center">
+                      <NoData icon="cart" text="Your cart is empty" />
                     </div>
-                    <div
-                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 20
-                          ? "bg-primary text-white"
-                          : "bg-zinc-300"
-                      }`}
-                      onClick={() => handleTipChange(20)}
-                    >
-                      <span>20%</span>
-                      <span>${(totalPrice * 0.2).toFixed(2)}</span>
-                    </div>
-                    <div
-                      className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                        selectedTip === 50
-                          ? "bg-primary text-white"
-                          : "bg-zinc-300"
-                      }`}
-                      onClick={() => handleTipChange(50)}
-                    >
-                      <span>50%</span>
-                      <span>${(totalPrice * 0.5).toFixed(2)}</span>
-                    </div>
-                    <div
-                      className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                        customTip ? "border-2 border-primary" : ""
-                      }`}
-                    >
-                      <span>Custom</span>
-                      <input
-                        type="text"
-                        value={customTip}
-                        onChange={handleCustomTipChange}
-                        className="w-full border border-gray-300 rounded-lg px-2"
-                        placeholder="Enter amount"
-                        pattern="\d*"
+                  ) : (
+                    cartItems.map((item, index) => (
+                      <CartItemCard
+                        key={`${item.productId}-${
+                          item.branchId || ""
+                        }-${index}`}
+                        onModify={() => console.log(`Modify ${item.id}`)}
+                        onRemove={() => console.log(`Remove ${item.id}`)}
+                        cart={cart}
+                        item={item}
+                        isSmallButton={true}
                       />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
-                  <div className="font-medium text-lg">Order Summary</div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <div>Subtotal</div>
-                      <div>$ {subtotal.toFixed(2)}</div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>Taxes</div>
-                      <div>$ {taxes.toFixed(2)}</div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>Tip</div>
-                      <div>${deliveryTipAmount.toFixed(2)}</div>
-                    </div>
-                    <Separator
-                      className="bg-zinc-300"
-                      orientation="horizontal"
-                    />
-                    <div className="flex items-center justify-between text-lg font-montserrat font-medium">
-                      <div>Total</div>
-                      <div>$ {total.toFixed(2)}</div>
-                    </div>
-                  </div>
-
-                  {cart?.pointsToBeRedeemed > 0 && (
-                    <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
-                      Awesome 🎉! This order earns you rewards{" "}
-                      {cart?.pointsToBeRedeemed} points
-                    </div>
+                    ))
                   )}
-
-                  <button
-                    onClick={handleProceedToPayment}
-                    disabled={isProcessing}
-                    className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {isProcessing ? "Processing..." : "Proceed to Payment"}
-                  </button>
                 </div>
-              </>
-            )}
+              </ScrollArea>
+
+              {cartItems.length > 0 && (
+                <>
+                  <div className="bg-white rounded-lg p-3 space-y-2">
+                    <div className="font-inter font-medium text-lg">
+                      Add a Tip
+                    </div>
+                    <div className="flex items-center h-16 gap-2 font-inter">
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 10
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(10)}
+                      >
+                        <span>10%</span>
+                        <span>${(totalPrice * 0.1).toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 20
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(20)}
+                      >
+                        <span>20%</span>
+                        <span>${(totalPrice * 0.2).toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 50
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(50)}
+                      >
+                        <span>50%</span>
+                        <span>${(totalPrice * 0.5).toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
+                          customTip ? "border-2 border-primary" : ""
+                        }`}
+                      >
+                        <span>Custom</span>
+                        <input
+                          type="text"
+                          value={customTip}
+                          onChange={handleCustomTipChange}
+                          className="w-full border border-gray-300 rounded-lg px-2"
+                          placeholder="Enter amount"
+                          pattern="\d*"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
+                    <div className="font-medium text-lg">Order Summary</div>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <div>Subtotal</div>
+                        <div>$ {subtotal.toFixed(2)}</div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div>Taxes</div>
+                        <div>$ {taxes.toFixed(2)}</div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div>Tip</div>
+                        <div>${deliveryTipAmount.toFixed(2)}</div>
+                      </div>
+                      <Separator
+                        className="bg-zinc-300"
+                        orientation="horizontal"
+                      />
+                      <div className="flex items-center justify-between text-lg font-montserrat font-medium">
+                        <div>Total</div>
+                        <div>$ {total.toFixed(2)}</div>
+                      </div>
+                    </div>
+
+                    {cart?.pointsToBeRedeemed > 0 && (
+                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                        Awesome 🎉! This order earns you rewards{" "}
+                        {cart?.pointsToBeRedeemed} points
+                      </div>
+                    )}
+
+                    <button
+                      onClick={handleProceedToPayment}
+                      disabled={isProcessing}
+                      className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {isProcessing ? "Processing..." : "Proceed to Payment"}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <CheckoutConfirmationModal
-        open={isCheckoutModalOpen}
-        onOpenChange={setCheckoutModalOpen}
-        clientSecret={clientSecret}
-        stripePromise={stripePromise}
-        orderId={orderId}
-        total={total}
-        onSuccess={handlePaymentSuccess}
-        onError={handlePaymentError}
-      />
+        <CheckoutConfirmationModal
+          open={isCheckoutModalOpen}
+          onOpenChange={setCheckoutModalOpen}
+          clientSecret={clientSecret}
+          stripePromise={stripePromise}
+          orderId={orderId}
+          total={total}
+          onSuccess={handlePaymentSuccess}
+          onError={handlePaymentError}
+        />
 
-      {/* Add the location search modal */}
-      <LocationSearchModal
-        isOpen={isLocationModalOpen}
-        onClose={() => setLocationModalOpen(false)}
-        userLocation={userLocation}
-        locationError={locationError}
-        onLocationConfirm={handleLocationConfirm}
-      />
-    </main>
+        {/* Add the location search modal */}
+        <LocationSearchModal
+          isOpen={isLocationModalOpen}
+          onClose={() => setLocationModalOpen(false)}
+          userLocation={userLocation}
+          locationError={locationError}
+          onLocationConfirm={handleLocationConfirm}
+        />
+
+        {/* Add the select pickup modal */}
+        <SelectPickupModal
+          open={isPickupModalOpen}
+          onOpenChange={setIsPickupModalOpen}
+          branch={selectedBranch}
+        />
+      </main>
+    </>
   );
+};
+
+// Add this helper function to format the time display
+const formatTimeDisplay = (timeStr) => {
+  const [hours, minutes] = timeStr.split(":");
+  const timeDate = new Date();
+  timeDate.setHours(parseInt(hours), parseInt(minutes));
+  return format(timeDate, "h:mmaaa");
 };
 
 export default CheckoutPage;
