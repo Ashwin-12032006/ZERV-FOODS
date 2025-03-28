@@ -296,4 +296,16 @@ export class MenuService {
       throw error;
     }
   }
+
+  static async getProductsByBranchAvailability(branchId: string): Promise<ProductResponse> {
+    try {
+      const response = await axiosInstance.get(
+        `/api/ohana-menu-service/product?filter={"locations":"${branchId}", "isAvailable":true, "isDeleted":false}&nonPaginated=true`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching products availability by branch:", error);
+      throw error;
+    }
+  }
 }
