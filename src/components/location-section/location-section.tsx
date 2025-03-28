@@ -1,7 +1,7 @@
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
-import { InfoIcon, Phone } from "lucide-react";
+import { InfoIcon} from "lucide-react";
 import { useState, useEffect } from "react";
 import MapWrapper from "../map-wrapper";
 import MoreInfoModal from "../modals/more-info-modal";
@@ -96,7 +96,7 @@ const LocationSection = () => {
                     </div>
 
                     <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
-                      <Phone className="w-4 h-4 md:w-5 md:h-5" />
+                
                       <span>{branch.phone}</span>
                     </div>
 
