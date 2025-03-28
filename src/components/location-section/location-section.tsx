@@ -1,7 +1,7 @@
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
-import { InfoIcon} from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import MapWrapper from "../map-wrapper";
 import MoreInfoModal from "../modals/more-info-modal";
@@ -72,11 +72,10 @@ const LocationSection = () => {
             {data.data.items.map((branch: IBranch) => (
               <div
                 key={branch.branchId}
-                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
-                  selectedBranchId === branch.branchId
+                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${selectedBranchId === branch.branchId
                     ? "border-2 border-primary bg-gray-50"
                     : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
-                }`}
+                  }`}
                 onClick={() => {
                   setSelectedBranch(branch);
                   setSelectedBranchId(branch.branchId);
@@ -96,9 +95,13 @@ const LocationSection = () => {
                     </div>
 
                     <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
-                
-                      <span>{branch.phone}</span>
-                    </div>
+
+                      <a
+                        href={`tel:${branch.phone}`}
+                        className="hover:text-primary cursor-pointer hover:underline transition-colors"
+                      >
+                        {branch.phone}
+                      </a>                    </div>
 
                     <button
                       onClick={() => {
