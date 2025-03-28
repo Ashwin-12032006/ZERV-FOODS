@@ -88,7 +88,7 @@ const LocationSection = () => {
               >
                 <div className="font-inter">
                   <div className="flex flex-col md:flex-row gap-3 items-start justify-between py-1">
-                    <div className="flex flex-col min-w-[200px] md:min-w-[300px]">
+                    <div className="flex flex-col min-w-[200px] md:min-w-[400px]">
                       <span className="text-base md:text-lg font-montserrat font-semibold">
                         {branch.name}
                       </span>
