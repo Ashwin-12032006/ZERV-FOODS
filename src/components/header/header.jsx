@@ -11,10 +11,11 @@ import Link from "next/link";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 const Header = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -64,13 +65,15 @@ const Header = () => {
                 "Sign In"
               )}
             </button>
-            <button
-              className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
-              onClick={() => setIsOrderNowOpen(true)}
-            >
-              Order Now
-              <ArrowRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" />
-            </button>
+            {pathname !== '/checkout' && (
+              <button
+                className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
+                onClick={() => setIsOrderNowOpen(true)}
+              >
+                Order Now
+                <ArrowRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" />
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu */}
