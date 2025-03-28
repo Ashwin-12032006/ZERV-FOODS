@@ -65,7 +65,7 @@ const Header = () => {
                 "Sign In"
               )}
             </button>
-            {pathname !== '/checkout' && (
+            {pathname !== "/checkout" && (
               <button
                 className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
                 onClick={() => setIsOrderNowOpen(true)}
@@ -84,22 +84,24 @@ const Header = () => {
             firstName={customerInfo?.firstName}
           />
 
-          <button
-            className="flex items-center gap-2 relative hover:opacity-60"
-            onClick={() => setIsCartOpen(true)}
-          >
-            <Icons.cart color="#22252A" />
+          {pathname !== "/checkout" && (
+            <button
+              className="flex items-center gap-2 relative hover:opacity-60"
+              onClick={() => setIsCartOpen(true)}
+            >
+              <Icons.cart color="#22252A" />
 
-            {cart?.items && Object.keys(cart.items).length > 0 && (
-              <>
-                <div className="absolute -top-2 -right-2">
-                  <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
-                    {Object.keys(cart.items).length}
-                  </span>
-                </div>
-              </>
-            )}
-          </button>
+              {cart?.items && Object.keys(cart.items).length > 0 && (
+                <>
+                  <div className="absolute -top-2 -right-2">
+                    <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
+                      {Object.keys(cart.items).length}
+                    </span>
+                  </div>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </section>
       {!isAuthenticated && (

@@ -61,6 +61,14 @@ interface IMenuItem {
   isFeatured: boolean;
 }
 
+// Add new interface for combined category and items
+interface CategoryWithItems {
+  categoryName: string;
+  description: string;
+  categoryId: string;
+  items: IMenuItem[];
+}
+
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
@@ -93,7 +101,25 @@ const Menu = () => {
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
-  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+
+  // Add new state for combined data
+  const [categorizedProducts, setCategorizedProducts] = useState<
+    CategoryWithItems[]
+  >([]);
+  const [visibleCategories, setVisibleCategories] = useState<number>(2); // Show first 2 categories initially
+
+  // Add refs to track category sections for scroll spy
+  const [categoryRefs, setCategoryRefs] = useState({});
+
+  // Function to create refs for each category section
+  const createCategoryRef = (categoryId) => (element) => {
+    if (element && !categoryRefs[categoryId]) {
+      setCategoryRefs((prev) => ({
+        ...prev,
+        [categoryId]: element,
+      }));
+    }
+  };
 
   // Query to fetch branch details
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -150,38 +176,147 @@ const Menu = () => {
     }
   }, [categoriesData]);
 
-  // Update the useEffect that fetches products to use the MenuService
-  useEffect(() => {
-    const fetchProductsByCategory = async () => {
-      if (!branchId || !selectedCategoryId) return;
+  // Replace the direct fetch query with the service method
+  const { data: productsData, isLoading: productsLoading } = useQuery({
+    queryKey: ["branchProducts", branchId],
+    queryFn: () =>
+      branchId ? MenuService.getProductsByBranchAvailability(branchId) : null,
+    enabled: !!branchId,
+    refetchOnWindowFocus: false,
+  });
 
-      setIsLoadingProducts(true);
-      try {
-        const response = await MenuService.getProductsByCategory(
-          branchId,
-          selectedCategoryId
-        );
-        if (response && response.data) {
-          setProducts(response.data.items);
+  // Replace the existing products useEffect with this one
+  useEffect(() => {
+    if (productsData?.data?.items && categoriesData?.data?.items) {
+      const itemsArray = productsData.data.items;
+
+      const itemsMap = new Map();
+
+      itemsArray.forEach((item) => {
+        itemsMap.set(item?.productId, item);
+      });
+
+      const categoriesMap = {};
+      const categorizedData = [];
+      categoriesData.data.items.forEach((category) => {
+        if (category?.items.length > 0) {
+          if (!categoriesMap[category?.categoryId]) {
+            categoriesMap[category?.categoryId] = {
+              categoryName: category?.categoryName,
+              description: category?.description,
+              categoryId: category?.categoryId,
+              items: [],
+            };
+          }
+          category.items.forEach((itemId) => {
+            const item = itemsMap.get(itemId);
+            if (item) {
+              categoriesMap[category?.categoryId].items.push(item);
+            }
+          });
+
+          categorizedData.push(categoriesMap[category?.categoryId]);
         }
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      } finally {
-        setIsLoadingProducts(false);
+      });
+
+      console.log("Categories with their items:");
+      Object.values(categoriesMap).forEach((category, index) => {
+        console.log(`Category ${index + 1}:`, {
+          name: category.categoryName,
+          description: category.description,
+          itemCount: category.items.length,
+          items: category.items,
+        });
+      });
+      console.log(categorizedData, "categorizedData");
+      setCategorizedProducts(
+        categorizedData.filter((category) => category.items.length > 0)
+      );
+    }
+  }, [productsData, categoriesData]);
+
+  // Update scroll handler for scroll-spy behavior with debounce
+  useEffect(() => {
+    let scrollTimeout = null;
+
+    const handleScroll = () => {
+      // Load more categories when near bottom
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 500
+      ) {
+        setVisibleCategories((prev) =>
+          Math.min(prev + 1, categorizedProducts.length)
+        );
       }
+
+      // Clear the previous timeout to reset the timer
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+
+      // Set a new timeout to update the category after scrolling stops
+      scrollTimeout = setTimeout(() => {
+        // Scroll spy - find which category is currently in view
+        if (Object.keys(categoryRefs).length > 0) {
+          let foundCategory = null;
+          let smallestDistance = Infinity;
+
+          // Find the category closest to the top of the viewport
+          for (const [categoryId, ref] of Object.entries(categoryRefs)) {
+            const element = ref;
+            if (element) {
+              const { top } = element.getBoundingClientRect();
+              const distanceFromTop = Math.abs(top - 100); // 100px offset for better UX
+
+              if (top < 300 && distanceFromTop < smallestDistance) {
+                smallestDistance = distanceFromTop;
+                foundCategory = categories.find(
+                  (cat) => cat.categoryId === categoryId
+                );
+              }
+            }
+          }
+
+          // Update selected category if a new one is found
+          if (
+            foundCategory &&
+            foundCategory.categoryName !== selectedCategory
+          ) {
+            setSelectedCategory(foundCategory.categoryName);
+            setSelectedCategoryId(foundCategory.categoryId);
+          }
+        }
+      }, 150); // 150ms delay after scrolling stops
     };
 
-    fetchProductsByCategory();
-  }, [branchId, selectedCategoryId]);
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      // Clear any pending timeout when component unmounts
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+    };
+  }, [categorizedProducts.length, categoryRefs, categories, selectedCategory]);
 
-  // Handle category selection
-  const handleCategorySelect = (categoryName: string) => {
+  // Handle category selection with scroll behavior
+  const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
     const category = categories.find(
       (cat) => cat.categoryName === categoryName
     );
     if (category) {
       setSelectedCategoryId(category.categoryId);
+
+      // Scroll to the selected category section
+      const ref = categoryRefs[category.categoryId];
+      if (ref) {
+        ref.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
     }
   };
 
@@ -199,7 +334,7 @@ const Menu = () => {
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
-          <aside className="flex-0 w-full md:flex-[0.3] h-full md:h-screen relative md:sticky top-0 md:top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200">
+          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] md:sticky top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
             <MenuSidebar
               categories={categories}
               selectedCategory={selectedCategory}
@@ -207,18 +342,8 @@ const Menu = () => {
               isLoading={categoriesLoading}
             />
           </aside>
-          <div className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6">
-            <div className="flex flex-col font-inter">
-              <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
-                {selectedCategory}
-              </div>
-              <div className="text-sm md:text-base font-normal">
-                {categories.find((cat) => cat.categoryName === selectedCategory)
-                  ?.description || ""}
-              </div>
-            </div>
-
-            {isLoadingProducts || menuLoading ? (
+          <div className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6 overflow-y-auto">
+            {productsLoading || menuLoading ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {[...Array(4)].map((_, index) => (
                   <SkeletonMenuItem key={index} />
@@ -228,45 +353,60 @@ const Menu = () => {
               <div className="text-center py-8 text-red-500">
                 Error loading menu. Please try again.
               </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {products.length > 0 ? (
-                  products.map((product, index) => {
-                    const menuItem: IMenuItem = {
-                      _id: product._id,
-                      name: product.productName,
-                      description: product.description,
-                      price: product.price,
-                      imageUrl: product.imageUrl,
-                      isAvailable: product.isAvailable,
-                      dietaryOptions: product.dietaryOptions.map(
-                        (option) => option.dietaryOptionName
-                      ),
-                      productId: product.productId,
-                      isFeatured: product.isFeatured,
-                    };
+            ) : categorizedProducts && categorizedProducts.length > 0 ? (
+              categorizedProducts
+                .slice(0, visibleCategories)
+                .map((category) => (
+                  <div
+                    key={category.categoryId}
+                    className="space-y-6"
+                    ref={createCategoryRef(category.categoryId)}
+                    id={`category-${category.categoryId}`}
+                  >
+                    <div className="flex flex-col font-inter">
+                      <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
+                        {category.categoryName}
+                      </div>
+                      <div className="text-sm md:text-base font-normal">
+                        {category.description}
+                      </div>
+                    </div>
 
-                    return (
-                      <MenuItemCard
-                        key={product._id || index}
-                        item={menuItem}
-                        branchId={branchId!}
-                        onPressCard={() => {
-                          dispatch(
-                            openItemDetailsModal({
-                              productId: product.productId,
-                              branchId: branchId!,
-                            })
-                          );
-                        }}
-                      />
-                    );
-                  })
-                ) : (
-                  <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                    <NoData text="It seems our menu is on a diet today!" />
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      {category.items && category.items.length > 0 ? (
+                        category.items.map((item) => (
+                          <MenuItemCard
+                            key={item._id}
+                            item={{
+                              ...item,
+                              name: item.productName, // Map productName to name
+                              dietaryOptions:
+                                item.dietaryOptions?.map(
+                                  (d) => d.dietaryOptionName
+                                ) || [],
+                            }}
+                            branchId={branchId!}
+                            onPressCard={() => {
+                              dispatch(
+                                openItemDetailsModal({
+                                  productId: item.productId,
+                                  branchId: branchId!,
+                                })
+                              );
+                            }}
+                          />
+                        ))
+                      ) : (
+                        <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                          <NoData text="No items in this category" />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
+                ))
+            ) : (
+              <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                <NoData text="No menu items available" />
               </div>
             )}
           </div>
