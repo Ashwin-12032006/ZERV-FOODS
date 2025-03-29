@@ -12,7 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
-import { Sandwich } from "lucide-react";
+import { Sandwich, X } from "lucide-react";
 import NoData from "@/components/empty-states/no-data";
 
 // Add interface for category data
@@ -120,6 +120,22 @@ const Menu = () => {
       }));
     }
   };
+
+  // Add new states for search text and search expansion
+  const [searchText, setSearchText] = useState("");
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+
+  // Compute filtered categories based on search text
+  const filteredCategories = searchText
+    ? categorizedProducts
+        .map((category) => {
+          const filteredItems = category.items.filter((item) =>
+            item.productName.toLowerCase().includes(searchText.toLowerCase())
+          );
+          return { ...category, items: filteredItems };
+        })
+        .filter((category) => category.items.length > 0)
+    : categorizedProducts;
 
   // Query to fetch branch details
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -335,6 +351,28 @@ const Menu = () => {
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
           <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] md:sticky top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
+            <div className="sticky top-0 z-10 pb-6 border-b">
+              <label className="hidden md:block font-inter font-normal text-base  text-gray-700 mb-1">
+                Search Item
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search items"
+                  className="w-full border border-gray-300  p-2 rounded-lg pr-10" // extra right padding for icon
+                />
+                {searchText && (
+                  <button
+                    onClick={() => setSearchText("")}
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-red-500"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
             <MenuSidebar
               categories={categories}
               selectedCategory={selectedCategory}
@@ -353,57 +391,58 @@ const Menu = () => {
               <div className="text-center py-8 text-red-500">
                 Error loading menu. Please try again.
               </div>
-            ) : categorizedProducts && categorizedProducts.length > 0 ? (
-              categorizedProducts
-                .slice(0, visibleCategories)
-                .map((category) => (
-                  <div
-                    key={category.categoryId}
-                    className="space-y-6"
-                    ref={createCategoryRef(category.categoryId)}
-                    id={`category-${category.categoryId}`}
-                  >
-                    <div className="flex flex-col font-inter">
-                      <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
-                        {category.categoryName}
-                      </div>
-                      <div className="text-sm md:text-base font-normal">
-                        {category.description}
-                      </div>
+            ) : filteredCategories && filteredCategories.length > 0 ? (
+              (searchText
+                ? filteredCategories
+                : filteredCategories.slice(0, visibleCategories)
+              ).map((category) => (
+                <div
+                  key={category.categoryId}
+                  className="space-y-6"
+                  ref={createCategoryRef(category.categoryId)}
+                  id={`category-${category.categoryId}`}
+                >
+                  <div className="flex flex-col font-inter">
+                    <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
+                      {category.categoryName}
                     </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                      {category.items && category.items.length > 0 ? (
-                        category.items.map((item) => (
-                          <MenuItemCard
-                            key={item._id}
-                            item={{
-                              ...item,
-                              name: item.productName, // Map productName to name
-                              dietaryOptions:
-                                item.dietaryOptions?.map(
-                                  (d) => d.dietaryOptionName
-                                ) || [],
-                            }}
-                            branchId={branchId!}
-                            onPressCard={() => {
-                              dispatch(
-                                openItemDetailsModal({
-                                  productId: item.productId,
-                                  branchId: branchId!,
-                                })
-                              );
-                            }}
-                          />
-                        ))
-                      ) : (
-                        <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                          <NoData text="No items in this category" />
-                        </div>
-                      )}
+                    <div className="text-sm md:text-base font-normal">
+                      {category.description}
                     </div>
                   </div>
-                ))
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {category.items && category.items.length > 0 ? (
+                      category.items.map((item) => (
+                        <MenuItemCard
+                          key={item._id}
+                          item={{
+                            ...item,
+                            name: item.productName,
+                            dietaryOptions:
+                              item.dietaryOptions?.map(
+                                (d) => d.dietaryOptionName
+                              ) || [],
+                          }}
+                          branchId={branchId!}
+                          onPressCard={() => {
+                            dispatch(
+                              openItemDetailsModal({
+                                productId: item.productId,
+                                branchId: branchId!,
+                              })
+                            );
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                        <NoData text="No items in this category" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
             ) : (
               <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
                 <NoData text="No menu items available" />

@@ -511,7 +511,7 @@ const CheckoutPage = () => {
   return (
     <>
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-        <CheckoutBreadcrumb />
+        <CheckoutBreadcrumb branchId={selectedBranch?.branchId} />
         <section className="">
           <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
             {/* info section */}
@@ -599,13 +599,12 @@ const CheckoutPage = () => {
                       Include utensils & napkins
                     </label>
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1 relative">
                     <label
                       htmlFor="specialInstructions"
                       className="font-inter text-sm md:text-base"
                     >
-                      Special Instructions ({100 - specialInstructions.length}{" "}
-                      characters remaining)
+                      Special Instructions
                     </label>
                     <textarea
                       id="specialInstructions"
@@ -620,6 +619,9 @@ const CheckoutPage = () => {
                       placeholder="Add any special instructions for your order here..."
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
                     />
+                    <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
+                      {100-specialInstructions.length}/100 characters remaining
+                    </div>
                   </div>
                 </div>
               </div>
@@ -826,6 +828,17 @@ const CheckoutPage = () => {
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 15
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(15)}
+                      >
+                        <span>15%</span>
+                        <span>${(totalPrice * 0.15)?.toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
                           selectedTip === 20
                             ? "bg-primary text-white"
                             : "bg-zinc-300"
@@ -834,17 +847,6 @@ const CheckoutPage = () => {
                       >
                         <span>20%</span>
                         <span>${(totalPrice * 0.2)?.toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 50
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(50)}
-                      >
-                        <span>50%</span>
-                        <span>${(totalPrice * 0.5)?.toFixed(2)}</span>
                       </div>
                       <div
                         className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
@@ -883,6 +885,15 @@ const CheckoutPage = () => {
                         className="bg-zinc-300"
                         orientation="horizontal"
                       />
+                      <div className="flex items-center justify-between">
+                        <div>Platform Fee</div>
+                        <div>${(cart?.platformFee || 0)?.toFixed(2)}</div>
+                      </div>
+                      <Separator 
+                        className="bg-zinc-300" 
+                        orientation="horizontal"
+                        />
+
                       <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                         <div>Total</div>
                         <div>$ {total?.toFixed(2)}</div>
