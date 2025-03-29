@@ -32,9 +32,8 @@ const AccountDetails = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
-
   useEffect(() => {
-    if (customerInfo) {
+    if (customerInfo && !email && !firstName && !lastName && !date) {
       setEmail(customerInfo.email || "");
       setFirstName(customerInfo.firstName || "");
       setLastName(customerInfo.lastName || "");
@@ -47,7 +46,7 @@ const AccountDetails = () => {
         setDate(new Date(customerInfo.birthday));
       }
     }
-  }, [customerInfo]);
+  }, [customerInfo, email, firstName, lastName, date]);
 
   const handleUpdateAccount = async () => {
     setIsLoading(true);
