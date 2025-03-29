@@ -24,7 +24,8 @@ jobs:
     - name: Install Dependencies
       run: |
         npm install --legacy-peer-deps
-        NODE_ENV=production npx next build
+        cp .env.development .env.local
+        npx next build
 
     # Save build artifacts for the deploy job
     - name: Upload Build Artifacts
