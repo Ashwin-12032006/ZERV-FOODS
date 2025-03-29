@@ -73,7 +73,7 @@ jobs:
     - name: Install Dependencies
       run: |
         npm install --legacy-peer-deps
-        cp .env.development .env.local
+        cp .env.production .env.local
         npx next build
 
     - name: Upload Build Artifacts
