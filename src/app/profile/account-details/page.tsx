@@ -220,7 +220,7 @@ const AccountDetails = () => {
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
               <Calendar
-              
+                defaultMonth={date}
                 classNames={{
                   day_today: `bg-zinc-200`,
                   day_selected:
