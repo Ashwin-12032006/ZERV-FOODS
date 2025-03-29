@@ -85,7 +85,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
-        const hashMapKey = `${productId}${branchId}`;
+        const hashMapKey = `${productId}`;
         const cartItem = cartMap[hashMapKey];
         
         if (cartItem && cartItem.modifierGroups) {
@@ -108,7 +108,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const areModifiersDifferent = () => {
     if (!productDetails) return false;
 
-    const hashMapKey = `${productDetails.productId}${branchId}`;
+    const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
     
     // If item is not in cart, modifiers aren't different
@@ -201,7 +201,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
       };
 
-      const hashMapKey = `${itemToAdd.productId}${branchId}`;
+      const hashMapKey = `${itemToAdd.productId}`;
       const currentQuantity = cartMap[hashMapKey]?.quantity ?? 0;
 
       dispatch({
@@ -301,7 +301,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .reduce((sum, option) => sum + option.price, 0);
     
     // Get quantity from cartMap instead of state
-    const hashMapKey = `${productDetails.productId}${branchId}`;
+    const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
     const currentQuantity = cartItem?.quantity || 1; // Default to 1 if not in cart
     
