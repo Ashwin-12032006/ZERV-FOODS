@@ -70,7 +70,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Effect to set product details from the API response
   useEffect(() => {
     if (data) {
-      setProductDetails(data?.data); // Set the product details from the API response
+      // Filter out unavailable modifier groups and options
+      const filteredData = {
+        ...data.data,
+        modifierGroups: data.data.modifierGroups
+          ?.filter(group => group.isAvailable === true)
+          .map(group => ({
+            ...group,
+            options: group.options?.filter(option => option.isAvailable === true) || []
+          })) || []
+      };
+      
+      setProductDetails(filteredData); // Set the filtered product details
       
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
