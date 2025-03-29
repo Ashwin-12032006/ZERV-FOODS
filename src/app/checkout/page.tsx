@@ -2,36 +2,29 @@
 
 import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
-import {
-  Elements,
-  PaymentElement,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { ChevronsUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { toast, Toaster } from "sonner";
-import { format } from "date-fns";
-import { CalendarIcon, ChevronsUpDown } from "lucide-react";
+import { toast } from "sonner";
 
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
+import NoData from "@/components/empty-states/no-data";
 import CartItemCard from "@/components/modals/cart-item-card";
+import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
+import LocationSearchModal from "@/components/modals/location-search-modal";
+import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
 import {
-  setCustomerInfo,
-  updateCustomerLocation,
+  setCustomerInfo
 } from "@/store/system/system.slice";
 import { LocateFixed, MapPin } from "lucide-react";
-import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
-import NoData from "@/components/empty-states/no-data";
-import LocationSearchModal from "@/components/modals/location-search-modal";
-import SelectPickupModal from "@/components/modals/select-pickup-modal";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -562,17 +555,7 @@ const CheckoutPage = () => {
                         <div className="text-sm md:text-base">
                           {selectedBranch.address}
                         </div>
-                        <div className="flex items-center gap-1 text-sm md:text-base">
-                          {/* <Phone className="w-4 h-4" /> */}
-                          <a href={`tel:${selectedBranch.phone}`}     className="hover:text-primary cursor-pointer hover:underline transition-colors"
-                      >{selectedBranch.phone}</a>
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">
-                            Today's Pickup Hours:
-                          </span>{" "}
-                          {getCurrentDayPickupHours()}
-                        </div>
+                        
                         <div className="text-sm text-gray-600">
                           <span className="font-medium">Tax Rate:</span>{" "}
                           {selectedBranch.taxRate}%
