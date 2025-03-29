@@ -865,10 +865,7 @@ const CheckoutPage = () => {
                         <div>Tip</div>
                         <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
                       </div>
-                      <Separator
-                        className="bg-zinc-300"
-                        orientation="horizontal"
-                      />
+                   
                       <div className="flex items-center justify-between">
                         <div>Platform Fee</div>
                         <div>${(cart?.platformFee || 0)?.toFixed(2)}</div>
