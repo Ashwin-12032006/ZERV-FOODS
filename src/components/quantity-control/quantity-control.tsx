@@ -108,7 +108,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0) {
     return (
       <motion.button
-        className={`bg-primary hover:bg-primary-hover text-white font-montserrat font-medium ${
+        className={`bg-white hover:bg-primary-hover text-black font-montserrat font-medium ${
           isSmallButton
             ? "text-sm p-2 rounded-full"
             : "text-base px-4 py-2 rounded-lg w-full"

@@ -77,7 +77,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
 
     return (
       <details className="group">
-        <summary className="flex items-center gap-1 cursor-pointer mt-4">
+        <summary className="flex  items-center  gap-1 cursor-pointer mt-2">
           <span className="font-inter font-semibold leading-[21.78px]">
             Modifications
           </span>
@@ -85,7 +85,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             <ChevronDown className="h-5 w-5 text-gray-950" />
           </span>
         </summary>
-        <div className="font-inter text-zinc-500 font-medium">
+        <div className="font- border border-black text-zinc-500 font-medium">
           {item.modifierGroups
             .map((group) =>
               group.options.map(
@@ -109,18 +109,18 @@ const CartItemCard: React.FC<CartItemProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full bg-whiterounded-lg px-4 pt-4">
+    <div className="flex flex-col gap-3 w-full bg-white rounded-lg px-4 pt-4">
       <div className="flex items-center w-full pb-2">
         <div className="flex flex-col w-full">
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}
           </div>
-          <div className="text-lg font-semibold">${item?.price}</div>
+          <div className="text-lg font-semibold">${item?.price * item?.quantity}</div>
 
           {item?.modifierGroups?.length > 0 && (
             <div className="flex gap-3 w-full font-inter">
               <button
-                className="text-primary text-lg font-medium underline hover:text-primary-hover"
+                className="text-primary font-medium underline hover:text-primary-hover"
                 onClick={handleModifyClick}
               >
                 Modify Item
@@ -139,9 +139,10 @@ const CartItemCard: React.FC<CartItemProps> = ({
           </div>
         </div>
       </div>
-
-      <div className="flex flex-col gap-2 w-full">{renderModifications()}</div>
-      <hr className="border-t-[2px] border-[#D7D7D7] w-full" />
+      {item?.modifierGroups?.length > 0 && (
+        <hr className="border-t-[2px] mt-6 border-[#D7D7D7] w-full" />
+      )}
+      <div className="flex flex-col pb-4 gap-2 w-full">{renderModifications()}</div>
     </div>
   );
 };
