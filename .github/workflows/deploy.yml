@@ -4,59 +4,57 @@ on:
   push:
     branches:
       - develop
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    # Checkout the repository
-    - name: Checkout Code
-      uses: actions/checkout@v3
+      # Checkout the repository
+      - name: Checkout Code
+        uses: actions/checkout@v3
 
-    # Set up Node.js
-    - name: Set up Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
+      # Set up Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
 
-    # Install dependencies and build project
-    - name: Install Dependencies
-      run: |
-        npm install --legacy-peer-deps
-        npm run build
+      # Install dependencies and build project
+      - name: Install Dependencies
+        run: npm install
 
-    # Save build artifacts for the deploy job
-    - name: Upload Build Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-files
-        path: build/
+      # Determine Environment Variables
+      - name: Set Environment Variables
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "NODE_ENV=production" >> $GITHUB_ENV
+            echo "S3_BUCKET=prod-ohana-admin-dashboard" >> $GITHUB_ENV
+            echo "CLOUDFRONT_ID=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}" >> $GITHUB_ENV
+          else
+            echo "NODE_ENV=development" >> $GITHUB_ENV
+            echo "S3_BUCKET=dev-ohanadashboard" >> $GITHUB_ENV
+            echo "CLOUDFRONT_ID=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+          fi
 
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
+      # Build Project
+      - name: Build Project
+        run: npx next build && npx next export
 
-    steps:
-    # Download build artifacts from the build job
-    - name: Download Build Artifacts
-      uses: actions/download-artifact@v4
-      with:
-        name: build-files
+      # Configure AWS credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
 
-    # Configure AWS credentials
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v2
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: ap-south-1
+      # Upload to S3 (only built files)
+      - name: Upload to S3
+        run: |
+          aws s3 sync ./out s3://$S3_BUCKET/ --delete --cache-control "max-age=0, no-cache, no-store, must-revalidate"
 
-    # Upload to S3
-    - name: Upload to S3
-      run: |
-        aws s3 sync . s3://dev-customerdashboard/
-
-    # Create CloudFront Invalidation
-    - name: Create CloudFront Invalidation
-      run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
+      # Create CloudFront Invalidation
+      - name: Create CloudFront Invalidation
+        run: aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_ID --paths "/*"
