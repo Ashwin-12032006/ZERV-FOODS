@@ -9,9 +9,9 @@ const Footer = () => {
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
   const socialProfiles = config.socialProfiles;
-
+  const POLICY_LINK = "https://www.pickohana.com/"
   return (
-    <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-primary min-h-20">
+    <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-gray-200 text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
         {logo ? (
           <img src={logo} alt="logo" className="h-[50px] object-contain" />
@@ -19,11 +19,11 @@ const Footer = () => {
           <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
         )}
 
-        <span className="text-white">
-          Privacy Policy | Terms of Service | All Rights Reserved
+        <span className="text-black">
+          <a href={POLICY_LINK} >Privacy Policy </a>| <a href={POLICY_LINK}>Terms of Service</a> | All Rights Reserved
         </span>
 
-        <div className="flex items-center gap-2 text-white">
+        <div className="flex items-center gap-2 text-black">
           {socialProfiles?.twitter && (
             <a
               href={socialProfiles.twitter}
@@ -66,7 +66,7 @@ const Footer = () => {
           )}
         </div>
       </div>
-      <div className="bg-primary w-full flex justify-center font-montserrat font-medium text-zinc-50 text-xs py-1">
+      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-xs py-1">
         Powered by&nbsp;
         <Link
           href="https://www.pickohana.com/"
