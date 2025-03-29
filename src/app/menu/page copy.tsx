@@ -72,7 +72,6 @@ interface CategoryWithItems {
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
-  console.log("Branch ID:", branchId);
 
   const dispatch = useDispatch();
 
@@ -129,7 +128,6 @@ const Menu = () => {
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", branchId],
     queryFn: () => {
-      console.log("Fetching branch data for branchId:", branchId);
       return branchId ? MenuService.getBranchById(branchId) : null;
     },
     enabled: !!branchId,
@@ -138,7 +136,6 @@ const Menu = () => {
 
   useEffect(() => {
     if (branchData) {
-      console.log("Branch data loaded:", branchData);
       setSelectedBranch(branchData);
     }
   }, [branchData]);
@@ -155,9 +152,7 @@ const Menu = () => {
     // If no branch ID in URL, you could redirect to branch selection
     // or use a default branch ID
     if (!branchId) {
-      console.log(
-        "No branch selected. Consider redirecting to branch selection."
-      );
+      // Code continues...
     }
   }, [branchId]);
 
@@ -172,7 +167,6 @@ const Menu = () => {
 
   // Set categories and default selected category when data is loaded
   useEffect(() => {
-    console.log("The categories data is:", categoriesData?.data?.items);
     if (categoriesData?.data?.items && categoriesData.data.items.length > 0) {
       setCategories(categoriesData?.data?.items);
       setSelectedCategory(categoriesData.data.items[0].categoryName);
@@ -223,16 +217,6 @@ const Menu = () => {
         }
       });
 
-      console.log("Categories with their items:");
-      Object.values(categoriesMap).forEach((category, index) => {
-        console.log(`Category ${index + 1}:`, {
-          name: category.categoryName,
-          description: category.description,
-          itemCount: category.items.length,
-          items: category.items,
-        });
-      });
-      console.log(categorizedData, "categorizedData");
       setCategorizedProducts(
         categorizedData.filter((category) => category.items.length > 0)
       );
