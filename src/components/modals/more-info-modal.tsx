@@ -9,7 +9,7 @@ import {
 
 import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
-import { Phone } from "lucide-react";
+
 import React, { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
@@ -163,8 +163,14 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </div>
           <div className="font-inter font-normal">{branch.address}</div>
           <div className="flex items-center space-x-2 text-black-900">
-            <Phone className="w-4 h-4" />
-            <p>{branch.phone}</p>
+            {/* <Phone className="w-4 h-4" /> */}
+            <p>   <a
+              href={`tel:${branch.phone}`}
+              className="hover:text-primary cursor-pointer hover:underline transition-colors"
+            >
+              {branch.phone}
+            </a>
+            </p>
           </div>
         </div>
 
@@ -179,6 +185,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
         <div className="">
           <div className="text-lg flex space-x-4 pb-2 font-montserrat">
             <button
+
               className={`font-semibold pb-1 ${
                 activeTab === "store"
                   ? "border-b-2 border-gray-800 text-gray-900"
@@ -191,19 +198,22 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
             <button
               className={`font-semibold pb-1 ${
                 activeTab === "pickup"
+
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
-              }`}
+                }`}
               onClick={() => setActiveTab("pickup")}
             >
               Pickup Hours
             </button>
             <button
+
               className={`font-semibold pb-1 ${
                 activeTab === "delivery"
+
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
-              }`}
+                }`}
               onClick={() => setActiveTab("delivery")}
             >
               Delivery Hours
@@ -224,8 +234,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
                 }`}
               >
                 <div
-                  className="flex justify-between cursor-pointer"
+
+                  className= {`flex justify-between cursor-pointer  text-lg text-gray-700 ${schedule.isToday ? "font-medium text-gray-900" : ""}`}
                   onClick={() => toggleDay(schedule.day)}
+
                 >
                   <span>{schedule.isToday ? "Today" : schedule.day}</span>
                   <span>

@@ -9,7 +9,7 @@ export interface WebsiteConfigResponse {
 export const WebConfigService = {
   async getWebsiteConfig(): Promise<WebsiteConfigResponse> {
     const response = await fetch(
-      `${API_BASE_URL}/ohana-menu-service/website-config`
+      `${API_BASE_URL}/api/ohana-menu-service/website-config`
     );
 
     if (!response.ok) {
