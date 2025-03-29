@@ -469,7 +469,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           </div>
         ))}
 
-        <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
+     
+        </div>
+        <div className="sticky px-2 bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
           <div className="flex-1">
             <QuantityControl
               branchId={branchId}
@@ -501,7 +503,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
           </div>
-        </div>
         </div>
       </DialogContent>
     </Dialog>
