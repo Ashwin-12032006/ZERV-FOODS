@@ -194,13 +194,13 @@ const Order = () => {
         )}
       </section>
 
-      {orderDetails?.specialInstructions && (
+      {orderDetails?.specialInstruction && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
           <div className="font-medium text-sm md:text-base">
             Special Instructions
           </div>
           <div className="font-semibold text-sm md:text-base">
-            {orderDetails?.specialInstructions}
+            {orderDetails?.specialInstruction}
           </div>
         </section>
       )}
