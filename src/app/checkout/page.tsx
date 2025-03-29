@@ -564,7 +564,8 @@ const CheckoutPage = () => {
                         </div>
                         <div className="flex items-center gap-1 text-sm md:text-base">
                           {/* <Phone className="w-4 h-4" /> */}
-                          <span>{selectedBranch.phone}</span>
+                          <a href={`tel:${selectedBranch.phone}`}     className="hover:text-primary cursor-pointer hover:underline transition-colors"
+                      >{selectedBranch.phone}</a>
                         </div>
                         <div className="text-sm text-gray-600">
                           <span className="font-medium">

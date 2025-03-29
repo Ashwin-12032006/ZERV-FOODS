@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ChevronsUpDown, Info,  ImageIcon } from "lucide-react";
+import { ChevronsUpDown, Info, ImageIcon } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
@@ -125,7 +125,12 @@ const OrderDetails = ({ selectedBranch }) => {
           <div className="text-base">
             <div>{selectedBranch.address}</div>
             <div className="flex items-center gap-1">
+              <a
+                href={`tel:${selectedBranch.phone}`}
+                className="hover:text-primary cursor-pointer hover:underline transition-colors"
+              >
               {selectedBranch.phone}
+              </a>
             </div>
           </div>
           <div className="flex flex-col gap-3 text-base">
