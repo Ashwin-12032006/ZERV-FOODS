@@ -27,7 +27,7 @@ import {
   setCustomerInfo,
   updateCustomerLocation,
 } from "@/store/system/system.slice";
-import { LocateFixed, MapPin, Phone } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
 import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
 import NoData from "@/components/empty-states/no-data";
 import LocationSearchModal from "@/components/modals/location-search-modal";
@@ -563,7 +563,7 @@ const CheckoutPage = () => {
                           {selectedBranch.address}
                         </div>
                         <div className="flex items-center gap-1 text-sm md:text-base">
-                          <Phone className="w-4 h-4" />
+                          {/* <Phone className="w-4 h-4" /> */}
                           <span>{selectedBranch.phone}</span>
                         </div>
                         <div className="text-sm text-gray-600">

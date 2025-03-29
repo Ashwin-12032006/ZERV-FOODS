@@ -9,7 +9,7 @@ import {
 
 import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
-import { Phone } from "lucide-react";
+
 import React, { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
@@ -157,7 +157,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </div>
           <div className="font-inter font-normal">{branch.address}</div>
           <div className="flex items-center space-x-2 text-black-900">
-            <Phone className="w-4 h-4" />
+            {/* <Phone className="w-4 h-4" /> */}
             <p>{branch.phone}</p>
           </div>
         </div>
