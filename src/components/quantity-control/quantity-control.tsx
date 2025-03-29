@@ -108,7 +108,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0 && isSmallButton) {
     return (
       <motion.button
-        className="bg-white hover:bg-primary-hover text-black font-montserrat font-medium text-sm p-2 rounded-full"
+        className="bg-white text-black font-montserrat font-medium text-sm p-2 rounded-full"
         onClick={handleAddToCart}
       >
         <Plus />
