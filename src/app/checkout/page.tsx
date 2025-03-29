@@ -305,7 +305,7 @@ const CheckoutPage = () => {
       dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
     } else {
       // Otherwise, select the new percentage
-      const tipAmount = Math.floor(totalPrice * (percentage / 100));
+      const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
       setTipPercentage(tipAmount);
       setSelectedTip(percentage);
       setCustomTip("");
@@ -785,7 +785,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(10)}
                       >
                         <span>10%</span>
-                        <span>${(totalPrice * 0.1)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.1).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -796,7 +796,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(15)}
                       >
                         <span>15%</span>
-                        <span>${(totalPrice * 0.15)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.15).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -807,7 +807,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(20)}
                       >
                         <span>20%</span>
-                        <span>${(totalPrice * 0.2)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
                         className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
