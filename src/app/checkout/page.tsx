@@ -511,7 +511,7 @@ const CheckoutPage = () => {
   return (
     <>
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-        <CheckoutBreadcrumb />
+        <CheckoutBreadcrumb branchId={selectedBranch?.branchId} />
         <section className="">
           <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
             {/* info section */}

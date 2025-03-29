@@ -1,5 +1,6 @@
 import React from "react";
 import { Home } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,7 +10,25 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-const CheckoutBreadcrumb = () => {
+interface CheckoutBreadcrumbProps {
+  branchId?: string;
+}
+
+const CheckoutBreadcrumb: React.FC<CheckoutBreadcrumbProps> = ({
+  branchId,
+}) => {
+  const router = useRouter();
+
+  const handleMenuClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // onOpenChange(false); could be called here if needed
+    if (branchId) {
+      router.push(`/menu?branchId=${branchId}`);
+    } else {
+      router.push("/menu");
+    }
+  };
+
   return (
     <Breadcrumb className="font-inter font-medium px-3">
       <BreadcrumbList>
@@ -20,7 +39,9 @@ const CheckoutBreadcrumb = () => {
         </BreadcrumbItem>
         <BreadcrumbSeparator className="font-semibold">/</BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/menu">Menu</BreadcrumbLink>
+          <BreadcrumbLink href="/menu" onClick={handleMenuClick}>
+            Menu
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator className="font-semibold">/</BreadcrumbSeparator>
         <BreadcrumbItem>
