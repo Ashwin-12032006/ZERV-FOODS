@@ -293,14 +293,20 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   };
 
   const calculateTotalPrice = () => {
-    const basePrice = productDetails?.price || 0;
+    if (!productDetails) return 0;
+    
+    const basePrice = productDetails.price || 0;
     const modifiersPrice = Object.values(selectedModifiers)
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
-    return (basePrice + modifiersPrice) * quantity;
+    
+    // Get quantity from cartMap instead of state
+    const hashMapKey = `${productDetails.productId}${branchId}`;
+    const cartItem = cartMap[hashMapKey];
+    const currentQuantity = cartItem?.quantity || 1; // Default to 1 if not in cart
+    
+    return (basePrice + modifiersPrice) * currentQuantity;
   };
-
-  const [quantity, setQuantity] = useState(1);
 
   if (isLoading) {
     return (
