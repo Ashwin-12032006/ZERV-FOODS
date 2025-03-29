@@ -32,7 +32,6 @@ const AccountDetails = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
-
   useEffect(() => {
     if (customerInfo && !email && !firstName && !lastName && !date) {
       setEmail(customerInfo.email || "");
@@ -226,6 +225,7 @@ const AccountDetails = () => {
                   day_selected:
                     "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50 dark:bg-neutral-50 dark:text-primary dark:hover:bg-neutral-50 dark:hover:text-primary dark:focus:bg-neutral-50 dark:focus:text-primary rounded-full",
                 }}
+                defaultMonth={date}
                 captionLayout="dropdown-buttons"
                 mode="single"
                 selected={date}
