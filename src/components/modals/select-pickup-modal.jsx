@@ -257,18 +257,26 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
             </Select>
           </div>
         </div>
-        <button
-          className={cn(
-            "w-full rounded-lg py-2 font-montserrat text-base font-medium",
-            !isConfirmDisabled
-              ? "bg-primary text-white hover:bg-primary-hover"
-              : "bg-zinc-300 text-gray-500 cursor-not-allowed"
-          )}
-          onClick={handleConfirm}
-          disabled={isConfirmDisabled}
-        >
-          Confirm
-        </button>
+        <div className="flex gap-2 mt-2">
+          <button
+            className="w-1/2 rounded-lg py-2 font-montserrat text-base font-medium border border-zinc-300 text-gray-700 hover:bg-zinc-100"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </button>
+          <button
+            className={cn(
+              "w-1/2 rounded-lg py-2 font-montserrat text-base font-medium",
+              !isConfirmDisabled
+                ? "bg-primary text-white hover:bg-primary-hover"
+                : "bg-zinc-300 text-gray-500 cursor-not-allowed"
+            )}
+            onClick={handleConfirm}
+            disabled={isConfirmDisabled}
+          >
+            Confirm
+          </button>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );
