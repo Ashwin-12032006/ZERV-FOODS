@@ -245,7 +245,7 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${(orderDetails?.subtotal || 0).toFixed(2)}</div>
+          <div>${(orderDetails?.total || 0).toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
           <div>Taxes</div>

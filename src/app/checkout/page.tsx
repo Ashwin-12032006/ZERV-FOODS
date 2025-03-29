@@ -350,7 +350,7 @@ const CheckoutPage = () => {
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
   const deliveryTipAmount = customTip ? customTipValue : tipPercentage;
-  const total = subtotal + taxes + deliveryTipAmount;
+  const total = cart?.total + deliveryTipAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
