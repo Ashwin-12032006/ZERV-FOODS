@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -16,7 +17,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import React, { useState, useEffect } from "react";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { CalendarIcon } from "lucide-react";
@@ -27,17 +27,25 @@ import { useSelector, useDispatch } from "react-redux";
 import { setSelectedOrder } from "@/store/order/order.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
+// Add a helper function to create a Date with the given time string on a selected date
+const createDateTime = (date, timeStr) => {
+  const [hours, minutes] = timeStr.split(":").map(Number);
+  const dt = new Date(date);
+  dt.setHours(hours, minutes, 0, 0);
+  return dt;
+};
+
 const formatTimeDisplay = (timeStr) => {
-  const [hours, minutes] = timeStr.split(":");
-  const timeDate = new Date();
-  timeDate.setHours(parseInt(hours), parseInt(minutes));
-  return format(timeDate, "h:mmaaa");
+  // Use a fixed base date to format the time string correctly regardless of current date/time.
+  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mmaaa");
 };
 
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {
-  const [date, setDate] = React.useState(new Date());
-  const [selectedTime, setSelectedTime] = React.useState("");
-  const [calendarOpen, setCalendarOpen] = React.useState(false);
+  const [date, setDate] = useState(new Date());
+  const [selectedTime, setSelectedTime] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  // New state for buffer time in minutes
+  const [bufferTime, setBufferTime] = useState(15);
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
@@ -59,60 +67,78 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     setCalendarOpen(false);
   };
 
-  // Get available hours based on selected date and order type
+  // Get available hours based on selected date and order type by first merging intervals and then generating slots.
   const getAvailableHours = () => {
     if (!branch?.hours || !date) return [];
-
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
     const now = new Date();
-    const isToday = format(date, "yyyy-MM-dd") === format(now, "yyyy-MM-dd");
+    const isToday =
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate();
+    const preparationTime = 5; // minutes
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
     );
-
     if (!daySchedule) return [];
 
-    // Get all time slots for this day
-    let timeSlots = daySchedule.activeHours.map(({ open, close }) => ({
-      value: `${open}-${close}`,
-      label: `${formatTimeDisplay(open)} - ${formatTimeDisplay(close)}`,
-      openTime: open, // Keep raw values for comparison
-      closeTime: close, // Add close time for comparison
+    // Create intervals from activeHours.
+    const intervals = daySchedule.activeHours.map((period) => ({
+      start: createDateTime(date, period.open),
+      end: createDateTime(date, period.close),
     }));
+    intervals.sort((a, b) => a.start - b.start);
+    // Merge overlapping intervals.
+    let mergedIntervals = [];
+    intervals.forEach((interval) => {
+      if (mergedIntervals.length === 0) {
+        mergedIntervals.push({ ...interval });
+      } else {
+        let last = mergedIntervals[mergedIntervals.length - 1];
+        if (interval.start <= last.end) {
+          last.end = new Date(
+            Math.max(last.end.getTime(), interval.end.getTime())
+          );
+        } else {
+          mergedIntervals.push({ ...interval });
+        }
+      }
+    });
 
-    // Filter out past time slots if the selected date is today
-    if (isToday) {
-      const currentHour = now.getHours();
-      const currentMinute = now.getMinutes();
-      const currentTotalMinutes = currentHour * 60 + currentMinute;
-      const bufferMinutes = 15; // 15-minute buffer for preparation
-
-      timeSlots = timeSlots.filter((slot) => {
-        // Parse closing time
-        const [closeHours, closeMinutes] = slot.closeTime
-          .split(":")
-          .map(Number);
-        const closeTotalMinutes = closeHours * 60 + closeMinutes;
-
-        // Keep slot if closing time is in the future (with buffer)
-        return closeTotalMinutes > currentTotalMinutes + bufferMinutes;
-      });
-
-      // Add ASAP option at the top for today only
-      if (timeSlots.length > 0) {
-        const currentTime = format(now, "HH:mm");
-        timeSlots.unshift({
-          value: `${currentTime}-${currentTime}`,
-          label: "ASAP",
-          openTime: currentTime,
-          closeTime: currentTime,
+    let resultSlots = [];
+    mergedIntervals.forEach((interval) => {
+      // Create slots based solely on opening and closing times.
+      let slot = new Date(interval.start.getTime() + bufferTime * 60000);
+      while (slot < interval.end) {
+        const slotValue = format(slot, "HH:mm");
+        resultSlots.push({
+          value: `${slotValue}-${slotValue}`,
+          label: formatTimeDisplay(slotValue),
+          openTime: slotValue,
+          closeTime: slotValue,
         });
+        slot = new Date(slot.getTime() + bufferTime * 60000);
+      }
+    });
+    // For today, filter out slots before (now + preparationTime).
+    if (isToday) {
+      const candidateThreshold = new Date(
+        now.getTime() + preparationTime * 60000
+      );
+      resultSlots = resultSlots.filter((slotObj) => {
+        // Convert slot time to a Date on the selected day.
+        const [hours, minutes] = slotObj.openTime.split(":").map(Number);
+        const slotDate = new Date(date);
+        slotDate.setHours(hours, minutes, 0, 0);
+        return slotDate >= candidateThreshold;
+      });
+      if (resultSlots.length > 0) {
+        resultSlots[0].label = "ASAP";
       }
     }
-
-    return timeSlots;
+    return resultSlots;
   };
 
   // Set first available time slot when component mounts or modal opens
@@ -123,40 +149,76 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         setSelectedTime(availableSlots[0].value);
       }
     }
-  }, [open, date, orderType]);
+  }, [open, date, orderType, bufferTime]);
 
   const handleConfirm = () => {
     console.log("selectedTime", selectedTime);
     if (selectedTime) {
-      const [openTime, closedTime] = selectedTime.split("-");
+      const availableSlots = getAvailableHours();
+      const now = new Date();
+      const isToday =
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() &&
+        date.getDate() === now.getDate();
+      const isASAP =
+        isToday &&
+        availableSlots.length > 0 &&
+        selectedTime === availableSlots[0].value;
+      const openTime = selectedTime.split("-")[0];
+      let computedCloseTime = openTime;
+      if (!isASAP) {
+        const selectedDateTime = createDateTime(date, openTime);
+        const afterBuffer = new Date(
+          selectedDateTime.getTime() + bufferTime * 60000
+        );
+        computedCloseTime = format(afterBuffer, "HH:mm");
+      }
       const formattedDate = format(date, "yyyy-MM-dd");
-
-      // 1. First, update Redux state with new date/time
       dispatch(
         setSelectedOrder({
           date: formattedDate,
           time: {
             open: openTime,
-            closed: closedTime,
+            closed: computedCloseTime,
           },
         })
       );
-
-      // 2. Use the updateOrderType action since it properly handles date/time in saga
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
         payload: {
           action: "updateOrderType",
-          orderType: orderType, // Need to include current orderType
+          orderType: orderType,
           branchId: branch.branchId,
-          // No need to include date/time here - the saga will get it from Redux state
         },
       });
-
       onOpenChange(false);
     }
   };
 
+  const displayTime = (() => {
+    const availableSlots = getAvailableHours();
+    const now = new Date();
+    const isToday =
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate();
+    const selectedSlot = availableSlots.find(
+      (slot) => slot.value === selectedTime
+    );
+    if (selectedSlot) {
+      if (
+        isToday &&
+        availableSlots.length &&
+        selectedSlot.value === availableSlots[0].value
+      ) {
+        return "ASAP";
+      }
+      return selectedSlot.label;
+    }
+    return selectedTime;
+  })();
+
+  // Compute availableHours for later JSX usage.
   const availableHours = getAvailableHours();
 
   const isConfirmDisabled = !date || !selectedTime;
@@ -227,18 +289,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
             >
               <SelectTrigger className="w-full p-2 font-inter text-base rounded-lg hover:bg-zinc-200">
                 <SelectValue placeholder="Pick a time">
-                  {selectedTime &&
-                    (() => {
-                      // If it's the ASAP option (open and close times are the same)
-                      const [open, close] = selectedTime.split("-");
-                      if (open === close) {
-                        return "ASAP";
-                      }
-                      // Otherwise show the regular time format
-                      return `${formatTimeDisplay(open)} - ${formatTimeDisplay(
-                        close
-                      )}`;
-                    })()}
+                  {displayTime}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="font-inter text-base">
