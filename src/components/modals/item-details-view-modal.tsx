@@ -381,12 +381,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         style={{ scrollbarWidth: "none" }}
       >
         <DialogHeader>
-          
-          <img
-            src={productDetails.imageUrl}
-            alt={productDetails.productName || "Product Image"}
-            className="w-full h-48 rounded-lg mb-2 object-cover"
-          />
+          <div className="w-full h-48 mb-2">
+            {productDetails?.imageUrl && (
+              <img
+                src={productDetails?.imageUrl}
+                alt={productDetails?.productName || "Product Image"}
+                className="w-full h-full rounded-lg object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            )}
+          </div>
         </DialogHeader>
         <div className="container  mx-auto px-4 py-6 pt-0">
         <p className="text-2xl font-semibold mb-1 font-montserrat">
