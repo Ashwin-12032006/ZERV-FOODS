@@ -366,23 +366,22 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
+        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll p-0 font-inter"
         style={{ scrollbarWidth: "none" }}
       >
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold font-montserrat">
-            {productDetails.productName}
-          </DialogTitle>
+          
           <img
             src={productDetails.imageUrl}
             alt={productDetails.productName || "Product Image"}
-            className="w-full h-48 rounded-lg mb-4 object-cover"
+            className="w-full h-48 rounded-lg mb-2 object-cover"
           />
         </DialogHeader>
-        <p className="text-2xl font-semibold font-montserrat">
-          ${productDetails.price?.toFixed(2)}
+        <div className="container  mx-auto px-4 py-6 pt-0">
+        <p className="text-2xl font-semibold mb-1 font-montserrat">
+        {productDetails.productName}
         </p>
-        <p className="text-sm">
+        <p className="text-sm mb-2">
           {productDetails.description || "No description available."}
         </p>
 
@@ -485,6 +484,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
           </div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>
