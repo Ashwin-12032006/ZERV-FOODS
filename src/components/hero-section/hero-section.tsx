@@ -3,23 +3,33 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { type CarouselApi } from "@/components/ui/carousel";
 import { ArrowRight, ArrowLeft, Play, Pause } from "lucide-react";
-import heroImage from "@/assets/pngs/hero-image.jpg";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+import { useWebsiteConfig } from "@/context/webconfig-context";
+import SkeletonHero from "../skeletons/skeleton-hero";
+import OrderNowModal from "@/components/modals/order-now-modal";
 
 const HeroSection = () => {
   const [api, setApi] = useState<CarouselApi>();
   const [isPlaying, setIsPlaying] = useState(true);
-  const progressRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
+  const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const autoplayDelay = 4000;
+
+  const { config, isLoading, error } = useWebsiteConfig();
+  const heroSections = config.heroSections;
+  const progressRefs = useRef<React.RefObject<HTMLDivElement | null>[]>([]);
+
+  useEffect(() => {
+    if (heroSections.length > 0) {
+      progressRefs.current = heroSections.map(() =>
+        React.createRef<HTMLDivElement>()
+      );
+    }
+  }, [heroSections.length]);
 
   useEffect(() => {
     if (!api) return;
@@ -27,20 +37,20 @@ const HeroSection = () => {
     const updateProgress = () => {
       const currentSnap = api.selectedScrollSnap();
 
-      progressRefs.forEach((ref, _index) => {
+      progressRefs.current.forEach((ref, _index) => {
         if (ref.current) {
           ref.current.style.width = "0%";
           ref.current.style.transition = "none";
         }
       });
 
-      if (progressRefs[currentSnap]?.current) {
+      if (progressRefs.current[currentSnap]?.current) {
         requestAnimationFrame(() => {
-          if (progressRefs[currentSnap]?.current) {
-            progressRefs[
+          if (progressRefs.current[currentSnap]?.current) {
+            progressRefs.current[
               currentSnap
             ].current.style.transition = `width ${autoplayDelay}ms linear`;
-            progressRefs[currentSnap].current.style.width = "100%";
+            progressRefs.current[currentSnap].current.style.width = "100%";
           }
         });
       }
@@ -76,8 +86,17 @@ const HeroSection = () => {
     }
   }, [api, isPlaying]);
 
+  const handleOrderNowClick = () => {
+    setIsOrderNowOpen(true);
+  };
+
+  if (isLoading) return <SkeletonHero />;
+  if (error)
+    return <div className="p-8 text-center">Error loading hero sections</div>;
+  if (!heroSections || heroSections.length === 0) return null;
+
   return (
-    <section className="bg-white rounded-lg py-4 max-w-screen-2xl mx-auto">
+    <section className="bg-white rounded-lg py-4 px-4 md:px-0">
       <Carousel
         opts={{
           watchDrag: false,
@@ -90,34 +109,44 @@ const HeroSection = () => {
         setApi={setApi}
       >
         <CarouselContent>
-          {[1, 2, 3].map((_, index) => (
-            <CarouselItem key={index}>
-              <div className="flex flex-col items-center justify-center md:flex-row gap-6">
-                <div className="flex flex-col gap-4 max-w-[588px] p-10">
+          {heroSections.map((section, index) => (
+            <CarouselItem key={section.heroSectionId || section._id}>
+              <div className="flex flex-col items-center justify-between md:flex-row gap-6 px-0 md:px-4">
+                <div className="flex flex-col gap-4 max-w-[588px] p-0 md:p-10">
                   <div className="flex flex-col gap-2 ">
-                    <h1 className="font-montserrat text-5xl font-bold">
-                      Fresh & Healthy Food For Your Every Meal
+                    <h1 className="font-montserrat text-4xl md:text-5xl font-bold">
+                      {section.primaryHeading}
                     </h1>
                     <p className="text-gray-700 font-inter text-lg">
-                      Discover our chef-crafted meals made with premium
-                      ingredients
+                      {section.secondaryHeading}
                     </p>
                   </div>
 
-                  <div>
-                    <button className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary text-white">
-                      <ArrowRight />
-                      Order Now
-                    </button>
-                  </div>
+                  {section.displayButton && (
+                    <div>
+                      <button
+                        className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium"
+                        onClick={handleOrderNowClick}
+                      >
+                        {section.buttonLabel}
+                        <ArrowRight className="transition-transform group-hover:translate-x-1" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                <div className="max-w-[750px] rounded-lg">
-                  <img
-                    src={heroImage.src}
-                    alt="hero-image"
-                    className="w-full h-[500px] object-cover rounded-lg"
-                  />
+                <div className="max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
+                  {section.imageUrl ? (
+                    <img
+                      src={section.imageUrl}
+                      alt={section.primaryHeading}
+                      className="w-full h-auto object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-[750px] h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
+                      <span className="text-zinc-500">No image available</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </CarouselItem>
@@ -125,39 +154,41 @@ const HeroSection = () => {
         </CarouselContent>
 
         {/* the autoplay scroll bar thingy */}
-        <div className="flex justify-end items-center gap-4 mt-4 pr-10">
-          <button
-            onClick={scrollPrev}
-            className="p-2 rounded-full bg-primary text-white"
-            aria-label="Previous slide"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+        <div className="flex flex-col md:flex-row justify-end items-center gap-4 mt-4 pr-0 md:pr-4">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={scrollPrev}
+              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
+              aria-label="Previous slide"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
 
-          <div className="flex justify-center gap-2">
-            {[0, 1, 2].map((index) => (
-              <div
-                key={index}
-                className="h-2 w-10 rounded-full bg-gray-200 overflow-hidden"
-              >
+            <div className="flex justify-center gap-2">
+              {heroSections.map((_, index) => (
                 <div
-                  ref={progressRefs[index]}
-                  className="h-full bg-primary"
-                  style={{
-                    width: "0%",
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+                  key={index}
+                  className="h-2 w-10 rounded-full bg-gray-200 overflow-hidden"
+                >
+                  <div
+                    ref={progressRefs.current[index]}
+                    className="h-full bg-primary"
+                    style={{
+                      width: "0%",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
 
-          <button
-            onClick={scrollNext}
-            className="p-2 rounded-full bg-primary text-white"
-            aria-label="Next slide"
-          >
-            <ArrowRight className="w-5 h-5" />
-          </button>
+            <button
+              onClick={scrollNext}
+              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
+              aria-label="Next slide"
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
 
           <button
             onClick={toggleAutoplay}
@@ -178,6 +209,8 @@ const HeroSection = () => {
           </button>
         </div>
       </Carousel>
+
+      <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
     </section>
   );
 };

@@ -24,10 +24,12 @@ export default {
       colors: {
         background: "var(--background)",
         primary: {
-          DEFAULT: "var(--primary)",
+          DEFAULT: "var(--primary, #2a635c)",
           hover: "color-mix(in srgb, var(--primary) 80%, black)",
+          light: "color-mix(in srgb, var(--primary) 10%, white)",
         },
-        secondary: "var(--secondary)",
+        mint: "#E0EDEC",
+        secondary: "var(--secondary, #b13515)",
         stone: "#333333",
       },
       borderRadius: {
@@ -95,5 +97,11 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    require("tailwind-scrollbar")({
+      nocompatible: true,
+      preferredStrategy: "pseudoelements",
+    }),
+  ],
 } satisfies Config;

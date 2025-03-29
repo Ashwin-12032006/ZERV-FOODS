@@ -1,0 +1,116 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import { ArrowRight, User } from "lucide-react";
+import { Icons } from "@/components/icons";
+import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
+import OrderNowModal from "@/components/modals/order-now-modal";
+import CartModal from "@/components/modals/cart-modal";
+import Link from "next/link";
+import MobileMenuSheet from "../modals/mobile-menu-sheet";
+import { useWebsiteConfig } from "@/context/webconfig-context";
+import { useSelector } from "react-redux";
+import { useRouter, usePathname } from "next/navigation";
+
+const Header = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const { config, isLoading } = useWebsiteConfig();
+  const logo = config.theme.logo;
+  const cart = useSelector((state) => state?.order?.cart);
+  const isAuthenticated = useSelector(
+    (state) => state?.system?.user?.isAuthenticated
+  );
+  const customerInfo = useSelector((state) => state?.system?.customerInfo);
+
+  const handleAuthClick = () => {
+    if (isAuthenticated) {
+      router.push("/profile");
+    } else {
+      setIsSignInOpen(true);
+    }
+  };
+
+  return (
+    <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
+      <section className="flex justify-between items-center h-full w-full py-1 px-4">
+        <Link href="/" className="hover:brightness-75 transition-all shrink-0">
+          {logo ? (
+            <img
+              src={logo}
+              alt="logo"
+              className="w-[70px] h-[50px] object-contain"
+            />
+          ) : (
+            <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
+          )}
+        </Link>
+
+        <div className="flex h-full items-center text-sm gap-1 md:gap-3 md:text-base text-gray-700 font-montserrat font-medium">
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center gap-2">
+            <button
+              className="flex items-center gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 border border-gray-700 hover:bg-zinc-200 transition-all"
+              onClick={handleAuthClick}
+            >
+              <User className="w-4 h-4 md:w-5 md:h-5" />
+              {isAuthenticated ? (
+                <span>Hi, {customerInfo?.firstName}</span>
+              ) : (
+                "Sign In"
+              )}
+            </button>
+            {pathname !== "/checkout" && (
+              <button
+                className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
+                onClick={() => setIsOrderNowOpen(true)}
+              >
+                Order Now
+                <ArrowRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" />
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Menu */}
+          <MobileMenuSheet
+            onSignIn={handleAuthClick}
+            onOrderNow={() => setIsOrderNowOpen(true)}
+            isAuthenticated={isAuthenticated}
+            firstName={customerInfo?.firstName}
+          />
+
+          {pathname !== "/checkout" && (
+            <button
+              className="flex items-center gap-2 relative hover:opacity-60"
+              onClick={() => setIsCartOpen(true)}
+            >
+              <Icons.cart color="#22252A" />
+
+              {cart?.items && Object.keys(cart.items).length > 0 && (
+                <>
+                  <div className="absolute -top-2 -right-2">
+                    <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
+                      {Object.keys(cart.items).length}
+                    </span>
+                  </div>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </section>
+      {!isAuthenticated && (
+        <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
+      )}
+      <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
+      <CartModal isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+    </header>
+  );
+};
+
+export default Header;

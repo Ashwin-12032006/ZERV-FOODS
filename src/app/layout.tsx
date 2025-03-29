@@ -3,6 +3,9 @@ import { Inter, Montserrat } from "next/font/google";
 import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
+import Providers from "@/lib/providers";
+import { Toaster } from "sonner";
+import GlobalModals from "@/components/modals/global-modals";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -32,10 +35,32 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}";`,
+          }}
+        />
+      </head>
       <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
-        <Header />
-        {children}
-        <Footer />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            classNames: {
+              error: "!bg-red-500 !text-white !border-transparent",
+              success: "!text-emerald-600 !border-transparent",
+              warning: "!text-yellow-500 !border-transparent",
+              info: "!text-sky-500 !border-transparent",
+            },
+          }}
+          duration={2000}
+        />
+        <Providers>
+          <Header />
+          {children}
+          <Footer />
+          <GlobalModals />
+        </Providers>
       </body>
     </html>
   );

@@ -1,123 +1,135 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { InfoIcon, PhoneCall } from "lucide-react";
+import { IBranch } from "@/interfaces/branch.interface";
+import { MenuService } from "@/services/menu.service";
+import { useQuery } from "@tanstack/react-query";
+import { InfoIcon } from "lucide-react";
+import { useState, useEffect } from "react";
+import MapWrapper from "../map-wrapper";
+import MoreInfoModal from "../modals/more-info-modal";
 
 const LocationSection = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const [mapCenter, setMapCenter] = useState({
+    lat: 39.85828777169613,
+    lng: -104.94461963205737,
+  });
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["branches"],
+    queryFn: MenuService.getAllBranches,
+  });
+
+  useEffect(() => {
+    if (data?.data?.items?.length > 0) {
+      const firstBranch = data.data.items[0];
+      setSelectedBranch(firstBranch);
+      setSelectedBranchId(firstBranch.branchId);
+
+      if (firstBranch.location?.coordinates) {
+        setMapCenter({
+          lat: firstBranch.location.coordinates[1],
+          lng: firstBranch.location.coordinates[0],
+        });
+      }
+    }
+  }, [data]);
+
   return (
-    <section className="max-w-screen-2xl mx-auto">
+    <section className="px-4 md:px-0 mb-10">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-1">
-          <h4 className="font-montserrat text-2xl font-semibold">
-            We’re Here<span className="text-red-700">!</span>
-          </h4>
-          <p className="font-inter text-base">Crave It. Order It. Love It.</p>
+        <div className="flex flex-col gap-0.5">
+          <div className="font-montserrat text-2xl md:text-3xl font-semibold">
+            Our Location<span className="text-red-700">!</span>
+          </div>
+          <p className="font-inter text-sm md:text-base">
+            Crave It. Order It. Love It.
+          </p>
         </div>
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d42407.81655406818!2d-86.77766844889118!3d36.15065208874243!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8864688664480277%3A0x91ffc7cb5291f1c6!2sShelby%20Park!5e1!3m2!1sen!2sus!4v1738772204785!5m2!1sen!2sus"
-          width="100%"
-          height="200"
-          style={{ border: 0, borderRadius: 10 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
+
+        <MapWrapper
+          center={mapCenter}
+          zoom={11}
+          markers={data?.data?.items?.map((branch: IBranch) => ({
+            position: {
+              lat: branch?.location?.coordinates[1],
+              lng: branch?.location?.coordinates[0],
+            },
+            title: branch?.name,
+          }))}
         />
       </div>
 
-      <div className="py-4">
-        <Accordion className="space-y-2" type="single" collapsible>
-          <AccordionItem className="bg-white rounded-lg" value="item-1">
-            <AccordionTrigger className="font-montserrat text-lg">
-              US Downtown
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="flex justify-between border-t border-zinc-300 py-2">
-                <div className="flex flex-col">
-                  <span className="text-lg">The Taste of Italy</span>
-                  <span className="text-sm">
-                    123 Main Street, Chicago, IL 60601, United States
-                  </span>
-                </div>
+      <div className="my-4">
+        {isLoading ? (
+          <div>Loading branches...</div>
+        ) : error ? (
+          <div>Error loading branches</div>
+        ) : !data?.data?.items ? (
+          <div>No branches available</div>
+        ) : (
+          <div className="space-y-2">
+            {data.data.items.map((branch: IBranch) => (
+              <div
+                key={branch.branchId}
+                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${selectedBranchId === branch.branchId
+                    ? "border-2 border-primary bg-gray-50"
+                    : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
+                  }`}
+                onClick={() => {
+                  setSelectedBranch(branch);
+                  setSelectedBranchId(branch.branchId);
+                  setMapCenter({
+                    lat: branch?.location?.coordinates[1],
+                    lng: branch?.location?.coordinates[0],
+                  });
+                }}
+              >
+                <div className="font-inter">
+                  <div className="flex flex-col md:flex-row gap-3 items-start justify-between py-1">
+                    <div className="flex flex-col min-w-[200px] md:min-w-[400px]">
+                      <span className="text-base md:text-lg font-montserrat font-semibold">
+                        {branch.name}
+                      </span>
+                      <span className="text-sm">{branch.address}</span>
+                    </div>
 
-                <div className="flex items-center gap-1">
-                  <PhoneCall />
-                  <span>+1 (555) 123-4567</span>
-                </div>
+                    <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
 
-                <div className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg">
-                  <InfoIcon />
-                  <span>More Info</span>
+                      <a
+                        href={`tel:${branch.phone}`}
+                        className="hover:text-primary cursor-pointer hover:underline transition-colors"
+                      >
+                        {branch.phone}
+                      </a>                    </div>
+
+                    <button
+                      onClick={() => {
+                        setSelectedBranch(branch);
+                        setSelectedBranchId(branch.branchId);
+                        setMapCenter({
+                          lat: branch?.location?.coordinates[1],
+                          lng: branch?.location?.coordinates[0],
+                        });
+                        setIsModalOpen(true);
+                      }}
+                      className="flex items-center gap-1 border-2 py-1 px-3 border-zinc-300 h-fit rounded-lg transition-colors hover:bg-primary hover:border-transparent hover:text-white font-montserrat text-sm md:text-base flex-shrink-0"
+                    >
+                      <InfoIcon className="w-4 h-4 md:w-5 md:h-5" />
+                      <span>More Info</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="flex justify-between border-t border-zinc-300 py-2">
-                <div className="flex flex-col">
-                  <span className="text-lg">The Taste of Italy</span>
-                  <span className="text-sm">
-                    123 Main Street, Chicago, IL 60601, United States
-                  </span>
-                </div>
+            ))}
+          </div>
+        )}
 
-                <div className="flex items-center gap-1">
-                  <PhoneCall />
-                  <span>+1 (555) 123-4567</span>
-                </div>
-
-                <div className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg">
-                  <InfoIcon />
-                  <span>More Info</span>
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-        <Accordion className="space-y-2" type="single" collapsible>
-          <AccordionItem className="bg-white rounded-lg" value="item-1">
-            <AccordionTrigger className="font-montserrat text-lg">
-              Suburbs
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="flex justify-between border-t border-zinc-300 py-2">
-                <div className="flex flex-col">
-                  <span className="text-lg">The Taste of Italy</span>
-                  <span className="text-sm">
-                    123 Main Street, Chicago, IL 60601, United States
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <PhoneCall />
-                  <span>+1 (555) 123-4567</span>
-                </div>
-
-                <div className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg">
-                  <InfoIcon />
-                  <span>More Info</span>
-                </div>
-              </div>
-              <div className="flex justify-between border-t border-zinc-300 py-2">
-                <div className="flex flex-col">
-                  <span className="text-lg">The Taste of Italy</span>
-                  <span className="text-sm">
-                    123 Main Street, Chicago, IL 60601, United States
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <PhoneCall />
-                  <span>+1 (555) 123-4567</span>
-                </div>
-
-                <div className="flex items-center gap-1 border-2 border-zinc-300 px-3 py-2 rounded-lg">
-                  <InfoIcon />
-                  <span>More Info</span>
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <MoreInfoModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          branch={selectedBranch}
+        />
       </div>
     </section>
   );
