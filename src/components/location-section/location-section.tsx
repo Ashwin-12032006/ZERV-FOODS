@@ -97,8 +97,12 @@ const LocationSection = () => {
 
                     <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
                       {/* <Phone className="w-4 h-4 md:w-5 md:h-5" /> */}
-                      <span>{branch.phone}</span>
-                    </div>
+                      <a
+                        href={`tel:${branch.phone}`}
+                        className="hover:text-primary cursor-pointer hover:underline transition-colors"
+                      >
+                        {branch.phone}
+                      </a>                    </div>
 
                     <button
                       onClick={() => {

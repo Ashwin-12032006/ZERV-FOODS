@@ -129,27 +129,27 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
         </DialogHeader>
 
         <GoogleMap
-            mapContainerStyle={mapContainerStyle}
-            center={{
+          mapContainerStyle={mapContainerStyle}
+          center={{
+            lat: branch.location.coordinates[1],
+            lng: branch.location.coordinates[0],
+          }}
+          zoom={15}
+          options={{
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
+            zoomControl: true,
+          }}
+        >
+          <Marker
+            position={{
               lat: branch.location.coordinates[1],
               lng: branch.location.coordinates[0],
             }}
-            zoom={15}
-            options={{
-              mapTypeControl: false,
-              streetViewControl: false,
-              fullscreenControl: true,
-              zoomControl: true,
-            }}
-          >
-            <Marker
-              position={{
-                lat: branch.location.coordinates[1],
-                lng: branch.location.coordinates[0],
-              }}
-              title={branch.name}
-            />
-          </GoogleMap>
+            title={branch.name}
+          />
+        </GoogleMap>
 
         <div className="space-y-1 font-inter">
           <div className="font-montserrat font-semibold text-lg underline">
@@ -158,11 +158,17 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           <div className="font-inter font-normal">{branch.address}</div>
           <div className="flex items-center space-x-2 text-black-900">
             {/* <Phone className="w-4 h-4" /> */}
-            <p>{branch.phone}</p>
+            <p>   <a
+              href={`tel:${branch.phone}`}
+              className="hover:text-primary cursor-pointer hover:underline transition-colors"
+            >
+              {branch.phone}
+            </a>
+            </p>
           </div>
         </div>
 
-        <button 
+        <button
           onClick={handleGetDirections}
           className="w-full h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-2 rounded-md"
         >
@@ -173,21 +179,19 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
         <div className="">
           <div className="text-lg flex space-x-4 pb-2 font-montserrat">
             <button
-              className={` font-semibold pb-1  ${
-                activeTab === "pickup"
+              className={` font-semibold pb-1  ${activeTab === "pickup"
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
-              }`}
+                }`}
               onClick={() => setActiveTab("pickup")}
             >
               Pickup Hours
             </button>
             <button
-              className={` font-semibold pb-1  ${
-                activeTab === "delivery"
+              className={` font-semibold pb-1  ${activeTab === "delivery"
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
-              }`}
+                }`}
               onClick={() => setActiveTab("delivery")}
             >
               Delivery Hours
@@ -199,9 +203,8 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               (schedule, index) => (
                 <div
                   key={index}
-                  className={`flex flex-col text-lg text-gray-700 ${
-                    schedule.isToday ? "font-medium text-gray-900" : ""
-                  }`}
+                  className={`flex flex-col text-lg text-gray-700 ${schedule.isToday ? "font-medium text-gray-900" : ""
+                    }`}
                 >
                   <div
                     className="flex justify-between cursor-pointer"
