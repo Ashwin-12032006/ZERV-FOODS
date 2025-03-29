@@ -743,8 +743,8 @@ const CheckoutPage = () => {
 
             {/* cart items section */}
             <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
-              <ScrollArea className="max-h-[500px]">
-                <div className="space-y-2">
+              <ScrollArea className="h-[400px] md:h-[500px] pr-4">
+                <div className="space-y-2 pb-2">
                   {cartItems.length === 0 ? (
                     <div className="h-[200px] flex items-center justify-center">
                       <NoData icon="cart" text="Your cart is empty" />
