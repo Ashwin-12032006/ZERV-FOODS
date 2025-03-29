@@ -24,7 +24,9 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   onClose,
   branch,
 }) => {
-  const [activeTab, setActiveTab] = useState<"pickup" | "delivery">("pickup");
+  const [activeTab, setActiveTab] = useState<"store" | "pickup" | "delivery">(
+    "store"
+  );
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
 
   const formatHours = (schedule: IDaySchedule) => {
@@ -84,7 +86,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
       const aIndex = dayOrder.indexOf(a.day.toLowerCase());
       const bIndex = dayOrder.indexOf(b.day.toLowerCase());
 
-      return (aIndex - currentDayIndex + 7) % 7 - (bIndex - currentDayIndex + 7) % 7;
+      return (
+        ((aIndex - currentDayIndex + 7) % 7) -
+        ((bIndex - currentDayIndex + 7) % 7)
+      );
     });
 
     return sortedSchedules.map((schedule) => ({
@@ -98,6 +103,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   const deliveryHours = branch
     ? getDaySchedules(branch.hours.deliveryHours)
     : [];
+  const storeHours = branch ? getDaySchedules(branch.hours.storeHours) : [];
 
   const mapContainerStyle = {
     width: "100%",
@@ -113,7 +119,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     if (branch) {
       const destination = encodeURIComponent(branch.address);
       const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(url, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -179,7 +185,20 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
         <div className="">
           <div className="text-lg flex space-x-4 pb-2 font-montserrat">
             <button
-              className={` font-semibold pb-1  ${activeTab === "pickup"
+
+              className={`font-semibold pb-1 ${
+                activeTab === "store"
+                  ? "border-b-2 border-gray-800 text-gray-900"
+                  : "text-gray-500 border-b-2 border-transparent"
+              }`}
+              onClick={() => setActiveTab("store")}
+            >
+              Store Hours
+            </button>
+            <button
+              className={`font-semibold pb-1 ${
+                activeTab === "pickup"
+
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
                 }`}
@@ -188,7 +207,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               Pickup Hours
             </button>
             <button
-              className={` font-semibold pb-1  ${activeTab === "delivery"
+
+              className={`font-semibold pb-1 ${
+                activeTab === "delivery"
+
                   ? "border-b-2 border-gray-800 text-gray-900"
                   : "text-gray-500 border-b-2 border-transparent"
                 }`}
@@ -199,39 +221,42 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </div>
 
           <div className="mt-2 space-y-2 font-inter">
-            {(activeTab === "pickup" ? pickupHours : deliveryHours).map(
-              (schedule, index) => (
+            {(activeTab === "store"
+              ? storeHours
+              : activeTab === "pickup"
+              ? pickupHours
+              : deliveryHours
+            ).map((schedule, index) => (
+              <div
+                key={index}
+                className={`flex flex-col text-lg text-gray-700 ${
+                  schedule.isToday ? "font-medium text-gray-900" : ""
+                }`}
+              >
                 <div
-                  key={index}
-                  className={`flex flex-col text-lg text-gray-700 ${schedule.isToday ? "font-medium text-gray-900" : ""
-                    }`}
+
+                  className= {`flex justify-between cursor-pointer  text-lg text-gray-700 ${schedule.isToday ? "font-medium text-gray-900" : ""}`}
+                  onClick={() => toggleDay(schedule.day)}
+
                 >
-                  <div
-                    className="flex justify-between cursor-pointer"
-                    onClick={() => toggleDay(schedule.day)}
-                  >
-                    <span>
-                      {schedule.isToday ? "Today" : schedule.day} -{" "}
-                      {schedule.time === "Closed" ? "Closed" : "Opened"}
-                    </span>
-                    <span>
-                      {expandedDay === schedule.day ? (
-                        <FaChevronUp />
-                      ) : (
-                        <FaChevronDown />
-                      )}
-                    </span>
-                  </div>
-                  {expandedDay === schedule.day && schedule.time !== "Closed" && (
-                    <div className="flex flex-col items-end pl-4">
-                      {schedule.time.split(", ").map((timeRange, idx) => (
-                        <div key={idx}>{timeRange}</div>
-                      ))}
-                    </div>
-                  )}
+                  <span>{schedule.isToday ? "Today" : schedule.day}</span>
+                  <span>
+                    {expandedDay === schedule.day ? (
+                      <FaChevronUp />
+                    ) : (
+                      <FaChevronDown />
+                    )}
+                  </span>
                 </div>
-              )
-            )}
+                {expandedDay === schedule.day && schedule.time !== "Closed" && (
+                  <div className="flex flex-col items-end pl-4">
+                    {schedule.time.split(", ").map((timeRange, idx) => (
+                      <div key={idx}>{timeRange}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </DialogContent>
