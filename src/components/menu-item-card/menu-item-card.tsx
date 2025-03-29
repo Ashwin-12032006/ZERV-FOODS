@@ -38,7 +38,7 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
             className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[120px] md:min-h-[120px] rounded-lg overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: `url(${item.imageUrl})` }}
           />
-          <div className="absolute -bottom-4 left-0 right-0 mx-auto w-fit">
+          <div className="absolute bottom-1 right-2 w-fit">
             <QuantityControl
               branchId={branchId}
               item={item}

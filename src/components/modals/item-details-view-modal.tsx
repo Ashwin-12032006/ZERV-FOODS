@@ -70,11 +70,22 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Effect to set product details from the API response
   useEffect(() => {
     if (data) {
-      setProductDetails(data?.data); // Set the product details from the API response
+      // Filter out unavailable modifier groups and options
+      const filteredData = {
+        ...data.data,
+        modifierGroups: data.data.modifierGroups
+          ?.filter(group => group.isAvailable === true)
+          .map(group => ({
+            ...group,
+            options: group.options?.filter(option => option.isAvailable === true) || []
+          })) || []
+      };
+      
+      setProductDetails(filteredData); // Set the filtered product details
       
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
-        const hashMapKey = `${productId}${branchId}`;
+        const hashMapKey = `${productId}`;
         const cartItem = cartMap[hashMapKey];
         
         if (cartItem && cartItem.modifierGroups) {
@@ -97,7 +108,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const areModifiersDifferent = () => {
     if (!productDetails) return false;
 
-    const hashMapKey = `${productDetails.productId}${branchId}`;
+    const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
     
     // If item is not in cart, modifiers aren't different
@@ -190,7 +201,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
       };
 
-      const hashMapKey = `${itemToAdd.productId}${branchId}`;
+      const hashMapKey = `${itemToAdd.productId}`;
       const currentQuantity = cartMap[hashMapKey]?.quantity ?? 0;
 
       dispatch({
@@ -282,14 +293,20 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   };
 
   const calculateTotalPrice = () => {
-    const basePrice = productDetails?.price || 0;
+    if (!productDetails) return 0;
+    
+    const basePrice = productDetails.price || 0;
     const modifiersPrice = Object.values(selectedModifiers)
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
-    return (basePrice + modifiersPrice) * quantity;
+    
+    // Get quantity from cartMap instead of state
+    const hashMapKey = `${productDetails.productId}`;
+    const cartItem = cartMap[hashMapKey];
+    const currentQuantity = cartItem?.quantity || 1; // Default to 1 if not in cart
+    
+    return (basePrice + modifiersPrice) * currentQuantity;
   };
-
-  const [quantity, setQuantity] = useState(1);
 
   if (isLoading) {
     return (
@@ -366,23 +383,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
+        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll p-0 font-inter"
         style={{ scrollbarWidth: "none" }}
       >
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold font-montserrat">
-            {productDetails.productName}
-          </DialogTitle>
-          <img
-            src={productDetails.imageUrl}
-            alt={productDetails.productName || "Product Image"}
-            className="w-full h-48 rounded-lg mb-4 object-cover"
-          />
+          <div className="w-full h-48 mb-2">
+            {productDetails?.imageUrl && (
+              <img
+                src={productDetails?.imageUrl}
+                alt={productDetails?.productName || "Product Image"}
+                className="w-full h-full rounded-lg object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            )}
+          </div>
         </DialogHeader>
-        <p className="text-2xl font-semibold font-montserrat">
-          ${productDetails.price?.toFixed(2)}
+        <div className="container  mx-auto px-4 py-6 pt-0">
+        <p className="text-2xl font-semibold mb-1 font-montserrat">
+        {productDetails.productName}
         </p>
-        <p className="text-sm">
+        <p className="text-sm mb-2">
           {productDetails.description || "No description available."}
         </p>
 
@@ -453,7 +475,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           </div>
         ))}
 
-        <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
+     
+        </div>
+        <div className="sticky px-2 bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
           <div className="flex-1">
             <QuantityControl
               branchId={branchId}
