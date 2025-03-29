@@ -52,7 +52,7 @@ jobs:
 
     - name: Upload to S3
       run: |
-        aws s3 sync . s3://dev-customerdashboard/
+        aws s3 sync . s3://	dev-ohanadashboard/
 
     - name: Create CloudFront Invalidation
       run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
@@ -102,7 +102,7 @@ jobs:
 
     - name: Upload to S3
       run: |
-        aws s3 sync . s3://prod-ohana-customer-dashboard/
+        aws s3 sync . s3://prod-ohana-admin-dashboard/
 
     - name: Create CloudFront Invalidation
       run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }} --paths "/*"
