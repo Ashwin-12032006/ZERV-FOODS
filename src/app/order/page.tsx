@@ -130,19 +130,19 @@ const Order = () => {
       {ORDER_STATUSES_WITH_CONFETTI.includes(
         orderDetails?.orderStatus as OrderStatus
       ) && (
-          <Confetti
-            options={{
-              startVelocity: 30,
-              spread: 150,
-              particleCount: 100,
-              shapes:
-                orderDetails?.orderStatus === OrderStatus.REFUNDED
-                  ? [money]
-                  : undefined,
-            }}
-            className="pointer-events-none absolute h-[300px] right-0 -top-8 z-10 size-full"
-          />
-        )}
+        <Confetti
+          options={{
+            startVelocity: 30,
+            spread: 150,
+            particleCount: 100,
+            shapes:
+              orderDetails?.orderStatus === OrderStatus.REFUNDED
+                ? [money]
+                : undefined,
+          }}
+          className="pointer-events-none absolute h-[300px] right-0 -top-8 z-10 size-full"
+        />
+      )}
 
       <section className="flex flex-col justify-center items-center gap-1 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
@@ -167,10 +167,11 @@ const Order = () => {
         <div className="flex text-xs md:text-sm justify-between items-center">
           <div>
             {orderDetails?.branchInfo?.address + ""}{" "}
-            <a href={`tel:${orderDetails?.branchInfo?.phone}`} className="hover:text-primary cursor-pointer hover:underline transition-colors"
+            <a
+              href={`tel:${orderDetails?.branchInfo?.phone}`}
+              className="hover:text-primary cursor-pointer hover:underline transition-colors"
             >
               {orderDetails?.branchInfo?.phone}
-
             </a>
           </div>
           <button
@@ -234,7 +235,13 @@ const Order = () => {
               </div>
               <div className="text-base font-medium">${item?.price}</div>
               <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
-                {item?.description}
+                {item.modifierGroups && item.modifierGroups.length > 0
+                  ? item.modifierGroups
+                      .flatMap((group) =>
+                        group.options.map((option) => option.optionName)
+                      )
+                      .join(", ")
+                  : ""}
               </div>
             </div>
           </div>
@@ -264,11 +271,13 @@ const Order = () => {
         </div>
         <div className="text-sm">
           For questions about your placed order, call the{" "}
-          {orderDetails?.branchInfo?.name} at   <a href={`tel:${orderDetails?.branchInfo?.phone}`} className="hover:text-primary cursor-pointer hover:underline transition-colors"
-            >
-              {orderDetails?.branchInfo?.phone}
-
-            </a>
+          {orderDetails?.branchInfo?.name} at{" "}
+          <a
+            href={`tel:${orderDetails?.branchInfo?.phone}`}
+            className="hover:text-primary cursor-pointer hover:underline transition-colors"
+          >
+            {orderDetails?.branchInfo?.phone}
+          </a>
         </div>
       </section>
     </main>
