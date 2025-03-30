@@ -525,10 +525,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <div className="font-inter">Select Order Type</div>
-            <div className="flex flex-col md:flex-row justify-between gap-3 w-full overflow-x-auto max-h-[200px] md:max-h-none">
+            <div className="font-inter font-medium">Select Order Type</div>
+            <div className="flex flex-row justify-between gap-3 w-full overflow-x-auto">
               <div
-                className={`flex items-center border-2 justify-between flex-1 p-4 rounded-lg cursor-pointer ${
+                className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "pickup"
                     ? "bg-secondary text-white border-transparent"
                     : "border-2 border-zinc-200"
@@ -536,16 +536,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 onClick={() => setSelected("pickup")}
               >
                 <div className="flex flex-col gap-1 font-inter">
-                  <span className="font-montserrat text-lg font-medium">
+                  <span className="font-montserrat text-base sm:text-lg font-medium">
                     Pickup
                   </span>
-                  <span>Get it faster and save on fees</span>
+                  <span className="text-xs sm:text-sm line-clamp-2">Get it faster and save on fees</span>
                 </div>
 
-                <Store className="w-6 h-6" />
+                <Store className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 ml-2" />
               </div>
               <div
-                className={`flex items-center border-2  justify-between flex-1 p-4 rounded-lg cursor-pointer ${
+                className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "delivery"
                     ? "bg-secondary text-white border-transparent"
                     : " border-2 border-zinc-200"
@@ -553,20 +553,18 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 onClick={() => setSelected("delivery")}
               >
                 <div className="flex flex-col gap-1 font-inter">
-                  <span className="font-montserrat text-lg font-medium">
+                  <span className="font-montserrat text-base sm:text-lg font-medium">
                     Delivery
                   </span>
-                  <span>Fast, fresh, and at your door</span>
+                  <span className="text-xs sm:text-sm line-clamp-2">Fast, fresh, and at your door</span>
                 </div>
 
-                <Package className="w-8 h-8 " />
+                <Package className="w-5 h-5 sm:w-8 sm:h-8 flex-shrink-0 ml-2" />
               </div>
             </div>
           </div>
 
           <div className="flex flex-col gap-2 font-inter">
-            <div className="font-inter">Select Location</div>
-
             {/* Search bar with current location button */}
             <div className="relative mb-2" ref={searchInputRef}>
               <div className="flex items-center gap-2">
@@ -709,7 +707,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
             {/* Branch list heading - only show if not out of range or in pickup mode */}
             {!(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="font-medium mb-1">
+              <div className="font-inter font-medium mb-1">
                 {userLocation
                   ? "Branches Near Selected Location"
                   : "All Branches"}
