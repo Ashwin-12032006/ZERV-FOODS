@@ -231,9 +231,6 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           <AlertDialogTitle className="font-montserrat font-bold text-2xl">
             Select {orderTypeDisplay} Date And Time
           </AlertDialogTitle>
-          <AlertDialogDescription className="font-inter text-base">
-            Choose your {orderType} location and time.
-          </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex h-full items-center justify-between gap-2">
           <div className="w-full flex flex-col gap-1 ">
