@@ -5,6 +5,7 @@ import { InfoIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import MapWrapper from "../map-wrapper";
 import MoreInfoModal from "../modals/more-info-modal";
+import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 
 const LocationSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -100,7 +101,7 @@ const LocationSection = () => {
                         href={`tel:${branch.phone}`}
                         className="hover:text-primary cursor-pointer hover:underline transition-colors"
                       >
-                        {branch.phone}
+                        {formatPhoneNumber(branch.phone)}
                       </a>                    </div>
 
                     <button

@@ -7,6 +7,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { format, isToday } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -129,7 +130,7 @@ const OrderDetails = ({ selectedBranch }) => {
                 href={`tel:${selectedBranch.phone}`}
                 className="hover:text-primary cursor-pointer hover:underline transition-colors"
               >
-              {selectedBranch.phone}
+                {formatPhoneNumber(selectedBranch.phone)}
               </a>
             </div>
           </div>
