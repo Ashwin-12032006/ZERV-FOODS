@@ -21,14 +21,35 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Package, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import { AddressService } from "@/services/address.service";
+import debounce from "lodash.debounce";
+import { Loader2, Search } from "lucide-react";
+import { updateCustomerInfo } from "@/store/system/system.slice";
 
 interface OrderNowModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelectBranch?: (branch: IBranch) => void;
+}
+
+// Add the interfaces for predictions
+interface Prediction {
+  description: string;
+  place_id: string;
+  structured_formatting: {
+    main_text: string;
+    secondary_text: string;
+  };
+}
+
+interface AddressData {
+  address: string;
+  pincode: string;
+  locality: string;
 }
 
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
@@ -57,6 +78,126 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     queryKey: ["branches"],
     queryFn: MenuService.getAllBranches,
   });
+
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [showPredictions, setShowPredictions] = useState<boolean>(false);
+  const [selectedPrediction, setSelectedPrediction] =
+    useState<Prediction | null>(null);
+  const [addressData, setAddressData] = useState<AddressData | null>(null);
+  const [isAddressLoading, setIsAddressLoading] = useState(false);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [apartmentUnit, setApartmentUnit] = useState<string>("");
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
+  const [inputValue, setInputValue] = useState<string>("");
+
+  // Load Google Maps script
+  const { isLoaded } = useLoadScript({
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+  });
+
+  // Create a debounced function for API calls
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const debouncedSearch = useCallback(
+    debounce((query: string) => {
+      if (query.length >= 3) {
+        setSearchQuery(query);
+        setShowPredictions(true);
+      } else {
+        setShowPredictions(false);
+      }
+    }, 500), // 500ms delay
+    []
+  );
+
+  // Use the query with React Query
+  const { data: predictions, isLoading: isPredictionsLoading } = useQuery({
+    queryKey: ["autocomplete", searchQuery],
+    queryFn: async () => {
+      if (!searchQuery || searchQuery.length < 3)
+        return { data: { predictions: [] } };
+      const result = await AddressService.autoComplete(searchQuery);
+      return result;
+    },
+    enabled: searchQuery.length >= 3, // Only run query when search query is at least 3 characters
+  });
+
+  // Handle input changes
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInputValue(value); // Update the input field immediately
+    debouncedSearch(value); // Debounce the actual API call
+  };
+
+  // Clear the search when modal closes
+  useEffect(() => {
+    if (!open) {
+      setInputValue("");
+      setSearchQuery("");
+      setShowPredictions(false);
+    }
+  }, [open]);
+
+  const handlePredictionSelect = (prediction: Prediction) => {
+    setSelectedPrediction(prediction);
+    setInputValue(prediction.description);
+    setShowPredictions(false);
+
+    fetchPlaceDetails(prediction.place_id);
+  };
+
+  const fetchPlaceDetails = async (placeId: string) => {
+    try {
+      // Get place details with coordinates
+      const placeDetails = await AddressService.getPlaceDetails(placeId);
+      const { lat, lng } = placeDetails.data.result.geometry.location;
+
+      // Set the user location using these coordinates
+      setUserLocation({ lat, lng });
+
+      // Fetch address details using the coordinates
+      await fetchAddressFromCoordinates(lat, lng);
+    } catch (error) {
+      console.error("Error fetching place details:", error);
+      setAddressError("Failed to fetch location details. Please try again.");
+    }
+  };
+
+  const fetchAddressFromCoordinates = async (lat: number, lng: number) => {
+    try {
+      setIsAddressLoading(true);
+      setAddressError(null);
+      const response = await AddressService.locateUser(lat, lng);
+      setAddressData(response?.data);
+    } catch (error) {
+      console.error("Error fetching address:", error);
+      setAddressError("Failed to fetch address information. Please try again.");
+    } finally {
+      setIsAddressLoading(false);
+    }
+  };
+
+  const onMapLoad = useCallback((map: google.maps.Map) => {
+    mapRef.current = map;
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target as Node)
+      ) {
+        setShowPredictions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   React.useEffect(() => {
     if (data?.data?.items) {
@@ -265,6 +406,37 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         })
       );
 
+      // If delivery is selected and we have apartment info, store it
+      if (selected === "delivery" && apartmentUnit.trim()) {
+        // Store apartment info in customer info
+        dispatch(
+          updateCustomerInfo({
+            address: {
+              apartment: apartmentUnit,
+              // You could also include other address details here if available
+              streetAddress: addressData?.address || "",
+              city: addressData?.locality || "",
+              zipCode: addressData?.pincode || "",
+            },
+            location: {
+              type: "Point",
+              coordinates: [userLocation?.lng, userLocation?.lat],
+            },
+          })
+        );
+      } else {
+        if ((userLocation?.lng, userLocation?.lat)) {
+          dispatch(
+            updateCustomerInfo({
+              location: {
+                type: "Point",
+                coordinates: [userLocation?.lng, userLocation?.lat],
+              },
+            })
+          );
+        }
+      }
+
       // Then update the cart in the backend with the new order type
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
@@ -277,6 +449,39 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
       onOpenChange(false);
       router.push(`/menu?branchId=${selectedBranch.branchId}`);
+    }
+  };
+
+  // Handle when map is clicked to move marker
+  const handleMapClick = (e: google.maps.MapMouseEvent) => {
+    if (e.latLng) {
+      const newPosition = {
+        lat: e.latLng.lat(),
+        lng: e.latLng.lng(),
+      };
+      setUserLocation(newPosition);
+      // We're still fetching address on click, as this is a deliberate user action
+      fetchAddressFromCoordinates(newPosition.lat, newPosition.lng);
+    }
+  };
+
+  // Handle when marker is dragged
+  const handleMarkerDragStart = () => {
+    setIsDraggingMarker(true);
+  };
+
+  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
+    setIsDraggingMarker(false);
+    if (e.latLng) {
+      const newPosition = {
+        lat: e.latLng.lat(),
+        lng: e.latLng.lng(),
+      };
+      // Just update the marker position without calling the address API
+      setUserLocation(newPosition);
+
+      // Don't call fetchAddressFromCoordinates here
+      // Instead, add a button to refresh the address if needed
     }
   };
 
@@ -333,14 +538,146 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           <div className="flex flex-col gap-2 font-inter">
             <div className="font-inter">Select Location</div>
 
-            <div className="h-[200px] overflow-y-auto">
-              <div
-                className="mb-2 border-2 w-full border-zinc-300 rounded-lg p-3 flex items-center justify-between cursor-pointer hover:bg-gray-50"
-                onClick={handleNearbySearch}
-              >
-                <span>Search by Nearby Locations</span>
-                <LocateFixed />
+            {/* Search bar with current location button */}
+            <div className="relative mb-2" ref={searchInputRef}>
+              <div className="flex items-center gap-2">
+                {/* Search input with matching styling */}
+                <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
+                  <input
+                    type="text"
+                    placeholder="Search for an address"
+                    className="w-full py-2 px-4 outline-none text-sm"
+                    onChange={handleSearchChange}
+                    value={inputValue}
+                    onFocus={() =>
+                      inputValue.length >= 3 && setShowPredictions(true)
+                    }
+                  />
+                  <div className="bg-primary p-2 text-white">
+                    {isPredictionsLoading ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Search size={20} />
+                    )}
+                  </div>
+                </div>
+
+                {/* Current location button with matching styling */}
+                <button
+                  className="border-2 border-zinc-300 rounded-lg p-2 h-[42px] w-[42px] flex items-center justify-center hover:bg-gray-50"
+                  onClick={handleNearbySearch}
+                  title="Use my current location"
+                >
+                  <LocateFixed className="text-primary" />
+                </button>
               </div>
+
+              {/* Predictions dropdown */}
+              {showPredictions && predictions?.data?.predictions && (
+                <div className="absolute z-10 bg-white w-[calc(100%-50px)] mt-1 rounded-lg shadow-lg border border-gray-200">
+                  {isPredictionsLoading ? (
+                    <div className="p-3 text-center text-sm text-gray-500">
+                      <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1" />
+                      Loading suggestions...
+                    </div>
+                  ) : predictions.data.predictions.length > 0 ? (
+                    <ul>
+                      {predictions.data.predictions
+                        .slice(0, 6)
+                        .map((prediction) => (
+                          <li
+                            key={prediction.place_id}
+                            className="p-2 hover:bg-gray-100 cursor-pointer text-sm truncate line-clamp-1"
+                            onClick={() => {
+                              setInputValue(prediction.description);
+                              setSelectedPrediction(prediction);
+                              setShowPredictions(false);
+                              fetchPlaceDetails(prediction.place_id);
+                            }}
+                          >
+                            {prediction.description}
+                          </li>
+                        ))}
+                    </ul>
+                  ) : (
+                    <div className="p-3 text-center text-sm text-gray-500">
+                      No suggestions found
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Apartment/Unit input - only for delivery */}
+            {selected === "delivery" && (
+              <div className="mb-2">
+                <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
+                  <input
+                    type="text"
+                    placeholder="Unit Number / Apartment"
+                    className="w-full py-2 px-4 outline-none text-sm"
+                    value={apartmentUnit}
+                    onChange={(e) => setApartmentUnit(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Selected location status - without the heading */}
+
+            {/* Map - only shown for delivery orders */}
+            {isLoaded && userLocation && selected === "delivery" && (
+              <div className="mb-4">
+                <div className="flex justify-between items-center text-xs text-gray-500 mb-1">
+                  <span>
+                    Click anywhere on the map or drag the pin to adjust your
+                    location
+                  </span>
+                </div>
+                <GoogleMap
+                  mapContainerStyle={{
+                    width: "100%",
+                    height: "200px",
+                    borderRadius: "10px",
+                    border: "2px solid #e5e7eb",
+                  }}
+                  center={userLocation}
+                  zoom={15}
+                  onLoad={onMapLoad}
+                  onClick={handleMapClick}
+                  options={{
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: false,
+                    zoomControl: true,
+                  }}
+                >
+                  {userLocation && (
+                    <Marker
+                      position={userLocation}
+                      draggable={true}
+                      onDragStart={handleMarkerDragStart}
+                      onDragEnd={handleMarkerDragEnd}
+                      animation={
+                        isDraggingMarker
+                          ? google.maps.Animation.BOUNCE
+                          : undefined
+                      }
+                    />
+                  )}
+                </GoogleMap>
+              </div>
+            )}
+
+            {/* Branch list heading */}
+            <div className="font-medium mb-1">
+              {userLocation
+                ? "Branches Near Selected Location"
+                : "All Branches"}
+            </div>
+
+            {/* Branch list - sorted by distance */}
+            <div className="h-[200px] overflow-y-auto">
               {isLoading ? (
                 <div className="text-center py-4">Loading branches...</div>
               ) : error ? (
@@ -365,6 +702,18 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                         {branch.name}
                       </span>
                       <div className="text-sm">{branch.address}</div>
+                      {/* Add distance info if userLocation exists */}
+                      {userLocation && (
+                        <div className="text-xs text-primary font-medium mt-1">
+                          {calculateDistance(
+                            userLocation.lat,
+                            userLocation.lng,
+                            branch.location.coordinates[1],
+                            branch.location.coordinates[0]
+                          ).toFixed(1)}{" "}
+                          km away
+                        </div>
+                      )}
                     </div>
 
                     <div>
