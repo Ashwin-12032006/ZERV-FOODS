@@ -179,6 +179,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
     const itemToUpdate = {
       ...productDetails,
+      IsAddedFromRewards: IsAddedFromRewards,
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
         .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
@@ -215,6 +216,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
       const itemToAdd = {
         ...productDetails,
+        IsAddedFromRewards: IsAddedFromRewards,
         modifierGroups: Object.entries(selectedModifiers)
           .filter(([, options]) => options.length > 0)
           .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
@@ -243,6 +245,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
     const itemToUpdate = {
       ...productDetails,
+      IsAddedFromRewards: IsAddedFromRewards,
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
         .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
