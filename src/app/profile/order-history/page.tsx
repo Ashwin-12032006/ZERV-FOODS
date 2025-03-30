@@ -81,8 +81,6 @@ const OrderCard = ({ order }: { order: IOrder }) => {
   );
 };
 
-
-
 const OrderHistory = () => {
   const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
 
@@ -155,7 +153,7 @@ const OrderHistory = () => {
   return (
     <main className="max-w-2xl mx-auto space-y-4">
       <h1 className="font-montserrat text-3xl font-semibold">Order History</h1>
-      <ScrollArea className="h-[500px] rounded-lg pr-4">
+      <div className="pr-4">
         {orders.map((order: IOrder, index: number) => {
           const isLastElement = index === orders.length - 1;
 
@@ -174,7 +172,7 @@ const OrderHistory = () => {
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
           </div>
         )}
-      </ScrollArea>
+      </div>
     </main>
   );
 };
