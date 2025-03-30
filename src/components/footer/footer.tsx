@@ -11,7 +11,7 @@ const Footer = () => {
   const socialProfiles = config.socialProfiles;
   const POLICY_LINK = "https://www.pickohana.com/"
   return (
-    <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-gray-200 text-black min-h-20">
+    <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-[#EBEBEC] text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
         {logo ? (
           <img src={logo} alt="logo" className="h-[50px] object-contain" />
@@ -66,7 +66,7 @@ const Footer = () => {
           )}
         </div>
       </div>
-      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-xs py-1">
+      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-sm py-1">
         Powered by&nbsp;
         <Link
           href="https://www.pickohana.com/"

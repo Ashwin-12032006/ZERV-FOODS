@@ -172,13 +172,13 @@ function* updateCartSaga({
           items: Array.isArray(cartPayload.items)
             ? cartPayload.items.map((item: any) => ({
                 productId: item.productId,
-                quantity: item.quantity,
+                quantity: qty ?? item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
-                quantity: item.quantity,
+                quantity: qty ?? item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               })),
@@ -249,7 +249,7 @@ function* updateCartSaga({
         // Update item with new details but keep the same quantity
         cartPayload.items[existingItemIndex] = {
           ...item,
-          quantity: currentQty,
+          quantity: qty ?? currentQty,
         };
       } else {
         // Item not in cart, can't update
@@ -261,7 +261,7 @@ function* updateCartSaga({
         // New item - start with quantity 1
         cartPayload.items.push({
           ...item,
-          quantity: 1,
+          quantity: qty ?? 1,
         });
       }
       // Ignore 'sub' action for non-existent items
@@ -270,14 +270,14 @@ function* updateCartSaga({
       const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
 
       if (action === "add") {
-        cartPayload.items[existingItemIndex].quantity = currentQty + 1;
+        cartPayload.items[existingItemIndex].quantity = qty ?? currentQty + 1;
       } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
           cartPayload.items.splice(existingItemIndex, 1);
         } else {
           // Decrease quantity
-          cartPayload.items[existingItemIndex].quantity = currentQty - 1;
+          cartPayload.items[existingItemIndex].quantity = qty ?? currentQty - 1;
         }
       }
     }
@@ -322,7 +322,7 @@ function* updateCartSaga({
         orderType: cartPayload.orderType || "delivery",
         items: cartPayload.items.map((item: any) => ({
           productId: item.productId,
-          quantity: item.quantity,
+          quantity: qty ?? item.quantity,
           modifierGroups: item.modifierGroups || [],
           IsAddedFromRewards: item?.IsAddedFromRewards,
         })),
@@ -343,17 +343,17 @@ function* updateCartSaga({
       }
 
       // Call API to update cart in backend using the UserService
-     const { data } = yield call(() =>
-       UserService.updateCart(user.userId, apiPayload)
-     );
+      const { data } = yield call(() =>
+        UserService.updateCart(user.userId, apiPayload)
+      );
 
-     // Set processing back to false after operation is complete
-     yield put(
-       orderSlice.actions.orderConfiguration({
-         cart: data,
-         cartUpdateProcessing: false,
-       })
-     );
+      // Set processing back to false after operation is complete
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cart: data,
+          cartUpdateProcessing: false,
+        })
+      );
     }
 
     // Return success for update action

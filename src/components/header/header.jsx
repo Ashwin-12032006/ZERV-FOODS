@@ -30,7 +30,7 @@ const Header = () => {
 
   const handleAuthClick = () => {
     if (isAuthenticated) {
-      router.push("/profile");
+      router.push("/profile/rewards");
     } else {
       setIsSignInOpen(true);
     }

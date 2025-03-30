@@ -12,7 +12,6 @@ interface MenuItemCardProps {
 
 const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  console.log(item, "MenuItemCard");
   // Handler for opening the modal
   const handleOpenModal = (e: React.MouseEvent) => {
     e.stopPropagation();

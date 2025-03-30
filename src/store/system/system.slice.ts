@@ -1,5 +1,5 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { UserService } from '@/services/user.service';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { UserService } from "@/services/user.service";
 
 // Define the initial state
 interface CustomerInfo {
@@ -16,10 +16,7 @@ interface CustomerInfo {
     zipCode: string;
   };
   deliveryTipAmount?: number;
-  location?: {
-    lat: number;
-    long: number;
-  };
+  location?: any;
 }
 
 interface SystemState {
@@ -136,6 +133,12 @@ const systemSlice = createSlice({
     ) => {
       state.customerInfo.location = action.payload;
     },
+    updateCustomerInfo: (
+      state,
+      action: PayloadAction<{ lat: number; long: number }>
+    ) => {
+      state.customerInfo = { ...state.customerInfo, ...action.payload };
+    },
     logout: () => initialState,
   },
 });
@@ -150,5 +153,6 @@ export const {
   setAuthTokens,
   updateCustomerLocation,
   logout,
+  updateCustomerInfo
 } = systemSlice.actions;
-export default systemSlice; 
+export default systemSlice;

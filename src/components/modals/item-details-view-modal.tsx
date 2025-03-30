@@ -16,6 +16,7 @@ import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Minus, Plus } from "lucide-react";
 
 interface ItemDetailsModalProps {
   open: boolean;
@@ -56,6 +57,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   }>({});
   const [productDetails, setProductDetails] = useState<Product | null>(null);
   const [modifiersChanged, setModifiersChanged] = useState(false);
+  const [localQuantity, setLocalQuantity] = useState(1);
 
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
@@ -99,6 +101,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           });
           
           setSelectedModifiers(initialModifiers);
+          // Set local quantity based on cart if item exists in cart
+          setLocalQuantity(cartItem.quantity || 1);
+        } else {
+          // Reset local quantity to 1 for new items
+          setLocalQuantity(1);
         }
       }
     }
@@ -183,14 +190,26 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         action: "update",  // Use "update" action now
         item: itemToUpdate,
         branchId,
+        localQuantity,
       },
     });
 
     toast.success("Item details updated!");
   };
 
-  // Function to add item to cart or increase quantity
-  const addToCart = () => {
+  // Add functions to handle local quantity changes
+  const handleIncrement = () => {
+    setLocalQuantity(prev => prev + 1);
+  };
+
+  const handleDecrement = () => {
+    if (localQuantity > 1) {
+      setLocalQuantity(prev => prev - 1);
+    }
+  };
+
+  // Function to add item to cart with exact quantity
+  const addToCartWithQuantity = () => {
     try {
       validateRequiredModifiers();
 
@@ -201,27 +220,45 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
       };
 
-      const hashMapKey = `${itemToAdd.productId}`;
-      const currentQuantity = cartMap[hashMapKey]?.quantity ?? 0;
-
+      // Use the localQuantity directly as the quantity value
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
         payload: {
           action: "add",
           item: itemToAdd,
           branchId,
-          qty: currentQuantity + 1,
+          qty: localQuantity, 
         },
       });
-
-
-      // Close modal if it's a new item
-      if (currentQuantity === 0) {
-        onOpenChange(false);
-      }
+      toast.success("Item added to cart!");
+      onOpenChange(false);
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error?.message);
     }
+  };
+
+  // Function to update item details with exact quantity
+  const updateItemDetailsWithQuantity = () => {
+    if (!productDetails) return;
+
+    const itemToUpdate = {
+      ...productDetails,
+      modifierGroups: Object.entries(selectedModifiers)
+        .filter(([, options]) => options.length > 0)
+        .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
+    };
+
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action: "update",
+        item: itemToUpdate,
+        branchId,
+        qty: localQuantity, 
+      },
+    });
+
+    toast.success("Item updated!");
   };
 
   const handleModifierChange = (
@@ -230,18 +267,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   ) => {
     setSelectedModifiers((prev) => {
       const currentSelections = prev[group.modifierGroupId] || [];
+      const isSelected = currentSelections.some(
+        (selected) => selected.optionId === option.optionId
+      );
 
+      // Single selection case (maxLimit = 1)
       if (group.limitType === "maxLimit" && group.maxLimit === 1) {
+        // Allow deselection if the group is not required
+        if (isSelected && !group.isRequired) {
+          return {
+            ...prev,
+            [group.modifierGroupId]: [],
+          };
+        }
+        // Otherwise just select the new option
         return {
           ...prev,
           [group.modifierGroupId]: [option],
         };
-      } else if (group.limitType === "noLimit") {
-        // Allow selection of all options
-        const isSelected = currentSelections.some(
-          (selected) => selected.optionId === option.optionId
-        );
-
+      } 
+      // No limit case
+      else if (group.limitType === "noLimit") {
+        // Toggle selection
         if (isSelected) {
           return {
             ...prev,
@@ -255,12 +302,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             [group.modifierGroupId]: [...currentSelections, option],
           };
         }
-      } else {
-        const isSelected = currentSelections.some(
-          (selected) => selected.optionId === option.optionId
-        );
-
+      } 
+      // Multiple selection case (maxLimit > 1)
+      else {
         if (isSelected) {
+          // Allow deselection
           return {
             ...prev,
             [group.modifierGroupId]: currentSelections.filter(
@@ -268,6 +314,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             ),
           };
         } else if (currentSelections.length < group.maxLimit) {
+          // Add new selection if under limit
           return {
             ...prev,
             [group.modifierGroupId]: [...currentSelections, option],
@@ -300,12 +347,25 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
     
-    // Get quantity from cartMap instead of state
+    // Use localQuantity instead of cart quantity
+    return (basePrice + modifiersPrice) * localQuantity;
+  };
+
+  // Add this new function to check if item already exists with same quantity and modifiers
+  const isItemAlreadyInCart = () => {
+    if (!productDetails) return false;
+    
     const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
-    const currentQuantity = cartItem?.quantity || 1; // Default to 1 if not in cart
     
-    return (basePrice + modifiersPrice) * currentQuantity;
+    // If item is not in cart, return false
+    if (!cartItem) return false;
+    
+    // Check if quantities match
+    if (cartItem.quantity !== localQuantity) return false;
+    
+    // Check if modifiers match (reusing logic from areModifiersDifferent)
+    return !areModifiersDifferent();
   };
 
   if (isLoading) {
@@ -478,37 +538,59 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
      
         </div>
         <div className="sticky px-2 bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
-          <div className="flex-1">
-            <QuantityControl
-              branchId={branchId}
-              modifiersChanged={modifiersChanged}
-              item={{
-                ...productDetails,
-                IsAddedFromRewards,
-                modifierGroups: Object.entries(selectedModifiers)
-                  .filter(([, options]) => options.length > 0) // Only include selected modifiers
-                  .map(([modifierGroupId, options]) => ({
-                    modifierGroupId,
-                    options,
-                  })),
-              }}
-              selectedModifiers={selectedModifiers}
-              productDetails={productDetails}
-            />
-          </div>
-
-          {modifiersChanged && (
+          <div className="flex items-center">
+            {/* Local quantity controls */}
+            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md">
+              <div className="flex items-center gap-2 p-2">
+                <button
+                  onClick={() => setLocalQuantity(prev => Math.max(1, prev - 1))}
+                  className="hover:bg-white/10 rounded-full text-lg"
+                  disabled={localQuantity <= 1}
+                >
+                  <Minus className="h-5 w-5 text-gray-950" />
+                </button>
+                <span className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base">
+                  {localQuantity}
+                </span>
+                <button
+                  onClick={() => setLocalQuantity(prev => prev + 1)}
+                  className="hover:bg-white/10 rounded-full"
+                >
+                  <Plus className="h-5 w-5 text-gray-950" />
+                </button>
+              </div>
+            </div>
+            <div className="ml-2">
+            {modifiersChanged ? (
             <Button
-              onClick={updateItemDetails}
-              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium"
+              onClick={updateItemDetailsWithQuantity}
+              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
             >
-              Update Item
+              Update Cart
+            </Button>
+          ) : (
+            <Button
+              onClick={addToCartWithQuantity}
+              className={`font-montserrat font-medium w-56 ${
+                isItemAlreadyInCart() 
+                  ? "bg-gray-400 cursor-not-allowed" 
+                  : "bg-primary hover:bg-primary-hover text-white"
+              }`}
+              disabled={isItemAlreadyInCart()}
+            >
+              Add to Cart | ${calculateTotalPrice().toFixed(2)}
             </Button>
           )}
+            </div>
+           
+          </div>
 
+          {/* Use conditional rendering to show different buttons based on state */}
+          
+{/* 
           <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
-          </div>
+          </div> */}
         </div>
       </DialogContent>
     </Dialog>

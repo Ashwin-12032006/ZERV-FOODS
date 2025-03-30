@@ -230,16 +230,7 @@ const CheckoutPage = () => {
           zipCode: customerInfo.address?.zipCode || "",
         };
 
-        // Only add location if both lat and long exist
-        if (customerInfo.location?.lat && customerInfo.location?.long) {
-          addressData.location = {
-            type: "Point",
-            coordinates: [
-              customerInfo.location.long,
-              customerInfo.location.lat,
-            ],
-          };
-        }
+        addressData.location = customerInfo.location
 
         orderData.address = addressData;
       }
@@ -371,26 +362,26 @@ const CheckoutPage = () => {
       // Validate delivery address if order type is delivery
       if (cart?.orderType === "delivery") {
         // First check if we have location coordinates
-        if (!customerInfo?.location?.lat || !customerInfo?.location?.long) {
-          setIsProcessing(false);
-          setLocationModalOpen(true);
-          toast.error(
-            "Please select your delivery location using the location picker"
-          );
-          return;
-        }
+        // if (!customerInfo?.location?.lat || !customerInfo?.location?.long) {
+        //   setIsProcessing(false);
+        //   setLocationModalOpen(true);
+        //   toast.error(
+        //     "Please select your delivery location using the location picker"
+        //   );
+        //   return;
+        // }
 
-        // Then check other address fields
-        if (
-          !customerInfo?.address?.streetAddress?.trim() ||
-          !customerInfo?.address?.apartment?.trim() ||
-          !customerInfo?.address?.city?.trim() ||
-          !customerInfo?.address?.zipCode?.trim()
-        ) {
-          throw new Error(
-            "Please fill in all required delivery address information"
-          );
-        }
+        // // Then check other address fields
+        // if (
+        //   !customerInfo?.address?.streetAddress?.trim() ||
+        //   !customerInfo?.address?.apartment?.trim() ||
+        //   !customerInfo?.address?.city?.trim() ||
+        //   !customerInfo?.address?.zipCode?.trim()
+        // ) {
+        //   throw new Error(
+        //     "Please fill in all required delivery address information"
+        //   );
+        // }
       }
 
       // Call handleOrder which will get the client secret
@@ -532,11 +523,6 @@ const CheckoutPage = () => {
                         <div className="text-sm md:text-base">
                           {selectedBranch.address}
                         </div>
-                        
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Tax Rate:</span>{" "}
-                          {selectedBranch.taxRate}%
-                        </div>
                       </div>
                     </>
                   ) : (
@@ -658,7 +644,7 @@ const CheckoutPage = () => {
               )}
 
               {/* New separate Address section */}
-              {cart?.orderType === "delivery" && (
+              {/* {cart?.orderType === "delivery" && (
                 <div className="flex flex-col gap-2">
                   <span className="font-montserrat font-bold text-lg md:text-xl px-3">
                     Address
@@ -738,7 +724,7 @@ const CheckoutPage = () => {
                     </div>
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
 
             {/* cart items section */}
