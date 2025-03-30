@@ -106,6 +106,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         } else {
           // Reset local quantity to 1 for new items
           setLocalQuantity(1);
+          
+          // Pre-select the first option for required modifier groups
+          const initialRequiredSelections: { [modifierGroupId: string]: ModifierOption[] } = {};
+          
+          filteredData.modifierGroups?.forEach(group => {
+            if (group.isRequired && group.options?.length > 0) {
+              // Select first option by default for required groups
+              initialRequiredSelections[group.modifierGroupId] = [group.options[0]];
+            }
+          });
+          
+          setSelectedModifiers(initialRequiredSelections);
         }
       }
     }
@@ -276,14 +288,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
       // Single selection case (maxLimit = 1)
       if (group.limitType === "maxLimit" && group.maxLimit === 1) {
-        // Allow deselection if the group is not required
-        if (isSelected && !group.isRequired) {
+        // For required groups, don't allow deselection
+        if (isSelected && group.isRequired) {
+          return prev; // No change if trying to deselect in required group
+        }
+        // Allow deselection for non-required groups
+        else if (isSelected && !group.isRequired) {
           return {
             ...prev,
             [group.modifierGroupId]: [],
           };
         }
-        // Otherwise just select the new option
+        // Select the new option
         return {
           ...prev,
           [group.modifierGroupId]: [option],
@@ -291,8 +307,21 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       } 
       // No limit case
       else if (group.limitType === "noLimit") {
-        // Toggle selection
-        if (isSelected) {
+        // For required groups, ensure at least one option remains selected
+        if (isSelected && group.isRequired) {
+          // Only allow deselection if there are other options already selected
+          if (currentSelections.length > 1) {
+            return {
+              ...prev,
+              [group.modifierGroupId]: currentSelections.filter(
+                (item) => item.optionId !== option.optionId
+              ),
+            };
+          }
+          return prev; // Don't allow deselection if it's the last selected option
+        } 
+        // Toggle selection for non-required groups or adding more options
+        if (isSelected && !group.isRequired) {
           return {
             ...prev,
             [group.modifierGroupId]: currentSelections.filter(
@@ -308,16 +337,30 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       } 
       // Multiple selection case (maxLimit > 1)
       else {
-        if (isSelected) {
-          // Allow deselection
+        // For required groups, ensure at least one option remains selected
+        if (isSelected && group.isRequired) {
+          // Only allow deselection if there are other options already selected
+          if (currentSelections.length > 1) {
+            return {
+              ...prev,
+              [group.modifierGroupId]: currentSelections.filter(
+                (item) => item.optionId !== option.optionId
+              ),
+            };
+          }
+          return prev; // Don't allow deselection if it's the last selected option
+        }
+        // Allow deselection for non-required groups
+        else if (isSelected && !group.isRequired) {
           return {
             ...prev,
             [group.modifierGroupId]: currentSelections.filter(
               (item) => item.optionId !== option.optionId
             ),
           };
-        } else if (currentSelections.length < group.maxLimit) {
-          // Add new selection if under limit
+        } 
+        // Add new selection if under limit
+        else if (currentSelections.length < group.maxLimit) {
           return {
             ...prev,
             [group.modifierGroupId]: [...currentSelections, option],
