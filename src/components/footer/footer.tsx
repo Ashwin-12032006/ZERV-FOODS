@@ -66,7 +66,7 @@ const Footer = () => {
           )}
         </div>
       </div>
-      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-xs py-1">
+      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-sm py-1">
         Powered by&nbsp;
         <Link
           href="https://www.pickohana.com/"
