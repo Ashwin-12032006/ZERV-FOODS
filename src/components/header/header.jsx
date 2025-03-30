@@ -36,6 +36,9 @@ const Header = () => {
     }
   };
 
+  // Check if the current page is checkout or menu
+  const isCheckoutOrMenuPage = pathname === "/checkout" || pathname === "/menu";
+
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
       <section className="flex justify-between items-center h-full w-full py-1 px-4">
@@ -65,7 +68,7 @@ const Header = () => {
                 "Sign In"
               )}
             </button>
-            {pathname !== "/checkout" && (
+            {!isCheckoutOrMenuPage && (
               <button
                 className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
                 onClick={() => setIsOrderNowOpen(true)}
@@ -82,6 +85,7 @@ const Header = () => {
             onOrderNow={() => setIsOrderNowOpen(true)}
             isAuthenticated={isAuthenticated}
             firstName={customerInfo?.firstName}
+            hideOrderNow={isCheckoutOrMenuPage}
           />
 
           {pathname !== "/checkout" && (
