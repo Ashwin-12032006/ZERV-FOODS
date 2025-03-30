@@ -224,7 +224,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
         payload: {
-          action: "update",
+          action: "add",
           item: itemToAdd,
           branchId,
           qty: localQuantity, 
@@ -349,6 +349,23 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     
     // Use localQuantity instead of cart quantity
     return (basePrice + modifiersPrice) * localQuantity;
+  };
+
+  // Add this new function to check if item already exists with same quantity and modifiers
+  const isItemAlreadyInCart = () => {
+    if (!productDetails) return false;
+    
+    const hashMapKey = `${productDetails.productId}`;
+    const cartItem = cartMap[hashMapKey];
+    
+    // If item is not in cart, return false
+    if (!cartItem) return false;
+    
+    // Check if quantities match
+    if (cartItem.quantity !== localQuantity) return false;
+    
+    // Check if modifiers match (reusing logic from areModifiersDifferent)
+    return !areModifiersDifferent();
   };
 
   if (isLoading) {
@@ -543,28 +560,37 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Use conditional rendering to show different buttons based on state */}
-          {modifiersChanged ? (
+            <div className="ml-2">
+            {modifiersChanged ? (
             <Button
               onClick={updateItemDetailsWithQuantity}
-              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium"
+              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
             >
               Update Cart
             </Button>
           ) : (
             <Button
               onClick={addToCartWithQuantity}
-              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium"
+              className={`font-montserrat font-medium w-56 ${
+                isItemAlreadyInCart() 
+                  ? "bg-gray-400 cursor-not-allowed" 
+                  : "bg-primary hover:bg-primary-hover text-white"
+              }`}
+              disabled={isItemAlreadyInCart()}
             >
-              Add to Cart
+              Add to Cart | ${calculateTotalPrice().toFixed(2)}
             </Button>
           )}
+            </div>
+           
+          </div>
 
+          {/* Use conditional rendering to show different buttons based on state */}
+          
+{/* 
           <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
-          </div>
+          </div> */}
         </div>
       </DialogContent>
     </Dialog>
