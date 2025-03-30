@@ -25,6 +25,8 @@ import {
   setCustomerInfo
 } from "@/store/system/system.slice";
 import { LocateFixed, MapPin } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -823,16 +825,52 @@ const CheckoutPage = () => {
                         <div>${(subtotal || 0)?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
-                        <div>Taxes</div>
-                        <div>${(taxes || 0)?.toFixed(2)}</div>
+                        <div className="flex items-center gap-1">
+                          Taxes and Fees
+                          <div className="relative inline-block">
+                            <button 
+                              type="button"
+                              className="inline-flex items-center justify-center p-1"
+                              onMouseEnter={(e) => {
+                                const tooltip = e.currentTarget.nextElementSibling;
+                                if (tooltip) (tooltip as HTMLElement).style.display = 'block';
+                              }}
+                              onMouseLeave={(e) => {
+                                const tooltip = e.currentTarget.nextElementSibling;
+                                if (tooltip) (tooltip as HTMLElement).style.display = 'none';
+                              }}
+                              onClick={(e) => {
+                                const tooltip = e.currentTarget.nextElementSibling;
+                                if (tooltip) {
+                                  const isVisible = (tooltip as HTMLElement).style.display === 'block';
+                                  (tooltip as HTMLElement).style.display = isVisible ? 'none' : 'block';
+                                }
+                              }}
+                            >
+                              <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
+                            </button>
+                            <div 
+                              className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6"
+                            >
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between font-medium">
+                                  <span>Tax:</span>
+                                  <span>${(taxes || 0)?.toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between font-medium">
+                                  <span>Platform Fee:</span>
+                                  <span>${(cart?.platformFee || 0)?.toFixed(2)}</span>
+                                </div>
+                              </div>
+                              <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div>${((taxes || 0) + (cart?.platformFee || 0))?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Tip</div>
                         <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>Platform Fee</div>
-                        <div>${(cart?.platformFee || 0)?.toFixed(2)}</div>
                       </div>
                       {cart?.pointsToBeRedeemed > 0 && <div className="flex items-center justify-between text-red-600">
                         <div>Redeemed Points</div>
