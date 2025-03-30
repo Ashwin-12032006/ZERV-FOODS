@@ -104,18 +104,26 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     }
   };
 
-  // If quantity is 0, show the Add To Cart button
+  // If quantity is 0 and it's a small button, show a plus icon button
+  if (quantity === 0 && isSmallButton) {
+    return (
+      <motion.button
+        className="bg-white text-black font-montserrat font-medium text-sm p-2 rounded-full"
+        onClick={handleAddToCart}
+      >
+        <Plus />
+      </motion.button>
+    );
+  }
+
+  // If quantity is 0 and it's a regular button, show the Add To Cart button
   if (quantity === 0) {
     return (
       <motion.button
-        className={`bg-white hover:bg-primary-hover text-black font-montserrat font-medium ${
-          isSmallButton
-            ? "text-sm p-2 rounded-full"
-            : "text-base px-4 py-2 rounded-lg w-full"
-        }`}
+        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium text-base px-4 py-2 rounded-lg w-full"
         onClick={handleAddToCart}
       >
-        {isSmallButton ? <Plus /> : "Add To Cart"}
+        Add To Cart
       </motion.button>
     );
   }

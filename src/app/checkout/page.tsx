@@ -104,11 +104,7 @@ const CheckoutPage = () => {
   const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(
     null
   );
-  console.log(
-    "Stripe key being used:",
-    stripePromise,
-    process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-  );
+  
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state?.system?.user);
   // Add state for utensils preference
@@ -144,7 +140,6 @@ const CheckoutPage = () => {
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", cart?.branchId],
     queryFn: async () => {
-      console.log("Fetching branch data for branchId:", cart?.branchId);
       if (cart?.branchId) {
         return await MenuService.getBranchById(cart.branchId);
       }
@@ -156,7 +151,6 @@ const CheckoutPage = () => {
   // Set branch data when it's loaded
   useEffect(() => {
     if (branchData) {
-      console.log("Branch data loaded:", branchData);
       setSelectedBranch(branchData);
     }
   }, [branchData]);
@@ -169,7 +163,6 @@ const CheckoutPage = () => {
         );
         setStripePromise(stripe);
       } catch (err) {
-        console.error("Error loading Stripe:", err);
         setStripePromise(null);
       }
     };
@@ -227,7 +220,7 @@ const CheckoutPage = () => {
         },
 
         includeUtensils: includeUtensils,
-        specialInstruction: specialInstructions, // Add special instructions to order data
+        specialInstruction: specialInstructions,
       };
       if (cart?.orderType === "delivery") {
         const addressData: any = {
@@ -250,11 +243,9 @@ const CheckoutPage = () => {
 
         orderData.address = addressData;
       }
-      console.log("Creating order with data:", orderData);
 
       // Create order first
       const response = await UserService.createOrder(orderData);
-      console.log("Order creation response:", response);
 
       if (response?.data?.order?.orderId) {
         setOrderId(response.data.order.orderId);
@@ -266,24 +257,18 @@ const CheckoutPage = () => {
           currency: "usd",
         };
 
-        console.log("Creating payment intent with data:", paymentData);
-
         if (response?.data?.clientSecret) {
-          console.log("Client secret received:", response.data.clientSecret);
           setClientSecret(response.data.clientSecret);
           return true;
         } else {
-          console.error("No client secret in response", response);
           toast.error("Could not initialize payment. Please try again.");
           throw new Error("No client secret in response");
         }
       } else {
-        console.error("No orderId in response", response);
         toast.error("Could not create order. Please try again.");
         throw new Error("No orderId in response");
       }
     } catch (error) {
-      console.error("Error creating order or payment intent:", error);
       throw error;
     }
   };
@@ -292,9 +277,7 @@ const CheckoutPage = () => {
   const handlePaymentSuccess = async (paymentIntent) => {
     try {
       // Update order status to paid
-      console.log("Payment success:", paymentIntent);
     } catch (error) {
-      console.error("Error updating order status:", error);
       toast.error(
         "Payment was successful, but there was an issue updating your order. Please contact support."
       );
@@ -303,14 +286,12 @@ const CheckoutPage = () => {
 
   // Handle payment error
   const handlePaymentError = (error) => {
-    console.error("Payment error:", error);
     toast.error("Payment failed. Please try again.");
   };
 
   // Function to handle customer info change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    console.log("name", value, name);
     dispatch(setCustomerInfo({ ...customerInfo, [name]: value }));
   };
 
@@ -324,7 +305,7 @@ const CheckoutPage = () => {
       dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
     } else {
       // Otherwise, select the new percentage
-      const tipAmount = Math.floor(totalPrice * (percentage / 100));
+      const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
       setTipPercentage(tipAmount);
       setSelectedTip(percentage);
       setCustomTip("");
@@ -369,7 +350,7 @@ const CheckoutPage = () => {
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
   const deliveryTipAmount = customTip ? customTipValue : tipPercentage;
-  const total = subtotal + taxes + deliveryTipAmount;
+  const total = cart?.total + deliveryTipAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -417,7 +398,6 @@ const CheckoutPage = () => {
       // If successful (no errors thrown), open the modal
       setCheckoutModalOpen(true);
     } catch (error) {
-      console.error("Failed to initialize payment:", error);
       toast.error(
         error?.message || error?.response?.data?.message || "An error occurred"
       );
@@ -445,7 +425,6 @@ const CheckoutPage = () => {
           setLocationError(null);
         },
         (error) => {
-          console.error("Error getting location:", error);
           setLocationError(
             "Unable to get your current location. Please allow location access."
           );
@@ -462,8 +441,6 @@ const CheckoutPage = () => {
     lng: number;
     addressData?: AddressData | null;
   }) => {
-    console.log("Location confirmed:", locationData);
-
     // If address data is available from the modal
     if (locationData.addressData) {
       const { locality, pincode } = locationData.addressData;
@@ -766,8 +743,8 @@ const CheckoutPage = () => {
 
             {/* cart items section */}
             <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
-              <ScrollArea className="max-h-[500px]">
-                <div className="space-y-2">
+              <ScrollArea className="h-[400px] md:h-[500px] pr-4">
+                <div className="space-y-2 pb-2">
                   {cartItems.length === 0 ? (
                     <div className="h-[200px] flex items-center justify-center">
                       <NoData icon="cart" text="Your cart is empty" />
@@ -808,7 +785,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(10)}
                       >
                         <span>10%</span>
-                        <span>${(totalPrice * 0.1)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.1).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -819,7 +796,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(15)}
                       >
                         <span>15%</span>
-                        <span>${(totalPrice * 0.15)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.15).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -830,7 +807,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(20)}
                       >
                         <span>20%</span>
-                        <span>${(totalPrice * 0.2)?.toFixed(2)}</span>
+                        <span>${(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
                         className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${

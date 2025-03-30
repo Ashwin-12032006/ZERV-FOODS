@@ -9,7 +9,7 @@ import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import { Sandwich, X } from "lucide-react";
@@ -72,7 +72,6 @@ interface CategoryWithItems {
 const Menu = () => {
   const searchParams = useSearchParams();
   const branchId = searchParams.get("branchId");
-  console.log("Branch ID:", branchId);
 
   const dispatch = useDispatch();
 
@@ -111,6 +110,9 @@ const Menu = () => {
   // Add refs to track category sections for scroll spy
   const [categoryRefs, setCategoryRefs] = useState({});
 
+  // Add a ref for the scrollable container holding the menu items
+  const contentContainerRef = useRef<HTMLDivElement>(null);
+
   // Function to create refs for each category section
   const createCategoryRef = (categoryId) => (element) => {
     if (element && !categoryRefs[categoryId]) {
@@ -141,7 +143,6 @@ const Menu = () => {
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", branchId],
     queryFn: () => {
-      console.log("Fetching branch data for branchId:", branchId);
       return branchId ? MenuService.getBranchById(branchId) : null;
     },
     enabled: !!branchId,
@@ -150,7 +151,6 @@ const Menu = () => {
 
   useEffect(() => {
     if (branchData) {
-      console.log("Branch data loaded:", branchData);
       setSelectedBranch(branchData);
     }
   }, [branchData]);
@@ -167,9 +167,7 @@ const Menu = () => {
     // If no branch ID in URL, you could redirect to branch selection
     // or use a default branch ID
     if (!branchId) {
-      console.log(
-        "No branch selected. Consider redirecting to branch selection."
-      );
+      // Code continues...
     }
   }, [branchId]);
 
@@ -184,7 +182,6 @@ const Menu = () => {
 
   // Set categories and default selected category when data is loaded
   useEffect(() => {
-    console.log("The categories data is:", categoriesData?.data?.items);
     if (categoriesData?.data?.items && categoriesData.data.items.length > 0) {
       setCategories(categoriesData?.data?.items);
       setSelectedCategory(categoriesData.data.items[0].categoryName);
@@ -235,16 +232,6 @@ const Menu = () => {
         }
       });
 
-      console.log("Categories with their items:");
-      Object.values(categoriesMap).forEach((category, index) => {
-        console.log(`Category ${index + 1}:`, {
-          name: category.categoryName,
-          description: category.description,
-          itemCount: category.items.length,
-          items: category.items,
-        });
-      });
-      console.log(categorizedData, "categorizedData");
       setCategorizedProducts(
         categorizedData.filter((category) => category.items.length > 0)
       );
@@ -316,7 +303,7 @@ const Menu = () => {
     };
   }, [categorizedProducts.length, categoryRefs, categories, selectedCategory]);
 
-  // Handle category selection with scroll behavior
+  // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
     const category = categories.find(
@@ -324,14 +311,31 @@ const Menu = () => {
     );
     if (category) {
       setSelectedCategoryId(category.categoryId);
-
-      // Scroll to the selected category section
       const ref = categoryRefs[category.categoryId];
       if (ref) {
-        ref.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+        // Calculate global target scroll position with 80px offset
+        const targetScroll =
+          ref.getBoundingClientRect().top + window.scrollY - 80;
+        // If the content container is scrollable, compute relative scroll;
+        // otherwise fallback to window scrolling.
+        if (
+          contentContainerRef.current &&
+          contentContainerRef.current.scrollHeight >
+            contentContainerRef.current.clientHeight
+        ) {
+          const containerRect =
+            contentContainerRef.current.getBoundingClientRect();
+          const scrollOffset =
+            contentContainerRef.current.scrollTop +
+            (ref.getBoundingClientRect().top - containerRect.top) -
+            80;
+          contentContainerRef.current.scrollTo({
+            top: scrollOffset,
+            behavior: "smooth",
+          });
+        } else {
+          window.scrollTo({ top: targetScroll, behavior: "smooth" });
+        }
       }
     }
   };
@@ -380,7 +384,10 @@ const Menu = () => {
               isLoading={categoriesLoading}
             />
           </aside>
-          <div className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6 overflow-y-auto">
+          <div
+            ref={contentContainerRef}
+            className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6 overflow-y-auto"
+          >
             {productsLoading || menuLoading ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {[...Array(4)].map((_, index) => (

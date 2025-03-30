@@ -60,8 +60,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[580px] max-h-[600px] flex flex-col">
-        <div className="bg-white pb-2">
+      <DialogContent className="sm:max-w-[580px] max-h-[600px] flex flex-col bg-gray-100">
+        <div className=" pb-2">
           <DialogHeader>
             <DialogTitle className="font-montserrat font-semibold text-3xl">
               My Cart
