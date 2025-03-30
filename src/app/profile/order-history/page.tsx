@@ -26,6 +26,8 @@ const getStatusDisplayText = (status: string): string => {
       return "Refunded";
     case OrderStatus.CANCELLED:
       return "Cancelled";
+    case OrderStatus.ORDER_COMPLETED:
+      return "orderCompleted";
     default:
       return status ? status.charAt(0).toUpperCase() + status.slice(1) : "";
   }
@@ -45,6 +47,8 @@ const getStatusColor = (status: string) => {
       return "bg-green-200";
     case OrderStatus.CANCELLED:
       return "bg-red-200";
+    case OrderStatus.ORDER_COMPLETED:
+      return "bg-green-200";
     default:
       return "";
   }
