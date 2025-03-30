@@ -729,28 +729,30 @@ const CheckoutPage = () => {
 
             {/* cart items section */}
             <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
-              <ScrollArea className="max-h-[500px] pr-4">
-                <div className="space-y-2 pb-2">
-                  {cartItems.length === 0 ? (
-                    <div className="h-[200px] flex items-center justify-center">
-                      <NoData icon="cart" text="Your cart is empty" />
-                    </div>
-                  ) : (
-                    cartItems.map((item, index) => (
-                      <CartItemCard
-                        key={`${item.productId}-${
-                          item.branchId || ""
-                        }-${index}`}
-                        onModify={() => console.log(`Modify ${item.id}`)}
-                        onRemove={() => console.log(`Remove ${item.id}`)}
-                        cart={cart}
-                        item={item}
-                        isSmallButton={true}
-                      />
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
+              <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
+                <ScrollArea className="h-full pr-4">
+                  <div className="space-y-2 pb-2">
+                    {cartItems.length === 0 ? (
+                      <div className="flex items-center justify-center py-6">
+                        <NoData icon="cart" text="Your cart is empty" />
+                      </div>
+                    ) : (
+                      cartItems.map((item, index) => (
+                        <CartItemCard
+                          key={`${item.productId}-${
+                            item.branchId || ""
+                          }-${index}`}
+                          onModify={() => console.log(`Modify ${item.id}`)}
+                          onRemove={() => console.log(`Remove ${item.id}`)}
+                          cart={cart}
+                          item={item}
+                          isSmallButton={true}
+                        />
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </div>
 
               {cartItems.length > 0 && (
                 <>

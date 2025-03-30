@@ -77,15 +77,15 @@ const CartItemCard: React.FC<CartItemProps> = ({
 
     return (
       <details className="group">
-        <summary className="flex  items-center  gap-1 cursor-pointer mt-2">
-          <span className="font-inter font-semibold leading-[21.78px]">
+        <summary className="flex  items-center  gap-1 cursor-pointer">
+          <span className="font-inter text-sm font-semibold leading-[21.78px]">
             Modifications
           </span>
           <span className="transition group-open:rotate-180">
             <ChevronDown className="h-5 w-5 text-gray-950" />
           </span>
         </summary>
-        <div className="font- border border-black text-zinc-500 font-medium">
+        <div className="text-xs  text-zinc-500 font-medium pt-2">
           {item.modifierGroups
             .map((group) =>
               group.options.map(
@@ -120,7 +120,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
           {item?.modifierGroups?.length > 0 && (
             <div className="flex gap-3 w-full font-inter">
               <button
-                className="text-primary font-medium underline hover:text-primary-hover"
+                className="text-primary text-sm font-medium underline hover:text-primary-hover"
                 onClick={handleModifyClick}
               >
                 Modify Item
@@ -140,9 +140,9 @@ const CartItemCard: React.FC<CartItemProps> = ({
         </div>
       </div>
       {item?.modifierGroups?.length > 0 && (
-        <hr className="border-t-[2px] mt-6 border-[#D7D7D7] w-full" />
+        <hr className="border-t-[2px] mt-6  w-full" />
       )}
-      <div className="flex flex-col pb-4 gap-2 w-full">{renderModifications()}</div>
+      <div className="flex flex-col pb-2 gap-2 w-full">{renderModifications()}</div>
     </div>
   );
 };
