@@ -230,18 +230,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   ) => {
     setSelectedModifiers((prev) => {
       const currentSelections = prev[group.modifierGroupId] || [];
+      const isSelected = currentSelections.some(
+        (selected) => selected.optionId === option.optionId
+      );
 
+      // Single selection case (maxLimit = 1)
       if (group.limitType === "maxLimit" && group.maxLimit === 1) {
+        // Allow deselection if the group is not required
+        if (isSelected && !group.isRequired) {
+          return {
+            ...prev,
+            [group.modifierGroupId]: [],
+          };
+        }
+        // Otherwise just select the new option
         return {
           ...prev,
           [group.modifierGroupId]: [option],
         };
-      } else if (group.limitType === "noLimit") {
-        // Allow selection of all options
-        const isSelected = currentSelections.some(
-          (selected) => selected.optionId === option.optionId
-        );
-
+      } 
+      // No limit case
+      else if (group.limitType === "noLimit") {
+        // Toggle selection
         if (isSelected) {
           return {
             ...prev,
@@ -255,12 +265,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             [group.modifierGroupId]: [...currentSelections, option],
           };
         }
-      } else {
-        const isSelected = currentSelections.some(
-          (selected) => selected.optionId === option.optionId
-        );
-
+      } 
+      // Multiple selection case (maxLimit > 1)
+      else {
         if (isSelected) {
+          // Allow deselection
           return {
             ...prev,
             [group.modifierGroupId]: currentSelections.filter(
@@ -268,6 +277,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             ),
           };
         } else if (currentSelections.length < group.maxLimit) {
+          // Add new selection if under limit
           return {
             ...prev,
             [group.modifierGroupId]: [...currentSelections, option],
