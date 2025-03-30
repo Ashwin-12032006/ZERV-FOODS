@@ -120,8 +120,8 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
 
   const allTransactionLogs = data?.pages.flatMap(page => page.data.items) || [];
 
-  const handleViewOrderDetails = (reason: string) => {
-    router.push(`/order?orderId=${reason?.orderId}`);
+  const handleViewOrderDetails = (orderId: string) => {
+    router.push(`/order?orderId=${orderId}`);
     onOpenChange(false);
   };
 
@@ -154,10 +154,10 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                       <div className="text-zinc-600">
                         {moment(log.createdAt).format("MMM DD, YYYY HH:mm")}
                       </div>
-                      {log.reason.includes('order') && (
-                        <div 
+                      {log.reason.includes("order") && (
+                        <div
                           className="underline text-primary cursor-pointer hover:text-primary/80"
-                          onClick={() => handleViewOrderDetails(log.reason)}
+                          onClick={() => handleViewOrderDetails(log.orderId)}
                         >
                           View Order Details
                         </div>
@@ -166,8 +166,10 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                         {log.reason}
                       </div> */}
                     </div>
-                    <div className={`${status.pointsColor} font-medium text-lg`}>
-                      {log.adjustType === 'add' ? '+' : '-'}
+                    <div
+                      className={`${status.pointsColor} font-medium text-lg`}
+                    >
+                      {log.adjustType === "add" ? "+" : "-"}
                       {log.quantity}
                     </div>
                   </div>
