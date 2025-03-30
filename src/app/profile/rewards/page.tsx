@@ -91,13 +91,18 @@ const Rewards = () => {
         {
           pointsToRedeem: selectedPoints,
           isAvailable: true,
-          isFeatured: true,
+          isDeleted: false,
         }
       );
       return response?.data?.items || [];
     },
     enabled: true,
   });
+
+  // Filter products to show only items the user has enough points for
+  const affordableProducts = products?.filter(
+    (product: Product) => userPoints >= selectedPoints
+  );
 
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
@@ -165,9 +170,9 @@ const Rewards = () => {
               <SkeletonMenuItem key={index} />
             ))}
           </div>
-        ) : products && products.length > 0 ? (
+        ) : affordableProducts && affordableProducts.length > 0 ? (
           <div className="grid grid-cols-1 gap-8">
-            {products.map((product: Product) => {
+            {affordableProducts.map((product: Product) => {
              
               return (
                 <MenuItemCard
@@ -190,7 +195,10 @@ const Rewards = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-            <NoData text={`No items available for ${selectedPoints} points!`} />
+            <NoData text={userPoints < selectedPoints 
+              ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.` 
+              : `No items available for ${selectedPoints} points!`} 
+            />
           </div>
         )}
       </div>
