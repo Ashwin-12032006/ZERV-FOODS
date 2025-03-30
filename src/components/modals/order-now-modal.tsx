@@ -93,6 +93,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [inputValue, setInputValue] = useState<string>("");
 
+  const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
+
   // Load Google Maps script
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
@@ -112,16 +114,24 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     []
   );
 
+  // Keep track of the last query we used for API call
+  const [lastSearchQuery, setLastSearchQuery] = useState<string>("");
+
   // Use the query with React Query
   const { data: predictions, isLoading: isPredictionsLoading } = useQuery({
     queryKey: ["autocomplete", searchQuery],
     queryFn: async () => {
-      if (!searchQuery || searchQuery.length < 3)
+      if (!searchQuery || searchQuery.length < 3 || searchQuery === lastSearchQuery)
         return { data: { predictions: [] } };
+      
+      // Update last query when we make an actual API call
+      setLastSearchQuery(searchQuery);
       const result = await AddressService.autoComplete(searchQuery);
       return result;
     },
-    enabled: searchQuery.length >= 3, // Only run query when search query is at least 3 characters
+    enabled: searchQuery.length >= 3 && searchQuery !== lastSearchQuery, // Only run query when search query is at least 3 characters AND different from last query
+    staleTime: Infinity, // Keep the data fresh indefinitely
+    cacheTime: 1000 * 60 * 10, // Cache for 10 minutes
   });
 
   // Handle input changes
@@ -250,7 +260,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const sortedBranches = React.useMemo(() => {
     if (!data?.data?.items || !userLocation) return data?.data?.items;
 
-    return [...data.data.items].sort((a, b) => {
+    const branches = [...data.data.items].sort((a, b) => {
       const distanceA = calculateDistance(
         userLocation.lat,
         userLocation.lng,
@@ -265,7 +275,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       );
       return distanceA - distanceB;
     });
-  }, [data?.data?.items, userLocation]);
+
+    // Check if we're in delivery mode and if all branches are too far
+    if (selected === "delivery") {
+      const isAnyBranchInRange = branches.some(branch => {
+        const distance = calculateDistance(
+          userLocation.lat,
+          userLocation.lng,
+          branch.location.coordinates[1],
+          branch.location.coordinates[0]
+        );
+        return distance <= 10; // 10km delivery radius
+      });
+      
+      setIsOutOfDeliveryRange(!isAnyBranchInRange);
+    } else {
+      setIsOutOfDeliveryRange(false);
+    }
+
+    return branches;
+  }, [data?.data?.items, userLocation, selected]);
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
@@ -626,7 +655,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {/* Selected location status - without the heading */}
 
             {/* Map - only shown for delivery orders */}
-            {isLoaded && userLocation && selected === "delivery" && (
+            {/* {isLoaded && userLocation && selected === "delivery" && (
               <div className="mb-4">
                 <div className="flex justify-between items-center text-xs text-gray-500 mb-1">
                   <span>
@@ -667,90 +696,107 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   )}
                 </GoogleMap>
               </div>
+            )} */}
+
+            {/* Show out of range warning for delivery */}
+            {selected === "delivery" && isOutOfDeliveryRange && userLocation && (
+              <div className="mb-4 p-4 text-center bg-violet-50 border-2 border-violet-300 rounded-3xl text-violet-700">
+                
+                <p>Currently, we're not available in your location. Please choose a closer address or switch to pickup</p>
+               
+              </div>
             )}
 
-            {/* Branch list heading */}
-            <div className="font-medium mb-1">
-              {userLocation
-                ? "Branches Near Selected Location"
-                : "All Branches"}
-            </div>
+            {/* Branch list heading - only show if not out of range or in pickup mode */}
+            {!(selected === "delivery" && isOutOfDeliveryRange) && (
+              <div className="font-medium mb-1">
+                {userLocation
+                  ? "Branches Near Selected Location"
+                  : "All Branches"}
+              </div>
+            )}
 
-            {/* Branch list - sorted by distance */}
-            <div className="h-[200px] overflow-y-auto">
-              {isLoading ? (
-                <div className="text-center py-4">Loading branches...</div>
-              ) : error ? (
-                <div className="text-center py-4 text-red-500">
-                  Error loading branches
-                </div>
-              ) : !sortedBranches ? (
-                <div className="text-center py-4">No branches available</div>
-              ) : (
-                sortedBranches.map((branch: IBranch) => (
-                  <div
-                    key={branch.branchId}
-                    className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                      selectedBranch?.branchId === branch.branchId
-                        ? "border-primary bg-primary/10"
-                        : "border-zinc-300 hover:bg-zinc-100"
-                    }`}
-                    onClick={() => handleSelectBranch(branch)}
-                  >
-                    <div className="flex flex-col">
-                      <span className="font-montserrat font-semibold text-lg underline">
-                        {branch.name}
-                      </span>
-                      <div className="text-sm">{branch.address}</div>
-                      {/* Add distance info if userLocation exists */}
-                      {userLocation && (
-                        <div className="text-xs text-primary font-medium mt-1">
-                          {calculateDistance(
-                            userLocation.lat,
-                            userLocation.lng,
-                            branch.location.coordinates[1],
-                            branch.location.coordinates[0]
-                          ).toFixed(1)}{" "}
-                          km away
-                        </div>
-                      )}
-                    </div>
+            {/* Branch list - only show if not out of range or in pickup mode */}
+            {!(selected === "delivery" && isOutOfDeliveryRange) && (
+              <div className="h-[200px] overflow-y-auto">
+                {isLoading ? (
+                  <div className="text-center py-4">Loading branches...</div>
+                ) : error ? (
+                  <div className="text-center py-4 text-red-500">
+                    Error loading branches
+                  </div>
+                ) : !sortedBranches ? (
+                  <div className="text-center py-4">No branches available</div>
+                ) : (
+                  sortedBranches.map((branch: IBranch) => (
+                    <div
+                      key={branch.branchId}
+                      className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
+                        selectedBranch?.branchId === branch.branchId
+                          ? "border-primary bg-primary/10"
+                          : "border-zinc-300 hover:bg-zinc-100"
+                      }`}
+                      onClick={() => handleSelectBranch(branch)}
+                    >
+                      <div className="flex flex-col">
+                        <span className="font-montserrat font-semibold text-lg underline">
+                          {branch.name}
+                        </span>
+                        <div className="text-sm">{branch.address}</div>
+                        {/* Add distance info if userLocation exists */}
+                        {userLocation && (
+                          <div className="text-xs text-primary font-medium mt-1">
+                            {calculateDistance(
+                              userLocation.lat,
+                              userLocation.lng,
+                              branch.location.coordinates[1],
+                              branch.location.coordinates[0]
+                            ).toFixed(1)}{" "}
+                            km away
+                          </div>
+                        )}
+                      </div>
 
-                    <div>
-                      <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
-                        <MapWrapper
-                          center={{
-                            lat: branch?.location?.coordinates[1],
-                            lng: branch?.location?.coordinates[0],
-                          }}
-                          zoom={10}
-                          markers={[
-                            {
-                              position: {
-                                lat: branch?.location?.coordinates[1],
-                                lng: branch?.location?.coordinates[0],
+                      <div>
+                        <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
+                          <MapWrapper
+                            center={{
+                              lat: branch?.location?.coordinates[1],
+                              lng: branch?.location?.coordinates[0],
+                            }}
+                            zoom={10}
+                            markers={[
+                              {
+                                position: {
+                                  lat: branch?.location?.coordinates[1],
+                                  lng: branch?.location?.coordinates[0],
+                                },
+                                title: branch?.name,
                               },
-                              title: branch?.name,
-                            },
-                          ]}
-                        />
+                            ]}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
           <button
             className={`font-montserrat font-semibold text-lg rounded-lg p-3 ${
-              selectedBranch
+              selectedBranch && !(selected === "delivery" && isOutOfDeliveryRange)
                 ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
             onClick={handleConfirmLocation}
-            disabled={!selectedBranch}
+            disabled={!selectedBranch || (selected === "delivery" && isOutOfDeliveryRange)}
           >
-            {selectedBranch ? "Confirm Location" : "Please Select a Location"}
+            {selected === "delivery" && isOutOfDeliveryRange 
+              ? "Location Out of Delivery Range" 
+              : selectedBranch 
+                ? "Confirm Location" 
+                : "Please Select a Location"}
           </button>
         </div>
       </DialogContent>
