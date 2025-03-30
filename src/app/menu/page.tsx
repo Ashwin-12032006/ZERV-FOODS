@@ -243,16 +243,6 @@ const Menu = () => {
     let scrollTimeout = null;
 
     const handleScroll = () => {
-      // Load more categories when near bottom
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 500
-      ) {
-        setVisibleCategories((prev) =>
-          Math.min(prev + 1, categorizedProducts.length)
-        );
-      }
-
       // Clear the previous timeout to reset the timer
       if (scrollTimeout) {
         clearTimeout(scrollTimeout);
@@ -306,37 +296,46 @@ const Menu = () => {
   // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
+    
+    // Find the category in the loaded categories
     const category = categories.find(
       (cat) => cat.categoryName === categoryName
     );
-    if (category) {
-      setSelectedCategoryId(category.categoryId);
-      const ref = categoryRefs[category.categoryId];
-      if (ref) {
-        // Calculate global target scroll position with 80px offset
-        const targetScroll =
-          ref.getBoundingClientRect().top + window.scrollY - 80;
-        // If the content container is scrollable, compute relative scroll;
-        // otherwise fallback to window scrolling.
-        if (
-          contentContainerRef.current &&
-          contentContainerRef.current.scrollHeight >
-            contentContainerRef.current.clientHeight
-        ) {
-          const containerRect =
-            contentContainerRef.current.getBoundingClientRect();
-          const scrollOffset =
-            contentContainerRef.current.scrollTop +
-            (ref.getBoundingClientRect().top - containerRect.top) -
-            80;
-          contentContainerRef.current.scrollTo({
-            top: scrollOffset,
-            behavior: "smooth",
-          });
-        } else {
-          window.scrollTo({ top: targetScroll, behavior: "smooth" });
-        }
-      }
+    
+    if (!category) return; // Exit if the category isn't found
+    
+    setSelectedCategoryId(category.categoryId);
+    
+    // Check if we have any categorized products loaded before attempting to scroll
+    if (categorizedProducts.length === 0) return;
+    
+    // Make sure the category ref exists
+    const ref = categoryRefs[category.categoryId];
+    if (!ref) return;
+    
+    // Calculate global target scroll position with 80px offset
+    const targetScroll =
+      ref.getBoundingClientRect().top + window.scrollY - 80;
+      
+    // If the content container is scrollable, compute relative scroll;
+    // otherwise fallback to window scrolling.
+    if (
+      contentContainerRef.current &&
+      contentContainerRef.current.scrollHeight >
+        contentContainerRef.current.clientHeight
+    ) {
+      const containerRect =
+        contentContainerRef.current.getBoundingClientRect();
+      const scrollOffset =
+        contentContainerRef.current.scrollTop +
+        (ref.getBoundingClientRect().top - containerRect.top) -
+        80;
+      contentContainerRef.current.scrollTo({
+        top: scrollOffset,
+        behavior: "smooth",
+      });
+    } else {
+      window.scrollTo({ top: targetScroll, behavior: "smooth" });
     }
   };
 
@@ -399,10 +398,7 @@ const Menu = () => {
                 Error loading menu. Please try again.
               </div>
             ) : filteredCategories && filteredCategories.length > 0 ? (
-              (searchText
-                ? filteredCategories
-                : filteredCategories.slice(0, visibleCategories)
-              ).map((category) => (
+              filteredCategories.map((category) => (
                 <div
                   key={category.categoryId}
                   className="space-y-6"
