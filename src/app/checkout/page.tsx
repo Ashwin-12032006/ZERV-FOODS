@@ -532,11 +532,6 @@ const CheckoutPage = () => {
                         <div className="text-sm md:text-base">
                           {selectedBranch.address}
                         </div>
-                        
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Tax Rate:</span>{" "}
-                          {selectedBranch.taxRate}%
-                        </div>
                       </div>
                     </>
                   ) : (
