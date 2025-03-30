@@ -44,13 +44,12 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [date, setDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
-  // New state for buffer time in minutes
-  const [bufferTime, setBufferTime] = useState(15);
+
+  const bufferTimeInMins = branch?.preparationTimeInMins || 15;
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
 
-  // Check if the modal should be forcibly kept open
   const isMissingDateOrTime =
     !selectedOrder?.date ||
     !selectedOrder?.time?.open ||
@@ -62,12 +61,11 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
-    // Reset time selection when date changes
+
     setSelectedTime("");
     setCalendarOpen(false);
   };
 
-  // Get available hours based on selected date and order type by first merging intervals and then generating slots.
   const getAvailableHours = () => {
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
@@ -84,13 +82,12 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     );
     if (!daySchedule) return [];
 
-    // Create intervals from activeHours.
     const intervals = daySchedule.activeHours.map((period) => ({
       start: createDateTime(date, period.open),
       end: createDateTime(date, period.close),
     }));
     intervals.sort((a, b) => a.start - b.start);
-    // Merge overlapping intervals.
+
     let mergedIntervals = [];
     intervals.forEach((interval) => {
       if (mergedIntervals.length === 0) {
@@ -109,8 +106,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     let resultSlots = [];
     mergedIntervals.forEach((interval) => {
-      // Create slots based solely on opening and closing times.
-      let slot = new Date(interval.start.getTime() + bufferTime * 60000);
+      let slot = new Date(interval.start.getTime() + bufferTimeInMins * 60000);
       while (slot < interval.end) {
         const slotValue = format(slot, "HH:mm");
         resultSlots.push({
@@ -119,10 +115,10 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           openTime: slotValue,
           closeTime: slotValue,
         });
-        slot = new Date(slot.getTime() + bufferTime * 60000);
+        slot = new Date(slot.getTime() + bufferTimeInMins * 60000);
       }
     });
-    // For today, filter out slots before (now + preparationTime).
+
     if (isToday) {
       const candidateThreshold = new Date(
         now.getTime() + preparationTime * 60000
@@ -141,7 +137,6 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     return resultSlots;
   };
 
-  // Set first available time slot when component mounts or modal opens
   useEffect(() => {
     if (open) {
       const availableSlots = getAvailableHours();
@@ -149,7 +144,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         setSelectedTime(availableSlots[0].value);
       }
     }
-  }, [open, date, orderType, bufferTime]);
+  }, [open, date, orderType]); // removed bufferTime from dependency
 
   const handleConfirm = () => {
     console.log("selectedTime", selectedTime);
@@ -169,7 +164,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       if (!isASAP) {
         const selectedDateTime = createDateTime(date, openTime);
         const afterBuffer = new Date(
-          selectedDateTime.getTime() + bufferTime * 60000
+          selectedDateTime.getTime() + bufferTimeInMins * 60000
         );
         computedCloseTime = format(afterBuffer, "HH:mm");
       }
@@ -218,15 +213,12 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     return selectedTime;
   })();
 
-  // Compute availableHours for later JSX usage.
   const availableHours = getAvailableHours();
 
   const isConfirmDisabled = !date || !selectedTime;
 
-  // Prevent closing if date/time is missing
   const handleOpenChange = (isOpen) => {
     if (isMissingDateOrTime && !isOpen) {
-      // Don't allow closing if date/time is missing
       return;
     }
     onOpenChange(isOpen);
