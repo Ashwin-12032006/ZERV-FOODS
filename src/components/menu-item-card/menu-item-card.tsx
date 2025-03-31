@@ -21,23 +21,23 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
   return (
     <>
       <div
-        className="bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] max-h-[180px] p-3 cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
+        className="bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[140px] cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
         onClick={onPressCard}
       >
-        <div className="flex flex-col gap-1 font-inter">
+        <div className="flex flex-col gap-1 font-inter p-3 h-full">
           <div className="text-lg font-medium line-clamp-1">{item?.name || item?.productName}</div>
           <div className="text-lg font-medium">${item.price.toFixed(2)}</div>
-          <div className="line-clamp-2 md:line-clamp-3 text-sm md:text-base">
+          <div className="line-clamp-2 text-sm md:text-base flex-1">
             {item.description}
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative h-full">
           <div
-            className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[120px] md:min-h-[120px] rounded-lg overflow-hidden bg-cover bg-center"
+            className="h-full w-[120px] md:w-[140px] rounded-r-lg overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: `url(${item.imageUrl})` }}
           />
-          <div className="absolute bottom-1 right-2 w-fit">
+          <div className="absolute bottom-2 right-2 w-fit">
             <QuantityControl
               branchId={branchId}
               item={item}
