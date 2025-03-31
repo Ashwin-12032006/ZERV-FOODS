@@ -953,7 +953,7 @@ const formatTimeDisplay = (timeStr) => {
   const [hours, minutes] = timeStr.split(":");
   const timeDate = new Date();
   timeDate.setHours(parseInt(hours), parseInt(minutes));
-  return format(timeDate, "h:mmaaa");
+  return format(timeDate, "h:mm a"); 
 };
 
 export default CheckoutPage;
