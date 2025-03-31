@@ -6,7 +6,7 @@ import { UserService, OrderDetailsResponse } from "@/services/user.service";
 import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
 import OrderStatusBar from "@/components/order-status-bar/order-status-bar";
 import { Confetti } from "@/components/magicui/confetti";
-import { Compass } from "lucide-react";
+import { Compass, Info } from "lucide-react";
 import { OrderStatus, StatusLabels } from "@/constants/order.constants";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import NoData from "@/components/empty-states/no-data";
@@ -253,12 +253,64 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${(orderDetails?.total || 0).toFixed(2)}</div>
+          <div>${(orderDetails?.subtotal || 0).toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
-          <div>Taxes</div>
-          <div>${(orderDetails?.taxes || 0).toFixed(2)}</div>
+          <div className="flex items-center gap-1">
+            Taxes and Fees
+            <div className="relative inline-block">
+              <button 
+                type="button"
+                className="inline-flex items-center justify-center p-1"
+                onMouseEnter={(e) => {
+                  const tooltip = e.currentTarget.nextElementSibling;
+                  if (tooltip) (tooltip as HTMLElement).style.display = 'block';
+                }}
+                onMouseLeave={(e) => {
+                  const tooltip = e.currentTarget.nextElementSibling;
+                  if (tooltip) (tooltip as HTMLElement).style.display = 'none';
+                }}
+                onClick={(e) => {
+                  const tooltip = e.currentTarget.nextElementSibling;
+                  if (tooltip) {
+                    const isVisible = (tooltip as HTMLElement).style.display === 'block';
+                    (tooltip as HTMLElement).style.display = isVisible ? 'none' : 'block';
+                  }
+                }}
+              >
+                <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
+              </button>
+              <div 
+                className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6"
+              >
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between font-medium">
+                    <span>Tax:</span>
+                    <span>${(orderDetails?.taxes || 0).toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between font-medium">
+                    <span>Platform Fee:</span>
+                    <span>${(orderDetails?.platformFee || 0).toFixed(2)}</span>
+                  </div>
+                </div>
+                <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
+              </div>
+            </div>
+          </div>
+          <div>${((orderDetails?.taxes || 0) + (orderDetails?.platformFee || 0)).toFixed(2)}</div>
         </div>
+        {orderDetails?.tip > 0 && (
+          <div className="flex justify-between items-center">
+            <div>Tip</div>
+            <div>${(orderDetails?.tip || 0).toFixed(2)}</div>
+          </div>
+        )}
+        {orderDetails?.pointsRedeemed > 0 && (
+          <div className="flex justify-between items-center text-red-600">
+            <div>Redeemed Points</div>
+            <div>-${(orderDetails?.pointsRedeemed || 0).toFixed(2)}</div>
+          </div>
+        )}
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
