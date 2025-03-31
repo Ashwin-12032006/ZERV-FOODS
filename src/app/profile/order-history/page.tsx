@@ -27,7 +27,7 @@ const getStatusDisplayText = (status: string): string => {
     case OrderStatus.CANCELLED:
       return "Cancelled";
     case OrderStatus.ORDER_COMPLETED:
-      return "orderCompleted";
+      return "Completed";
     default:
       return status ? status.charAt(0).toUpperCase() + status.slice(1) : "";
   }
