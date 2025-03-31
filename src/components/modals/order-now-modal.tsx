@@ -734,19 +734,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               </div>
             )}
 
-            {/* Show address summary when address is available */}
-            {addressData && (
-              <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="font-medium text-blue-700">Selected Location:</p>
-                <p className="text-sm text-blue-600">{addressData.address}</p>
-                {addressData.locality && (
-                  <p className="text-sm text-blue-600">{addressData.locality}, {addressData.pincode}</p>
-                )}
-                {apartmentUnit && selected === "delivery" && (
-                  <p className="text-sm text-blue-600">Unit: {apartmentUnit}</p>
-                )}
-              </div>
-            )}
 
             {/* Show out of range warning for delivery */}
             {selected === "delivery" && isOutOfDeliveryRange && userLocation && (
