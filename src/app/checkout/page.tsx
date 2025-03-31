@@ -758,64 +758,67 @@ const CheckoutPage = () => {
 
               {cartItems.length > 0 && (
                 <>
-                  <div className="bg-white rounded-lg p-3 space-y-2">
-                    <div className="font-inter font-medium text-lg">
-                      Add a Tip
+                  {/* Hide the tip section if order type is pickup */}
+                  {orderType !== "pickup" && (
+                    <div className="bg-white rounded-lg p-3 space-y-2">
+                      <div className="font-inter font-medium text-lg">
+                        Add a Tip
+                      </div>
+                      <div
+                        className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                        style={{ scrollbarWidth: "none" }}
+                      >
+                        <div
+                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                            selectedTip === 10
+                              ? "bg-primary text-white"
+                              : "bg-zinc-300"
+                          }`}
+                          onClick={() => handleTipChange(10)}
+                        >
+                          <span>10%</span>
+                          <span>${(subtotal * 0.1).toFixed(2)}</span>
+                        </div>
+                        <div
+                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                            selectedTip === 15
+                              ? "bg-primary text-white"
+                              : "bg-zinc-300"
+                          }`}
+                          onClick={() => handleTipChange(15)}
+                        >
+                          <span>15%</span>
+                          <span>${(subtotal * 0.15).toFixed(2)}</span>
+                        </div>
+                        <div
+                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                            selectedTip === 20
+                              ? "bg-primary text-white"
+                              : "bg-zinc-300"
+                          }`}
+                          onClick={() => handleTipChange(20)}
+                        >
+                          <span>20%</span>
+                          <span>${(subtotal * 0.2).toFixed(2)}</span>
+                        </div>
+                        <div
+                          className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
+                            customTip ? "border-2 border-primary" : ""
+                          }`}
+                        >
+                          <span>Custom</span>
+                          <input
+                            type="text"
+                            value={customTip}
+                            onChange={handleCustomTipChange}
+                            className="w-full border border-gray-300 rounded-lg px-2"
+                            placeholder="Enter amount"
+                            pattern="\d*"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div
-                      className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
-                      style={{ scrollbarWidth: "none" }}
-                    >
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 10
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(10)}
-                      >
-                        <span>10%</span>
-                        <span>${(subtotal * 0.1).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 15
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(15)}
-                      >
-                        <span>15%</span>
-                        <span>${(subtotal * 0.15).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 20
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(20)}
-                      >
-                        <span>20%</span>
-                        <span>${(subtotal * 0.2).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                          customTip ? "border-2 border-primary" : ""
-                        }`}
-                      >
-                        <span>Custom</span>
-                        <input
-                          type="text"
-                          value={customTip}
-                          onChange={handleCustomTipChange}
-                          className="w-full border border-gray-300 rounded-lg px-2"
-                          placeholder="Enter amount"
-                          pattern="\d*"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                  )}
 
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
                     <div className="font-medium text-lg">Order Summary</div>
@@ -868,10 +871,15 @@ const CheckoutPage = () => {
                         </div>
                         <div>${((taxes || 0) + (cart?.platformFee || 0))?.toFixed(2)}</div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <div>Tip</div>
-                        <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
-                      </div>
+                      
+                      {/* Only show tip in the summary if order type is not pickup AND a tip amount is selected */}
+                      {orderType !== "pickup" && deliveryTipAmount > 0 && (
+                        <div className="flex items-center justify-between">
+                          <div>Tip</div>
+                          <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
+                        </div>
+                      )}
+                      
                       {cart?.pointsToBeRedeemed > 0 && <div className="flex items-center justify-between text-red-600">
                         <div>Redeemed Points</div>
                         <div>-{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}</div>
