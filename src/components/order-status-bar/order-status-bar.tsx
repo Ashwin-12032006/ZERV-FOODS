@@ -7,9 +7,10 @@ import { OrderStatus, StatusLabels } from "@/constants/order.constants";
 
 interface OrderStatusBarProps {
   currentStatus: string;
+  orderType: 'pickup' | 'delivery';
 }
 
-const statusOrder = [
+const deliveryStatusOrder = [
   OrderStatus.PLACED,
   OrderStatus.ACCEPTED,
   OrderStatus.PREPARING,
@@ -18,17 +19,40 @@ const statusOrder = [
   OrderStatus.ORDER_COMPLETED,
 ];
 
-const OrderStatusBar: React.FC<OrderStatusBarProps> = ({ currentStatus }) => {
+const pickupStatusOrder = [
+  OrderStatus.PLACED,
+  OrderStatus.ACCEPTED,
+  OrderStatus.PREPARING,
+  OrderStatus.READY_FOR_PICKUP,
+  OrderStatus.ORDER_COMPLETED,
+];
+
+const OrderStatusBar: React.FC<OrderStatusBarProps> = ({ currentStatus, orderDetails }) => {
+  const orderType = orderDetails?.orderType || 'delivery';
+  // Choose the appropriate status order based on orderType
+  const statusOrder = orderType === 'pickup' ? pickupStatusOrder : deliveryStatusOrder;
+
   const getProgressValue = (status: OrderStatus) => {
-    const statusMap = {
-      [OrderStatus.PLACED]: 10,
-      [OrderStatus.ACCEPTED]: 20,
-      [OrderStatus.PREPARING]: 40,
-      [OrderStatus.READY_FOR_PICKUP]: 60,
-      [OrderStatus.RIDER_ASSIGNED]: 80,
-      [OrderStatus.ORDER_COMPLETED]: 100,
-    };
-    return statusMap[status];
+    if (orderType === 'pickup') {
+      const pickupStatusMap = {
+        [OrderStatus.PLACED]: 10,
+        [OrderStatus.ACCEPTED]: 25,
+        [OrderStatus.PREPARING]: 50,
+        [OrderStatus.READY_FOR_PICKUP]: 75,
+        [OrderStatus.ORDER_COMPLETED]: 100,
+      };
+      return pickupStatusMap[status] || 0;
+    } else {
+      const deliveryStatusMap = {
+        [OrderStatus.PLACED]: 10,
+        [OrderStatus.ACCEPTED]: 20,
+        [OrderStatus.PREPARING]: 40,
+        [OrderStatus.READY_FOR_PICKUP]: 60,
+        [OrderStatus.RIDER_ASSIGNED]: 80,
+        [OrderStatus.ORDER_COMPLETED]: 100,
+      };
+      return deliveryStatusMap[status] || 0;
+    }
   };
 
   const currentStatusIndex = statusOrder.findIndex(

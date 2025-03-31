@@ -79,7 +79,7 @@ const Order = () => {
 
     return (
       <section className="bg-white rounded-lg p-6">
-        <OrderStatusBar currentStatus={orderDetails?.orderStatus} />
+        <OrderStatusBar orderDetails={orderDetails} currentStatus={orderDetails.orderStatus}/>
       </section>
     );
   };
