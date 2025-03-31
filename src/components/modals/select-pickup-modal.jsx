@@ -36,8 +36,7 @@ const createDateTime = (date, timeStr) => {
 };
 
 const formatTimeDisplay = (timeStr) => {
-  // Use a fixed base date to format the time string correctly regardless of current date/time.
-  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mmaaa");
+  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mm a");
 };
 
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {

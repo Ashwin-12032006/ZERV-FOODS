@@ -39,7 +39,7 @@ const OrderDetails = ({ selectedBranch }) => {
       const [hours, minutes] = timeStr.split(":");
       const timeDate = new Date();
       timeDate.setHours(parseInt(hours), parseInt(minutes));
-      return format(timeDate, "h:mmaaa");
+      return format(timeDate, "h:mm a");
     };
 
     const openTime = formatTimeString(selectedOrder.time.open);
