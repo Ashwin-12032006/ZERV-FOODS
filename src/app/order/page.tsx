@@ -305,6 +305,12 @@ const Order = () => {
             <div>${(orderDetails?.tip || 0).toFixed(2)}</div>
           </div>
         )}
+        {orderDetails?.deliveryTipAmount > 0 && (
+          <div className="flex justify-between items-center">
+            <div>Tip</div>
+            <div>${(orderDetails?.deliveryTipAmount || 0).toFixed(2)}</div>
+          </div>
+        )}
         {orderDetails?.pointsRedeemed > 0 && (
           <div className="flex justify-between items-center text-red-600">
             <div>Redeemed Points</div>
