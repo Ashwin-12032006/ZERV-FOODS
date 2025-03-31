@@ -223,6 +223,7 @@ const CheckoutPage = () => {
 
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
+        deliveryTipAmount: deliveryTipAmount,
       };
       if (cart?.orderType === "delivery") {
         const addressData: any = {
