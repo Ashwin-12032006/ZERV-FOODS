@@ -16,7 +16,7 @@ import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 
 interface ItemDetailsModalProps {
   open: boolean;
@@ -49,7 +49,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   onOpenChange,
   productId,
   branchId,
-  IsAddedFromRewards
+  IsAddedFromRewards,
 }) => {
   const dispatch = useDispatch();
   const [selectedModifiers, setSelectedModifiers] = useState<{
@@ -75,48 +75,58 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       // Filter out unavailable modifier groups and options
       const filteredData = {
         ...data.data,
-        modifierGroups: data.data.modifierGroups
-          ?.filter(group => group.isAvailable === true)
-          .map(group => ({
-            ...group,
-            options: group.options?.filter(option => option.isAvailable === true) || []
-          })) || []
+        modifierGroups:
+          data.data.modifierGroups
+            ?.filter((group) => group.isAvailable === true)
+            .map((group) => ({
+              ...group,
+              options:
+                group.options?.filter(
+                  (option) => option.isAvailable === true
+                ) || [],
+            })) || [],
       };
-      
+
       setProductDetails(filteredData); // Set the filtered product details
-      
+
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
         const hashMapKey = `${productId}`;
         const cartItem = cartMap[hashMapKey];
-        
+
         if (cartItem && cartItem.modifierGroups) {
           // Convert cart modifiers to the format needed for selectedModifiers state
-          const initialModifiers: { [modifierGroupId: string]: ModifierOption[] } = {};
-          
-          cartItem.modifierGroups.forEach(group => {
+          const initialModifiers: {
+            [modifierGroupId: string]: ModifierOption[];
+          } = {};
+
+          cartItem.modifierGroups.forEach((group) => {
             if (group.options && group.options.length > 0) {
               initialModifiers[group.modifierGroupId] = group.options;
             }
           });
-          
+
           setSelectedModifiers(initialModifiers);
           // Set local quantity based on cart if item exists in cart
           setLocalQuantity(cartItem.quantity || 1);
         } else {
           // Reset local quantity to 1 for new items
           setLocalQuantity(1);
-          
+
           // Pre-select the first option for required modifier groups
-          const initialRequiredSelections: { [modifierGroupId: string]: ModifierOption[] } = {};
-          
-          filteredData.modifierGroups?.forEach(group => {
+          const initialRequiredSelections: {
+            [modifierGroupId: string]: ModifierOption[];
+          } = {};
+
+          filteredData.modifierGroups?.forEach((group) => {
             if (group.isRequired && group.options?.length > 0) {
               // Select first option by default for required groups
-              initialRequiredSelections[group.modifierGroupId] = [group.options[0]];
+              initialRequiredSelections[group.modifierGroupId] = [
+                group.options[0],
+              ];
             }
           });
-          
+
           setSelectedModifiers(initialRequiredSelections);
         }
       }
@@ -129,20 +139,19 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
     const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
-    
+
     // If item is not in cart, modifiers aren't different
     if (!cartItem) return false;
-    
+
     // Create current modifiers array from selected modifiers
     const currentModifiers = Object.entries(selectedModifiers)
       .filter(([, options]) => options.length > 0)
-      .map(([modifierGroupId, options]) => ({ 
-        modifierGroupId, 
-        options: options.map(opt => ({ optionId: opt.optionId }))
+      .map(([modifierGroupId, options]) => ({
+        modifierGroupId,
+        options: options.map((opt) => ({ optionId: opt.optionId })),
       }));
 
-    const cartModifiers = cartItem.modifierGroups
-     || [];
+    const cartModifiers = cartItem.modifierGroups || [];
 
     // If different number of modifier groups, they're different
     if (currentModifiers.length !== cartModifiers.length) {
@@ -155,20 +164,20 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       const cartGroup = cartModifiers.find(
         (g) => g?.modifierGroupId === currentGroup.modifierGroupId
       );
-      
+
       // If group not found in cart, modifiers are different
       if (!cartGroup) return true;
-      
+
       const currentOptions = currentGroup.options || [];
       const cartOptions = cartGroup.options || [];
-      
+
       // If different number of options, they're different
       if (currentOptions.length !== cartOptions.length) return true;
-      
+
       // Check if all options match by ID
-      const currentOptionIds = currentOptions.map(opt => opt.optionId).sort();
-      const cartOptionIds = cartOptions.map(opt => opt.optionId).sort();
-      
+      const currentOptionIds = currentOptions.map((opt) => opt.optionId).sort();
+      const cartOptionIds = cartOptions.map((opt) => opt.optionId).sort();
+
       // Compare option IDs
       for (let i = 0; i < currentOptionIds.length; i++) {
         if (currentOptionIds[i] !== cartOptionIds[i]) {
@@ -176,7 +185,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         }
       }
     }
-    
+
     return false;
   };
 
@@ -200,7 +209,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     dispatch({
       type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
       payload: {
-        action: "update",  // Use "update" action now
+        action: "update", // Use "update" action now
         item: itemToUpdate,
         branchId,
         localQuantity,
@@ -212,12 +221,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
   // Add functions to handle local quantity changes
   const handleIncrement = () => {
-    setLocalQuantity(prev => prev + 1);
+    setLocalQuantity((prev) => prev + 1);
   };
 
   const handleDecrement = () => {
     if (localQuantity > 1) {
-      setLocalQuantity(prev => prev - 1);
+      setLocalQuantity((prev) => prev - 1);
     }
   };
 
@@ -241,7 +250,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           action: "add",
           item: itemToAdd,
           branchId,
-          qty: localQuantity, 
+          qty: localQuantity,
         },
       });
       toast.success("Item added to cart!");
@@ -269,7 +278,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         action: "update",
         item: itemToUpdate,
         branchId,
-        qty: localQuantity, 
+        qty: localQuantity,
       },
     });
 
@@ -304,7 +313,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           ...prev,
           [group.modifierGroupId]: [option],
         };
-      } 
+      }
       // No limit case
       else if (group.limitType === "noLimit") {
         // For required groups, ensure at least one option remains selected
@@ -319,7 +328,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             };
           }
           return prev; // Don't allow deselection if it's the last selected option
-        } 
+        }
         // Toggle selection for non-required groups or adding more options
         if (isSelected && !group.isRequired) {
           return {
@@ -334,7 +343,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             [group.modifierGroupId]: [...currentSelections, option],
           };
         }
-      } 
+      }
       // Multiple selection case (maxLimit > 1)
       else {
         // For required groups, ensure at least one option remains selected
@@ -358,7 +367,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               (item) => item.optionId !== option.optionId
             ),
           };
-        } 
+        }
         // Add new selection if under limit
         else if (currentSelections.length < group.maxLimit) {
           return {
@@ -387,12 +396,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
   const calculateTotalPrice = () => {
     if (!productDetails) return 0;
-    
+
     const basePrice = productDetails.price || 0;
     const modifiersPrice = Object.values(selectedModifiers)
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
-    
+
     // Use localQuantity instead of cart quantity
     return (basePrice + modifiersPrice) * localQuantity;
   };
@@ -400,16 +409,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Add this new function to check if item already exists with same quantity and modifiers
   const isItemAlreadyInCart = () => {
     if (!productDetails) return false;
-    
+
     const hashMapKey = `${productDetails.productId}`;
     const cartItem = cartMap[hashMapKey];
-    
+
     // If item is not in cart, return false
     if (!cartItem) return false;
-    
+
     // Check if quantities match
     if (cartItem.quantity !== localQuantity) return false;
-    
+
     // Check if modifiers match (reusing logic from areModifiersDifferent)
     return !areModifiersDifferent();
   };
@@ -418,6 +427,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
+          onImageCloseButton={
+            <div className="bg-white rounded-full flex items-center justify-center w-10 h-10">
+              <X className="h-7 w-7" />
+            </div>
+          }
           className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
           style={{ scrollbarWidth: "none" }}
         >
@@ -489,6 +503,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        onImageCloseButton={
+          <div className="bg-white rounded-full flex items-center justify-center w-10 h-10">
+            <X className="h-7 w-7" />
+          </div>
+        }
         className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll p-0 font-inter"
         style={{ scrollbarWidth: "none" }}
       >
@@ -500,88 +519,90 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 alt={productDetails?.productName || "Product Image"}
                 className="w-full h-full rounded-lg object-cover"
                 onError={(e) => {
-                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.style.display = "none";
                 }}
               />
             )}
           </div>
+          <DialogTitle className="text-2xl font-bold font-montserrat"></DialogTitle>
         </DialogHeader>
         <div className="container  mx-auto px-4 py-6 pt-0">
-        <p className="text-2xl font-semibold mb-1 font-montserrat">
-        {productDetails.productName}
-        </p>
-        <p className="text-sm mb-2">
-          {productDetails.description || "No description available."}
-        </p>
+          <p className="text-2xl font-semibold mb-1 font-montserrat">
+            {productDetails.productName}
+          </p>
+          <p className="text-sm mb-2">
+            {productDetails.description || "No description available."}
+          </p>
 
-        {/* Display modifier groups */}
-        {productDetails.modifierGroups?.map((group) => (
-          <div key={group.modifierGroupId} className="mb-6">
-            <label className="text-lg font-semibold font-montserrat">
-              {group.modifierGroupName}
-            </label>
-            <div className="flex flex-row items-center gap-1">
-              {group.isRequired && (
-                <p className="text-red-500 text-sm font-medium">Required</p>
-              )}
-              <p className="text-gray-600 text-sm">
-                {group.limitType === "maxLimit" &&
-                  `Choose up to ${group.maxLimit}`}
-              </p>
-            </div>
-            <p className="text-sm text-gray-500 mb-2">{group.description}</p>
+          {/* Display modifier groups */}
+          {productDetails.modifierGroups?.map((group) => (
+            <div key={group.modifierGroupId} className="mb-6">
+              <label className="text-lg font-semibold font-montserrat">
+                {group.modifierGroupName}
+              </label>
+              <div className="flex flex-row items-center gap-1">
+                {group.isRequired && (
+                  <p className="text-red-500 text-sm font-medium">Required</p>
+                )}
+                <p className="text-gray-600 text-sm">
+                  {group.limitType === "maxLimit" &&
+                    `Choose up to ${group.maxLimit}`}
+                </p>
+              </div>
+              <p className="text-sm text-gray-500 mb-2">{group.description}</p>
 
-            <div className="space-y-2 mt-2">
-              {Array.isArray(group.options) &&
-                group.options.map((option) => (
-                  <div
-                    key={option.optionId}
-                    className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
-                    onClick={() => handleModifierChange(group, option)}
-                  >
-                    <div className="flex items-center">
-                      <div
-                        className={`w-3 h-3 border ${
-                          group.maxLimit === 1 ? "rounded-full" : "rounded"
-                        } flex items-center justify-center transition-all mr-3 ${
-                          selectedModifiers[group.modifierGroupId]?.some(
+              <div className="space-y-2 mt-2">
+                {Array.isArray(group.options) &&
+                  group.options.map((option) => (
+                    <div
+                      key={option.optionId}
+                      className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
+                      onClick={() => handleModifierChange(group, option)}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={`w-3 h-3 border ${
+                            group.maxLimit === 1 ? "rounded-full" : "rounded"
+                          } flex items-center justify-center transition-all mr-3 ${
+                            selectedModifiers[group.modifierGroupId]?.some(
+                              (selected) =>
+                                selected.optionId === option.optionId
+                            )
+                              ? "bg-primary border-2 border-transparent"
+                              : "border-gray-400 border-2"
+                          }`}
+                        >
+                          {selectedModifiers[group.modifierGroupId]?.some(
                             (selected) => selected.optionId === option.optionId
-                          )
-                            ? "bg-primary border-2 border-transparent"
-                            : "border-gray-400 border-2"
-                        }`}
-                      >
-                        {selectedModifiers[group.modifierGroupId]?.some(
-                          (selected) => selected.optionId === option.optionId
-                        ) && (
-                          <div
-                            className={`${
-                              group.maxLimit === 1
-                                ? "w-1.5 h-1.5 rounded-full"
-                                : "w-2 h-2 rounded"
-                            } border-transparent`}
-                          />
-                        )}
+                          ) && (
+                            <div
+                              className={`${
+                                group.maxLimit === 1
+                                  ? "w-1.5 h-1.5 rounded-full"
+                                  : "w-2 h-2 rounded"
+                              } border-transparent`}
+                            />
+                          )}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-medium">
+                            {option.optionName}
+                          </span>
+                          <span className="text-sm text-gray-500">
+                            {option.description}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{option.optionName}</span>
-                        <span className="text-sm text-gray-500">
-                          {option.description}
+                      {option.price > 0 && (
+                        <span className="text-sm font-medium">
+                          +${option.price.toFixed(2)}
                         </span>
-                      </div>
+                      )}
                     </div>
-                    {option.price > 0 && (
-                      <span className="text-sm font-medium">
-                        +${option.price.toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                ))}
+                  ))}
+              </div>
             </div>
-          </div>
-        ))}
-
-     
+          ))}
         </div>
         <div className="sticky px-2 bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
           <div className="flex items-center">
@@ -589,7 +610,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md">
               <div className="flex items-center gap-2 p-2">
                 <button
-                  onClick={() => setLocalQuantity(prev => Math.max(1, prev - 1))}
+                  onClick={() =>
+                    setLocalQuantity((prev) => Math.max(1, prev - 1))
+                  }
                   className="hover:bg-white/10 rounded-full text-lg"
                   disabled={localQuantity <= 1}
                 >
@@ -599,7 +622,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                   {localQuantity}
                 </span>
                 <button
-                  onClick={() => setLocalQuantity(prev => prev + 1)}
+                  onClick={() => setLocalQuantity((prev) => prev + 1)}
                   className="hover:bg-white/10 rounded-full"
                 >
                   <Plus className="h-5 w-5 text-gray-950" />
@@ -607,33 +630,32 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               </div>
             </div>
             <div className="ml-2">
-            {modifiersChanged ? (
-            <Button
-              onClick={updateItemDetailsWithQuantity}
-              className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
-            >
-              Update Cart
-            </Button>
-          ) : (
-            <Button
-              onClick={addToCartWithQuantity}
-              className={`font-montserrat font-medium w-56 ${
-                isItemAlreadyInCart() 
-                  ? "bg-gray-400 cursor-not-allowed" 
-                  : "bg-primary hover:bg-primary-hover text-white"
-              }`}
-              disabled={isItemAlreadyInCart()}
-            >
-              Add to Cart | ${calculateTotalPrice().toFixed(2)}
-            </Button>
-          )}
+              {modifiersChanged ? (
+                <Button
+                  onClick={updateItemDetailsWithQuantity}
+                  className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
+                >
+                  Update Cart
+                </Button>
+              ) : (
+                <Button
+                  onClick={addToCartWithQuantity}
+                  className={`font-montserrat font-medium w-56 ${
+                    isItemAlreadyInCart()
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-primary hover:bg-primary-hover text-white"
+                  }`}
+                  disabled={isItemAlreadyInCart()}
+                >
+                  Add to Cart | ${calculateTotalPrice().toFixed(2)}
+                </Button>
+              )}
             </div>
-           
           </div>
 
           {/* Use conditional rendering to show different buttons based on state */}
-          
-{/* 
+
+          {/* 
           <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
             ${calculateTotalPrice().toFixed(2)}
           </div> */}
