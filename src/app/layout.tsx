@@ -6,7 +6,7 @@ import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
 import { Toaster } from "sonner";
 import GlobalModals from "@/components/modals/global-modals";
-
+import { DynamicTitle } from "@/components/dynamic-title";
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
@@ -24,8 +24,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Ohana Customer",
-  description: "Web App for Ohana Customer",
+description: "Web App for Ohana Customer",
 };
 
 export default function RootLayout({
@@ -56,6 +55,8 @@ export default function RootLayout({
           duration={2000}
         />
         <Providers>
+        <DynamicTitle />
+
           <Header />
           {children}
           <Footer />
