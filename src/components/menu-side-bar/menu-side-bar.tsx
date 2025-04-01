@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import NoData from "../empty-states/no-data";
 
 // Add interface for category data
@@ -26,6 +26,36 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
   categories = [],
   isLoading = false,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const categoryRefs = useRef<{ [key: string]: HTMLButtonElement }>({});
+
+  useEffect(() => {
+    const selectedButton = categoryRefs.current[selectedCategory];
+
+    if (containerRef.current && selectedButton) {
+      const container = containerRef.current;
+      const button = selectedButton;
+
+      const containerLeft = container.scrollLeft;
+      const containerWidth = container.clientWidth;
+      const buttonLeft = button.offsetLeft;
+      const buttonWidth = button.clientWidth;
+
+      const isButtonVisible =
+        buttonLeft >= containerLeft &&
+        buttonLeft + buttonWidth <= containerLeft + containerWidth;
+
+      if (!isButtonVisible) {
+        const scrollLeft = buttonLeft - containerWidth / 2 + buttonWidth / 2;
+
+        container.scrollTo({
+          left: scrollLeft,
+          behavior: "smooth",
+        });
+      }
+    }
+  }, [selectedCategory]);
+
   if (isLoading) {
     return (
       <div className="flex w-full flex-col gap-2">
@@ -46,20 +76,45 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
   }
 
   return (
-    <div className="flex w-full flex-row py-4 md:py-2 md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-transparent ">
-      {categories.map((category) => (
-        <button
-          key={category._id}
-          onClick={() => onCategorySelect(category.categoryName)}
-          className={`text-left text-sm md:text-base py-2 px-4 rounded-md transition-colors text-nowrap ${
-            selectedCategory === category.categoryName
-              ? "bg-secondary text-white"
-              : "hover:bg-gray-100"
-          }`}
-        >
-          {category.categoryName}
-        </button>
-      ))}
+    <div
+      ref={containerRef}
+      className="flex w-full flex-row py-4 md:py-2 md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-transparent"
+      aria-label="Menu categories"
+    >
+      {categories.map((category) => {
+        if (
+          category.categoryId === "featured-items" ||
+          (category.items && category.items.length > 0)
+        ) {
+          return (
+            <button
+              key={category._id}
+              ref={(el) => {
+                if (el) categoryRefs.current[category.categoryName] = el;
+              }}
+              onClick={() => onCategorySelect(category.categoryName)}
+              className={`text-left text-sm md:text-base py-2 px-4 rounded-md transition-colors text-nowrap ${
+                selectedCategory === category.categoryName
+                  ? "bg-secondary text-white"
+                  : "hover:bg-gray-100"
+              }`}
+              aria-current={
+                selectedCategory === category.categoryName ? "true" : "false"
+              }
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onCategorySelect(category.categoryName);
+                }
+              }}
+            >
+              {category.categoryName}
+            </button>
+          );
+        }
+        return null;
+      })}
     </div>
   );
 };
