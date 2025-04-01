@@ -432,25 +432,22 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               <X className="h-7 w-7" />
             </div>
           }
-          className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter"
+          className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter p-0"
           style={{ scrollbarWidth: "none" }}
         >
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold font-montserrat">
-              <Skeleton className="h-8 w-3/4" />
-            </DialogTitle>
             <Skeleton className="w-full h-48 rounded-lg" />
           </DialogHeader>
 
           {/* Price skeleton */}
-          <Skeleton className="h-8 w-24 mt-2" />
+          <Skeleton className="h-10 w-24 mt-2 ml-4" />
 
           {/* Description skeleton */}
-          <Skeleton className="h-4 w-full mt-4" />
-          <Skeleton className="h-4 w-3/4 mt-2" />
+          <Skeleton className="h-4 w-full mt-4 ml-4" />
+          <Skeleton className="h-4 w-3/4 mt-1 ml-4" />
 
           {/* Modifier groups skeleton */}
-          <div className="space-y-6 mt-6">
+          <div className="space-y-6 mt-6 mx-4">
             {[1, 2, 3].map((index) => (
               <div key={index} className="space-y-4">
                 <Skeleton className="h-6 w-1/2" />
@@ -477,10 +474,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
           {/* Bottom section skeleton */}
           <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
-            <div className="flex-1">
+            <div className="flex-1 mx-4">
               <Skeleton className="h-10 w-32" />
             </div>
-            <Skeleton className="h-10 w-24" />
           </div>
         </DialogContent>
       </Dialog>

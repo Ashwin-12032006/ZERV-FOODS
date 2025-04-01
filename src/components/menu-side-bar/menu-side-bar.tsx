@@ -46,12 +46,12 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
   }
 
   return (
-    <div className="flex w-full flex-row pb-5 md:pb-2 md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-transparent ">
+    <div className="flex w-full flex-row py-4 md:py-2 md:flex-col gap-2 overflow-x-auto scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-primary scrollbar-h-2 scrollbar-track-transparent ">
       {categories.map((category) => (
         <button
           key={category._id}
           onClick={() => onCategorySelect(category.categoryName)}
-          className={`text-left text-sm md:text-base py-2 px-4 rounded-md transition-colors ${
+          className={`text-left text-sm md:text-base py-2 px-4 rounded-md transition-colors text-nowrap ${
             selectedCategory === category.categoryName
               ? "bg-secondary text-white"
               : "hover:bg-gray-100"

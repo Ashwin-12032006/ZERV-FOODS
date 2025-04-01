@@ -118,7 +118,7 @@ const Rewards = () => {
           </button>
         </div>
         <div className="flex items-center justify-between gap-2 text-4xl font-bold font-montserrat">
-          <div className="text-primary">{userPoints}</div>
+          <div className="text-primary">{Math.round(userPoints)}</div>
           <Icons.reward className="w-10 h-10 text-primary" />
         </div>
       </div>
@@ -145,9 +145,11 @@ const Rewards = () => {
       <div className="flex items-center gap-2">
         {[
           { value: 500, label: "500" },
-          { value: 750, label: "750" },
           { value: 1000, label: "1K" },
-          { value: 1250, label: "1.25K" },
+          { value: 1500, label: "1.5K" },
+          { value: 2000, label: "2K" },
+          { value: 2500, label: "2.5K" },
+          { value: 3000, label: "3K" },
         ].map((option) => (
           <button
             key={option.value}
@@ -173,7 +175,6 @@ const Rewards = () => {
         ) : affordableProducts && affordableProducts.length > 0 ? (
           <div className="grid grid-cols-1 gap-8">
             {affordableProducts.map((product: Product) => {
-             
               return (
                 <MenuItemCard
                   key={product._id}
@@ -195,9 +196,12 @@ const Rewards = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-            <NoData text={userPoints < selectedPoints 
-              ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.` 
-              : `No items available for ${selectedPoints} points!`} 
+            <NoData
+              text={
+                userPoints < selectedPoints
+                  ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.`
+                  : `No items available for ${selectedPoints} points!`
+              }
             />
           </div>
         )}

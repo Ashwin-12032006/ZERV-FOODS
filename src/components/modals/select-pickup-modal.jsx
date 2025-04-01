@@ -231,7 +231,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
             Select {orderTypeDisplay} Date And Time
           </AlertDialogTitle>
         </AlertDialogHeader>
-        <div className="flex h-full items-center justify-between gap-2">
+        <div className="flex flex-col md:flex-row h-full items-center justify-between gap-2">
           <div className="w-full flex flex-col gap-1 ">
             <div className="font-inter text-base text-zinc-500 ">
               Select Date
@@ -280,7 +280,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                   {displayTime}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="font-inter text-base">
+              <SelectContent className="font-inter text-base max-h-[40vh] overflow-y-auto">
                 <SelectGroup>
                   {availableHours.length > 0 ? (
                     availableHours.map(({ value, label }) => (

@@ -11,10 +11,9 @@ export const DynamicTitle = () => {
   });
 
   useEffect(() => {
-    const title = websiteConfig?.data?.restaurantName 
-      ? `${websiteConfig.data.restaurantName} Admin` 
-      : "Admin Dashboard";
-    // 
+    const title = websiteConfig?.data?.restaurantName
+      ? `${websiteConfig.data.restaurantName} Customer`
+      : "Customer Dashboard";
     document.title = title;
   }, [websiteConfig?.data?.restaurantName]);
 

@@ -123,9 +123,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const { data: predictions, isLoading: isPredictionsLoading } = useQuery({
     queryKey: ["autocomplete", searchQuery],
     queryFn: async () => {
-      if (!searchQuery || searchQuery.length < 3 || searchQuery === lastSearchQuery)
+      if (
+        !searchQuery ||
+        searchQuery.length < 3 ||
+        searchQuery === lastSearchQuery
+      )
         return { data: { predictions: [] } };
-      
+
       // Update last query when we make an actual API call
       setLastSearchQuery(searchQuery);
       const result = await AddressService.autoComplete(searchQuery);
@@ -152,14 +156,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   }, [open]);
 
-  const handlePredictionSelect = (prediction: Prediction) => {
-    setSelectedPrediction(prediction);
-    setInputValue(prediction.description);
-    setShowPredictions(false);
-
-    fetchPlaceDetails(prediction.place_id);
-  };
-
   // Add new state for confirmation message
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [confirmationMessage, setConfirmationMessage] = useState("");
@@ -176,23 +172,23 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         if (customerInfo.address.apartment) {
           setApartmentUnit(customerInfo.address.apartment);
         }
-        
+
         // If we have coordinates, set user location
         if (customerInfo.location?.coordinates?.length === 2) {
           // Redux stores as [lng, lat], but we need {lat, lng}
           setUserLocation({
             lat: customerInfo.location.coordinates[1],
-            lng: customerInfo.location.coordinates[0]
+            lng: customerInfo.location.coordinates[0],
           });
-          
+
           // Create address data object from Redux
           if (customerInfo.address.streetAddress) {
             setAddressData({
               address: customerInfo.address.streetAddress,
-              locality: customerInfo.address.city || '',
-              pincode: customerInfo.address.zipCode || ''
+              locality: customerInfo.address.city || "",
+              pincode: customerInfo.address.zipCode || "",
             });
-            
+
             // Set the input value to show the address
             setInputValue(customerInfo.address.streetAddress);
           }
@@ -224,18 +220,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       setAddressError(null);
       const response = await AddressService.locateUser(lat, lng);
       setAddressData(response?.data);
-      
+
       // Show confirmation message
-      setConfirmationMessage(`Address found: ${response?.data?.address || "Location selected"}`);
+      setConfirmationMessage(
+        `Address found: ${response?.data?.address || "Location selected"}`
+      );
       setShowConfirmation(true);
-      
+
       // Auto-hide confirmation after 3 seconds
       setTimeout(() => setShowConfirmation(false), 3000);
-      
+
       // Keep existing apartment unit if we already have one
-      const existingApartment = apartmentUnit || 
-        (customerInfo?.address?.apartment || '');
-      
+      const existingApartment =
+        apartmentUnit || customerInfo?.address?.apartment || "";
+
       // Store address in Redux immediately after fetching
       dispatch(
         updateCustomerInfo({
@@ -331,7 +329,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     if (!data?.data?.items || !userLocation) return data?.data?.items;
 
     // First calculate distances for all branches
-    const branchesWithDistance = [...data.data.items].map(branch => {
+    const branchesWithDistance = [...data.data.items].map((branch) => {
       const distance = calculateDistance(
         userLocation.lat,
         userLocation.lng,
@@ -344,8 +342,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     // Filter branches by delivery radius if in delivery mode
     let filteredBranches = branchesWithDistance;
     if (selected === "delivery") {
-      filteredBranches = branchesWithDistance.filter(branch => branch.distance <= DELIVERY_RADIUS_KM);
-      
+      filteredBranches = branchesWithDistance.filter(
+        (branch) => branch.distance <= DELIVERY_RADIUS_KM
+      );
+
       // Set out of delivery range flag if no branches are in range
       setIsOutOfDeliveryRange(filteredBranches.length === 0);
     } else {
@@ -358,11 +358,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
-    
+
     // Show confirmation message when branch is selected
     setConfirmationMessage(`Selected branch: ${branch.name}`);
     setShowConfirmation(true);
-    
+
     // Auto-hide confirmation after 3 seconds
     setTimeout(() => setShowConfirmation(false), 3000);
 
@@ -561,7 +561,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       };
       // Update the marker position
       setUserLocation(newPosition);
-      
+
       // Fetch address and update Redux
       fetchAddressFromCoordinates(newPosition.lat, newPosition.lng);
     }
@@ -571,7 +571,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleApartmentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setApartmentUnit(value);
-    
+
     // Only update Redux if we already have address data
     if (addressData && userLocation) {
       dispatch(
@@ -593,7 +593,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto">
+      <DialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto py-8 px-2 md:p-6">
         <DialogHeader>
           <DialogTitle className="font-montserrat font-bold text-2xl">
             Order Now
@@ -607,10 +607,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               {confirmationMessage}
             </div>
           )}
-          
+
           <div className="flex flex-col gap-1">
             <div className="font-inter font-medium">Select Order Type</div>
-            <div className="flex flex-row justify-between gap-3 w-full overflow-x-auto">
+            <div className="flex flex-col md:flex-row justify-between gap-1 md:gap-3 w-full overflow-x-auto">
               <div
                 className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "pickup"
@@ -623,7 +623,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   <span className="font-montserrat text-base sm:text-lg font-medium">
                     Pickup
                   </span>
-                  <span className="text-xs sm:text-sm line-clamp-2">Get it faster and save on fees</span>
+                  <span className="text-xs sm:text-sm line-clamp-2">
+                    Get it faster and save on fees
+                  </span>
                 </div>
 
                 <Store className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 ml-2" />
@@ -640,7 +642,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   <span className="font-montserrat text-base sm:text-lg font-medium">
                     Delivery
                   </span>
-                  <span className="text-xs sm:text-sm line-clamp-2">Fast, fresh, and at your door</span>
+                  <span className="text-xs sm:text-sm line-clamp-2">
+                    Fast, fresh, and at your door
+                  </span>
                 </div>
 
                 <Package className="w-5 h-5 sm:w-8 sm:h-8 flex-shrink-0 ml-2" />
@@ -675,11 +679,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
                 {/* Current location button with matching styling */}
                 <button
-                  className="border-2 border-zinc-300 rounded-lg p-2 h-[42px] w-[42px] flex items-center justify-center hover:bg-gray-50"
+                  className="border-2 border-zinc-300 rounded-lg p-2 flex items-center justify-center hover:bg-gray-50"
                   onClick={handleNearbySearch}
                   title="Use my current location"
                 >
-                  <LocateFixed className="text-primary" />
+                  <LocateFixed className="text-primary" size={20} />
                 </button>
               </div>
 
@@ -722,109 +726,51 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {/* Apartment/Unit input - only for delivery, now explicitly marked as optional */}
             {selected === "delivery" && (
               <div className="mb-2">
-                <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
-                  <input
-                    type="text"
-                    placeholder="Unit Number / Apartment (Optional)"
-                    className="w-full py-2 px-4 outline-none text-sm"
-                    value={apartmentUnit}
-                    onChange={handleApartmentChange}
-                  />
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="apartmentUnit"
+                    className="font-inter text-zinc-600"
+                  >
+                    Unit Number/Apartment{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
+                    <input
+                      id="apartmentUnit"
+                      type="text"
+                      placeholder="Unit Number / Apartment (Optional)"
+                      className="w-full py-2 px-4 outline-none text-sm"
+                      value={apartmentUnit}
+                      onChange={handleApartmentChange}
+                    />
+                  </div>
                 </div>
               </div>
             )}
-
 
             {/* Show out of range warning for delivery */}
-            {selected === "delivery" && isOutOfDeliveryRange && userLocation && (
-              <div className="mb-4 p-4 text-center bg-violet-50 border-2 border-violet-300 rounded-3xl text-violet-700">
-                <p>Currently, we're not available in your location. Please choose a closer address or switch to pickup</p>
-              </div>
-            )}
+            {selected === "delivery" &&
+              isOutOfDeliveryRange &&
+              userLocation && (
+                <div className="mb-4 p-4 text-center bg-violet-50 border-2 border-violet-300 rounded-3xl text-violet-700">
+                  <p>
+                    Currently, we're not available in your location. Please
+                    choose a closer address or switch to pickup
+                  </p>
+                </div>
+              )}
 
             {/* Branch list heading - now shown immediately when address data is available */}
-            {addressData && !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="font-inter font-medium mb-1">
-                Branches Near Your Location
-              </div>
-            )}
+            {addressData &&
+              !(selected === "delivery" && isOutOfDeliveryRange) && (
+                <div className="font-inter font-medium mb-1">
+                  Branches Near Your Location
+                </div>
+              )}
 
             {/* Branch list - now shown immediately when address data is available */}
-            {addressData && !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="h-[200px] overflow-y-auto">
-                {isLoading ? (
-                  <div className="text-center py-4">Loading branches...</div>
-                ) : error ? (
-                  <div className="text-center py-4 text-red-500">
-                    Error loading branches
-                  </div>
-                ) : !sortedBranches || sortedBranches.length === 0 ? (
-                  <div className="text-center py-4">
-                    {selected === "delivery" 
-                      ? "No branches available within delivery range" 
-                      : "No branches available"}
-                  </div>
-                ) : (
-                  sortedBranches.map((branch: IBranch & { distance?: number }) => (
-                    <div
-                      key={branch.branchId}
-                      className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                        selectedBranch?.branchId === branch.branchId
-                          ? "border-primary bg-primary/10"
-                          : "border-zinc-300 hover:bg-zinc-100"
-                      }`}
-                      onClick={() => handleSelectBranch(branch)}
-                    >
-                      <div className="flex flex-col">
-                        <span className="font-montserrat font-semibold text-lg underline">
-                          {branch.name}
-                        </span>
-                        <div className="text-sm">{branch.address}</div>
-                        {/* Display distance if available */}
-                        {typeof branch.distance === 'number' && (
-                          <div className="text-xs text-primary font-medium mt-1">
-                            {branch.distance.toFixed(1)} km away
-                            {selected === "delivery" && (
-                              <span className="ml-1 text-green-600">
-                                (Within delivery range)
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      <div>
-                        <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
-                          <MapWrapper
-                            center={{
-                              lat: branch?.location?.coordinates[1],
-                              lng: branch?.location?.coordinates[0],
-                            }}
-                            zoom={10}
-                            markers={[
-                              {
-                                position: {
-                                  lat: branch?.location?.coordinates[1],
-                                  lng: branch?.location?.coordinates[0],
-                                },
-                                title: branch?.name,
-                              },
-                            ]}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            )}
-            
-            {/* For case where no address is entered yet - show all branches */}
-            {!addressData && !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <>
-                <div className="font-inter font-medium mb-1">
-                  {selected === "delivery" ? "Branches Within Delivery Range" : "All Branches"}
-                </div>
+            {addressData &&
+              !(selected === "delivery" && isOutOfDeliveryRange) && (
                 <div className="h-[200px] overflow-y-auto">
                   {isLoading ? (
                     <div className="text-center py-4">Loading branches...</div>
@@ -832,84 +778,178 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     <div className="text-center py-4 text-red-500">
                       Error loading branches
                     </div>
-                  ) : !data?.data?.items || (selected === "delivery" && sortedBranches?.length === 0) ? (
+                  ) : !sortedBranches || sortedBranches.length === 0 ? (
                     <div className="text-center py-4">
-                      {selected === "delivery" 
-                        ? "Please enter your address to find branches that can deliver to you" 
+                      {selected === "delivery"
+                        ? "No branches available within delivery range"
                         : "No branches available"}
                     </div>
                   ) : (
-                    // If in delivery mode, use filtered branches. Otherwise, show all branches
-                    (selected === "delivery" && userLocation ? sortedBranches : data.data.items).map((branch: IBranch & { distance?: number }) => (
-                      <div
-                        key={branch.branchId}
-                        className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                          selectedBranch?.branchId === branch.branchId
-                            ? "border-primary bg-primary/10"
-                            : "border-zinc-300 hover:bg-zinc-100"
-                        }`}
-                        onClick={() => handleSelectBranch(branch)}
-                      >
-                        <div className="flex flex-col">
-                          <span className="font-montserrat font-semibold text-lg underline">
-                            {branch.name}
-                          </span>
-                          <div className="text-sm">{branch.address}</div>
-                          {/* Display distance if available */}
-                          {typeof branch.distance === 'number' && (
-                            <div className="text-xs text-primary font-medium mt-1">
-                              {branch.distance.toFixed(1)} km away
-                              {selected === "delivery" && (
-                                <span className="ml-1 text-green-600">
-                                  (Within delivery range)
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                    sortedBranches.map(
+                      (branch: IBranch & { distance?: number }) => (
+                        <div
+                          key={branch.branchId}
+                          className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
+                            selectedBranch?.branchId === branch.branchId
+                              ? "border-primary bg-primary/10"
+                              : "border-zinc-300 hover:bg-zinc-100"
+                          }`}
+                          onClick={() => handleSelectBranch(branch)}
+                        >
+                          <div className="flex flex-col">
+                            <span className="font-montserrat font-semibold text-lg underline">
+                              {branch.name}
+                            </span>
+                            <div className="text-sm">{branch.address}</div>
+                            {/* Display distance if available */}
+                            {typeof branch.distance === "number" && (
+                              <div className="text-xs text-primary font-medium mt-1">
+                                {branch.distance.toFixed(1)} km away
+                                {selected === "delivery" && (
+                                  <span className="ml-1 text-green-600">
+                                    (Within delivery range)
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
 
-                        <div>
-                          <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
-                            <MapWrapper
-                              center={{
-                                lat: branch?.location?.coordinates[1],
-                                lng: branch?.location?.coordinates[0],
-                              }}
-                              zoom={10}
-                              markers={[
-                                {
-                                  position: {
-                                    lat: branch?.location?.coordinates[1],
-                                    lng: branch?.location?.coordinates[0],
+                          <div>
+                            <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
+                              <MapWrapper
+                                center={{
+                                  lat: branch?.location?.coordinates[1],
+                                  lng: branch?.location?.coordinates[0],
+                                }}
+                                zoom={10}
+                                markers={[
+                                  {
+                                    position: {
+                                      lat: branch?.location?.coordinates[1],
+                                      lng: branch?.location?.coordinates[0],
+                                    },
+                                    title: branch?.name,
                                   },
-                                  title: branch?.name,
-                                },
-                              ]}
-                            />
+                                ]}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))
+                      )
+                    )
                   )}
                 </div>
-              </>
-            )}
+              )}
+
+            {/* For case where no address is entered yet - show all branches */}
+            {!addressData &&
+              !(selected === "delivery" && isOutOfDeliveryRange) && (
+                <>
+                  <div className="font-inter font-medium mb-1">
+                    {selected === "delivery"
+                      ? "Branches Within Delivery Range"
+                      : "All Branches"}
+                  </div>
+                  <div className="h-[200px] overflow-y-auto">
+                    {isLoading ? (
+                      <div className="text-center py-4">
+                        Loading branches...
+                      </div>
+                    ) : error ? (
+                      <div className="text-center py-4 text-red-500">
+                        Error loading branches
+                      </div>
+                    ) : !data?.data?.items ||
+                      (selected === "delivery" &&
+                        sortedBranches?.length === 0) ? (
+                      <div className="text-center py-4">
+                        {selected === "delivery"
+                          ? "Please enter your address to find branches that can deliver to you"
+                          : "No branches available"}
+                      </div>
+                    ) : (
+                      // If in delivery mode, use filtered branches. Otherwise, show all branches
+                      (selected === "delivery" && userLocation
+                        ? sortedBranches
+                        : data.data.items
+                      ).map((branch: IBranch & { distance?: number }) => (
+                        <div
+                          key={branch.branchId}
+                          className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
+                            selectedBranch?.branchId === branch.branchId
+                              ? "border-primary bg-primary/10"
+                              : "border-zinc-300 hover:bg-zinc-100"
+                          }`}
+                          onClick={() => handleSelectBranch(branch)}
+                        >
+                          <div className="flex flex-col">
+                            <span className="font-montserrat font-semibold text-base md:text-lg underline">
+                              {branch.name}
+                            </span>
+                            <div className="text-xs md:text-sm">
+                              {branch.address}
+                            </div>
+                            {/* Display distance if available */}
+                            {typeof branch.distance === "number" && (
+                              <div className="text-xs text-primary font-medium mt-1">
+                                {branch.distance.toFixed(1)} km away
+                                {selected === "delivery" && (
+                                  <span className="ml-1 text-green-600">
+                                    (Within delivery range)
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <div className="w-[100px] h-[100px] hidden md:block overflow-hidden rounded-md">
+                              <MapWrapper
+                                center={{
+                                  lat: branch?.location?.coordinates[1],
+                                  lng: branch?.location?.coordinates[0],
+                                }}
+                                zoom={10}
+                                markers={[
+                                  {
+                                    position: {
+                                      lat: branch?.location?.coordinates[1],
+                                      lng: branch?.location?.coordinates[0],
+                                    },
+                                    title: branch?.name,
+                                  },
+                                ]}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
           </div>
-          
+
           <button
-            className={`font-montserrat font-semibold text-lg rounded-lg p-3 ${
-              selectedBranch && !(selected === "delivery" && isOutOfDeliveryRange)
+            className={`font-montserrat font-semibold text-base md:text-lg rounded-lg p-3 ${
+              selectedBranch &&
+              !(selected === "delivery" && isOutOfDeliveryRange) &&
+              !(selected === "delivery" && apartmentUnit.trim() === "")
                 ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
             onClick={handleConfirmLocation}
-            disabled={!selectedBranch || (selected === "delivery" && isOutOfDeliveryRange)}
+            disabled={
+              !selectedBranch ||
+              (selected === "delivery" && isOutOfDeliveryRange) ||
+              (selected === "delivery" && apartmentUnit.trim() === "")
+            }
           >
-            {selected === "delivery" && isOutOfDeliveryRange 
-              ? "Location Out of Delivery Range" 
-              : selectedBranch 
-                ? "Confirm Location" 
-                : "Please Select a Location"}
+            {selected === "delivery" && isOutOfDeliveryRange
+              ? "Location Out of Delivery Range"
+              : selectedBranch
+              ? "Confirm Location"
+              : "Please Select a Location"}
           </button>
         </div>
       </DialogContent>

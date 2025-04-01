@@ -570,7 +570,8 @@ const CheckoutPage = () => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
                     />
                     <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
-                      {100-specialInstructions.length}/100 characters remaining
+                      {100 - specialInstructions.length}/100 characters
+                      remaining
                     </div>
                   </div>
                 </div>
@@ -832,47 +833,62 @@ const CheckoutPage = () => {
                         <div className="flex items-center gap-1">
                           Taxes and Fees
                           <div className="relative inline-block">
-                            <button 
+                            <button
                               type="button"
                               className="inline-flex items-center justify-center p-1"
                               onMouseEnter={(e) => {
-                                const tooltip = e.currentTarget.nextElementSibling;
-                                if (tooltip) (tooltip as HTMLElement).style.display = 'block';
+                                const tooltip =
+                                  e.currentTarget.nextElementSibling;
+                                if (tooltip)
+                                  (tooltip as HTMLElement).style.display =
+                                    "block";
                               }}
                               onMouseLeave={(e) => {
-                                const tooltip = e.currentTarget.nextElementSibling;
-                                if (tooltip) (tooltip as HTMLElement).style.display = 'none';
+                                const tooltip =
+                                  e.currentTarget.nextElementSibling;
+                                if (tooltip)
+                                  (tooltip as HTMLElement).style.display =
+                                    "none";
                               }}
                               onClick={(e) => {
-                                const tooltip = e.currentTarget.nextElementSibling;
+                                const tooltip =
+                                  e.currentTarget.nextElementSibling;
                                 if (tooltip) {
-                                  const isVisible = (tooltip as HTMLElement).style.display === 'block';
-                                  (tooltip as HTMLElement).style.display = isVisible ? 'none' : 'block';
+                                  const isVisible =
+                                    (tooltip as HTMLElement).style.display ===
+                                    "block";
+                                  (tooltip as HTMLElement).style.display =
+                                    isVisible ? "none" : "block";
                                 }
                               }}
                             >
                               <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
                             </button>
-                            <div 
-                              className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6"
-                            >
+                            <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm">
                                 <div className="flex justify-between font-medium">
                                   <span>Tax:</span>
                                   <span>${(taxes || 0)?.toFixed(2)}</span>
                                 </div>
                                 <div className="flex justify-between font-medium">
-                                  <span>Platform Fee:</span>
-                                  <span>${(cart?.platformFee || 0)?.toFixed(2)}</span>
+                                  <span>Ordering Fee:</span>
+                                  <span>
+                                    ${(cart?.platformFee || 0)?.toFixed(2)}
+                                  </span>
                                 </div>
                               </div>
                               <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
                             </div>
                           </div>
                         </div>
-                        <div>${((taxes || 0) + (cart?.platformFee || 0))?.toFixed(2)}</div>
+                        <div>
+                          $
+                          {((taxes || 0) + (cart?.platformFee || 0))?.toFixed(
+                            2
+                          )}
+                        </div>
                       </div>
-                      
+
                       {/* Only show tip in the summary if order type is not pickup AND a tip amount is selected */}
                       {orderType !== "pickup" && deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
@@ -880,13 +896,17 @@ const CheckoutPage = () => {
                           <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
                         </div>
                       )}
-                      
-                      {cart?.pointsToBeRedeemed > 0 && <div className="flex items-center justify-between text-red-600">
-                        <div>Redeemed Points</div>
-                        <div>-{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}</div>
-                      </div>}
-                      <Separator 
-                        className="bg-zinc-300" 
+
+                      {cart?.pointsToBeRedeemed > 0 && (
+                        <div className="flex items-center justify-between text-red-600">
+                          <div>Redeemed Points</div>
+                          <div>
+                            -{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
+                          </div>
+                        </div>
+                      )}
+                      <Separator
+                        className="bg-zinc-300"
                         orientation="horizontal"
                       />
 

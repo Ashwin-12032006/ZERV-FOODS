@@ -329,27 +329,26 @@ const Menu = () => {
   // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
-    
+
     // Find the category in the loaded categories
     const category = categories.find(
       (cat) => cat.categoryName === categoryName
     );
-    
+
     if (!category) return; // Exit if the category isn't found
-    
+
     setSelectedCategoryId(category.categoryId);
-    
+
     // Check if we have any categorized products loaded before attempting to scroll
     if (categorizedProducts.length === 0) return;
-    
+
     // Make sure the category ref exists
     const ref = categoryRefs[category.categoryId];
     if (!ref) return;
-    
+
     // Calculate global target scroll position with 80px offset
-    const targetScroll =
-      ref.getBoundingClientRect().top + window.scrollY - 80;
-      
+    const targetScroll = ref.getBoundingClientRect().top + window.scrollY - 80;
+
     // If the content container is scrollable, compute relative scroll;
     // otherwise fallback to window scrolling.
     if (
@@ -357,8 +356,7 @@ const Menu = () => {
       contentContainerRef.current.scrollHeight >
         contentContainerRef.current.clientHeight
     ) {
-      const containerRect =
-        contentContainerRef.current.getBoundingClientRect();
+      const containerRect = contentContainerRef.current.getBoundingClientRect();
       const scrollOffset =
         contentContainerRef.current.scrollTop +
         (ref.getBoundingClientRect().top - containerRect.top) -
@@ -380,8 +378,8 @@ const Menu = () => {
   // Inside the Menu component, add this function before the return statement
   const getFeaturedItems = (categories) => {
     const featuredItems = [];
-    categories.forEach(category => {
-      const featured = category.items.filter(item => item.isFeatured);
+    categories.forEach((category) => {
+      const featured = category.items.filter((item) => item.isFeatured);
       featuredItems.push(...featured);
     });
     return featuredItems;
@@ -396,17 +394,14 @@ const Menu = () => {
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
-          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] md:sticky top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
-            <div className="sticky top-0 z-10 pb-6 border-b">
-              <label className="hidden md:block font-inter font-normal text-base  text-gray-700 mb-1">
-                Search Item
-              </label>
+          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky z-20 top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
+            <div className="sticky top-0 pb-6 border-b">
               <div className="relative">
                 <input
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Search items"
+                  placeholder="Search Menu"
                   className="w-full border border-gray-300  p-2 rounded-lg pr-10" // extra right padding for icon
                 />
                 {searchText && (

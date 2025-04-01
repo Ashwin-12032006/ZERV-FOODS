@@ -44,7 +44,7 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
           <Menu className="w-6 h-6" />
         </button>
       </SheetTrigger>
-      <SheetContent side="top" className="h-64 rounded-b-lg ">
+      <SheetContent side="top" className="max-h-64 rounded-b-lg ">
         <SheetHeader className="text-left flex flex-col gap-2 items-center justify-center h-full w-full">
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
           <div className="space-y-2 w-full">

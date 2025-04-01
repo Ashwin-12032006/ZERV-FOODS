@@ -259,37 +259,38 @@ const Order = () => {
           <div className="flex items-center gap-1">
             Taxes and Fees
             <div className="relative inline-block">
-              <button 
+              <button
                 type="button"
                 className="inline-flex items-center justify-center p-1"
                 onMouseEnter={(e) => {
                   const tooltip = e.currentTarget.nextElementSibling;
-                  if (tooltip) (tooltip as HTMLElement).style.display = 'block';
+                  if (tooltip) (tooltip as HTMLElement).style.display = "block";
                 }}
                 onMouseLeave={(e) => {
                   const tooltip = e.currentTarget.nextElementSibling;
-                  if (tooltip) (tooltip as HTMLElement).style.display = 'none';
+                  if (tooltip) (tooltip as HTMLElement).style.display = "none";
                 }}
                 onClick={(e) => {
                   const tooltip = e.currentTarget.nextElementSibling;
                   if (tooltip) {
-                    const isVisible = (tooltip as HTMLElement).style.display === 'block';
-                    (tooltip as HTMLElement).style.display = isVisible ? 'none' : 'block';
+                    const isVisible =
+                      (tooltip as HTMLElement).style.display === "block";
+                    (tooltip as HTMLElement).style.display = isVisible
+                      ? "none"
+                      : "block";
                   }
                 }}
               >
                 <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
               </button>
-              <div 
-                className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6"
-              >
+              <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between font-medium">
                     <span>Tax:</span>
                     <span>${(orderDetails?.taxes || 0).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between font-medium">
-                    <span>Platform Fee:</span>
+                    <span>Ordering Fee:</span>
                     <span>${(orderDetails?.platformFee || 0).toFixed(2)}</span>
                   </div>
                 </div>
@@ -297,7 +298,12 @@ const Order = () => {
               </div>
             </div>
           </div>
-          <div>${((orderDetails?.taxes || 0) + (orderDetails?.platformFee || 0)).toFixed(2)}</div>
+          <div>
+            $
+            {(
+              (orderDetails?.taxes || 0) + (orderDetails?.platformFee || 0)
+            ).toFixed(2)}
+          </div>
         </div>
         {orderDetails?.tip > 0 && (
           <div className="flex justify-between items-center">
