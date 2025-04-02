@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ChevronsUpDown, Info, ImageIcon } from "lucide-react";
+import { ChevronsUpDown, Info, ImageIcon, RefreshCw } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
@@ -8,6 +8,8 @@ import { format, isToday } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
+import { setOrderType, setSelectedOrder } from "@/store/order/order.slice";
+import OrderTypeSwitcher from "@/components/order-type-switcher/order-type-switcher";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -80,6 +82,32 @@ const OrderDetails = ({ selectedBranch }) => {
 
   const branchStatus = getBranchStatus();
 
+  const handleSwitchOrderType = () => {
+    // Toggle between pickup and delivery
+    const newOrderType = orderType === "pickup" ? "delivery" : "pickup";
+
+    // Dispatch action to update order type in Redux
+    dispatch(setOrderType(newOrderType));
+
+    // Reset the selectedOrder date and time
+    dispatch(
+      setSelectedOrder({
+        date: "",
+        time: { open: "", closed: "" },
+      })
+    );
+
+    // Update the cart in the backend with the new order type
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action: "updateOrderType",
+        orderType: newOrderType,
+        branchId: selectedBranch.branchId,
+      },
+    });
+  };
+
   useEffect(() => {
     if (selectedBranch?.timings) {
       const now = new Date();
@@ -143,24 +171,28 @@ const OrderDetails = ({ selectedBranch }) => {
               {branchStatus?.text}
             </div>
             <div
-              className="flex items-center gap-1 hover:underline cursor-pointer w-fit"
+              className="flex text-sm md:text-base items-center gap-1 hover:underline cursor-pointer w-fit"
               onClick={() => setIsMoreInfoModalOpen(true)}
             >
-              <Info />
+              <Info className="w-4 h-4" />
               More Info
             </div>
-            <button
-              className="flex items-center text-base gap-2 border-2 border-zinc-200 rounded-lg p-2 w-fit cursor-pointer hover:bg-zinc-100"
-              onClick={() => setIsPickupModalOpen(true)}
-            >
-              <div className="border-r border-zinc-200 pr-2">
-                {orderType === "pickup" ? "Pickup" : "Delivery"}
-              </div>
-              <div className="flex items-center gap-1">
-                {formatSelectedDateTime()}
-                <ChevronsUpDown className="w-4 h-4" />
-              </div>
-            </button>
+            <div className="flex flex-col gap-2">
+              <button
+                className="flex items-center text-sm md:text-base gap-2 border-2 border-zinc-200 rounded-lg p-2 w-fit cursor-pointer hover:bg-zinc-100"
+                onClick={() => setIsPickupModalOpen(true)}
+              >
+                <div className="border-r border-zinc-200 pr-2">
+                  {orderType === "pickup" ? "Pickup" : "Delivery"}
+                </div>
+                <div className="flex items-center gap-1">
+                  {formatSelectedDateTime()}
+                  <ChevronsUpDown className="w-4 h-4" />
+                </div>
+              </button>
+
+              <OrderTypeSwitcher branchId={selectedBranch.branchId} />
+            </div>
           </div>
         </div>
 

@@ -17,15 +17,19 @@ import CartItemCard from "@/components/modals/cart-item-card";
 import CheckoutConfirmationModal from "@/components/modals/checkout-confirmation-modal";
 import LocationSearchModal from "@/components/modals/location-search-modal";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
+import OrderTypeSwitcher from "@/components/order-type-switcher/order-type-switcher";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
-import {
-  setCustomerInfo
-} from "@/store/system/system.slice";
+import { setCustomerInfo } from "@/store/system/system.slice";
 import { LocateFixed, MapPin } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
 
 // Define interface for branch data based on the sample response
@@ -106,7 +110,7 @@ const CheckoutPage = () => {
   const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(
     null
   );
-  
+
   // Add userId from Redux state
   const user = useSelector((state: RootState) => state?.system?.user);
   // Add state for utensils preference
@@ -233,7 +237,7 @@ const CheckoutPage = () => {
           zipCode: customerInfo.address?.zipCode || "",
         };
 
-        addressData.location = customerInfo.location
+        addressData.location = customerInfo.location;
 
         orderData.address = addressData;
       }
@@ -373,7 +377,6 @@ const CheckoutPage = () => {
         //   );
         //   return;
         // }
-
         // // Then check other address fields
         // if (
         //   !customerInfo?.address?.streetAddress?.trim() ||
@@ -501,7 +504,7 @@ const CheckoutPage = () => {
 
                         <button
                           onClick={() => setIsPickupModalOpen(true)}
-                          className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-col md:flex-row items-center justify-center gap-1 text-sm flex-nowrap"
+                          className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-row items-center justify-center gap-1 text-sm flex-nowrap"
                         >
                           {selectedOrder?.date && selectedOrder?.time?.open
                             ? `${
@@ -526,6 +529,15 @@ const CheckoutPage = () => {
                         <div className="text-sm md:text-base">
                           {selectedBranch.address}
                         </div>
+
+                        <div className="mt-2">
+                          <OrderTypeSwitcher
+                            branchId={selectedBranch.branchId}
+                            onSwitch={() => {
+                              setIsPickupModalOpen(true);
+                            }}
+                          />
+                        </div>
                       </div>
                     </>
                   ) : (
@@ -541,6 +553,7 @@ const CheckoutPage = () => {
                       onCheckedChange={(checked) =>
                         setIncludeUtensils(checked as boolean)
                       }
+                      className="!accent-primary"
                     />
                     <label
                       htmlFor="utensils"
