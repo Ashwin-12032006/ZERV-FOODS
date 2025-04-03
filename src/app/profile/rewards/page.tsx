@@ -3,14 +3,6 @@ import { Icons } from "@/components/icons";
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useState, useEffect } from "react";
 import PointHistoryModal from "@/components/modals/point-history-modal";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,7 +11,8 @@ import NoData from "@/components/empty-states/no-data";
 import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
 import { UserService } from "@/services/user.service";
-import { selectUserId } from "@/store/slices/user.slice";
+import OrderNowModal from "@/components/modals/order-now-modal";
+import { MapPin } from "lucide-react";
 
 // Add the interfaces from menu page
 interface Product {
@@ -50,10 +43,15 @@ interface IMenuItem {
 
 const Rewards = () => {
   const dispatch = useDispatch();
-  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+  const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
   const [selectedPoints, setSelectedPoints] = useState<number>(500);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState<string>("");
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+
+  // Get selected branch from Redux
+  const selectedBranchData = useSelector(
+    (state: any) => state?.order?.selectedBranchData
+  );
 
   // Update the rewards query to include userId
   const { data: rewardsData } = useQuery({
@@ -66,27 +64,12 @@ const Rewards = () => {
   // Get the user's reward points
   const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
-  // Query for branches
-  const { data: branchData } = useQuery({
-    queryKey: ["branches"],
-    queryFn: MenuService.getAllBranches,
-    retry: false,
-  });
-
-  // Set first branch as default when data loads
-  useEffect(() => {
-    if (branchData?.data?.items?.length > 0) {
-      const firstBranch = branchData.data.items[0];
-      setSelectedBranch(firstBranch.branchId);
-    }
-  }, [branchData]);
-
-  // Products query with any filter values
+  // Products query with selected branch from Redux
   const { data: products, isLoading } = useQuery({
-    queryKey: ["rewardProducts", selectedBranch, selectedPoints],
+    queryKey: ["rewardProducts", selectedBranchData?.branchId, selectedPoints],
     queryFn: async () => {
       const response = await MenuService.getProductsByBranchAndCategory(
-        selectedBranch || undefined,
+        selectedBranchData?.branchId || undefined,
         undefined,
         {
           pointsToRedeem: selectedPoints,
@@ -96,13 +79,18 @@ const Rewards = () => {
       );
       return response?.data?.items || [];
     },
-    enabled: true,
+    enabled: !!selectedBranchData?.branchId,
   });
 
   // Filter products to show only items the user has enough points for
   const affordableProducts = products?.filter(
     (product: Product) => userPoints >= selectedPoints
   );
+
+  const handleSelectBranch = (branch: IBranch) => {
+    // Close the modal after selection
+    setOrderModalOpen(false);
+  };
 
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
@@ -124,23 +112,15 @@ const Rewards = () => {
       </div>
       <div className="flex justify-between items-center">
         <div className="text-xl font-medium font-montserrat">Redeem Points</div>
-        <Select
-          value={selectedBranch}
-          onValueChange={(value) => setSelectedBranch(value)}
+        <button
+          onClick={() => setOrderModalOpen(true)}
+          className="flex items-center gap-1 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-lg transition-colors font-inter"
         >
-          <SelectTrigger className="w-[180px] font-inter">
-            <SelectValue placeholder="Select Location" />
-          </SelectTrigger>
-          <SelectContent className="font-inter">
-            <SelectGroup>
-              {branchData?.data?.items?.map((branch: IBranch) => (
-                <SelectItem key={branch.branchId} value={branch.branchId}>
-                  {branch.name}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+          <MapPin size={17} />
+          <span className="font-medium">
+            {selectedBranchData?.branchName || "Select Branch"}
+          </span>
+        </button>
       </div>
       <div className="flex items-center gap-2">
         {[
@@ -165,52 +145,60 @@ const Rewards = () => {
         ))}
       </div>
 
-      <div className="w-full space-y-4">
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-8">
-            {[...Array(2)].map((_, index) => (
-              <SkeletonMenuItem key={index} />
-            ))}
-          </div>
-        ) : affordableProducts && affordableProducts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8">
-            {affordableProducts.map((product: Product) => {
-              return (
-                <MenuItemCard
-                  key={product._id}
-                  item={{ ...product, IsAddedFromRewards: true }}
-                  branchId={selectedBranch}
-                  pointsToRedeem={selectedPoints}
-                  onPressCard={() => {
-                    dispatch(
-                      openItemDetailsModal({
-                        productId: product.productId,
-                        branchId: selectedBranch,
-                        pointsToRedeem: selectedPoints,
-                      })
-                    );
-                  }}
-                />
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-            <NoData
-              text={
-                userPoints < selectedPoints
-                  ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.`
-                  : `No items available for ${selectedPoints} points!`
-              }
-            />
-          </div>
-        )}
-      </div>
+      {!selectedBranchData?.branchId ? (
+        <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+          <NoData text="Please select a branch to view available reward items" />
+        </div>
+      ) : (
+        <div className="w-full space-y-4">
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-8">
+              {[...Array(2)].map((_, index) => (
+                <SkeletonMenuItem key={index} />
+              ))}
+            </div>
+          ) : affordableProducts && affordableProducts.length > 0 ? (
+            <div className="grid grid-cols-1 gap-8">
+              {affordableProducts.map((product: Product) => {
+                return (
+                  <MenuItemCard
+                    key={product._id}
+                    item={{ ...product, IsAddedFromRewards: true }}
+                    branchId={selectedBranchData.branchId}
+                    pointsToRedeem={selectedPoints}
+                    onPressCard={() => {
+                      dispatch(
+                        openItemDetailsModal({
+                          productId: product.productId,
+                          branchId: selectedBranchData.branchId,
+                          pointsToRedeem: selectedPoints,
+                        })
+                      );
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+              <NoData
+                text={
+                  userPoints < selectedPoints
+                    ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.`
+                    : `No items available for ${selectedPoints} points!`
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       <PointHistoryModal
         open={historyModalOpen}
         onOpenChange={setHistoryModalOpen}
       />
+
+      <OrderNowModal open={orderModalOpen} onOpenChange={setOrderModalOpen} />
     </main>
   );
 };

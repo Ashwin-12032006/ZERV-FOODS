@@ -16,6 +16,7 @@ import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import {
   clearCart,
   setOrderType,
+  setSelectedBranchData,
   setSelectedOrder,
 } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
@@ -483,7 +484,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleConfirmLocation = () => {
     if (selectedBranch) {
       if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
-        // Alert the user that the cart will be cleared
         dispatch(clearCart());
         UserService.clearCart(userId);
       }
@@ -491,10 +491,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         onSelectBranch(selectedBranch);
       }
 
-      // First update the Redux store with the order type
       dispatch(setOrderType(selected));
 
-      // Reset the selectedOrder date and time
+      dispatch(
+        setSelectedBranchData({
+          branchId: selectedBranch.branchId,
+          branchName: selectedBranch.name,
+        })
+      );
+
       dispatch(
         setSelectedOrder({
           date: "",
@@ -530,7 +535,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       onOpenChange(false);
-      router.push(`/menu?branchId=${selectedBranch.branchId}`);
+      const isProfilePage = window.location.pathname.includes("/profile");
+      if (!isProfilePage) {
+        router.push(`/menu?branchId=${selectedBranch.branchId}`);
+      }
     }
   };
 
