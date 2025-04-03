@@ -298,6 +298,12 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         </div>
         <div className="flex gap-2 mt-2">
           <button
+            className="w-full rounded-lg py-2 font-montserrat text-base font-medium border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </button>
+          <button
             className={cn(
               "w-full rounded-lg py-2 font-montserrat text-base font-medium",
               !isConfirmDisabled

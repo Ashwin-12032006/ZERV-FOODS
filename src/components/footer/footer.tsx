@@ -20,7 +20,9 @@ const Footer = () => {
         )}
 
         <span className="text-black">
-          <a href={POLICY_LINK} >Privacy Policy </a>| <a href={POLICY_LINK}>Terms of Service</a> | All Rights Reserved
+          <a href={POLICY_LINK}>Privacy Policy </a>|{" "}
+          <a href={POLICY_LINK}>Terms of Service</a> |{" "}
+          <a href={POLICY_LINK}>All Rights Reserved</a>
         </span>
 
         <div className="flex items-center gap-2 text-black">

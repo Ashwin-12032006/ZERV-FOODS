@@ -354,6 +354,18 @@ const CheckoutPage = () => {
     setIsProcessing(true);
 
     try {
+      // First check if pickup/delivery time is selected
+      if (
+        !selectedOrder?.date ||
+        !selectedOrder?.time?.open ||
+        !selectedOrder?.time?.closed
+      ) {
+        setIsProcessing(false);
+        setIsPickupModalOpen(true);
+        toast.info(`Please select a ${orderType} time first`);
+        return;
+      }
+
       // Validate user information
       if (
         !customerInfo?.firstName?.trim() ||
@@ -364,30 +376,6 @@ const CheckoutPage = () => {
         throw new Error(
           "Please fill in all required user information (First Name, Last Name, Email, Phone Number)"
         );
-      }
-
-      // Validate delivery address if order type is delivery
-      if (cart?.orderType === "delivery") {
-        // First check if we have location coordinates
-        // if (!customerInfo?.location?.lat || !customerInfo?.location?.long) {
-        //   setIsProcessing(false);
-        //   setLocationModalOpen(true);
-        //   toast.error(
-        //     "Please select your delivery location using the location picker"
-        //   );
-        //   return;
-        // }
-        // // Then check other address fields
-        // if (
-        //   !customerInfo?.address?.streetAddress?.trim() ||
-        //   !customerInfo?.address?.apartment?.trim() ||
-        //   !customerInfo?.address?.city?.trim() ||
-        //   !customerInfo?.address?.zipCode?.trim()
-        // ) {
-        //   throw new Error(
-        //     "Please fill in all required delivery address information"
-        //   );
-        // }
       }
 
       // Call handleOrder which will get the client secret
