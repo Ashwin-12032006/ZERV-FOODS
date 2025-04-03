@@ -4,7 +4,7 @@ import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
 import { useSelector, useDispatch } from "react-redux";
-import { format, isToday } from "date-fns";
+import { format, isToday, parse, isWithinInterval, set } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
@@ -64,19 +64,63 @@ const OrderDetails = ({ selectedBranch }) => {
       "friday",
       "saturday",
     ];
-    const currentDay = days[new Date().getDay()];
+    const now = new Date();
+    const currentDay = days[now.getDay()];
 
     const todaySchedule = selectedBranch.hours.storeHours.find(
       (schedule) => schedule.day === currentDay
     );
 
-    if (todaySchedule) {
+    if (!todaySchedule || todaySchedule.isClosed) {
+      return { isOpen: false, text: "Closed" };
+    }
+
+    // Check if current time falls within any active hours slot
+    for (const slot of todaySchedule.activeHours) {
+      // Create Date objects for the opening and closing times
+      const openTime = set(new Date(), {
+        hours: parseInt(slot.open.split(":")[0]),
+        minutes: parseInt(slot.open.split(":")[1]),
+        seconds: 0,
+      });
+
+      const closeTime = set(new Date(), {
+        hours: parseInt(slot.close.split(":")[0]),
+        minutes: parseInt(slot.close.split(":")[1]),
+        seconds: 0,
+      });
+
+      // Check if current time is within this interval
+      if (isWithinInterval(now, { start: openTime, end: closeTime })) {
+        return {
+          isOpen: true,
+          text: `Open until ${format(closeTime, "h:mm a")}`,
+        };
+      }
+    }
+
+    // Check if there's an upcoming slot today
+    const upcomingSlots = todaySchedule.activeHours
+      .map((slot) => {
+        const openTime = set(new Date(), {
+          hours: parseInt(slot.open.split(":")[0]),
+          minutes: parseInt(slot.open.split(":")[1]),
+          seconds: 0,
+        });
+        return { slot, openTime };
+      })
+      .filter(({ openTime }) => openTime > now)
+      .sort((a, b) => a.openTime - b.openTime);
+
+    if (upcomingSlots.length > 0) {
+      const nextOpeningTime = upcomingSlots[0].openTime;
       return {
-        isOpen: !todaySchedule.isClosed,
-        text: todaySchedule.isClosed ? "Closed" : "Open",
+        isOpen: false,
+        text: `Closed, opens at ${format(nextOpeningTime, "h:mm a")}`,
       };
     }
 
+    // If we're after all slots for today
     return { isOpen: false, text: "Closed" };
   };
 
