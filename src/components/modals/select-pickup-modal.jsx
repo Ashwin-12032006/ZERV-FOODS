@@ -130,7 +130,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         return slotDate >= candidateThreshold;
       });
       if (resultSlots.length > 0) {
-        resultSlots[0].label = "ASAP";
+        resultSlots[0].label = bufferTimeInMins
+          ? `ASAP - ${bufferTimeInMins} mins`
+          : "ASAP";
       }
     }
     return resultSlots;
@@ -205,7 +207,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         availableSlots.length &&
         selectedSlot.value === availableSlots[0].value
       ) {
-        return "ASAP";
+        return bufferTimeInMins ? `ASAP - ${bufferTimeInMins} mins` : "ASAP";
       }
       return selectedSlot.label;
     }

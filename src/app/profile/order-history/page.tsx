@@ -3,7 +3,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { IOrder, OrderService } from "@/services/order.service";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import React, { useRef, useCallback } from "react";
+import React, { useRef, useCallback, useState } from "react";
 import SkeletonOrderHistory from "@/components/skeletons/skeleton-order-history";
 import SomethingWentWrong from "@/components/empty-states/something-went-wrong";
 import { format } from "date-fns";
@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useSelector } from "react-redux";
 import NoData from "@/components/empty-states/no-data";
 import { OrderStatus } from "@/constants/order.constants";
+import OrderNowModal from "@/components/modals/order-now-modal";
 
 const getStatusDisplayText = (status: string): string => {
   switch (status) {
@@ -54,39 +55,12 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const OrderCard = ({ order }: { order: IOrder }) => {
-  return (
-    <article className="bg-white p-3 rounded-lg space-y-2 text-sm md:text-base font-inter mb-4 capitalize">
-      <div
-        className={`px-3 py-1 rounded-lg w-fit ${getStatusColor(
-          order?.orderStatus
-        )}`}
-      >
-        {getStatusDisplayText(order?.orderStatus)}
-      </div>
-      <p>
-        Pickup from {order?.address?.city} |{" "}
-        {format(new Date(order?.orderDate), "MM/dd/yyyy")}
-      </p>
-      <h2 className="font-medium">{order?.items[0]?.productName}</h2>
-      <Link
-        href={`/order?orderId=${order?.orderId}`}
-        className="underline font-medium font-inter text-sm hover:text-primary cursor-pointer"
-      >
-        View Order Details
-      </Link>
-
-      <Link href={`/menu`}>
-        <button className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg mt-2">
-          Reorder
-        </button>
-      </Link>
-    </article>
-  );
-};
-
 const OrderHistory = () => {
   const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [selectedOrderBranchId, setSelectedOrderBranchId] = useState<
+    string | null
+  >(null);
 
   const {
     data,
@@ -136,6 +110,49 @@ const OrderHistory = () => {
     [fetchNextPage, hasNextPage, isFetchingNextPage]
   );
 
+  const handleReorder = (branchId: string) => {
+    setSelectedOrderBranchId(branchId);
+    setOrderModalOpen(true);
+  };
+
+  const handleSelectBranch = () => {
+    // Just close the modal when a branch is selected
+    setOrderModalOpen(false);
+  };
+
+  // OrderCard component with Reorder button that opens modal
+  const OrderCard = ({ order }: { order: IOrder }) => {
+    return (
+      <article className="bg-white p-3 rounded-lg space-y-2 text-sm md:text-base font-inter mb-4 capitalize">
+        <div
+          className={`px-3 py-1 rounded-lg w-fit ${getStatusColor(
+            order?.orderStatus
+          )}`}
+        >
+          {getStatusDisplayText(order?.orderStatus)}
+        </div>
+        <p>
+          Pickup from {order?.address?.city} |{" "}
+          {format(new Date(order?.orderDate), "MM/dd/yyyy")}
+        </p>
+        <h2 className="font-medium">{order?.items[0]?.productName}</h2>
+        <Link
+          href={`/order?orderId=${order?.orderId}`}
+          className="underline font-medium font-inter text-sm hover:text-primary cursor-pointer"
+        >
+          View Order Details
+        </Link>
+
+        <button
+          onClick={() => handleReorder(order?.branchId)}
+          className="bg-primary hover:bg-primary-hover w-full font-montserrat text-white px-4 py-2 rounded-lg mt-2"
+        >
+          Reorder
+        </button>
+      </article>
+    );
+  };
+
   if (isLoading) return <SkeletonOrderHistory />;
   if (error) return <SomethingWentWrong />;
 
@@ -177,6 +194,13 @@ const OrderHistory = () => {
           </div>
         )}
       </div>
+
+      <OrderNowModal
+        open={orderModalOpen}
+        onOpenChange={setOrderModalOpen}
+        onSelectBranch={handleSelectBranch}
+        preSelectedBranchId={selectedOrderBranchId || undefined}
+      />
     </main>
   );
 };

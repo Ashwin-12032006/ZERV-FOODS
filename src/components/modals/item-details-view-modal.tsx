@@ -2,6 +2,7 @@
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -499,16 +500,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        onImageCloseButton={
-          <div className="bg-white rounded-full flex items-center justify-center w-10 h-10">
-            <X className="h-7 w-7" />
-          </div>
-        }
-        className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll p-0 font-inter"
+        className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
         style={{ scrollbarWidth: "none" }}
       >
-        <DialogHeader>
-          <div className="w-full h-48 mb-2">
+        <DialogHeader className="-mt-12">
+          <div className="sticky top-2 mr-2 z-50 flex justify-end">
+            <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
+              <X className="h-6 w-6 text-gray-700" />
+            </DialogClose>
+          </div>
+          <div className="w-full h-80">
             {productDetails?.imageUrl && (
               <img
                 src={productDetails?.imageUrl}
@@ -520,15 +521,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               />
             )}
           </div>
-          <DialogTitle className="text-2xl font-bold font-montserrat"></DialogTitle>
         </DialogHeader>
         <div className="container  mx-auto px-4 py-6 pt-0">
-          <p className="text-2xl font-semibold mb-1 font-montserrat">
-            {productDetails.productName}
-          </p>
-          <p className="text-sm mb-2">
-            {productDetails.description || "No description available."}
-          </p>
+          <div className="sticky top-0 bg-white pb-2">
+            <p className="text-2xl font-semibold font-montserrat">
+              {productDetails.productName}
+            </p>
+            <p className="text-sm mb-2">
+              {productDetails.description || "No description available."}
+            </p>
+          </div>
 
           {/* Display modifier groups */}
           {productDetails.modifierGroups?.map((group) => (
@@ -636,7 +638,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               ) : (
                 <Button
                   onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium w-56 ${
+                  className={`font-montserrat font-medium h-full w-56 ${
                     isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"

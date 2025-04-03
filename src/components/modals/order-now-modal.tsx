@@ -30,11 +30,13 @@ import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
 import { updateCustomerInfo } from "@/store/system/system.slice";
+import { toast } from "sonner";
 
 interface OrderNowModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelectBranch?: (branch: IBranch) => void;
+  preSelectedBranchId?: string;
 }
 
 // Add the interfaces for predictions
@@ -59,6 +61,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
   onOpenChange,
   onSelectBranch,
+  preSelectedBranchId,
 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -97,11 +100,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [inputValue, setInputValue] = useState<string>("");
 
   const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
-
-  // Load Google Maps script
-  const { isLoaded } = useLoadScript({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
-  });
 
   // Create a debounced function for API calls
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,10 +155,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   }, [open]);
 
-  // Add new state for confirmation message
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [confirmationMessage, setConfirmationMessage] = useState("");
-
   // Get customer info from Redux
   const customerInfo = useSelector((state: any) => state?.system?.customerInfo);
 
@@ -198,6 +192,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   }, [open, customerInfo]);
 
+  // Handle pre-selected branch when data loads
+  useEffect(() => {
+    if (open && preSelectedBranchId && data?.data?.items) {
+      const branch = data.data.items.find(
+        (branch: IBranch) => branch.branchId === preSelectedBranchId
+      );
+      if (branch) {
+        setSelectedBranch(branch);
+        // Show toast instead of confirmation message
+        toast.success(`Selected branch: ${branch.name}`);
+      }
+    }
+  }, [open, preSelectedBranchId, data?.data?.items]);
+
   const fetchPlaceDetails = async (placeId: string) => {
     try {
       // Get place details with coordinates
@@ -222,14 +230,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       const response = await AddressService.locateUser(lat, lng);
       setAddressData(response?.data);
 
-      // Show confirmation message
-      setConfirmationMessage(
+      // Show toast instead of confirmation message
+      toast.success(
         `Address found: ${response?.data?.address || "Location selected"}`
       );
-      setShowConfirmation(true);
-
-      // Auto-hide confirmation after 3 seconds
-      setTimeout(() => setShowConfirmation(false), 3000);
 
       // Keep existing apartment unit if we already have one
       const existingApartment =
@@ -253,14 +257,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     } catch (error) {
       console.error("Error fetching address:", error);
       setAddressError("Failed to fetch address information. Please try again.");
+      toast.error("Failed to fetch address information. Please try again.");
     } finally {
       setIsAddressLoading(false);
     }
   };
-
-  const onMapLoad = useCallback((map: google.maps.Map) => {
-    mapRef.current = map;
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -360,12 +361,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
 
-    // Show confirmation message when branch is selected
-    setConfirmationMessage(`Selected branch: ${branch.name}`);
-    setShowConfirmation(true);
-
-    // Auto-hide confirmation after 3 seconds
-    setTimeout(() => setShowConfirmation(false), 3000);
+    toast.info(`Selected branch: ${branch.name}`);
 
     const now = moment();
     const currentDay = now.format("dddd").toLowerCase();
@@ -486,6 +482,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
         dispatch(clearCart());
         UserService.clearCart(userId);
+        toast.info("Your cart has been cleared because you changed locations.");
       }
       if (onSelectBranch) {
         onSelectBranch(selectedBranch);
@@ -535,7 +532,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       onOpenChange(false);
-      const isProfilePage = window.location.pathname.includes("/profile");
+      const isProfilePage =
+        window.location.pathname.includes("/profile/rewards");
       if (!isProfilePage) {
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
@@ -609,13 +607,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         </DialogHeader>
 
         <div className="flex flex-col gap-6">
-          {/* Confirmation message */}
-          {showConfirmation && (
-            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg animate-fadeIn">
-              {confirmationMessage}
-            </div>
-          )}
-
           <div className="flex flex-col gap-1">
             <div className="font-inter font-medium">Select Order Type</div>
             <div className="flex flex-col md:flex-row justify-between gap-1 md:gap-3 w-full overflow-x-auto">
