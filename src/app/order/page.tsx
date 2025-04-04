@@ -207,13 +207,13 @@ const Order = () => {
         </section>
       )}
 
-      {orderDetails?.pointsToAdd > 0 && (
+      {orderDetails?.totalPointsToBeAdded > 0 && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
           <div className="font-medium text-sm md:text-base">Rewards</div>
           <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
             <div className="font-medium text-xs md:text-base">
               <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
-              You've earned {orderDetails?.pointsToAdd} bonus points.
+              You've earned {orderDetails?.totalPointsToBeAdded} bonus points.
             </div>
           </div>
         </section>
