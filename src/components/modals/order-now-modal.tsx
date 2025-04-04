@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
@@ -20,7 +20,7 @@ import {
   setSelectedOrder,
 } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
-import { LocateFixed, Package, Store } from "lucide-react";
+import { LocateFixed, Package, Store, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -29,7 +29,10 @@ import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
-import { updateCustomerInfo, updateDeliveryTipAmount } from "@/store/system/system.slice";
+import {
+  updateCustomerInfo,
+  updateDeliveryTipAmount,
+} from "@/store/system/system.slice";
 import { toast } from "sonner";
 
 interface OrderNowModalProps {
@@ -599,13 +602,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto py-8 px-2 md:p-6">
-        <DialogHeader>
-          <DialogTitle className="font-montserrat font-bold text-2xl">
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto py-8 px-2 md:p-6">
+        <AlertDialogHeader className="flex flex-row items-center justify-between space-y-0">
+          <AlertDialogTitle className="font-montserrat font-bold text-2xl">
             Order Now
-          </DialogTitle>
-        </DialogHeader>
+          </AlertDialogTitle>
+          <button
+            onClick={() => onOpenChange(false)}
+            className="rounded-full hover:bg-zinc-100 transition-colors p-1"
+            aria-label="Close"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </AlertDialogHeader>
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -952,8 +962,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               : "Please Select a Location"}
           </button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };
 
