@@ -36,21 +36,19 @@ const createDateTime = (date, timeStr) => {
 };
 
 const formatTimeDisplay = (timeStr) => {
-  // Use a fixed base date to format the time string correctly regardless of current date/time.
-  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mmaaa");
+  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mm a");
 };
 
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [date, setDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
-  // New state for buffer time in minutes
-  const [bufferTime, setBufferTime] = useState(15);
+
+  const bufferTimeInMins = branch?.preparationTimeInMins || 15;
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
 
-  // Check if the modal should be forcibly kept open
   const isMissingDateOrTime =
     !selectedOrder?.date ||
     !selectedOrder?.time?.open ||
@@ -62,12 +60,11 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
-    // Reset time selection when date changes
+
     setSelectedTime("");
     setCalendarOpen(false);
   };
 
-  // Get available hours based on selected date and order type by first merging intervals and then generating slots.
   const getAvailableHours = () => {
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
@@ -84,13 +81,12 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     );
     if (!daySchedule) return [];
 
-    // Create intervals from activeHours.
     const intervals = daySchedule.activeHours.map((period) => ({
       start: createDateTime(date, period.open),
       end: createDateTime(date, period.close),
     }));
     intervals.sort((a, b) => a.start - b.start);
-    // Merge overlapping intervals.
+
     let mergedIntervals = [];
     intervals.forEach((interval) => {
       if (mergedIntervals.length === 0) {
@@ -109,8 +105,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     let resultSlots = [];
     mergedIntervals.forEach((interval) => {
-      // Create slots based solely on opening and closing times.
-      let slot = new Date(interval.start.getTime() + bufferTime * 60000);
+      let slot = new Date(interval.start.getTime() + bufferTimeInMins * 60000);
       while (slot < interval.end) {
         const slotValue = format(slot, "HH:mm");
         resultSlots.push({
@@ -119,10 +114,10 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           openTime: slotValue,
           closeTime: slotValue,
         });
-        slot = new Date(slot.getTime() + bufferTime * 60000);
+        slot = new Date(slot.getTime() + bufferTimeInMins * 60000);
       }
     });
-    // For today, filter out slots before (now + preparationTime).
+
     if (isToday) {
       const candidateThreshold = new Date(
         now.getTime() + preparationTime * 60000
@@ -135,13 +130,14 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         return slotDate >= candidateThreshold;
       });
       if (resultSlots.length > 0) {
-        resultSlots[0].label = "ASAP";
+        resultSlots[0].label = bufferTimeInMins
+          ? `ASAP - ${bufferTimeInMins} mins`
+          : "ASAP";
       }
     }
     return resultSlots;
   };
 
-  // Set first available time slot when component mounts or modal opens
   useEffect(() => {
     if (open) {
       const availableSlots = getAvailableHours();
@@ -149,7 +145,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         setSelectedTime(availableSlots[0].value);
       }
     }
-  }, [open, date, orderType, bufferTime]);
+  }, [open, date, orderType]); // removed bufferTime from dependency
 
   const handleConfirm = () => {
     console.log("selectedTime", selectedTime);
@@ -169,7 +165,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       if (!isASAP) {
         const selectedDateTime = createDateTime(date, openTime);
         const afterBuffer = new Date(
-          selectedDateTime.getTime() + bufferTime * 60000
+          selectedDateTime.getTime() + bufferTimeInMins * 60000
         );
         computedCloseTime = format(afterBuffer, "HH:mm");
       }
@@ -211,22 +207,19 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         availableSlots.length &&
         selectedSlot.value === availableSlots[0].value
       ) {
-        return "ASAP";
+        return bufferTimeInMins ? `ASAP - ${bufferTimeInMins} mins` : "ASAP";
       }
       return selectedSlot.label;
     }
     return selectedTime;
   })();
 
-  // Compute availableHours for later JSX usage.
   const availableHours = getAvailableHours();
 
   const isConfirmDisabled = !date || !selectedTime;
 
-  // Prevent closing if date/time is missing
   const handleOpenChange = (isOpen) => {
     if (isMissingDateOrTime && !isOpen) {
-      // Don't allow closing if date/time is missing
       return;
     }
     onOpenChange(isOpen);
@@ -239,11 +232,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           <AlertDialogTitle className="font-montserrat font-bold text-2xl">
             Select {orderTypeDisplay} Date And Time
           </AlertDialogTitle>
-          <AlertDialogDescription className="font-inter text-base">
-            Choose your {orderType} location and time.
-          </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="flex h-full items-center justify-between gap-2">
+        <div className="flex flex-col md:flex-row h-full items-center justify-between gap-2">
           <div className="w-full flex flex-col gap-1 ">
             <div className="font-inter text-base text-zinc-500 ">
               Select Date
@@ -292,7 +282,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                   {displayTime}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="font-inter text-base">
+              <SelectContent className="font-inter text-base max-h-[40vh] overflow-y-auto">
                 <SelectGroup>
                   {availableHours.length > 0 ? (
                     availableHours.map(({ value, label }) => (
@@ -310,14 +300,14 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         </div>
         <div className="flex gap-2 mt-2">
           <button
-            className="w-1/2 rounded-lg py-2 font-montserrat text-base font-medium border border-zinc-300 text-gray-700 hover:bg-zinc-100"
+            className="w-full rounded-lg py-2 font-montserrat text-base font-medium border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100"
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </button>
           <button
             className={cn(
-              "w-1/2 rounded-lg py-2 font-montserrat text-base font-medium",
+              "w-full rounded-lg py-2 font-montserrat text-base font-medium",
               !isConfirmDisabled
                 ? "bg-primary text-white hover:bg-primary-hover"
                 : "bg-zinc-300 text-gray-500 cursor-not-allowed"

@@ -12,7 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
-import { Sandwich, X } from "lucide-react";
+import { Sandwich, X, Star } from "lucide-react";
 import NoData from "@/components/empty-states/no-data";
 
 // Add interface for category data
@@ -180,16 +180,25 @@ const Menu = () => {
     refetchOnWindowFocus: false,
   });
 
-  // Set categories and default selected category when data is loaded
+  // Update the categories useEffect
   useEffect(() => {
     if (categoriesData?.data?.items && categoriesData.data.items.length > 0) {
-      setCategories(categoriesData?.data?.items);
-      setSelectedCategory(categoriesData.data.items[0].categoryName);
-      setSelectedCategoryId(categoriesData.data.items[0].categoryId);
+      const featuredCategory = {
+        _id: "featured-items",
+        categoryName: "Featured Items",
+        description: "Our special recommended items",
+        categoryId: "featured-items",
+        items: [],
+        sequence: -1 // This ensures it appears first
+      };
+      
+      setCategories([featuredCategory, ...categoriesData.data.items]);
+      setSelectedCategory("Featured Items"); // Make Featured Items the default selected category
+      setSelectedCategoryId("featured-items");
     }
   }, [categoriesData]);
 
-  // Replace the direct fetch query with the service method
+  // Add this query near your other queries (around line 150-200)
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ["branchProducts", branchId],
     queryFn: () =>
@@ -198,11 +207,10 @@ const Menu = () => {
     refetchOnWindowFocus: false,
   });
 
-  // Replace the existing products useEffect with this one
+  // Update the useEffect where we process the products and categories
   useEffect(() => {
     if (productsData?.data?.items && categoriesData?.data?.items) {
       const itemsArray = productsData.data.items;
-
       const itemsMap = new Map();
 
       itemsArray.forEach((item) => {
@@ -211,6 +219,25 @@ const Menu = () => {
 
       const categoriesMap = {};
       const categorizedData = [];
+
+      // Create Featured Items category first
+      const featuredItems = itemsArray.filter(item => item.isFeatured);
+      if (featuredItems.length > 0) {
+        categorizedData.push({
+          categoryName: "Featured Items",
+          description: "Our special recommended items",
+          categoryId: "featured-items",
+          items: featuredItems.map(item => ({
+            ...item,
+            name: item.productName,
+            dietaryOptions: item.dietaryOptions?.length 
+              ? item.dietaryOptions.map(d => d?.dietaryOptionName).filter(Boolean)
+              : []
+          }))
+        });
+      }
+
+      // Process regular categories
       categoriesData.data.items.forEach((category) => {
         if (category?.items.length > 0) {
           if (!categoriesMap[category?.categoryId]) {
@@ -224,7 +251,13 @@ const Menu = () => {
           category.items.forEach((itemId) => {
             const item = itemsMap.get(itemId);
             if (item) {
-              categoriesMap[category?.categoryId].items.push(item);
+              categoriesMap[category?.categoryId].items.push({
+                ...item,
+                name: item.productName,
+                dietaryOptions: item.dietaryOptions?.length 
+                  ? item.dietaryOptions.map(d => d?.dietaryOptionName).filter(Boolean)
+                  : []
+              });
             }
           });
 
@@ -296,27 +329,26 @@ const Menu = () => {
   // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
-    
+
     // Find the category in the loaded categories
     const category = categories.find(
       (cat) => cat.categoryName === categoryName
     );
-    
+
     if (!category) return; // Exit if the category isn't found
-    
+
     setSelectedCategoryId(category.categoryId);
-    
+
     // Check if we have any categorized products loaded before attempting to scroll
     if (categorizedProducts.length === 0) return;
-    
+
     // Make sure the category ref exists
     const ref = categoryRefs[category.categoryId];
     if (!ref) return;
-    
+
     // Calculate global target scroll position with 80px offset
-    const targetScroll =
-      ref.getBoundingClientRect().top + window.scrollY - 80;
-      
+    const targetScroll = ref.getBoundingClientRect().top + window.scrollY - 80;
+
     // If the content container is scrollable, compute relative scroll;
     // otherwise fallback to window scrolling.
     if (
@@ -324,8 +356,7 @@ const Menu = () => {
       contentContainerRef.current.scrollHeight >
         contentContainerRef.current.clientHeight
     ) {
-      const containerRect =
-        contentContainerRef.current.getBoundingClientRect();
+      const containerRect = contentContainerRef.current.getBoundingClientRect();
       const scrollOffset =
         contentContainerRef.current.scrollTop +
         (ref.getBoundingClientRect().top - containerRect.top) -
@@ -344,6 +375,16 @@ const Menu = () => {
     setSelectedBranch(branch);
   };
 
+  // Inside the Menu component, add this function before the return statement
+  const getFeaturedItems = (categories) => {
+    const featuredItems = [];
+    categories.forEach((category) => {
+      const featured = category.items.filter((item) => item.isFeatured);
+      featuredItems.push(...featured);
+    });
+    return featuredItems;
+  };
+
   return (
     <>
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
@@ -353,17 +394,14 @@ const Menu = () => {
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
-          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] md:sticky top-20 self-start p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
-            <div className="sticky top-0 z-10 pb-6 border-b">
-              <label className="hidden md:block font-inter font-normal text-base  text-gray-700 mb-1">
-                Search Item
-              </label>
+          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky z-20 top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
+            <div className="sticky top-0 pb-6 border-b">
               <div className="relative">
                 <input
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Search items"
+                  placeholder="Search Menu"
                   className="w-full border border-gray-300  p-2 rounded-lg pr-10" // extra right padding for icon
                 />
                 {searchText && (
@@ -398,54 +436,67 @@ const Menu = () => {
                 Error loading menu. Please try again.
               </div>
             ) : filteredCategories && filteredCategories.length > 0 ? (
-              filteredCategories.map((category) => (
-                <div
-                  key={category.categoryId}
-                  className="space-y-6"
-                  ref={createCategoryRef(category.categoryId)}
-                  id={`category-${category.categoryId}`}
-                >
-                  <div className="flex flex-col font-inter">
-                    <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
-                      {category.categoryName}
-                    </div>
-                    <div className="text-sm md:text-base font-normal">
-                      {category.description}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {category.items && category.items.length > 0 ? (
-                      category.items.map((item) => (
-                        <MenuItemCard
-                          key={item._id}
-                          item={{
-                            ...item,
-                            name: item.productName,
-                            dietaryOptions:
-                              item.dietaryOptions?.map(
-                                (d) => d.dietaryOptionName
-                              ) || [],
-                          }}
-                          branchId={branchId!}
-                          onPressCard={() => {
-                            dispatch(
-                              openItemDetailsModal({
-                                productId: item.productId,
-                                branchId: branchId!,
-                              })
-                            );
-                          }}
-                        />
-                      ))
-                    ) : (
-                      <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                        <NoData text="No items in this category" />
+              <>
+                {/* Existing Categories */}
+                {filteredCategories.map((category) => (
+                  <div
+                    key={category.categoryId}
+                    className="space-y-6"
+                    ref={createCategoryRef(category.categoryId)}
+                    id={`category-${category.categoryId}`}
+                  >
+                    <div className="flex flex-col font-inter">
+                      <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
+                        {category.categoryName}
+                        {category.categoryId === "featured-items" && (
+                          <Star className="inline-block ml-2 w-6 h-6 text-amber-500 fill-amber-500" />
+                        )}
                       </div>
-                    )}
+                      <div className="text-sm md:text-base font-normal">
+                        {category.description}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      {category.items && category.items.length > 0 ? (
+                        category.items.map((item) => (
+                          <MenuItemCard
+                            key={item._id}
+                            item={{
+                              ...item,
+                              name: (
+                                <div className="flex items-center gap-1">
+                                  {item.productName}
+                                  {item.isFeatured && (
+                                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                                  )}
+                                </div>
+                              ),
+                              dietaryOptions:
+                                item.dietaryOptions?.map(
+                                  (d) => d.dietaryOptionName
+                                ) || [],
+                            }}
+                            branchId={branchId!}
+                            onPressCard={() => {
+                              dispatch(
+                                openItemDetailsModal({
+                                  productId: item.productId,
+                                  branchId: branchId!,
+                                })
+                              );
+                            }}
+                          />
+                        ))
+                      ) : (
+                        <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                          <NoData text="No items in this category" />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </>
             ) : (
               <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
                 <NoData text="No menu items available" />

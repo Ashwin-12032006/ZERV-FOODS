@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { ChevronsUpDown, Info, ImageIcon } from "lucide-react";
+import { ChevronsUpDown, Info, ImageIcon, RefreshCw } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
 import { useSelector, useDispatch } from "react-redux";
-import { format, isToday } from "date-fns";
+import { format, isToday, parse, isWithinInterval, set } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import { formatPhoneNumber } from "@/components/modals/more-info-modal";
+import { setOrderType, setSelectedOrder } from "@/store/order/order.slice";
+import OrderTypeSwitcher from "@/components/order-type-switcher/order-type-switcher";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -31,14 +34,15 @@ const OrderDetails = ({ selectedBranch }) => {
 
     if (selectedOrder.time.open === selectedOrder.time.closed) {
       const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
-      return `${dateDisplay}, ASAP`;
+      const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
+      return `${dateDisplay}, ASAP - ${bufferTimeInMins} mins`;
     }
 
     const formatTimeString = (timeStr) => {
       const [hours, minutes] = timeStr.split(":");
       const timeDate = new Date();
       timeDate.setHours(parseInt(hours), parseInt(minutes));
-      return format(timeDate, "h:mmaaa");
+      return format(timeDate, "h:mm a");
     };
 
     const openTime = formatTimeString(selectedOrder.time.open);
@@ -61,23 +65,93 @@ const OrderDetails = ({ selectedBranch }) => {
       "friday",
       "saturday",
     ];
-    const currentDay = days[new Date().getDay()];
+    const now = new Date();
+    const currentDay = days[now.getDay()];
 
     const todaySchedule = selectedBranch.hours.storeHours.find(
       (schedule) => schedule.day === currentDay
     );
 
-    if (todaySchedule) {
+    if (!todaySchedule || todaySchedule.isClosed) {
+      return { isOpen: false, text: "Closed" };
+    }
+
+    // Check if current time falls within any active hours slot
+    for (const slot of todaySchedule.activeHours) {
+      // Create Date objects for the opening and closing times
+      const openTime = set(new Date(), {
+        hours: parseInt(slot.open.split(":")[0]),
+        minutes: parseInt(slot.open.split(":")[1]),
+        seconds: 0,
+      });
+
+      const closeTime = set(new Date(), {
+        hours: parseInt(slot.close.split(":")[0]),
+        minutes: parseInt(slot.close.split(":")[1]),
+        seconds: 0,
+      });
+
+      // Check if current time is within this interval
+      if (isWithinInterval(now, { start: openTime, end: closeTime })) {
+        return {
+          isOpen: true,
+          text: `Open until ${format(closeTime, "h:mm a")}`,
+        };
+      }
+    }
+
+    // Check if there's an upcoming slot today
+    const upcomingSlots = todaySchedule.activeHours
+      .map((slot) => {
+        const openTime = set(new Date(), {
+          hours: parseInt(slot.open.split(":")[0]),
+          minutes: parseInt(slot.open.split(":")[1]),
+          seconds: 0,
+        });
+        return { slot, openTime };
+      })
+      .filter(({ openTime }) => openTime > now)
+      .sort((a, b) => a.openTime - b.openTime);
+
+    if (upcomingSlots.length > 0) {
+      const nextOpeningTime = upcomingSlots[0].openTime;
       return {
-        isOpen: !todaySchedule.isClosed,
-        text: todaySchedule.isClosed ? "Closed" : "Open",
+        isOpen: false,
+        text: `Closed, opens at ${format(nextOpeningTime, "h:mm a")}`,
       };
     }
 
+    // If we're after all slots for today
     return { isOpen: false, text: "Closed" };
   };
 
   const branchStatus = getBranchStatus();
+
+  const handleSwitchOrderType = () => {
+    // Toggle between pickup and delivery
+    const newOrderType = orderType === "pickup" ? "delivery" : "pickup";
+
+    // Dispatch action to update order type in Redux
+    dispatch(setOrderType(newOrderType));
+
+    // Reset the selectedOrder date and time
+    dispatch(
+      setSelectedOrder({
+        date: "",
+        time: { open: "", closed: "" },
+      })
+    );
+
+    // Update the cart in the backend with the new order type
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action: "updateOrderType",
+        orderType: newOrderType,
+        branchId: selectedBranch.branchId,
+      },
+    });
+  };
 
   useEffect(() => {
     if (selectedBranch?.timings) {
@@ -129,7 +203,7 @@ const OrderDetails = ({ selectedBranch }) => {
                 href={`tel:${selectedBranch.phone}`}
                 className="hover:text-primary cursor-pointer hover:underline transition-colors"
               >
-              {selectedBranch.phone}
+                {formatPhoneNumber(selectedBranch.phone)}
               </a>
             </div>
           </div>
@@ -142,24 +216,28 @@ const OrderDetails = ({ selectedBranch }) => {
               {branchStatus?.text}
             </div>
             <div
-              className="flex items-center gap-1 hover:underline cursor-pointer w-fit"
+              className="flex text-sm md:text-base items-center gap-1 hover:underline cursor-pointer w-fit"
               onClick={() => setIsMoreInfoModalOpen(true)}
             >
-              <Info />
+              <Info className="w-4 h-4" />
               More Info
             </div>
-            <button
-              className="flex items-center text-base gap-2 border-2 border-zinc-200 rounded-lg p-2 w-fit cursor-pointer hover:bg-zinc-100"
-              onClick={() => setIsPickupModalOpen(true)}
-            >
-              <div className="border-r border-zinc-200 pr-2">
-                {orderType === "pickup" ? "Pickup" : "Delivery"}
-              </div>
-              <div className="flex items-center gap-1">
-                {formatSelectedDateTime()}
-                <ChevronsUpDown className="w-4 h-4" />
-              </div>
-            </button>
+            <div className="flex flex-col gap-2">
+              <button
+                className="flex items-center text-sm md:text-base gap-2 border-2 border-zinc-200 rounded-lg p-2 w-fit cursor-pointer hover:bg-zinc-100"
+                onClick={() => setIsPickupModalOpen(true)}
+              >
+                <div className="border-r border-zinc-200 pr-2">
+                  {orderType === "pickup" ? "Pickup" : "Delivery"}
+                </div>
+                <div className="flex items-center gap-1">
+                  {formatSelectedDateTime()}
+                  <ChevronsUpDown className="w-4 h-4" />
+                </div>
+              </button>
+
+              <OrderTypeSwitcher branchId={selectedBranch.branchId} />
+            </div>
           </div>
         </div>
 

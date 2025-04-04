@@ -96,7 +96,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="bg-background pt-2">
+        <div className="">
           <button
             onClick={handleCheckout}
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"

@@ -15,6 +15,7 @@ interface MobileMenuSheetProps {
   onOrderNow: () => void;
   isAuthenticated: boolean;
   firstName: string;
+  hideOrderNow?: boolean;
 }
 
 const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
@@ -22,6 +23,7 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
   onOrderNow,
   isAuthenticated,
   firstName,
+  hideOrderNow = false,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -42,7 +44,7 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
           <Menu className="w-6 h-6" />
         </button>
       </SheetTrigger>
-      <SheetContent side="top" className="h-64 rounded-b-lg ">
+      <SheetContent side="top" className="max-h-64 rounded-b-lg ">
         <SheetHeader className="text-left flex flex-col gap-2 items-center justify-center h-full w-full">
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
           <div className="space-y-2 w-full">
@@ -52,12 +54,14 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
             >
               {isAuthenticated ? `Hi, ${firstName}` : "Sign In"}
             </button>
-            <button
-              onClick={handleOrderNowClick}
-              className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
-            >
-              Order Now
-            </button>
+            {!hideOrderNow && (
+              <button
+                onClick={handleOrderNowClick}
+                className="w-full rounded-lg py-2 bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium"
+              >
+                Order Now
+              </button>
+            )}
           </div>
         </SheetHeader>
       </SheetContent>

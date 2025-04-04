@@ -15,6 +15,7 @@ import React, { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInView } from "react-intersection-observer";
 import { useRouter } from "next/navigation";
+import NoData from "../empty-states/no-data";
 
 interface RewardTransactionLog {
   _id: string;
@@ -53,7 +54,10 @@ const PAGE_SIZE = 10;
 const SkeletonLoader = () => (
   <div className="space-y-3">
     {[1, 2, 3].map((index) => (
-      <div key={index} className="bg-zinc-50 p-3 rounded-lg flex justify-between">
+      <div
+        key={index}
+        className="bg-zinc-50 p-3 rounded-lg flex justify-between"
+      >
         <div className="space-y-2 w-full">
           <Skeleton className="h-7 w-20" />
           <Skeleton className="h-5 w-32" />
@@ -81,7 +85,7 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetch
+    refetch,
   } = useInfiniteQuery({
     queryKey: ["rewardTransactionLogs", userId],
     queryFn: async ({ pageParam = 0 }) => {
@@ -95,10 +99,10 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
     },
     getNextPageParam: (lastPage) => {
       if (!lastPage?.data) return undefined;
-      
+
       const currentPage = Math.floor(lastPage.data.skip / PAGE_SIZE);
       const totalPages = Math.ceil(lastPage.data.totalItems / PAGE_SIZE);
-      
+
       return currentPage < totalPages - 1 ? currentPage + 1 : undefined;
     },
     enabled: false,
@@ -118,10 +122,11 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
     }
   }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const allTransactionLogs = data?.pages.flatMap(page => page.data.items) || [];
+  const allTransactionLogs =
+    data?.pages.flatMap((page) => page.data.items) || [];
 
-  const handleViewOrderDetails = (reason: string) => {
-    router.push(`/order?orderId=${reason?.orderId}`);
+  const handleViewOrderDetails = (orderId: string) => {
+    router.push(`/order?orderId=${orderId}`);
     onOpenChange(false);
   };
 
@@ -154,10 +159,10 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                       <div className="text-zinc-600">
                         {moment(log.createdAt).format("MMM DD, YYYY HH:mm")}
                       </div>
-                      {log.reason.includes('order') && (
-                        <div 
+                      {log.reason.includes("order") && (
+                        <div
                           className="underline text-primary cursor-pointer hover:text-primary/80"
-                          onClick={() => handleViewOrderDetails(log.reason)}
+                          onClick={() => handleViewOrderDetails(log.orderId)}
                         >
                           View Order Details
                         </div>
@@ -166,8 +171,10 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
                         {log.reason}
                       </div> */}
                     </div>
-                    <div className={`${status.pointsColor} font-medium text-lg`}>
-                      {log.adjustType === 'add' ? '+' : '-'}
+                    <div
+                      className={`${status.pointsColor} font-medium text-lg`}
+                    >
+                      {log.adjustType === "add" ? "+" : "-"}
                       {log.quantity}
                     </div>
                   </div>
@@ -181,8 +188,8 @@ const PointHistoryModal: React.FC<PointHistoryModalProps> = ({
               <div ref={ref} className="h-1" />
 
               {!isLoading && allTransactionLogs.length === 0 && (
-                <div className="text-center py-8 text-zinc-500">
-                  No point history available
+                <div className="flex justify-center items-center py-8">
+                  <NoData icon="coin" text="No point history available" />
                 </div>
               )}
             </div>

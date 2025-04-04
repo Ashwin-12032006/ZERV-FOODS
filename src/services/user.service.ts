@@ -75,7 +75,7 @@ export interface OrderDetailsResponse {
       description: string;
       price: number;
       pointsToAdd: number;
-      pointsToRedeem: number;
+            pointsToRedeem: number;
       imageUrl: string;
       quantity: number;
       modifierGroups?: Array<{
@@ -102,6 +102,7 @@ export interface OrderDetailsResponse {
     taxes: number;
     total: number;
     pointsToAdd: number;
+    totalPointsToBeAdded: number;
     pointsToRedeem: number;
     orderId: string;
     createdAt: string;

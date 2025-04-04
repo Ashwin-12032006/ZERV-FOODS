@@ -7,10 +7,14 @@ interface OrderState {
   cartLoading: boolean;
   cartProcessing: boolean;
   cartUpdateProcessing: boolean;
-  orderType: 'pickup' | 'delivery';
-  selectedOrder: { 
-    date: string | null; 
+  orderType: "pickup" | "delivery";
+  selectedOrder: {
+    date: string | null;
     time: { open: string | null; closed: string | null } | null;
+  };
+  selectedBranchData: {
+    branchId: string | null;
+    branchName: string | null;
   };
 }
 
@@ -20,10 +24,14 @@ const initialState: OrderState = {
   cartLoading: false,
   cartProcessing: false,
   cartUpdateProcessing: false,
-  orderType: 'pickup',
-  selectedOrder: { 
-    date: null, 
-    time: { open: null, closed: null }
+  orderType: "pickup",
+  selectedOrder: {
+    date: null,
+    time: { open: null, closed: null },
+  },
+  selectedBranchData: {
+    branchId: null,
+    branchName: null,
   },
 };
 
@@ -52,6 +60,18 @@ const orderSlice = createSlice({
         },
       };
     },
+    setSelectedBranchData: (
+      state,
+      action: PayloadAction<{
+        branchId: string;
+        branchName: string;
+      }>
+    ) => {
+      state.selectedBranchData = {
+        branchId: action.payload.branchId,
+        branchName: action.payload.branchName,
+      };
+    },
     clearCart: (state) => {
       state.cart = {};
       state.cartMap = {};
@@ -64,6 +84,7 @@ export const {
   orderConfiguration,
   setOrderType,
   setSelectedOrder,
+  setSelectedBranchData,
   clearCart,
   resetOrder,
 } = orderSlice.actions;

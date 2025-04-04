@@ -14,6 +14,34 @@ import { X } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
+// Global utility function for formatting US phone numbers
+export const formatPhoneNumber = (phoneNumber: string) => {
+  if (!phoneNumber) return phoneNumber;
+  
+  // Check if number starts with a plus sign
+  const hasPlus = phoneNumber.startsWith('+');
+  
+  // Remove all non-digit characters
+  const digits = phoneNumber.replace(/\D/g, '');
+  
+  // Format US phone number
+  if (digits.length === 10) {
+    // Standard US format (XXX) XXX-XXXX
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  } else if (digits.length === 11 && digits[0] === '1') {
+    // US number with country code: +1 (XXX) XXX-XXXX (keeping the plus if it was there)
+    return `${hasPlus ? '+' : ''}1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  
+  // For other international numbers, restore the plus if it was there
+  if (hasPlus && digits.length > 0) {
+    return `+${digits}`;
+  }
+  
+  // Return original if not in expected US format
+  return phoneNumber;
+};
+
 interface MoreInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -196,7 +224,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
                   href={`tel:${branch.phone}`}
                   className="hover:text-primary cursor-pointer hover:underline transition-colors"
                 >
-                  {branch.phone}
+                  {formatPhoneNumber(branch.phone)}
                 </a>
               </p>
             </div>

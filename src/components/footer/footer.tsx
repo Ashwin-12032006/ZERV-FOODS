@@ -20,7 +20,9 @@ const Footer = () => {
         )}
 
         <span className="text-black">
-          <a href={POLICY_LINK} >Privacy Policy </a>| <a href={POLICY_LINK}>Terms of Service</a> | All Rights Reserved
+          <a href={POLICY_LINK}>Privacy Policy </a>|{" "}
+          <a href={POLICY_LINK}>Terms of Service</a> |{" "}
+          <a href={POLICY_LINK}>All Rights Reserved</a>
         </span>
 
         <div className="flex items-center gap-2 text-black">
@@ -66,7 +68,7 @@ const Footer = () => {
           )}
         </div>
       </div>
-      <div className="bg-white w-full flex justify-center font-montserrat font-medium text-black text-sm py-1">
+      <div className="bg-white w-full flex justify-center font-montserrat font-semibold text-zinc-900 text-sm py-1">
         Powered by&nbsp;
         <Link
           href="https://www.pickohana.com/"
