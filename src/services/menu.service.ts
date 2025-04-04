@@ -229,14 +229,14 @@ export class MenuService {
       
       // Add branch and category if provided
       if (branchId) {
-        filter["locations.branchId"] = branchId;
+        filter["branchId"] = branchId;
       }
       if (categoryId) {
         filter.categories = categoryId;
       }
 
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product?filter=${encodeURIComponent(JSON.stringify(filter))}`
+        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}`
       );
 
       return response.data;
@@ -300,7 +300,7 @@ export class MenuService {
   static async getProductsByBranchAvailability(branchId: string): Promise<ProductResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product?filter={"locations.branchId":"${branchId}", "isAvailable":true, "isDeleted":false}&nonPaginated=true`
+        `/ohana-menu-service/product/availability?filter={"branchId":"${branchId}", "isDeleted":false}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
