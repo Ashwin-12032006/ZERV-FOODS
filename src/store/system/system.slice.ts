@@ -140,6 +140,12 @@ const systemSlice = createSlice({
       state.customerInfo = { ...state.customerInfo, ...action.payload };
     },
     logout: () => initialState,
+    systemConfiguration: (state, incoming) => {
+      return (state = { ...state, ...incoming.payload });
+    },
+    updateDeliveryTipAmount: (state, action: PayloadAction<number>) => {
+      state.customerInfo.deliveryTipAmount = action.payload;
+    },
   },
 });
 
@@ -153,6 +159,8 @@ export const {
   setAuthTokens,
   updateCustomerLocation,
   logout,
-  updateCustomerInfo
+  updateCustomerInfo,
+  systemConfiguration,
+  updateDeliveryTipAmount,
 } = systemSlice.actions;
 export default systemSlice;

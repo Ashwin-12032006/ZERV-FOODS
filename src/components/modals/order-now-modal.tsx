@@ -29,7 +29,7 @@ import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
-import { updateCustomerInfo } from "@/store/system/system.slice";
+import { updateCustomerInfo, updateDeliveryTipAmount } from "@/store/system/system.slice";
 import { toast } from "sonner";
 
 interface OrderNowModalProps {
@@ -489,6 +489,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       }
 
       dispatch(setOrderType(selected));
+      dispatch(updateDeliveryTipAmount(0));
 
       dispatch(
         setSelectedBranchData({

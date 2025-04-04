@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { setOrderType, setSelectedOrder } from "@/store/order/order.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import { updateDeliveryTipAmount } from "@/store/system/system.slice";
 
 const OrderTypeSwitcher = ({
   branchId,
@@ -17,7 +18,7 @@ const OrderTypeSwitcher = ({
     const newOrderType = orderType === "pickup" ? "delivery" : "pickup";
 
     dispatch(setOrderType(newOrderType));
-
+    dispatch(updateDeliveryTipAmount(0));
     dispatch(
       setSelectedOrder({
         date: "",
