@@ -2,8 +2,7 @@
 
 import React from "react";
 import { useSearchParams } from "next/navigation";
-import { UserService, OrderDetailsResponse } from "@/services/user.service";
-import chickenWrapImage from "@/assets/pngs/chicken-wrap.jpg";
+import { UserService } from "@/services/user.service";
 import OrderStatusBar from "@/components/order-status-bar/order-status-bar";
 import { Confetti } from "@/components/magicui/confetti";
 import { Compass, Info } from "lucide-react";
@@ -12,7 +11,6 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import NoData from "@/components/empty-states/no-data";
 import confetti from "canvas-confetti";
 import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 
@@ -98,7 +96,7 @@ const Order = () => {
         <div className="flex flex-col gap-2 justify-center items-center h-full font-montserrat">
           <LoadingSpinner size={60} className="text-primary" />
           <div className="text-lg text-zinc-500 font-medium">
-            Hold on tight, we're almost there!
+            Hold on tight, we&apos;re almost there!
           </div>
         </div>
       </div>
@@ -120,9 +118,41 @@ const Order = () => {
     weekday: "long",
     month: "long",
     day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
   });
+  
+  // Helper to extract formatted time
+  const getOrderTimeDisplay = () => {
+    // Try to use orderTime object if it exists in response
+    if (orderDetails && 'orderTime' in orderDetails && 
+        typeof orderDetails.orderTime === 'object' && 
+        orderDetails.orderTime !== null &&
+        'from' in orderDetails.orderTime && 
+        'to' in orderDetails.orderTime) {
+      
+      // If from and to times are the same, show ASAP
+      if (orderDetails.orderTime.from === orderDetails.orderTime.to) {
+        return "ASAP";
+      }
+      
+      // Otherwise show the time range
+      return `${orderDetails.orderTime.from} - ${orderDetails.orderTime.to}`;
+    }
+    
+    // Fall back to orderDateTime
+    if (orderDetails?.orderDateTime) {
+      const orderDateTime = new Date(orderDetails.orderDateTime);
+      return orderDateTime.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "numeric",
+        hour12: true
+      });
+    }
+    
+    return "";
+  };
+  
+  const orderTimeDisplay = getOrderTimeDisplay();
+  
   const scalar = 2;
   const money = confetti.shapeFromText({ text: "💸", scalar });
 
@@ -155,6 +185,7 @@ const Order = () => {
         </div>
         <div className="text-sm md:text-base font-medium font-montserrat">
           {formattedDate}
+          {orderTimeDisplay && <span> • {orderTimeDisplay}</span>}
         </div>
       </section>
 
@@ -196,13 +227,13 @@ const Order = () => {
         )}
       </section>
 
-      {orderDetails?.specialInstruction && (
+      {orderDetails?.specialInstructions && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
           <div className="font-medium text-sm md:text-base">
             Special Instructions
           </div>
           <div className="font-semibold text-sm md:text-base">
-            {orderDetails?.specialInstruction}
+            {orderDetails?.specialInstructions}
           </div>
         </section>
       )}
@@ -213,7 +244,7 @@ const Order = () => {
           <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
             <div className="font-medium text-xs md:text-base">
               <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
-              You've earned {orderDetails?.totalPointsToBeAdded} bonus points.
+              You&apos;ve earned {orderDetails?.totalPointsToBeAdded} bonus points.
             </div>
           </div>
         </section>
@@ -317,10 +348,10 @@ const Order = () => {
             <div>${(orderDetails?.deliveryTipAmount || 0).toFixed(2)}</div>
           </div>
         )}
-        {orderDetails?.pointsRedeemed > 0 && (
+        {orderDetails?.pointsToRedeem > 0 && (
           <div className="flex justify-between items-center text-red-600">
             <div>Redeemed Points</div>
-            <div>-${(orderDetails?.pointsRedeemed || 0).toFixed(2)}</div>
+            <div>-${(orderDetails?.pointsToRedeem || 0).toFixed(2)}</div>
           </div>
         )}
         <div className="border-t border-gray-200 my-1" />
