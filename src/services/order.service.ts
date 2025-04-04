@@ -26,6 +26,7 @@ export interface IOrder {
     description: string;
     price: number;
     pointsToAdd: number;
+    totalPointsToBeAdded: number;
     pointsToRedeem: number;
     imageUrl: string;
     quantity: number;
