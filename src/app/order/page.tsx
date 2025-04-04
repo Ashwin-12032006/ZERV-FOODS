@@ -13,6 +13,7 @@ import confetti from "canvas-confetti";
 import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
 import { useQuery } from "@tanstack/react-query";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
+import moment from "moment";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -134,18 +135,15 @@ const Order = () => {
         return "ASAP";
       }
       
-      // Otherwise show the time range
-      return `${orderDetails.orderTime.from} - ${orderDetails.orderTime.to}`;
+      // Otherwise show the time range in 12-hour format
+      const fromTime = moment(orderDetails.orderTime.from as string, "HH:mm").format("h:mm A");
+      const toTime = moment(orderDetails.orderTime.to as string, "HH:mm").format("h:mm A");
+      return `${fromTime} - ${toTime}`;
     }
     
     // Fall back to orderDateTime
     if (orderDetails?.orderDateTime) {
-      const orderDateTime = new Date(orderDetails.orderDateTime);
-      return orderDateTime.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "numeric",
-        hour12: true
-      });
+      return moment(orderDetails.orderDateTime as string).format("h:mm A");
     }
     
     return "";
