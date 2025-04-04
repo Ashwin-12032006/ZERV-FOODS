@@ -58,7 +58,7 @@ interface AddressData {
   locality: string;
 }
 
-const DELIVERY_RADIUS_KM = 10; // Maximum delivery radius in kilometers
+const DELIVERY_RADIUS_KM = 100; // Maximum delivery radius in kilometers
 
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
