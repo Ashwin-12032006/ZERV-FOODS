@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import NoData from "@/components/empty-states/no-data";
@@ -632,14 +634,26 @@ const CheckoutPage = () => {
                           <label htmlFor="phone" className="font-inter">
                             Phone Number <span className="text-red-500">*</span>
                           </label>
-                          <input
-                            type="tel"
-                            id="phone"
-                            name="phoneNumber"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="eg: +1 (555) 000-0000"
-                            value={customerInfo?.phoneNumber}
-                            onChange={handleInputChange}
+                          <PhoneInput
+                            country={"us"}
+                            value={customerInfo?.phoneNumber || ""}
+                            onChange={(phone) => {
+                              dispatch(setCustomerInfo({ ...customerInfo, phoneNumber: "+" + phone }));
+                            }}
+                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
+                            inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
+                            buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
+                            inputStyle={{
+                              width: "100%",
+                              fontSize: "16px",
+                            }}
+                            dropdownStyle={{
+                              width: "300px",
+                              maxHeight: "300px",
+                              borderRadius: "8px",
+                            }}
+                            enableSearch={true}
+                            searchPlaceholder="Search for your country"
                           />
                         </div>
                       </div>
