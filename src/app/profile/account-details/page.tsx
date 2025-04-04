@@ -32,6 +32,8 @@ const AccountDetails = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
   useEffect(() => {
     if (customerInfo && !email && !firstName && !lastName && !date) {
       setEmail(customerInfo.email || "");
@@ -122,7 +124,7 @@ const AccountDetails = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="rounded-lg text-base border-2 border-zinc-200 shadow-none"
+            className="rounded-lg text-base border-2 border-zinc-200 shadow-none bg-white"
           />
         </div>
 
@@ -140,7 +142,7 @@ const AccountDetails = () => {
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
             placeholder="Enter first name"
-            className="rounded-lg border-2 border-zinc-200 shadow-none"
+            className="rounded-lg border-2 border-zinc-200 shadow-none bg-white"
           />
         </div>
 
@@ -158,7 +160,7 @@ const AccountDetails = () => {
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             placeholder="Enter last name"
-            className="rounded-lg border-2 border-zinc-200 shadow-none"
+            className="rounded-lg border-2 border-zinc-200 shadow-none bg-white"
           />
         </div>
 
@@ -201,11 +203,11 @@ const AccountDetails = () => {
             Birthday
             <span className="text-red-600"> *</span>
           </label>
-          <Popover>
+          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
             <PopoverTrigger className="w-full" asChild>
               <button
                 className={cn(
-                  "flex items-center gap-3 font-medium justify-between text-left  border-2 border-zinc-200 font-montserrat text-base rounded-lg p-1 px-2 hover:bg-zinc-200 shadow-none",
+                  "flex items-center gap-3 font-medium justify-between text-left border-2 border-zinc-200 font-montserrat text-base rounded-lg p-1 px-2 hover:bg-zinc-200 shadow-none bg-white",
                   !date && "text-muted-foreground"
                 )}
               >
@@ -228,7 +230,10 @@ const AccountDetails = () => {
                 captionLayout="dropdown-buttons"
                 mode="single"
                 selected={date}
-                onSelect={setDate}
+                onSelect={(newDate) => {
+                  setDate(newDate);
+                  setCalendarOpen(false);
+                }}
                 fromYear={1960}
                 toYear={new Date().getFullYear()}
               />
