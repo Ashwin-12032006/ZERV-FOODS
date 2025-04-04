@@ -118,7 +118,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             {item?.name || item?.productName}
           </div>
           <div className="text-lg font-semibold">
-            ${item?.price * item?.quantity}
+            ${(item?.price * (item?.quantity || 1)).toFixed(2)}
           </div>
           {item?.productId && (
             <div className="flex gap-3 w-full font-inter">

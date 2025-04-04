@@ -56,7 +56,7 @@ const AccountDetails = () => {
         firstName,
         lastName,
         phoneNumber: `+${phoneData.phone}`,
-        birthday: date ? date.toISOString().split("T")[0] : null,
+        birthday: date ? format(date, "yyyy-MM-dd") : null,
       };
 
       const response = await UserService.updateUserProfile(userId, payload);
@@ -122,7 +122,7 @@ const AccountDetails = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="rounded-lg text-base border-2 border-zinc-200"
+            className="rounded-lg text-base border-2 border-zinc-200 shadow-none"
           />
         </div>
 
@@ -140,7 +140,7 @@ const AccountDetails = () => {
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
             placeholder="Enter first name"
-            className="rounded-lg border-2 border-zinc-200"
+            className="rounded-lg border-2 border-zinc-200 shadow-none"
           />
         </div>
 
@@ -158,7 +158,7 @@ const AccountDetails = () => {
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             placeholder="Enter last name"
-            className="rounded-lg border-2 border-zinc-200"
+            className="rounded-lg border-2 border-zinc-200 shadow-none"
           />
         </div>
 
@@ -205,7 +205,7 @@ const AccountDetails = () => {
             <PopoverTrigger className="w-full" asChild>
               <button
                 className={cn(
-                  "flex items-center gap-3 font-medium justify-between text-left  border-2 border-zinc-200 font-montserrat text-base rounded-lg p-1 px-2 hover:bg-zinc-200",
+                  "flex items-center gap-3 font-medium justify-between text-left  border-2 border-zinc-200 font-montserrat text-base rounded-lg p-1 px-2 hover:bg-zinc-200 shadow-none",
                   !date && "text-muted-foreground"
                 )}
               >
@@ -225,7 +225,6 @@ const AccountDetails = () => {
                   day_selected:
                     "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50 dark:bg-neutral-50 dark:text-primary dark:hover:bg-neutral-50 dark:hover:text-primary dark:focus:bg-neutral-50 dark:focus:text-primary rounded-full",
                 }}
-                defaultMonth={date}
                 captionLayout="dropdown-buttons"
                 mode="single"
                 selected={date}
