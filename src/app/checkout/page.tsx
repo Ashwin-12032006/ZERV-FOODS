@@ -213,7 +213,7 @@ const CheckoutPage = () => {
         throw new Error("User ID not found");
       }
 
-      const orderData = {
+      let orderData = {
         orderDate: selectedOrder?.date,
         orderTime: {
           from: selectedOrder?.time?.open,
@@ -229,8 +229,8 @@ const CheckoutPage = () => {
 
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
-        deliveryTipAmount: deliveryTipAmount,
       };
+
       if (cart?.orderType === "delivery") {
         const addressData: any = {
           apartment: customerInfo.address?.apartment || "",
@@ -242,6 +242,7 @@ const CheckoutPage = () => {
         addressData.location = customerInfo.location;
 
         orderData.address = addressData;
+        orderData.deliveryTipAmount = deliveryTipAmount;
       }
 
       // Create order first
@@ -638,7 +639,12 @@ const CheckoutPage = () => {
                             country={"us"}
                             value={customerInfo?.phoneNumber || ""}
                             onChange={(phone) => {
-                              dispatch(setCustomerInfo({ ...customerInfo, phoneNumber: "+" + phone }));
+                              dispatch(
+                                setCustomerInfo({
+                                  ...customerInfo,
+                                  phoneNumber: "+" + phone,
+                                })
+                              );
                             }}
                             containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
                             inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
@@ -988,7 +994,7 @@ const formatTimeDisplay = (timeStr) => {
   const [hours, minutes] = timeStr.split(":");
   const timeDate = new Date();
   timeDate.setHours(parseInt(hours), parseInt(minutes));
-  return format(timeDate, "h:mm a"); 
+  return format(timeDate, "h:mm a");
 };
 
 export default CheckoutPage;
