@@ -74,7 +74,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       date.getFullYear() === now.getFullYear() &&
       date.getMonth() === now.getMonth() &&
       date.getDate() === now.getDate();
-    const preparationTime = 5; // minutes
+    const preparationTime = branch?.preparationTimeInMins || 5;
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
@@ -158,8 +158,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         date.getDate() === now.getDate();
       const isASAP =
         isToday &&
-        availableSlots.length > 0 &&
-        selectedTime === availableSlots[0].value;
+        availableSlots?.length > 0 &&
+        selectedTime === availableSlots[0]?.value;
       const openTime = selectedTime.split("-")[0];
       let computedCloseTime = openTime;
       if (!isASAP) {
