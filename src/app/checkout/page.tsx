@@ -177,7 +177,7 @@ const CheckoutPage = () => {
 
     loadStripeLibrary();
   }, []);
-
+  console.log(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, "stripe");
   // Helper function to get current day's pickup hours
   const getCurrentDayPickupHours = () => {
     if (!selectedBranch?.hours?.pickupHours) return null;
