@@ -79,6 +79,9 @@ interface IBranchResponse {
       type: string;
       coordinates: number[];
     };
+    stripeInfo?: {
+      stripeAccountId: string;
+    };
   };
 }
 
@@ -167,7 +170,10 @@ const CheckoutPage = () => {
     const loadStripeLibrary = async () => {
       try {
         const stripe = await loadStripe(
-          process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+          process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+          {
+            stripeAccount: selectedBranch?.stripeInfo?.stripeAccountId,
+          }
         );
         setStripePromise(stripe);
       } catch (err) {
@@ -176,8 +182,9 @@ const CheckoutPage = () => {
     };
 
     loadStripeLibrary();
-  }, []);
-  console.log(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, "stripe");
+
+  }, [selectedBranch?.stripeInfo?.stripeAccountId]);
+
   // Helper function to get current day's pickup hours
   const getCurrentDayPickupHours = () => {
     if (!selectedBranch?.hours?.pickupHours) return null;
@@ -226,9 +233,9 @@ const CheckoutPage = () => {
           email: customerInfo.email,
           phoneNumber: customerInfo.phoneNumber,
         },
-
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
+        connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
       };
 
       if (cart?.orderType === "delivery") {
@@ -274,20 +281,16 @@ const CheckoutPage = () => {
     }
   };
 
-  // Handle payment success
-  const handlePaymentSuccess = async (paymentIntent) => {
-    try {
-      // Update order status to paid
-    } catch (error) {
-      toast.error(
-        "Payment was successful, but there was an issue updating your order. Please contact support."
-      );
-    }
-  };
-
   // Handle payment error
   const handlePaymentError = (error) => {
     toast.error("Payment failed. Please try again.");
+  };
+
+  // Handle payment success
+  const handlePaymentSuccess = () => {
+    toast.success("Payment successful! Your order has been placed.");
+    // Redirect to order confirmation page or home page
+    router.push("/orders");
   };
 
   // Function to handle customer info change
