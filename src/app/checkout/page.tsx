@@ -182,6 +182,7 @@ const CheckoutPage = () => {
     };
 
     loadStripeLibrary();
+
   }, [selectedBranch?.stripeInfo?.stripeAccountId]);
 
   // Helper function to get current day's pickup hours
