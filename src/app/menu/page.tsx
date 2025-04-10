@@ -12,7 +12,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
-import { Sandwich, X, Star } from "lucide-react";
 import NoData from "@/components/empty-states/no-data";
 
 // Add interface for category data
@@ -448,9 +447,6 @@ const Menu = () => {
                     <div className="flex flex-col font-inter">
                       <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
                         {category.categoryName}
-                        {category.categoryId === "featured-items" && (
-                          <Star className="inline-block ml-2 w-6 h-6 text-amber-500 fill-amber-500" />
-                        )}
                       </div>
                       <div className="text-sm md:text-base font-normal">
                         {category.description}
@@ -467,9 +463,6 @@ const Menu = () => {
                               name: (
                                 <div className="flex items-center gap-1">
                                   {item.productName}
-                                  {item.isFeatured && (
-                                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                                  )}
                                 </div>
                               ),
                               dietaryOptions:
