@@ -17,7 +17,8 @@ import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Minus, Plus, X } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
+import { X } from "lucide-react";
 
 interface ItemDetailsModalProps {
   open: boolean;
@@ -504,13 +505,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         style={{ scrollbarWidth: "none" }}
       >
         <DialogHeader className="-mt-12">
-          <div className="sticky top-2 mr-2 z-50 flex justify-end">
+          <div className="sticky top-2 mr-2 flex justify-end">
             <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
               <X className="h-6 w-6 text-gray-700" />
             </DialogClose>
           </div>
-          <div className="w-full h-80">
-            {productDetails?.imageUrl && (
+          {productDetails?.imageUrl ? (
+            <div className="w-full h-80">
               <img
                 src={productDetails?.imageUrl}
                 alt={productDetails?.productName || "Product Image"}
@@ -519,8 +520,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                   e.currentTarget.style.display = "none";
                 }}
               />
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="w-full h-12  rounded-lg" />
+          )}
         </DialogHeader>
         <div className="container  mx-auto px-4 py-6 pt-0">
           <div className="sticky top-0 bg-white pb-2">
@@ -559,28 +562,25 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     >
                       <div className="flex items-center">
                         <div
-                          className={`w-3 h-3 border ${
-                            group.maxLimit === 1 ? "rounded-full" : "rounded"
-                          } flex items-center justify-center transition-all mr-3 ${
-                            selectedModifiers[group.modifierGroupId]?.some(
+                          className={`w-3 h-3 border ${group.maxLimit === 1 ? "rounded-full" : "rounded"
+                            } flex items-center justify-center transition-all mr-3 ${selectedModifiers[group.modifierGroupId]?.some(
                               (selected) =>
                                 selected.optionId === option.optionId
                             )
                               ? "bg-primary border-2 border-transparent"
                               : "border-gray-400 border-2"
-                          }`}
+                            }`}
                         >
                           {selectedModifiers[group.modifierGroupId]?.some(
                             (selected) => selected.optionId === option.optionId
                           ) && (
-                            <div
-                              className={`${
-                                group.maxLimit === 1
-                                  ? "w-1.5 h-1.5 rounded-full"
-                                  : "w-2 h-2 rounded"
-                              } border-transparent`}
-                            />
-                          )}
+                              <div
+                                className={`${group.maxLimit === 1
+                                    ? "w-1.5 h-1.5 rounded-full"
+                                    : "w-2 h-2 rounded"
+                                  } border-transparent`}
+                              />
+                            )}
                         </div>
                         <div className="flex flex-col">
                           <span className="font-medium">
@@ -638,11 +638,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               ) : (
                 <Button
                   onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-56 ${
-                    isItemAlreadyInCart()
+                  className={`font-montserrat font-medium h-full w-56 ${isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"
-                  }`}
+                    }`}
                   disabled={isItemAlreadyInCart()}
                 >
                   Add to Cart | ${calculateTotalPrice().toFixed(2)}
