@@ -106,7 +106,7 @@ const CheckoutPage = () => {
   >(null);
   const [tipPercentage, setTipPercentage] = React.useState<number>(0);
   const [customTip, setCustomTip] = React.useState<string>("");
-  const [selectedTip, setSelectedTip] = React.useState<number | null>(null);
+  const [selectedTip, setSelectedTip] = React.useState<number | null>(20);
   const [clientSecret, setClientSecret] = React.useState<string | null>(null);
   const [orderId, setOrderId] = React.useState<string | null>(null);
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
@@ -299,6 +299,7 @@ const CheckoutPage = () => {
     dispatch(setCustomerInfo({ ...customerInfo, [name]: value }));
   };
 
+  
   // Function to calculate and set the delivery tip amount
   const handleTipChange = (percentage: number) => {
     // If the same tip percentage is clicked again, deselect it
@@ -309,6 +310,7 @@ const CheckoutPage = () => {
       dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
     } else {
       // Otherwise, select the new percentage
+      // const percentage = 20;
       const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
       setTipPercentage(tipAmount);
       setSelectedTip(percentage);
@@ -347,14 +349,34 @@ const CheckoutPage = () => {
       })
     );
   };
-
+  // const subtotal = cart?.subtotal || 0;
+  // const taxes = cart?.taxes || 0;
+  // const platformFee = cart?.platformFee || 0;
+  // const pointsRedeemed = cart?.pointsToBeRedeemed || 0;
+  
+  // const customTipValue = customTip ? parseFloat(customTip) : 0;
+  // const deliveryTipAmount = customTip
+  //   ? customTipValue
+  //   : selectedTip
+  //   ? (subtotal * selectedTip) / 100
+  //   : 0;
+  
+  // const total =
+  //   subtotal + taxes + platformFee + deliveryTipAmount - pointsRedeemed;
+    
   const subtotal = cart?.subtotal || 0;
   const taxes = cart?.taxes || 0;
+  const tips = cart?.tips || 0;
   // Calculate the numeric value of the custom tip
   const customTipValue = customTip ? parseInt(customTip) : 0;
   // Updated to handle both tip types correctly
-  const deliveryTipAmount = customTip ? customTipValue : tipPercentage;
-  const total = cart?.total + deliveryTipAmount;
+  const deliveryTipAmount = customTip ? customTipValue : selectedTip
+  ? (subtotal * selectedTip) / 100
+  : 0;
+  // const pickupTipAmount = customTip ? customTipValue : selectedTip
+  // ? (subtotal * selectedTip) / 100
+  // : 0;
+  const total = subtotal +  taxes + tips + deliveryTipAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -785,7 +807,7 @@ const CheckoutPage = () => {
               {cartItems.length > 0 && (
                 <>
                   {/* Hide the tip section if order type is pickup */}
-                  {orderType !== "pickup" && (
+                  
                     <div className="bg-white rounded-lg p-3 space-y-2">
                       <div className="font-inter font-medium text-lg">
                         Add a Tip
@@ -844,7 +866,6 @@ const CheckoutPage = () => {
                         </div>
                       </div>
                     </div>
-                  )}
 
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
                     <div className="font-medium text-lg">Order Summary</div>
@@ -914,7 +935,7 @@ const CheckoutPage = () => {
                       </div>
 
                       {/* Only show tip in the summary if order type is not pickup AND a tip amount is selected */}
-                      {orderType !== "pickup" && deliveryTipAmount > 0 && (
+                      { deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
                           <div>Tip</div>
                           <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>

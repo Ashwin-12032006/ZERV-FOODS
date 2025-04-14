@@ -469,7 +469,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
 
-    toast.info(`Selected branch: ${branch.name}`);
+    // toast.info(`Selected branch: ${branch.name}`);
 
     const now = moment();
     const currentDay = now.format("dddd").toLowerCase();
