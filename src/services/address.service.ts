@@ -28,6 +28,16 @@ interface IPlaceDetailsResponse {
   };
 }
 
+interface IDeliveryAvailabilityResponse {
+  data: Array<{
+    branchId: string;
+    name: string;
+    address: string;
+    phone: string;
+    email: string;
+  }>;
+}
+
 export class AddressService {
   static async locateUser(lat: number, long: number) {
     const response = await axiosInstance.get(
@@ -48,6 +58,23 @@ export class AddressService {
   ): Promise<IPlaceDetailsResponse> {
     const response = await axiosInstance.get(
       `${BASE_URL}/ohana-user-service/address/place-details?placeId=${placeId}`
+    );
+    return response.data;
+  }
+
+  static async checkDeliveryAvailability(
+    address: string,
+    coordinates: [number, number]
+  ): Promise<IDeliveryAvailabilityResponse> {
+    const response = await axiosInstance.post(
+      `${BASE_URL}/ohana-user-service/delivery/availability/check`,
+      {
+        address,
+        location: {
+          type: "Point",
+          coordinates,
+        },
+      }
     );
     return response.data;
   }

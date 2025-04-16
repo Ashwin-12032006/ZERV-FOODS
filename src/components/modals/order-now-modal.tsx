@@ -25,7 +25,6 @@ import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
-import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
@@ -34,6 +33,41 @@ import {
   updateDeliveryTipAmount,
 } from "@/store/system/system.slice";
 import { toast } from "sonner";
+
+// Define types for the Redux state
+interface OrderState {
+  cart?: {
+    branchId?: string;
+  };
+}
+
+interface SystemState {
+  user?: {
+    user?: {
+      userId?: string;
+    };
+  };
+  customerInfo?: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phoneNumber?: string;
+    address?: {
+      streetAddress?: string;
+      apartment?: string;
+      city?: string;
+      zipCode?: string;
+    };
+    location?: {
+      coordinates?: [number, number];
+    };
+  };
+}
+
+interface RootState {
+  order: OrderState;
+  system: SystemState;
+}
 
 interface OrderNowModalProps {
   open: boolean;
@@ -58,8 +92,6 @@ interface AddressData {
   locality: string;
 }
 
-const DELIVERY_RADIUS_KM = 100; // Maximum delivery radius in kilometers
-
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
   onOpenChange,
@@ -79,27 +111,25 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     null
   );
   const currentBranchId = useSelector(
-    (state: any) => state?.order?.cart?.branchId
+    (state: RootState) => state?.order?.cart?.branchId
   );
-  const userId = useSelector((state: any) => state?.system?.user?.user?.userId);
+  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
     queryFn: MenuService.getAllBranches,
   });
 
+  // Add state for available delivery branches
+  const [availableDeliveryBranches, setAvailableDeliveryBranches] = useState<Array<{ branchId: string }>>([]);
+  const [isCheckingDelivery, setIsCheckingDelivery] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showPredictions, setShowPredictions] = useState<boolean>(false);
-  const [selectedPrediction, setSelectedPrediction] =
-    useState<Prediction | null>(null);
   const [addressData, setAddressData] = useState<AddressData | null>(null);
-  const [isAddressLoading, setIsAddressLoading] = useState(false);
-  const [addressError, setAddressError] = useState<string | null>(null);
   const [apartmentUnit, setApartmentUnit] = useState<string>("");
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [inputValue, setInputValue] = useState<string>("");
 
   const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
@@ -139,7 +169,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     },
     enabled: searchQuery.length >= 3 && searchQuery !== lastSearchQuery, // Only run query when search query is at least 3 characters AND different from last query
     staleTime: Infinity, // Keep the data fresh indefinitely
-    cacheTime: 1000 * 60 * 10, // Cache for 10 minutes
+    gcTime: 1000 * 60 * 10, // Cache for 10 minutes (previously cacheTime)
   });
 
   // Handle input changes
@@ -159,7 +189,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   }, [open]);
 
   // Get customer info from Redux
-  const customerInfo = useSelector((state: any) => state?.system?.customerInfo);
+  const customerInfo = useSelector((state: RootState) => state?.system?.customerInfo);
 
   // Effect to load saved address from Redux when modal opens
   useEffect(() => {
@@ -204,7 +234,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       if (branch) {
         setSelectedBranch(branch);
         // Show toast instead of confirmation message
-        toast.success(`Selected branch: ${branch.name}`);
       }
     }
   }, [open, preSelectedBranchId, data?.data?.items]);
@@ -222,14 +251,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       await fetchAddressFromCoordinates(lat, lng);
     } catch (error) {
       console.error("Error fetching place details:", error);
-      setAddressError("Failed to fetch location details. Please try again.");
+      console.log("Failed to fetch location details. Please try again.");
     }
   };
 
   const fetchAddressFromCoordinates = async (lat: number, lng: number) => {
     try {
-      setIsAddressLoading(true);
-      setAddressError(null);
+      setIsCheckingDelivery(true);
       const response = await AddressService.locateUser(lat, lng);
       setAddressData(response?.data);
 
@@ -259,10 +287,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       );
     } catch (error) {
       console.error("Error fetching address:", error);
-      setAddressError("Failed to fetch address information. Please try again.");
       toast.error("Failed to fetch address information. Please try again.");
     } finally {
-      setIsAddressLoading(false);
+      setIsCheckingDelivery(false);
     }
   };
 
@@ -330,41 +357,119 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     return R * c;
   };
 
-  const sortedBranches = React.useMemo(() => {
-    if (!data?.data?.items || !userLocation) return data?.data?.items;
-
-    // First calculate distances for all branches
-    const branchesWithDistance = [...data.data.items].map((branch) => {
-      const distance = calculateDistance(
-        userLocation.lat,
-        userLocation.lng,
-        branch.location.coordinates[1],
-        branch.location.coordinates[0]
+  // Replace the existing useEffect that calculates sortedBranches with two separate functions:
+  // 1. A function to check delivery availability
+  const [lastCheckedAddress, setLastCheckedAddress] = useState<string>('');
+  
+  const checkDeliveryAvailability = useCallback(async () => {
+    // Don't make API call if we don't have location data or address
+    if (!userLocation || !addressData?.address) return;
+    
+    // Don't make API call if the address hasn't changed since last check
+    if (lastCheckedAddress === addressData.address) {
+      console.log('Skipping delivery API call - address unchanged:', addressData.address);
+      return;
+    }
+    
+    console.log('Making delivery API call for address:', addressData.address);
+    
+    try {
+      setIsCheckingDelivery(true);
+      setLastCheckedAddress(addressData.address);
+      
+      const response = await AddressService.checkDeliveryAvailability(
+        addressData.address,
+        [userLocation.lng, userLocation.lat]
       );
-      return { ...branch, distance };
-    });
+      
+      setAvailableDeliveryBranches(response.data || []);
+      setIsOutOfDeliveryRange((response.data || []).length === 0);
+    } catch (error) {
+      console.error("Error checking delivery availability:", error);
+      setIsOutOfDeliveryRange(true);
+      setAvailableDeliveryBranches([]);
+    } finally {
+      setIsCheckingDelivery(false);
+    }
+  }, [userLocation, addressData, lastCheckedAddress]);
 
-    // Filter branches by delivery radius if in delivery mode
-    let filteredBranches = branchesWithDistance;
-    if (selected === "delivery") {
-      filteredBranches = branchesWithDistance.filter(
-        (branch) => branch.distance <= DELIVERY_RADIUS_KM
-      );
-
-      // Set out of delivery range flag if no branches are in range
-      setIsOutOfDeliveryRange(filteredBranches.length === 0);
+  // 2. Effect to trigger the delivery check when location or address changes
+  useEffect(() => {
+    if (selected === "delivery" && userLocation && addressData?.address) {
+      checkDeliveryAvailability();
     } else {
+      // Reset delivery range flag when not in delivery mode
       setIsOutOfDeliveryRange(false);
     }
+  }, [selected, userLocation, addressData, checkDeliveryAvailability]);
 
-    // Sort the filtered branches by distance
-    return filteredBranches.sort((a, b) => a.distance - b.distance);
-  }, [data?.data?.items, userLocation, selected]);
+  // 3. Separate effect to update Redux when apartment changes (without triggering API)
+  useEffect(() => {
+    // Skip initial render and only update if we have actual data
+    if (!addressData || !userLocation) return;
+    
+    // Create a stable reference for the customer info to compare
+    const updatedCustomerInfo = {
+      address: {
+        ...(apartmentUnit.trim() && { apartment: apartmentUnit.trim() }),
+        streetAddress: addressData?.address || "",
+        city: addressData?.locality || "",
+        zipCode: addressData?.pincode || "",
+      },
+      location: {
+        type: "Point",
+        coordinates: [userLocation.lng, userLocation.lat],
+      }
+    };
+    
+    // Check if the current Redux customerInfo is different from what we want to update
+    const currentApartment = customerInfo?.address?.apartment || '';
+    const currentAddress = customerInfo?.address?.streetAddress || '';
+    
+    // Only dispatch if there's a change to avoid infinite loops
+    if (apartmentUnit.trim() !== currentApartment) {
+      console.log('Only apartment changed, avoiding delivery API check');
+      dispatch(updateCustomerInfo(updatedCustomerInfo));
+    } else if (addressData.address !== currentAddress) {
+      dispatch(updateCustomerInfo(updatedCustomerInfo));
+    }
+  }, [apartmentUnit, addressData, userLocation, dispatch, customerInfo]);
+
+  // Modify the existing sortedBranches logic
+  const sortedBranches = React.useMemo(() => {
+    if (!data?.data?.items) return [];
+    
+    // For delivery mode, filter branches based on API response
+    if (selected === "delivery") {
+      if (!availableDeliveryBranches.length) return [];
+      
+      // Only return branches that are in the available delivery branches list
+      return data.data.items.filter((branch: IBranch) => 
+        availableDeliveryBranches.some(available => available.branchId === branch.branchId)
+      );
+    }
+    
+    // For pickup mode, sort by distance if userLocation is available
+    if (userLocation) {
+      return [...data.data.items].map((branch: IBranch) => {
+        const distance = calculateDistance(
+          userLocation.lat,
+          userLocation.lng,
+          branch.location.coordinates[1],
+          branch.location.coordinates[0]
+        );
+        return { ...branch, distance };
+      }).sort((a, b) => a.distance - b.distance);
+    }
+    
+    // Default case - just return all branches
+    return data.data.items;
+  }, [data?.data?.items, userLocation, selected, availableDeliveryBranches]);
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
 
-    toast.info(`Selected branch: ${branch.name}`);
+    // toast.info(`Selected branch: ${branch.name}`);
 
     const now = moment();
     const currentDay = now.format("dddd").toLowerCase();
@@ -381,71 +486,83 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     );
 
     if (todaySchedule) {
-      // Find the first available time slot for today
-      const availableSlot = todaySchedule.activeHours.find((slot) => {
-        const slotTime = moment(slot.open, "HH:mm");
-        const slotDateTime = moment(now).set({
-          hour: slotTime.get("hour"),
-          minute: slotTime.get("minute"),
-          second: 0,
+      // Check if activeHours exists for the schedule
+      const activeHours = 'activeHours' in todaySchedule ? todaySchedule.activeHours : undefined;
+      
+      // Find the first available time slot for today if activeHours exists
+      if (activeHours && activeHours.length > 0) {
+        const availableSlot = activeHours.find((slot) => {
+          const slotTime = moment(slot.open, "HH:mm");
+          const slotDateTime = moment(now).set({
+            hour: slotTime.get("hour"),
+            minute: slotTime.get("minute"),
+            second: 0,
+          });
+          return slotDateTime.isAfter(now);
         });
-        return slotDateTime.isAfter(now);
-      });
 
-      if (availableSlot) {
-        // If we found an available slot for today
-        dispatch({
-          type: ORDER_SAGA_ACTIONS.APPEND_CART,
-          payload: {
-            action: "updateDateTime",
-            branchId: branch.branchId,
-            date: now.format("YYYY-MM-DD"),
-            time: {
-              open: availableSlot.open,
-              closed: availableSlot.close,
-            },
-          },
-        });
-      } else {
-        // If no slots available today, look for next available day
-        let nextAvailableDay = moment().add(1, "days");
-        let found = false;
-
-        // Look up to 7 days ahead
-        for (let i = 1; i <= 7; i++) {
-          const nextDay = nextAvailableDay.format("dddd").toLowerCase();
-          const nextDaySchedule = hoursToCheck.find(
-            (schedule) => schedule.day === nextDay && !schedule.isClosed
-          );
-
-          if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
-            // Use the first time slot of the next available day
-            dispatch({
-              type: ORDER_SAGA_ACTIONS.APPEND_CART,
-              payload: {
-                action: "updateDateTime",
-                branchId: branch.branchId,
-                date: nextAvailableDay.format("YYYY-MM-DD"),
-                time: {
-                  open: nextDaySchedule.activeHours[0].open,
-                  closed: nextDaySchedule.activeHours[0].close,
-                },
+        if (availableSlot) {
+          // If we found an available slot for today
+          dispatch({
+            type: ORDER_SAGA_ACTIONS.APPEND_CART,
+            payload: {
+              action: "updateDateTime",
+              branchId: branch.branchId,
+              date: now.format("YYYY-MM-DD"),
+              time: {
+                open: availableSlot.open,
+                closed: availableSlot.close,
               },
-            });
-            found = true;
-            break;
-          }
-          nextAvailableDay.add(1, "days");
-        }
+            },
+          });
+        } else {
+          // If no slots available today, look for next available day
+          const nextAvailableDay = moment().add(1, "days");
+          let found = false;
 
-        // If no available slots found in the next 7 days
-        if (!found) {
-          console.log("No available time slots found in the next 7 days");
+          // Look up to 7 days ahead
+          for (let i = 1; i <= 7; i++) {
+            const nextDay = nextAvailableDay.format("dddd").toLowerCase();
+            const nextDaySchedule = hoursToCheck.find(
+              (schedule) => schedule.day === nextDay && !schedule.isClosed
+            );
+
+            const nextDayActiveHours = nextDaySchedule && 'activeHours' in nextDaySchedule 
+              ? nextDaySchedule.activeHours 
+              : undefined;
+
+            if (nextDaySchedule && nextDayActiveHours && nextDayActiveHours.length > 0) {
+              // Use the first time slot of the next available day
+              dispatch({
+                type: ORDER_SAGA_ACTIONS.APPEND_CART,
+                payload: {
+                  action: "updateDateTime",
+                  branchId: branch.branchId,
+                  date: nextAvailableDay.format("YYYY-MM-DD"),
+                  time: {
+                    open: nextDayActiveHours[0].open,
+                    closed: nextDayActiveHours[0].close,
+                  },
+                },
+              });
+              found = true;
+              break;
+            }
+            nextAvailableDay.add(1, "days");
+          }
+
+          // If no available slots found in the next 7 days
+          if (!found) {
+            console.log("No available time slots found in the next 7 days");
+          }
         }
+      } else {
+        // Handle case where activeHours doesn't exist or is empty
+        console.log("No active hours defined for today");
       }
     } else {
       // If today is closed, find next available day
-      let nextAvailableDay = moment().add(1, "days");
+      const nextAvailableDay = moment().add(1, "days");
       let found = false;
 
       // Look up to 7 days ahead
@@ -455,7 +572,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           (schedule) => schedule.day === nextDay && !schedule.isClosed
         );
 
-        if (nextDaySchedule && nextDaySchedule.activeHours.length > 0) {
+        const nextDayActiveHours = nextDaySchedule && 'activeHours' in nextDaySchedule 
+          ? nextDaySchedule.activeHours 
+          : undefined;
+
+        if (nextDaySchedule && nextDayActiveHours && nextDayActiveHours.length > 0) {
           dispatch({
             type: ORDER_SAGA_ACTIONS.APPEND_CART,
             payload: {
@@ -463,8 +584,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               branchId: branch.branchId,
               date: nextAvailableDay.format("YYYY-MM-DD"),
               time: {
-                open: nextDaySchedule.activeHours[0].open,
-                closed: nextDaySchedule.activeHours[0].close,
+                open: nextDayActiveHours[0].open,
+                closed: nextDayActiveHours[0].close,
               },
             },
           });
@@ -484,7 +605,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     if (selectedBranch) {
       if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
         dispatch(clearCart());
-        UserService.clearCart(userId);
+        if (userId) {
+          UserService.clearCart(userId);
+        }
         toast.info("Your cart has been cleared because you changed locations.");
       }
       if (onSelectBranch) {
@@ -544,61 +667,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   };
 
-  // Handle when map is clicked to move marker
-  const handleMapClick = (e: google.maps.MapMouseEvent) => {
-    if (e.latLng) {
-      const newPosition = {
-        lat: e.latLng.lat(),
-        lng: e.latLng.lng(),
-      };
-      setUserLocation(newPosition);
-      // We're still fetching address on click, as this is a deliberate user action
-      fetchAddressFromCoordinates(newPosition.lat, newPosition.lng);
-    }
-  };
-
-  // Handle when marker is dragged
-  const handleMarkerDragStart = () => {
-    setIsDraggingMarker(true);
-  };
-
-  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
-    setIsDraggingMarker(false);
-    if (e.latLng) {
-      const newPosition = {
-        lat: e.latLng.lat(),
-        lng: e.latLng.lng(),
-      };
-      // Update the marker position
-      setUserLocation(newPosition);
-
-      // Fetch address and update Redux
-      fetchAddressFromCoordinates(newPosition.lat, newPosition.lng);
-    }
-  };
-
-  // Also update the apartment/unit input to update Redux when it changes
+  // Also update the apartment/unit input to update state only, not Redux
   const handleApartmentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    console.log('Apartment input changed to:', value);
     setApartmentUnit(value);
-
-    // Only update Redux if we already have address data
-    if (addressData && userLocation) {
-      dispatch(
-        updateCustomerInfo({
-          address: {
-            apartment: value,
-            streetAddress: addressData?.address || "",
-            city: addressData?.locality || "",
-            zipCode: addressData?.pincode || "",
-          },
-          location: {
-            type: "Point",
-            coordinates: [userLocation.lng, userLocation.lat],
-          },
-        })
-      );
-    }
+    // Redux update is handled by the useEffect above
   };
 
   return (
@@ -709,13 +783,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     <ul>
                       {predictions.data.predictions
                         .slice(0, 6)
-                        .map((prediction) => (
+                        .map((prediction: Prediction) => (
                           <li
                             key={prediction.place_id}
                             className="p-2 hover:bg-gray-100 cursor-pointer text-sm truncate line-clamp-1"
                             onClick={() => {
                               setInputValue(prediction.description);
-                              setSelectedPrediction(prediction);
                               setShowPredictions(false);
                               fetchPlaceDetails(prediction.place_id);
                             }}
@@ -764,7 +837,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               userLocation && (
                 <div className="mb-4 p-4 text-center bg-violet-50 border-2 border-violet-300 rounded-3xl text-violet-700">
                   <p>
-                    Currently, we're not available in your location. Please
+                    Currently, we&apos;re not available in your location. Please
                     choose a closer address or switch to pickup
                   </p>
                 </div>
@@ -782,7 +855,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
                 <div className="h-[200px] overflow-y-auto">
-                  {isLoading ? (
+                  {(isLoading || isCheckingDelivery) && selected === "delivery" && addressData ? (
+                    <div className="text-center py-4">Checking delivery availability...</div>
+                  ) : isLoading ? (
                     <div className="text-center py-4">Loading branches...</div>
                   ) : error ? (
                     <div className="text-center py-4 text-red-500">
@@ -817,7 +892,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                                 {branch.distance.toFixed(1)} km away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
-                                    (Within delivery range)
+                                    (Available for delivery)
                                   </span>
                                 )}
                               </div>
@@ -857,13 +932,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 <>
                   <div className="font-inter font-medium mb-1">
                     {selected === "delivery"
-                      ? "Branches Within Delivery Range"
+                      ? "Enter Your Address to Check Delivery"
                       : "All Branches"}
                   </div>
                   <div className="h-[200px] overflow-y-auto">
-                    {isLoading ? (
+                    {(isLoading || (isCheckingDelivery && selected === "delivery")) ? (
                       <div className="text-center py-4">
-                        Loading branches...
+                        {selected === "delivery" && isCheckingDelivery 
+                          ? "Checking delivery availability..." 
+                          : "Loading branches..."}
                       </div>
                     ) : error ? (
                       <div className="text-center py-4 text-red-500">
@@ -879,7 +956,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       </div>
                     ) : (
                       // If in delivery mode, use filtered branches. Otherwise, show all branches
-                      (selected === "delivery" && userLocation
+                      (selected === "delivery" 
                         ? sortedBranches
                         : data.data.items
                       ).map((branch: IBranch & { distance?: number }) => (
@@ -905,7 +982,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                                 {branch.distance.toFixed(1)} km away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
-                                    (Within delivery range)
+                                    (Available for delivery)
                                   </span>
                                 )}
                               </div>

@@ -14,6 +14,7 @@ export interface IHours {
   open: string;
   close: string;
   isClosed: boolean;
+  activeHours?: IActiveHours[];
 }
 
 export interface ICuisineType {

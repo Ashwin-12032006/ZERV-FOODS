@@ -135,7 +135,7 @@ const systemSlice = createSlice({
     },
     updateCustomerInfo: (
       state,
-      action: PayloadAction<{ lat: number; long: number }>
+      action: PayloadAction<Partial<CustomerInfo>>
     ) => {
       state.customerInfo = { ...state.customerInfo, ...action.payload };
     },
