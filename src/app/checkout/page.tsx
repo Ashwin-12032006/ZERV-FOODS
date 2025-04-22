@@ -183,6 +183,7 @@ const CheckoutPage = () => {
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
+        deliveryTipAmount: deliveryTipAmount,
       };
 
       if (cart?.orderType === "delivery") {
@@ -196,7 +197,6 @@ const CheckoutPage = () => {
         addressData.location = customerInfo.location;
 
         orderData.address = addressData;
-        orderData.deliveryTipAmount = deliveryTipAmount;
       }
 
       const response = await UserService.createOrder(orderData);
@@ -487,7 +487,7 @@ const CheckoutPage = () => {
                       }}
                       maxLength={100}
                       placeholder="Add any special instructions for your order here..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
                     />
                     <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
                       {100 - specialInstructions.length}/100 characters
@@ -513,7 +513,7 @@ const CheckoutPage = () => {
                             type="text"
                             id="firstName"
                             name="firstName"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                             placeholder="e.g., John"
                             value={customerInfo?.firstName}
                             onChange={handleInputChange}
@@ -527,7 +527,7 @@ const CheckoutPage = () => {
                             type="text"
                             id="lastName"
                             name="lastName"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                             placeholder="e.g., Doe"
                             value={customerInfo?.lastName}
                             onChange={handleInputChange}
@@ -541,7 +541,7 @@ const CheckoutPage = () => {
                             type="email"
                             id="email"
                             name="email"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                             placeholder="e.g., johndoe@gmail.com"
                             value={customerInfo?.email}
                             onChange={handleInputChange}
@@ -562,9 +562,9 @@ const CheckoutPage = () => {
                                 })
                               );
                             }}
-                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-                            inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
-                            buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
+                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700  !rounded-lg"
+                            inputClass="!w-full !py-2 !h-[40px] !border-2 !rounded-lg !border-gray-300"
+                            buttonClass="!border-2 !border-gray-300 !rounded-l-lg"
                             inputStyle={{
                               width: "100%",
                               fontSize: "16px",
