@@ -15,8 +15,8 @@ const SkeletonHero = () => {
             </div>
           </div>
 
-          <div className="w-[750px] h-[500px] aspect-auto rounded-lg">
-            <div className="w-full h-[300px] md:h-[500px] bg-gray-200 rounded-lg"></div>
+          <div className="w-[750px] h-[300px] md:h-[500px] aspect-auto rounded-lg">
+            <div className="w-full h-full md:h-[500px] bg-gray-200 rounded-lg"></div>
           </div>
         </div>
 
