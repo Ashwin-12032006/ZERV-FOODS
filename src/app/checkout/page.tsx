@@ -183,6 +183,7 @@ const CheckoutPage = () => {
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
+        deliveryTipAmount: deliveryTipAmount,
       };
 
       if (cart?.orderType === "delivery") {
@@ -196,7 +197,6 @@ const CheckoutPage = () => {
         addressData.location = customerInfo.location;
 
         orderData.address = addressData;
-        orderData.deliveryTipAmount = deliveryTipAmount;
       }
 
       const response = await UserService.createOrder(orderData);
@@ -563,7 +563,7 @@ const CheckoutPage = () => {
                               );
                             }}
                             containerClass="!w-full !font-montserrat !font-medium !text-zinc-700  !rounded-lg"
-                            inputClass="!w-full !h-fit !py-2 !h-[40px] !border-2 !border-zinc-200 !rounded-lg !border-gray-300"
+                            inputClass="!w-full !py-2 !h-[40px] !border-2 !rounded-lg !border-gray-300"
                             buttonClass="!border-2 !border-gray-300 !rounded-l-lg"
                             inputStyle={{
                               width: "100%",
