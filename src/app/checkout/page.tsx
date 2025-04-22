@@ -487,7 +487,7 @@ const CheckoutPage = () => {
                       }}
                       maxLength={100}
                       placeholder="Add any special instructions for your order here..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
                     />
                     <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
                       {100 - specialInstructions.length}/100 characters
