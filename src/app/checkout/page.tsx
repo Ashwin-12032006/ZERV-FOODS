@@ -26,12 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
 import { setCustomerInfo } from "@/store/system/system.slice";
 import { LocateFixed, MapPin } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+
 import { Info } from "lucide-react";
 
 // Define interface for branch data based on the sample response
@@ -116,15 +111,10 @@ const CheckoutPage = () => {
     null
   );
 
-  // Add userId from Redux state
   const user = useSelector((state: RootState) => state?.system?.user);
-  // Add state for utensils preference
   const [includeUtensils, setIncludeUtensils] = React.useState(false);
-  // Add new state for special instructions
   const [specialInstructions, setSpecialInstructions] = React.useState("");
-  // Add new state for controlling the location modal
   const [isLocationModalOpen, setLocationModalOpen] = React.useState(false);
-  // Add state for user's location and location error
   const [userLocation, setUserLocation] = React.useState<{
     lat: number;
     lng: number;
@@ -135,19 +125,6 @@ const CheckoutPage = () => {
     (state: RootState) => state?.order?.selectedOrder
   );
 
-  const totalPrice = cartItems.reduce(
-    (sum, item) =>
-      sum +
-      (typeof item.price === "number" ? item.price : 0) *
-        (typeof item.quantity === "number" ? item.quantity : 1),
-    0
-  );
-
-  const totalPriceWithTip =
-    totalPrice +
-    (tipPercentage > 0 ? tipPercentage : customTip ? parseInt(customTip) : 0);
-
-  // Query to fetch branch details using branchId from cart
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", cart?.branchId],
     queryFn: async () => {
@@ -159,7 +136,6 @@ const CheckoutPage = () => {
     enabled: !!cart?.branchId,
   });
 
-  // Set branch data when it's loaded
   useEffect(() => {
     if (branchData) {
       setSelectedBranch(branchData);
@@ -182,36 +158,7 @@ const CheckoutPage = () => {
     };
 
     loadStripeLibrary();
-
   }, [selectedBranch?.stripeInfo?.stripeAccountId]);
-
-  // Helper function to get current day's pickup hours
-  const getCurrentDayPickupHours = () => {
-    if (!selectedBranch?.hours?.pickupHours) return null;
-
-    const days = [
-      "sunday",
-      "monday",
-      "tuesday",
-      "wednesday",
-      "thursday",
-      "friday",
-      "saturday",
-    ];
-    const today = days[new Date().getDay()];
-
-    const todayHours = selectedBranch.hours.pickupHours.find(
-      (dayHours) => dayHours.day.toLowerCase() === today
-    );
-
-    if (!todayHours || todayHours.isClosed || !todayHours.activeHours.length) {
-      return "Closed today";
-    }
-
-    return todayHours.activeHours
-      .map((hours) => `${hours.open} - ${hours.close}`)
-      .join(", ");
-  };
 
   const handleOrder = async () => {
     try {
@@ -252,18 +199,10 @@ const CheckoutPage = () => {
         orderData.deliveryTipAmount = deliveryTipAmount;
       }
 
-      // Create order first
       const response = await UserService.createOrder(orderData);
 
       if (response?.data?.order?.orderId) {
         setOrderId(response.data.order.orderId);
-
-        // Then create a payment intent for this order
-        const paymentData = {
-          orderId: response.data.orderId,
-          amount: Math.round(totalPriceWithTip * 100), // Convert to cents for Stripe
-          currency: "usd",
-        };
 
         if (response?.data?.clientSecret) {
           setClientSecret(response.data.clientSecret);
@@ -281,36 +220,27 @@ const CheckoutPage = () => {
     }
   };
 
-  // Handle payment error
-  const handlePaymentError = (error) => {
+  const handlePaymentError = (error: any) => {
     toast.error("Payment failed. Please try again.");
   };
 
-  // Handle payment success
   const handlePaymentSuccess = () => {
     toast.success("Payment successful! Your order has been placed.");
-    // Redirect to order confirmation page or home page
     router.push("/orders");
   };
 
-  // Function to handle customer info change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     dispatch(setCustomerInfo({ ...customerInfo, [name]: value }));
   };
 
-  
-  // Function to calculate and set the delivery tip amount
   const handleTipChange = (percentage: number) => {
-    // If the same tip percentage is clicked again, deselect it
     if (selectedTip === percentage) {
       setTipPercentage(0);
       setSelectedTip(null);
       setCustomTip("");
       dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
     } else {
-      // Otherwise, select the new percentage
-      // const percentage = 20;
       const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
       setTipPercentage(tipAmount);
       setSelectedTip(percentage);
@@ -324,11 +254,10 @@ const CheckoutPage = () => {
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    // Only allow numbers
     if (inputValue === "" || /^\d+$/.test(inputValue)) {
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
-      setTipPercentage(0); // Reset percentage tip when custom tip is used
+      setTipPercentage(0);
       setSelectedTip(null);
       dispatch(
         setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
@@ -336,47 +265,18 @@ const CheckoutPage = () => {
     }
   };
 
-  // Add this new handler for address changes
-  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    dispatch(
-      setCustomerInfo({
-        ...customerInfo,
-        address: {
-          ...customerInfo.address,
-          [name]: value,
-        },
-      })
-    );
-  };
-  // const subtotal = cart?.subtotal || 0;
-  // const taxes = cart?.taxes || 0;
-  // const platformFee = cart?.platformFee || 0;
-  // const pointsRedeemed = cart?.pointsToBeRedeemed || 0;
-  
-  // const customTipValue = customTip ? parseFloat(customTip) : 0;
-  // const deliveryTipAmount = customTip
-  //   ? customTipValue
-  //   : selectedTip
-  //   ? (subtotal * selectedTip) / 100
-  //   : 0;
-  
-  // const total =
-  //   subtotal + taxes + platformFee + deliveryTipAmount - pointsRedeemed;
-    
   const subtotal = cart?.subtotal || 0;
   const taxes = cart?.taxes || 0;
   const tips = cart?.tips || 0;
-  // Calculate the numeric value of the custom tip
+  const platformFee = cart?.platformFee || 0;
   const customTipValue = customTip ? parseInt(customTip) : 0;
-  // Updated to handle both tip types correctly
-  const deliveryTipAmount = customTip ? customTipValue : selectedTip
-  ? (subtotal * selectedTip) / 100
-  : 0;
-  // const pickupTipAmount = customTip ? customTipValue : selectedTip
-  // ? (subtotal * selectedTip) / 100
-  // : 0;
-  const total = subtotal +  taxes + tips + deliveryTipAmount;
+  const deliveryTipAmount = customTip
+    ? customTipValue
+    : selectedTip
+    ? (subtotal * selectedTip) / 100
+    : 0;
+
+  const total = subtotal + taxes + platformFee + tips + deliveryTipAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -419,14 +319,12 @@ const CheckoutPage = () => {
     }
   };
 
-  // Get user location when the modal opens
   useEffect(() => {
     if (isLocationModalOpen) {
       getUserLocation();
     }
   }, [isLocationModalOpen]);
 
-  // Function to get the user's current location
   const getUserLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -448,17 +346,14 @@ const CheckoutPage = () => {
     }
   };
 
-  // Update the handler to use the address data
   const handleLocationConfirm = (locationData: {
     lat: number;
     lng: number;
     addressData?: AddressData | null;
   }) => {
-    // If address data is available from the modal
     if (locationData.addressData) {
       const { locality, pincode } = locationData.addressData;
 
-      // Update Redux store with both location and address fields
       dispatch(
         setCustomerInfo({
           ...customerInfo,
@@ -472,16 +367,13 @@ const CheckoutPage = () => {
 
       toast.success("Location and address details updated successfully!");
     } else {
-      // Just update the location if no address data
       toast.success("Location updated successfully!");
     }
 
     setLocationModalOpen(false);
   };
 
-  // Check if pickup/delivery details are missing
   useEffect(() => {
-    // Check if any required pickup/delivery details are missing
     if (
       !selectedOrder?.date ||
       !selectedOrder?.time?.open ||
@@ -589,7 +481,6 @@ const CheckoutPage = () => {
                       id="specialInstructions"
                       value={specialInstructions}
                       onChange={(e) => {
-                        // Limit input to 100 characters
                         if (e.target.value.length <= 100) {
                           setSpecialInstructions(e.target.value);
                         }
@@ -692,89 +583,6 @@ const CheckoutPage = () => {
                   </div>
                 </div>
               )}
-
-              {/* New separate Address section */}
-              {/* {cart?.orderType === "delivery" && (
-                <div className="flex flex-col gap-2">
-                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
-                    Address
-                  </span>
-                  <div className="bg-white rounded-xl p-3 space-y-3">
-                    <div className="flex flex-col gap-3">
-                      <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div
-                          className="md:col-span-2 font-montserrat font-medium bg-primary w-fit text-white rounded-lg p-2 flex items-center justify-between cursor-pointer gap-1 hover:bg-primary-hover"
-                          onClick={() => setLocationModalOpen(true)}
-                        >
-                          <LocateFixed />
-                          <span>Find Your Location</span>
-                        </div>
-                        <div className="flex flex-col gap-1 md:col-span-2">
-                          <label htmlFor="streetAddress" className="font-inter">
-                            Street Address{" "}
-                            <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="streetAddress"
-                            name="streetAddress"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., 14 Oak Avenue"
-                            value={customerInfo?.address?.streetAddress || ""}
-                            onChange={handleAddressChange}
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="apartment" className="font-inter">
-                            Apartment/Unit{" "}
-                            <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="apartment"
-                            name="apartment"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., Unit 102"
-                            value={customerInfo?.address?.apartment || ""}
-                            onChange={handleAddressChange}
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="city" className="font-inter">
-                            City <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="city"
-                            name="city"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., Riverside"
-                            value={customerInfo?.address?.city || ""}
-                            onChange={handleAddressChange}
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="zipCode" className="font-inter">
-                            ZIP Code <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="zipCode"
-                            name="zipCode"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., 92507"
-                            value={customerInfo?.address?.zipCode || ""}
-                            onChange={handleAddressChange}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )} */}
             </div>
 
             {/* cart items section */}
@@ -806,66 +614,64 @@ const CheckoutPage = () => {
 
               {cartItems.length > 0 && (
                 <>
-                  {/* Hide the tip section if order type is pickup */}
-                  
-                    <div className="bg-white rounded-lg p-3 space-y-2">
-                      <div className="font-inter font-medium text-lg">
-                        Add a Tip
+                  <div className="bg-white rounded-lg p-3 space-y-2">
+                    <div className="font-inter font-medium text-lg">
+                      Add a Tip
+                    </div>
+                    <div
+                      className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                      style={{ scrollbarWidth: "none" }}
+                    >
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 10
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(10)}
+                      >
+                        <span>10%</span>
+                        <span>${(subtotal * 0.1).toFixed(2)}</span>
                       </div>
                       <div
-                        className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
-                        style={{ scrollbarWidth: "none" }}
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 15
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(15)}
                       >
-                        <div
-                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                            selectedTip === 10
-                              ? "bg-primary text-white"
-                              : "bg-zinc-300"
-                          }`}
-                          onClick={() => handleTipChange(10)}
-                        >
-                          <span>10%</span>
-                          <span>${(subtotal * 0.1).toFixed(2)}</span>
-                        </div>
-                        <div
-                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                            selectedTip === 15
-                              ? "bg-primary text-white"
-                              : "bg-zinc-300"
-                          }`}
-                          onClick={() => handleTipChange(15)}
-                        >
-                          <span>15%</span>
-                          <span>${(subtotal * 0.15).toFixed(2)}</span>
-                        </div>
-                        <div
-                          className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                            selectedTip === 20
-                              ? "bg-primary text-white"
-                              : "bg-zinc-300"
-                          }`}
-                          onClick={() => handleTipChange(20)}
-                        >
-                          <span>20%</span>
-                          <span>${(subtotal * 0.2).toFixed(2)}</span>
-                        </div>
-                        <div
-                          className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                            customTip ? "border-2 border-primary" : ""
-                          }`}
-                        >
-                          <span>Custom</span>
-                          <input
-                            type="text"
-                            value={customTip}
-                            onChange={handleCustomTipChange}
-                            className="w-full border border-gray-300 rounded-lg px-2"
-                            placeholder="Enter amount"
-                            pattern="\d*"
-                          />
-                        </div>
+                        <span>15%</span>
+                        <span>${(subtotal * 0.15).toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
+                          selectedTip === 20
+                            ? "bg-primary text-white"
+                            : "bg-zinc-300"
+                        }`}
+                        onClick={() => handleTipChange(20)}
+                      >
+                        <span>20%</span>
+                        <span>${(subtotal * 0.2).toFixed(2)}</span>
+                      </div>
+                      <div
+                        className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
+                          customTip ? "border-2 border-primary" : ""
+                        }`}
+                      >
+                        <span>Custom</span>
+                        <input
+                          type="text"
+                          value={customTip}
+                          onChange={handleCustomTipChange}
+                          className="w-full border border-gray-300 rounded-lg px-2"
+                          placeholder="Enter amount"
+                          pattern="\d*"
+                        />
                       </div>
                     </div>
+                  </div>
 
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
                     <div className="font-medium text-lg">Order Summary</div>
@@ -934,8 +740,7 @@ const CheckoutPage = () => {
                         </div>
                       </div>
 
-                      {/* Only show tip in the summary if order type is not pickup AND a tip amount is selected */}
-                      { deliveryTipAmount > 0 && (
+                      {deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
                           <div>Tip</div>
                           <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
@@ -1013,8 +818,7 @@ const CheckoutPage = () => {
   );
 };
 
-// Add this helper function to format the time display
-const formatTimeDisplay = (timeStr) => {
+const formatTimeDisplay = (timeStr: any) => {
   const [hours, minutes] = timeStr.split(":");
   const timeDate = new Date();
   timeDate.setHours(parseInt(hours), parseInt(minutes));
