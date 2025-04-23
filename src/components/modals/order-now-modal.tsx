@@ -733,7 +733,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "pickup"
                     ? "bg-secondary text-white border-transparent"
-                    : "border-2 border-zinc-200"
+                    : "border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
                 onClick={() => setSelected("pickup")}
               >
@@ -752,7 +752,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "delivery"
                     ? "bg-secondary text-white border-transparent"
-                    : " border-2 border-zinc-200"
+                    : " border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
                 onClick={() => setSelected("delivery")}
               >
