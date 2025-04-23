@@ -775,7 +775,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             <div className="relative mb-2" ref={searchInputRef}>
               <div className="flex items-center gap-2">
                 {/* Search input with matching styling */}
-                <div className="flex-1 overflow-hidden flex">
+                <div className="flex-1 overflow-hidden flex rounded-lg">
                   <input
                     type="text"
                     placeholder="Search for an address"
