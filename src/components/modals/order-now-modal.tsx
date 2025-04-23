@@ -20,7 +20,17 @@ import {
   setSelectedOrder,
 } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
-import { LocateFixed, Package, Store, X } from "lucide-react";
+import {
+  Frown,
+  Loader,
+  LocateFixed,
+  MapPinHouse,
+  MapPinOff,
+  MapPinX,
+  Package,
+  Store,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -113,7 +123,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const currentBranchId = useSelector(
     (state: RootState) => state?.order?.cart?.branchId
   );
-  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+  const userId = useSelector(
+    (state: RootState) => state?.system?.user?.user?.userId
+  );
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["branches"],
@@ -121,7 +133,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   });
 
   // Add state for available delivery branches
-  const [availableDeliveryBranches, setAvailableDeliveryBranches] = useState<Array<{ branchId: string }>>([]);
+  const [availableDeliveryBranches, setAvailableDeliveryBranches] = useState<
+    Array<{ branchId: string }>
+  >([]);
   const [isCheckingDelivery, setIsCheckingDelivery] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -189,7 +203,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   }, [open]);
 
   // Get customer info from Redux
-  const customerInfo = useSelector((state: RootState) => state?.system?.customerInfo);
+  const customerInfo = useSelector(
+    (state: RootState) => state?.system?.customerInfo
+  );
 
   // Effect to load saved address from Redux when modal opens
   useEffect(() => {
@@ -327,13 +343,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         },
         (error) => {
           console.error("Error getting location:", error);
-          alert(
+          toast.error(
             "Unable to get your location. Please enable location services."
           );
         }
       );
     } else {
-      alert("Geolocation is not supported by your browser.");
+      toast.error("Geolocation is not supported by your browser.");
     }
   };
 
@@ -359,29 +375,32 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   // Replace the existing useEffect that calculates sortedBranches with two separate functions:
   // 1. A function to check delivery availability
-  const [lastCheckedAddress, setLastCheckedAddress] = useState<string>('');
-  
+  const [lastCheckedAddress, setLastCheckedAddress] = useState<string>("");
+
   const checkDeliveryAvailability = useCallback(async () => {
     // Don't make API call if we don't have location data or address
     if (!userLocation || !addressData?.address) return;
-    
+
     // Don't make API call if the address hasn't changed since last check
     if (lastCheckedAddress === addressData.address) {
-      console.log('Skipping delivery API call - address unchanged:', addressData.address);
+      console.log(
+        "Skipping delivery API call - address unchanged:",
+        addressData.address
+      );
       return;
     }
-    
-    console.log('Making delivery API call for address:', addressData.address);
-    
+
+    console.log("Making delivery API call for address:", addressData.address);
+
     try {
       setIsCheckingDelivery(true);
       setLastCheckedAddress(addressData.address);
-      
+
       const response = await AddressService.checkDeliveryAvailability(
         addressData.address,
         [userLocation.lng, userLocation.lat]
       );
-      
+
       setAvailableDeliveryBranches(response.data || []);
       setIsOutOfDeliveryRange((response.data || []).length === 0);
     } catch (error) {
@@ -407,7 +426,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   useEffect(() => {
     // Skip initial render and only update if we have actual data
     if (!addressData || !userLocation) return;
-    
+
     // Create a stable reference for the customer info to compare
     const updatedCustomerInfo = {
       address: {
@@ -419,16 +438,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       location: {
         type: "Point",
         coordinates: [userLocation.lng, userLocation.lat],
-      }
+      },
     };
-    
+
     // Check if the current Redux customerInfo is different from what we want to update
-    const currentApartment = customerInfo?.address?.apartment || '';
-    const currentAddress = customerInfo?.address?.streetAddress || '';
-    
+    const currentApartment = customerInfo?.address?.apartment || "";
+    const currentAddress = customerInfo?.address?.streetAddress || "";
+
     // Only dispatch if there's a change to avoid infinite loops
     if (apartmentUnit.trim() !== currentApartment) {
-      console.log('Only apartment changed, avoiding delivery API check');
+      console.log("Only apartment changed, avoiding delivery API check");
       dispatch(updateCustomerInfo(updatedCustomerInfo));
     } else if (addressData.address !== currentAddress) {
       dispatch(updateCustomerInfo(updatedCustomerInfo));
@@ -438,30 +457,34 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Modify the existing sortedBranches logic
   const sortedBranches = React.useMemo(() => {
     if (!data?.data?.items) return [];
-    
+
     // For delivery mode, filter branches based on API response
     if (selected === "delivery") {
       if (!availableDeliveryBranches.length) return [];
-      
+
       // Only return branches that are in the available delivery branches list
-      return data.data.items.filter((branch: IBranch) => 
-        availableDeliveryBranches.some(available => available.branchId === branch.branchId)
+      return data.data.items.filter((branch: IBranch) =>
+        availableDeliveryBranches.some(
+          (available) => available.branchId === branch.branchId
+        )
       );
     }
-    
+
     // For pickup mode, sort by distance if userLocation is available
     if (userLocation) {
-      return [...data.data.items].map((branch: IBranch) => {
-        const distance = calculateDistance(
-          userLocation.lat,
-          userLocation.lng,
-          branch.location.coordinates[1],
-          branch.location.coordinates[0]
-        );
-        return { ...branch, distance };
-      }).sort((a, b) => a.distance - b.distance);
+      return [...data.data.items]
+        .map((branch: IBranch) => {
+          const distance = calculateDistance(
+            userLocation.lat,
+            userLocation.lng,
+            branch.location.coordinates[1],
+            branch.location.coordinates[0]
+          );
+          return { ...branch, distance };
+        })
+        .sort((a, b) => a.distance - b.distance);
     }
-    
+
     // Default case - just return all branches
     return data.data.items;
   }, [data?.data?.items, userLocation, selected, availableDeliveryBranches]);
@@ -487,8 +510,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     if (todaySchedule) {
       // Check if activeHours exists for the schedule
-      const activeHours = 'activeHours' in todaySchedule ? todaySchedule.activeHours : undefined;
-      
+      const activeHours =
+        "activeHours" in todaySchedule ? todaySchedule.activeHours : undefined;
+
       // Find the first available time slot for today if activeHours exists
       if (activeHours && activeHours.length > 0) {
         const availableSlot = activeHours.find((slot) => {
@@ -527,11 +551,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               (schedule) => schedule.day === nextDay && !schedule.isClosed
             );
 
-            const nextDayActiveHours = nextDaySchedule && 'activeHours' in nextDaySchedule 
-              ? nextDaySchedule.activeHours 
-              : undefined;
+            const nextDayActiveHours =
+              nextDaySchedule && "activeHours" in nextDaySchedule
+                ? nextDaySchedule.activeHours
+                : undefined;
 
-            if (nextDaySchedule && nextDayActiveHours && nextDayActiveHours.length > 0) {
+            if (
+              nextDaySchedule &&
+              nextDayActiveHours &&
+              nextDayActiveHours.length > 0
+            ) {
               // Use the first time slot of the next available day
               dispatch({
                 type: ORDER_SAGA_ACTIONS.APPEND_CART,
@@ -572,11 +601,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           (schedule) => schedule.day === nextDay && !schedule.isClosed
         );
 
-        const nextDayActiveHours = nextDaySchedule && 'activeHours' in nextDaySchedule 
-          ? nextDaySchedule.activeHours 
-          : undefined;
+        const nextDayActiveHours =
+          nextDaySchedule && "activeHours" in nextDaySchedule
+            ? nextDaySchedule.activeHours
+            : undefined;
 
-        if (nextDaySchedule && nextDayActiveHours && nextDayActiveHours.length > 0) {
+        if (
+          nextDaySchedule &&
+          nextDayActiveHours &&
+          nextDayActiveHours.length > 0
+        ) {
           dispatch({
             type: ORDER_SAGA_ACTIONS.APPEND_CART,
             payload: {
@@ -670,7 +704,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Also update the apartment/unit input to update state only, not Redux
   const handleApartmentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log('Apartment input changed to:', value);
+    console.log("Apartment input changed to:", value);
     setApartmentUnit(value);
     // Redux update is handled by the useEffect above
   };
@@ -699,7 +733,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "pickup"
                     ? "bg-secondary text-white border-transparent"
-                    : "border-2 border-zinc-200"
+                    : "border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
                 onClick={() => setSelected("pickup")}
               >
@@ -718,7 +752,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
                   selected === "delivery"
                     ? "bg-secondary text-white border-transparent"
-                    : " border-2 border-zinc-200"
+                    : " border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
                 onClick={() => setSelected("delivery")}
               >
@@ -741,20 +775,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             <div className="relative mb-2" ref={searchInputRef}>
               <div className="flex items-center gap-2">
                 {/* Search input with matching styling */}
-                <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
+                <div className="flex-1 overflow-hidden flex rounded-lg">
                   <input
                     type="text"
                     placeholder="Search for an address"
-                    className="w-full py-2 px-4 outline-none text-sm"
+                    className="w-full outline-none py-2 px-4 rounded-l-lg text-sm border-2 border-r-0 border-zinc-300 focus:ring-2 focus:ring-primary focus:border-primary"
                     onChange={handleSearchChange}
                     value={inputValue}
                     onFocus={() =>
                       inputValue.length >= 3 && setShowPredictions(true)
                     }
                   />
-                  <div className="bg-primary p-2 text-white">
+                  <div className="bg-primary p-2 text-white rounded-r-lg">
                     {isPredictionsLoading ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader className="h-5 w-5 animate-spin" />
                     ) : (
                       <Search size={20} />
                     )}
@@ -798,8 +832,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                         ))}
                     </ul>
                   ) : (
-                    <div className="p-3 text-center text-sm text-gray-500">
-                      No suggestions found
+                    <div className="p-3 text-center text-sm text-zinc-500">
+                      No Suggestions Found
                     </div>
                   )}
                 </div>
@@ -817,12 +851,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     Unit Number/Apartment{" "}
                     <span className="text-red-500">*</span>
                   </label>
-                  <div className="flex-1 border-2 border-zinc-300 rounded-lg overflow-hidden flex">
+                  <div className="flex-1 rounded-lg overflow-hidden flex">
                     <input
                       id="apartmentUnit"
                       type="text"
                       placeholder="Unit Number / Apartment (Optional)"
-                      className="w-full py-2 px-4 outline-none text-sm"
+                      className="w-full py-2 px-4 outline-none text-sm border-2 border-zinc-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
                       value={apartmentUnit}
                       onChange={handleApartmentChange}
                     />
@@ -835,7 +869,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {selected === "delivery" &&
               isOutOfDeliveryRange &&
               userLocation && (
-                <div className="mb-4 p-4 text-center bg-violet-50 border-2 border-violet-300 rounded-3xl text-violet-700">
+                <div className="h-[200px] mb-4 p-4 text-center text-sm md:text-base border-2 border-zinc-300 rounded-lg text-zinc-400 flex flex-col items-center justify-center gap-2">
+                  <MapPinOff className="w-10 h-10" />
                   <p>
                     Currently, we&apos;re not available in your location. Please
                     choose a closer address or switch to pickup
@@ -855,19 +890,33 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
                 <div className="h-[200px] overflow-y-auto">
-                  {(isLoading || isCheckingDelivery) && selected === "delivery" && addressData ? (
-                    <div className="text-center py-4">Checking delivery availability...</div>
+                  {(isLoading || isCheckingDelivery) &&
+                  selected === "delivery" &&
+                  addressData ? (
+                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
+                      <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
+                      <div className="">Checking Delivery Availability</div>
+                    </div>
                   ) : isLoading ? (
-                    <div className="text-center py-4">Loading branches...</div>
+                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
+                      <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
+                      <div className="">Loading branches</div>
+                    </div>
                   ) : error ? (
-                    <div className="text-center py-4 text-red-500">
-                      Error loading branches
+                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
+                      <Frown className="w-10 h-10" />
+                      <div className="">Error loading branches</div>
                     </div>
                   ) : !sortedBranches || sortedBranches.length === 0 ? (
-                    <div className="text-center py-4">
-                      {selected === "delivery"
-                        ? "No branches available within delivery range"
-                        : "No branches available"}
+                    <div className="flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
+                      <MapPinX className="w-10 h-10" />
+                      <div className="text-center">
+                        <span>
+                          {selected === "delivery"
+                            ? "No branches available within delivery range"
+                            : "No branches available"}
+                        </span>
+                      </div>
                     </div>
                   ) : (
                     sortedBranches.map(
@@ -935,11 +984,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       ? "Enter Your Address to Check Delivery"
                       : "All Branches"}
                   </div>
-                  <div className="h-[200px] overflow-y-auto">
-                    {(isLoading || (isCheckingDelivery && selected === "delivery")) ? (
+                  <div className="h-[200px] overflow-y-auto flex flex-col items-center justify-center">
+                    {isLoading ||
+                    (isCheckingDelivery && selected === "delivery") ? (
                       <div className="text-center py-4">
-                        {selected === "delivery" && isCheckingDelivery 
-                          ? "Checking delivery availability..." 
+                        {selected === "delivery" && isCheckingDelivery
+                          ? "Checking delivery availability..."
                           : "Loading branches..."}
                       </div>
                     ) : error ? (
@@ -949,14 +999,21 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ) : !data?.data?.items ||
                       (selected === "delivery" &&
                         sortedBranches?.length === 0) ? (
-                      <div className="text-center py-4">
-                        {selected === "delivery"
-                          ? "Please enter your address to find branches that can deliver to you"
-                          : "No branches available"}
+                      <div className="flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
+                        <div className="text-center">
+                          {selected === "delivery" ? (
+                            <MapPinHouse className="w-10 h-10" />
+                          ) : (
+                            <MapPinX className="w-10 h-10" />
+                          )}
+                          {selected === "delivery"
+                            ? "Please enter your address to find branches that can deliver to you"
+                            : "No branches available"}
+                        </div>
                       </div>
                     ) : (
                       // If in delivery mode, use filtered branches. Otherwise, show all branches
-                      (selected === "delivery" 
+                      (selected === "delivery"
                         ? sortedBranches
                         : data.data.items
                       ).map((branch: IBranch & { distance?: number }) => (
