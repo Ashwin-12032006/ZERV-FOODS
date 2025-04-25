@@ -7,8 +7,7 @@ on:
       - main
 
 jobs:
-  dev-build:
-    if: github.ref == 'refs/heads/develop'
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -20,28 +19,24 @@ jobs:
       with:
         node-version: '20'
 
-    - name: Install Dependencies
+    - name: Set Environment Variables
+      id: vars
+      run: |
+        if [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
+          echo "env_file=.env.development" >> $GITHUB_ENV
+          echo "s3_bucket=dev-customerdashboard" >> $GITHUB_ENV
+          echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+        elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+          echo "env_file=.env.production" >> $GITHUB_ENV
+          echo "s3_bucket=prod-ohana-customer-dashboard" >> $GITHUB_ENV
+          echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}" >> $GITHUB_ENV
+        fi
+
+    - name: Install Dependencies and Build
       run: |
         npm install --legacy-peer-deps
-        cp .env.development .env.local
+        cp $env_file .env.local
         npx next build
-
-    - name: Upload Build Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-files
-        path: build/
-
-  dev-deploy:
-    if: github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
-    needs: dev-build
-
-    steps:
-    - name: Download Build Artifacts
-      uses: actions/download-artifact@v4
-      with:
-        name: build-files
 
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v2
@@ -52,57 +47,8 @@ jobs:
 
     - name: Upload to S3
       run: |
-        aws s3 sync . s3://dev-customerdashboard/
+        aws s3 sync build/ s3://$s3_bucket/
 
     - name: Create CloudFront Invalidation
-      run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
-
-  prod-build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout Code
-      uses: actions/checkout@v3
-
-    - name: Set up Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
-
-    - name: Install Dependencies
       run: |
-        npm install --legacy-peer-deps
-        cp .env.production .env.local
-        npx next build
-
-    - name: Upload Build Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-files
-        path: build/
-
-  prod-deploy:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    needs: prod-build
-
-    steps:
-    - name: Download Build Artifacts
-      uses: actions/download-artifact@v4
-      with:
-        name: build-files
-
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v2
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: ap-south-1
-
-    - name: Upload to S3
-      run: |
-        aws s3 sync . s3://prod-ohana-customer-dashboard/
-
-    - name: Create CloudFront Invalidation
-      run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }} --paths "/*"
+        aws cloudfront create-invalidation --distribution-id $cf_dist_id --paths "/*"
