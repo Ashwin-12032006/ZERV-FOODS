@@ -401,7 +401,7 @@ const Menu = () => {
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="Search Menu"
-                  className="w-full border border-gray-300  p-2 rounded-lg pr-10" // extra right padding for icon
+                  className="w-full border-2 border-zinc-200  p-2 rounded-lg pr-10" // extra right padding for icon
                 />
                 {searchText && (
                   <button
