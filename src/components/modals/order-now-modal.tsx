@@ -984,7 +984,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       ? "Enter Your Address to Check Delivery"
                       : "All Branches"}
                   </div>
-                  <div className="h-[200px] overflow-y-auto flex flex-col items-center justify-center">
+                  <div className="h-[200px] overflow-y-auto scrollbar
+        scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
+        scrollbar-thumb-zinc-400 scrollbar-w-1">
                     {isLoading ||
                     (isCheckingDelivery && selected === "delivery") ? (
                       <div className="text-center py-4">
