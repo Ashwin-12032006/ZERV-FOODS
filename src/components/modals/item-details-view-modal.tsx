@@ -428,6 +428,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogTitle className="sr-only">Loading...</DialogTitle>
         <DialogContent
           onImageCloseButton={
             <div className="bg-white rounded-full flex items-center justify-center w-10 h-10">
@@ -504,9 +505,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
         style={{ scrollbarWidth: "none" }}
       >
+        <DialogTitle className="sr-only">
+          {productDetails?.productName}
+        </DialogTitle>
         <DialogHeader className="-mt-12">
           <div className="sticky top-2 mr-2 flex justify-end">
-            
+
             <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
               <X className="h-6 w-6 text-gray-700" />
             </DialogClose>
@@ -603,7 +607,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             </div>
           ))}
         </div>
-        <div className="sticky px-2 bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
+        <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
           <div className="flex items-center">
             {/* Local quantity controls */}
             <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md">
@@ -639,7 +643,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               ) : (
                 <Button
                   onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-56 ${isItemAlreadyInCart()
+                  className={`font-montserrat font-medium h-full w-56 rounded-lg text-base ${isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"
                     }`}
