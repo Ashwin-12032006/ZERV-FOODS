@@ -198,8 +198,19 @@ function* updateCartSaga({
           apiPayload.orderTime = formattedOrderTime;
         }
 
-        // Call API to update cart in backend
-        yield call(() => UserService.updateCart(user.userId, apiPayload));
+       
+              // Call API to update cart in backend using the UserService
+      const { data } = yield call(() =>
+        UserService.updateCart(user.userId, apiPayload)
+      );
+
+      // Set processing back to false after operation is complete
+      yield put(
+        orderSlice.actions.orderConfiguration({
+          cart: data,
+          cartUpdateProcessing: false,
+        })
+      );
       }
 
       // Set processing back to false after operation is complete

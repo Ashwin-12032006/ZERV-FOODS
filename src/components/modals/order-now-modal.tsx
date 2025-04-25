@@ -999,13 +999,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ) : !data?.data?.items ||
                       (selected === "delivery" &&
                         sortedBranches?.length === 0) ? (
-                      <div className="flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
-                        <div className="text-center">
-                          {selected === "delivery" ? (
+                      <div className="w-full flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
+                        {selected === "delivery" ? (
                             <MapPinHouse className="w-10 h-10" />
                           ) : (
                             <MapPinX className="w-10 h-10" />
                           )}
+                        <div className="text-center">
                           {selected === "delivery"
                             ? "Please enter your address to find branches that can deliver to you"
                             : "No branches available"}
