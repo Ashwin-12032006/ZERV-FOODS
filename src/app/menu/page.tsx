@@ -13,6 +13,7 @@ import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
+import { X } from "lucide-react";
 
 // Add interface for category data
 interface ICategory {
@@ -394,19 +395,19 @@ const Menu = () => {
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
           <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky z-20 top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
-            <div className="sticky top-0 pb-6 border-b">
+            <div className="sticky top-0 pb-6 border-b bg-background">
               <div className="relative">
                 <input
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="Search Menu"
-                  className="w-full border-2 border-zinc-200  p-2 rounded-lg pr-10" // extra right padding for icon
+                  className="w-full border-2 border-zinc-200  p-2 rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
                 />
                 {searchText && (
                   <button
                     onClick={() => setSearchText("")}
-                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-red-500"
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-red-600 hover:text-red-400 hover:-rotate-90 transition-transform duration-200"
                   >
                     <X className="w-4 h-4" />
                   </button>
