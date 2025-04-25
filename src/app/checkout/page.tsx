@@ -92,6 +92,7 @@ const CheckoutPage = () => {
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const orderType = useSelector((state: RootState) => state?.order?.orderType);
+  const cartUpdateProcessing = useSelector((state: RootState) => state?.order?.cartUpdateProcessing);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
@@ -266,6 +267,7 @@ const CheckoutPage = () => {
   };
 
   const subtotal = cart?.subtotal || 0;
+  const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
   const tips = cart?.tips || 0;
   const platformFee = cart?.platformFee || 0;
@@ -276,7 +278,8 @@ const CheckoutPage = () => {
     ? (subtotal * selectedTip) / 100
     : 0;
 
-  const total = subtotal + taxes + platformFee + tips + deliveryTipAmount;
+  const total =
+    subtotal + taxes + platformFee + tips + deliveryTipAmount + deliveryFee;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -373,16 +376,6 @@ const CheckoutPage = () => {
     setLocationModalOpen(false);
   };
 
-  useEffect(() => {
-    if (
-      !selectedOrder?.date ||
-      !selectedOrder?.time?.open ||
-      !selectedOrder?.time?.closed
-    ) {
-      setIsPickupModalOpen(true);
-    }
-  }, [selectedOrder]);
-
   return (
     <>
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
@@ -441,9 +434,7 @@ const CheckoutPage = () => {
                         <div className="mt-2">
                           <OrderTypeSwitcher
                             branchId={selectedBranch.branchId}
-                            onSwitch={() => {
-                              setIsPickupModalOpen(true);
-                            }}
+                            onSwitch={() => {}}
                           />
                         </div>
                       </div>
@@ -739,7 +730,16 @@ const CheckoutPage = () => {
                           )}
                         </div>
                       </div>
-
+                      {orderType === "delivery" && (
+                        <div className="flex items-center justify-between">
+                        <div>Delivery Fee</div>
+                        {cartUpdateProcessing ? (
+                          <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
+                        ) : (
+                          <div>${(deliveryFee || 0)?.toFixed(2)}</div>
+                        )}
+                      </div>
+                      )}
                       {deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
                           <div>Tip</div>
@@ -762,7 +762,11 @@ const CheckoutPage = () => {
 
                       <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                         <div>Total</div>
-                        <div>${total?.toFixed(2)}</div>
+                        {cartUpdateProcessing ? (
+                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
+                        ) : (
+                          <div>${total?.toFixed(2)}</div>
+                        )}
                       </div>
                     </div>
 

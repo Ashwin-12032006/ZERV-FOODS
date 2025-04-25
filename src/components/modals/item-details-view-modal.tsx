@@ -506,6 +506,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       >
         <DialogHeader className="-mt-12">
           <div className="sticky top-2 mr-2 flex justify-end">
+            
             <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
               <X className="h-6 w-6 text-gray-700" />
             </DialogClose>
