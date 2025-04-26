@@ -596,6 +596,7 @@ const CheckoutPage = () => {
                           cart={cart}
                           item={item}
                           isSmallButton={true}
+                          existingItemIndex={index}
                         />
                       ))
                     )}

@@ -98,7 +98,7 @@ function* getCartInformation(props: { payload: any }) {
 }
 
 function* updateCartSaga({
-  payload: { action, item, branchId, qty, orderType },
+  payload: { action, item, branchId, qty, orderType, existingItemIndex },
 }: {
   payload: {
     action: "add" | "sub" | "update" | "updateOrderType";
@@ -106,6 +106,7 @@ function* updateCartSaga({
     branchId?: string;
     qty?: number;
     orderType?: string;
+    existingItemIndex?: number;
   };
 }) {
   try {
@@ -246,9 +247,12 @@ function* updateCartSaga({
     }
 
     const hashMapKey = `${item.productId}`;
-    const existingItemIndex = cartPayload.items.findIndex(
-      (cartItem: any) => cartItem.productId === item.productId
-    );
+    if (!existingItemIndex) {
+      existingItemIndex = cartPayload.items.findIndex(
+        (cartItem: any) => cartItem.productId === item.productId
+      );
+    }
+
 
     // Handle actions
     if (action === "update") {

@@ -26,7 +26,8 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   modifiersChanged = false,
   onAddToCartClick,
   productDetails,
-  selectedModifiers
+  selectedModifiers,
+  existingItemIndex,
 }) => {
   const dispatch = useDispatch();
   const hashMapKey = `${item?.productId}`;
@@ -61,6 +62,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         payload: {
           item,
           branchId,
+          existingItemIndex,
         },
       });
     }
@@ -73,6 +75,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         item,
         branchId,
         qty,
+        existingItemIndex,
       },
     });
   };

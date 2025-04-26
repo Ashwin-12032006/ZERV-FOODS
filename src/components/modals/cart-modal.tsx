@@ -91,6 +91,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
                 onRemove={() => handleRemoveItem(item.id)}
                 cart={cart}
                 item={item}
+                existingItemIndex={index}
               />
             ))
           )}

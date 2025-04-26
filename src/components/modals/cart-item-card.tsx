@@ -41,6 +41,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
   item,
   name,
   cart,
+  existingItemIndex,
 }) => {
   const dispatch = useDispatch();
 
@@ -141,7 +142,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             style={{ backgroundImage: `url(${item?.imageUrl})` }}
           />
           <div className="absolute -bottom-6 left-0 right-0 mx-auto w-fit">
-            <QuantityControl branchId={cart?.branchId} item={item} />
+            <QuantityControl branchId={cart?.branchId} item={item} existingItemIndex={existingItemIndex}/>
           </div>
         </div>
       </div>
