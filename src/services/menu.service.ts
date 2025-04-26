@@ -308,7 +308,15 @@ export class MenuService {
   static async getProductsByBranchAvailability(branchId: string): Promise<ProductResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product/availability?filter={"branchId":"${branchId}", "isDeleted":false}&nonPaginated=true`
+        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify({
+          isDeleted: false,
+          locations: {
+            $elemMatch: {
+              branchId: branchId,
+              isAvailable: true
+            }
+          }
+        }))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
