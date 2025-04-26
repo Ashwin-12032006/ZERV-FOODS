@@ -333,7 +333,7 @@ function* updateCartSaga({
         orderType: cartPayload.orderType || "delivery",
         items: cartPayload.items.map((item: any) => ({
           productId: item.productId,
-          quantity: qty ?? item.quantity,
+          quantity: item.quantity,
           modifierGroups: item.modifierGroups || [],
           IsAddedFromRewards: item?.IsAddedFromRewards,
         })),
