@@ -184,7 +184,7 @@ const CheckoutPage = () => {
         includeUtensils: includeUtensils,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
-        deliveryTipAmount: deliveryTipAmount,
+        deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
       };
 
       if (cart?.orderType === "delivery") {
