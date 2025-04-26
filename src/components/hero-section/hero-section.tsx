@@ -192,7 +192,7 @@ const HeroSection = () => {
 
           <button
             onClick={toggleAutoplay}
-            className="p-2 rounded-full hover:bg-gray-100 font-montserrat border-2 border-gray-300"
+            className="w-24 p-2 rounded-full hover:bg-gray-100 font-montserrat border-2 border-gray-300"
             aria-label={isPlaying ? "Pause autoplay" : "Play autoplay"}
           >
             {isPlaying ? (

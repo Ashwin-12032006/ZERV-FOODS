@@ -42,10 +42,10 @@ const OrderTypeSwitcher = ({
 
   return (
     <button
-      className={`flex items-center gap-1 text-primary text-sm md:text-base hover:underline transition-colors w-fit ${className}`}
+      className={`group flex items-center gap-1 text-primary text-sm md:text-base hover:underline transition-colors w-fit ${className}`}
       onClick={handleSwitchOrderType}
     >
-      <RefreshCw className="w-4 h-4" {...iconProps} />
+      <RefreshCw className="w-4 h-4 transform transition-transform duration-300 group-hover:rotate-180" {...iconProps} />
       Switch to {orderType === "pickup" ? "Delivery" : "Pickup"}
     </button>
   );

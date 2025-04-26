@@ -117,22 +117,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         } else {
           // Reset local quantity to 1 for new items
           setLocalQuantity(1);
-
-          // Pre-select the first option for required modifier groups
-          const initialRequiredSelections: {
-            [modifierGroupId: string]: ModifierOption[];
-          } = {};
-
-          filteredData.modifierGroups?.forEach((group) => {
-            if (group.isRequired && group.options?.length > 0) {
-              // Select first option by default for required groups
-              initialRequiredSelections[group.modifierGroupId] = [
-                group.options[0],
-              ];
-            }
-          });
-
-          setSelectedModifiers(initialRequiredSelections);
+          
+          // Initialize with empty selections (removed auto-selection of required modifiers)
+          setSelectedModifiers({});
         }
       }
     }

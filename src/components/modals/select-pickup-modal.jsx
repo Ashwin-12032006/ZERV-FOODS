@@ -59,8 +59,10 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     : "";
 
   const handleDateChange = (newDate) => {
-    setDate(newDate);
-
+    if (newDate) {
+      setDate(newDate);
+      setSelectedTime("");
+    }
     setSelectedTime("");
     setCalendarOpen(false);
   };
@@ -169,7 +171,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         );
         computedCloseTime = format(afterBuffer, "HH:mm");
       }
-      const formattedDate = format(date, "yyyy-MM-dd");
+      const formattedDate = date.toISOString();
       dispatch(
         setSelectedOrder({
           date: formattedDate,
@@ -257,9 +259,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
               <PopoverContent className="w-auto p-0">
                 <Calendar
                   classNames={{
-                    day_today: `bg-zinc-200`,
                     day_selected:
-                      "bg-primary text-neutral-50 hover:bg-primary hover:text-neutral-50 focus:bg-primary focus:text-neutral-50 dark:bg-neutral-50 dark:text-primary dark:hover:bg-neutral-50 dark:hover:text-primary dark:focus:bg-neutral-50 dark:focus:text-primary rounded-full",
+                      "bg-primary-light",
                   }}
                   mode="single"
                   fromDate={new Date()}
