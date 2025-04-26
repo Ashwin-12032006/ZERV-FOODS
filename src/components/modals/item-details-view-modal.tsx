@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Minus, Plus } from "lucide-react";
 import { X } from "lucide-react";
+import { nanoid } from "nanoid";
 
 interface ItemDetailsModalProps {
   open: boolean;
@@ -52,6 +53,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   productId,
   branchId,
   IsAddedFromRewards,
+  existingCartItemId,
+  existingItemIndex
 }) => {
   const dispatch = useDispatch();
   const [selectedModifiers, setSelectedModifiers] = useState<{
@@ -60,7 +63,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [productDetails, setProductDetails] = useState<Product | null>(null);
   const [modifiersChanged, setModifiersChanged] = useState(false);
   const [localQuantity, setLocalQuantity] = useState(1);
-
+  const [cartItemId, setCartItemId] = useState<string>(existingCartItemId ?? nanoid());
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
 
@@ -93,7 +96,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
-        const hashMapKey = `${productId}`;
+        const hashMapKey = cartItemId;
         const cartItem = cartMap[hashMapKey];
 
         if (cartItem && cartItem.modifierGroups) {
@@ -135,11 +138,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     }
   }, [data, productId, branchId, cartMap]);
 
+  // Effect to generate new cartItemId when modal opens
+  useEffect(() => {
+    if (open) {
+      setCartItemId(existingCartItemId ?? nanoid());
+    }
+  }, [open]);
+
   // Simplified function to check if modifiers are different
   const areModifiersDifferent = () => {
     if (!productDetails) return false;
 
-    const hashMapKey = `${productDetails.productId}`;
+    const hashMapKey = cartItemId;
     const cartItem = cartMap[hashMapKey];
 
     // If item is not in cart, modifiers aren't different
@@ -215,6 +225,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         item: itemToUpdate,
         branchId,
         localQuantity,
+        existingItemIndex
       },
     });
 
@@ -239,6 +250,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
       const itemToAdd = {
         ...productDetails,
+        cartItemId,
         IsAddedFromRewards: IsAddedFromRewards,
         modifierGroups: Object.entries(selectedModifiers)
           .filter(([, options]) => options.length > 0)
@@ -253,6 +265,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           item: itemToAdd,
           branchId,
           qty: localQuantity,
+          existingItemIndex
         },
       });
       toast.success("Item added to cart!");
@@ -281,9 +294,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         item: itemToUpdate,
         branchId,
         qty: localQuantity,
+        existingItemIndex
       },
     });
-
+    onOpenChange(false);
     toast.success("Item updated!");
   };
 
@@ -412,7 +426,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const isItemAlreadyInCart = () => {
     if (!productDetails) return false;
 
-    const hashMapKey = `${productDetails.productId}`;
+    const hashMapKey = cartItemId;
     const cartItem = cartMap[hashMapKey];
 
     // If item is not in cart, return false

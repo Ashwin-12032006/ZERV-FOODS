@@ -42,6 +42,7 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
               branchId={branchId}
               item={item}
               isSmallButton={true}
+              isMenuCard={true}
               onAddToCartClick={handleOpenModal}
             />
           </div>

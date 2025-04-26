@@ -32,8 +32,9 @@ export const convertCartToMap = (cart: any) => {
     // Convert items array to a map if it exists
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
-        const hashMapKey = item?.productId;
+        const hashMapKey = item.productId;
         data[hashMapKey] = item;
+        data[item?.cartItemId] = item;
       });
       return data;
     }
@@ -244,10 +245,11 @@ function* updateCartSaga({
       return false;
     }
 
-    if (!existingItemIndex) {
-      existingItemIndex = cartPayload.items.findIndex(
-        (cartItem: any) => cartItem.productId === item.productId
-      );
+    if (typeof existingItemIndex !== 'number' || existingItemIndex === undefined || existingItemIndex === null) {
+      existingItemIndex = -1;
+      // existingItemIndex = cartPayload.items.findIndex(
+      //   (cartItem: any) => cartItem.productId === item.productId
+      // );
     }
 
     // Handle actions
@@ -271,29 +273,24 @@ function* updateCartSaga({
         // New item - start with quantity 1 and generate new nanoId
         cartPayload.items.push({
           ...item,
-          quantity: qty ?? 1,
-          cartItemId: nanoid(), // Generate new nanoId for new items
+          quantity: qty ?? 1, // Generate new nanoId for new items
         });
       }
       // Ignore 'sub' action for non-existent items
     } else {
       // Item exists in cart
       const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
-      const currentNanoId = cartPayload.items[existingItemIndex].nanoId;
 
       if (action === "add") {
         cartPayload.items[existingItemIndex].quantity = qty ?? currentQty + 1;
         // Preserve nanoId when adding quantity
-        cartPayload.items[existingItemIndex].nanoId = currentNanoId;
       } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
           cartPayload.items.splice(existingItemIndex, 1);
         } else {
           // Decrease quantity
-          cartPayload.items[existingItemIndex].quantity = qty ?? currentQty - 1;
-          // Preserve nanoId when subtracting quantity
-          cartPayload.items[existingItemIndex].nanoId = currentNanoId;
+          cartPayload.items[existingItemIndex].quantity = currentQty - 1;
         }
       }
     }

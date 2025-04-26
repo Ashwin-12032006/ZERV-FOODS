@@ -70,6 +70,8 @@ const CartItemCard: React.FC<CartItemProps> = ({
       openItemDetailsModal({
         productId: item.productId,
         branchId: cart.branchId,
+        existingCartItemId: item?.cartItemId,
+        existingItemIndex: existingItemIndex,
       })
     );
     onModify();

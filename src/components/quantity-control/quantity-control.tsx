@@ -28,10 +28,12 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   productDetails,
   selectedModifiers,
   existingItemIndex,
+  isMenuCard = false,
 }) => {
+
   const dispatch = useDispatch();
-  const hashMapKey = `${item?.productId}`;
-  const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
+  const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap,);
   const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
   // Add this function to validate required modifiers
@@ -60,6 +62,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       dispatch({
         type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
         payload: {
+          action,
           item,
           branchId,
           existingItemIndex,
@@ -81,21 +84,37 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
+    
     if (stopPropagation) e.stopPropagation();
+    if(isMenuCard) {
+      if (onAddToCartClick) {
+        onAddToCartClick(e);
+      }
+      return;
+    }
     updateCart("add", quantity + 1);
   };
 
   const handleDecrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
+    if(isMenuCard) {
+      if (onAddToCartClick) {
+        onAddToCartClick(e);
+      }
+      return;
+    }
     updateCart("sub", quantity - 1);
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-
-    if (onAddToCartClick) {
-      onAddToCartClick(e);
+    if(isMenuCard) {
+      if (onAddToCartClick) {
+        onAddToCartClick(e);
+      }
+      return;
     } else {
+     
       try {
         validateRequiredModifiers();
         updateCart("add", 1);
