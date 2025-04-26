@@ -120,7 +120,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}
           </div>
-          <div className="text-lg font-semibold">
+          <div className="text-base font-medium">
             ${(item?.price * (item?.quantity || 1)).toFixed(2)}
           </div>
           {item?.productId && (
