@@ -228,8 +228,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         existingItemIndex
       },
     });
-
-    toast.success("Item details updated!");
   };
 
   // Add functions to handle local quantity changes
@@ -268,7 +266,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           existingItemIndex
         },
       });
-      toast.success("Item added to cart!");
       onOpenChange(false);
     } catch (error) {
       toast.error(error?.message);
@@ -298,7 +295,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       },
     });
     onOpenChange(false);
-    toast.success("Item updated!");
   };
 
   const handleModifierChange = (
