@@ -4,6 +4,7 @@ import orderSlice from "./order.slice";
 import { Product } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
 import systemSlice from "../system/system.slice";
+import { nanoid } from 'nanoid';
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -139,8 +140,6 @@ function* updateCartSaga({
       }
     }
 
-    // if (cartUpdateProcessing) return;
-
     let cartPayload = JSON.parse(
       JSON.stringify(
         cart ?? {
@@ -173,13 +172,13 @@ function* updateCartSaga({
           items: Array.isArray(cartPayload.items)
             ? cartPayload.items.map((item: any) => ({
                 productId: item.productId,
-                quantity: qty ?? item.quantity,
+                quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
-                quantity: qty ?? item.quantity,
+                quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               })),
@@ -199,19 +198,18 @@ function* updateCartSaga({
           apiPayload.orderTime = formattedOrderTime;
         }
 
-       
-              // Call API to update cart in backend using the UserService
-      const { data } = yield call(() =>
-        UserService.updateCart(user.userId, apiPayload)
-      );
+        // Call API to update cart in backend using the UserService
+        const { data } = yield call(() =>
+          UserService.updateCart(user.userId, apiPayload)
+        );
 
-      // Set processing back to false after operation is complete
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cart: data,
-          cartUpdateProcessing: false,
-        })
-      );
+        // Set processing back to false after operation is complete
+        yield put(
+          orderSlice.actions.orderConfiguration({
+            cart: data,
+            cartUpdateProcessing: false,
+          })
+        );
       }
 
       // Set processing back to false after operation is complete
@@ -246,25 +244,22 @@ function* updateCartSaga({
       return false;
     }
 
-    const hashMapKey = `${item.productId}`;
     if (!existingItemIndex) {
       existingItemIndex = cartPayload.items.findIndex(
         (cartItem: any) => cartItem.productId === item.productId
       );
     }
 
-
     // Handle actions
     if (action === "update") {
       // Only update if item exists in cart
       if (existingItemIndex !== -1) {
-        // Preserve the existing quantity
+        // Preserve the existing quantity and nanoId
         const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
-
-        // Update item with new details but keep the same quantity
+        // Update item with new details but keep the same quantity and nanoId
         cartPayload.items[existingItemIndex] = {
           ...item,
-          quantity: qty ?? currentQty,
+          quantity: qty ?? currentQty, // Preserve existing nanoId
         };
       } else {
         // Item not in cart, can't update
@@ -273,19 +268,23 @@ function* updateCartSaga({
     } else if (existingItemIndex === -1) {
       // Item not in cart
       if (action === "add") {
-        // New item - start with quantity 1
+        // New item - start with quantity 1 and generate new nanoId
         cartPayload.items.push({
           ...item,
           quantity: qty ?? 1,
+          cartItemId: nanoid(), // Generate new nanoId for new items
         });
       }
       // Ignore 'sub' action for non-existent items
     } else {
       // Item exists in cart
       const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
+      const currentNanoId = cartPayload.items[existingItemIndex].nanoId;
 
       if (action === "add") {
         cartPayload.items[existingItemIndex].quantity = qty ?? currentQty + 1;
+        // Preserve nanoId when adding quantity
+        cartPayload.items[existingItemIndex].nanoId = currentNanoId;
       } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
@@ -293,6 +292,8 @@ function* updateCartSaga({
         } else {
           // Decrease quantity
           cartPayload.items[existingItemIndex].quantity = qty ?? currentQty - 1;
+          // Preserve nanoId when subtracting quantity
+          cartPayload.items[existingItemIndex].nanoId = currentNanoId;
         }
       }
     }
