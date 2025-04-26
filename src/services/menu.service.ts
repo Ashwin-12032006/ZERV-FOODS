@@ -195,7 +195,15 @@ export class MenuService {
   ): Promise<CategoryResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/category?filter={"locations.branchId":"${branchId}", "isDeleted":false, "isAvailable":true}&nonPaginated=true`
+        `/ohana-menu-service/category?filter=${encodeURIComponent(JSON.stringify({
+          isDeleted: false,
+          locations: {
+            $elemMatch: {
+              branchId: branchId,
+              isAvailable: true
+            }
+          }
+        }))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
