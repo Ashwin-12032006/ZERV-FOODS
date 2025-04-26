@@ -45,7 +45,7 @@ export const convertCartToMap = (cart: any) => {
 };
 
 // Add a debounce delay constant (in milliseconds)
-const DEBOUNCE_DELAY = 500; // 500ms debounce
+const DEBOUNCE_DELAY = 900; // 500ms debounce
 
 function* getCartInformation(props: { payload: any }) {
   try {
