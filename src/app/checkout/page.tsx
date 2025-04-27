@@ -166,6 +166,19 @@ const CheckoutPage = () => {
 
     loadStripeLibrary();
   }, [selectedBranch?.stripeInfo?.stripeAccountId]);
+
+  useEffect(() => {
+    if (cart) {
+      if ('getPromotionalEmails' in cart) {
+        setPromotionalEmails(Boolean(cart.getPromotionalEmails));
+      }
+      
+      if ('getPromotionalTexts' in cart) {
+        setPromotionalTexts(Boolean(cart.getPromotionalTexts));
+      }
+    }
+  }, [cart]);
+
   const handleOrder = async () => {
     try {
       if (!user?.user?.userId) {
@@ -414,7 +427,6 @@ const CheckoutPage = () => {
                           onClick={() => setIsPickupModalOpen(true)}
                           className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-row items-center justify-center gap-1 text-sm flex-nowrap"
                         >
-                          {console.log(selectedBranch?.timezone, selectedOrder?.date)}
                           {selectedOrder?.date && selectedOrder?.time?.open
                             ? `${
                                 orderType === "pickup" ? "Pickup" : "Delivery"

@@ -85,6 +85,7 @@ interface OrderNowModalProps {
   onOpenChange: (open: boolean) => void;
   onSelectBranch?: (branch: IBranch) => void;
   preSelectedBranchId?: string;
+  preSelectedOrderType?: "pickup" | "delivery";
 }
 
 // Add the interfaces for predictions
@@ -108,11 +109,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onOpenChange,
   onSelectBranch,
   preSelectedBranchId,
+  preSelectedOrderType,
 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">(
-    "pickup"
+    preSelectedOrderType || "pickup"
   );
   const [userLocation, setUserLocation] = React.useState<{
     lat: number;
@@ -688,9 +690,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       onOpenChange(false);
-      const isProfilePage =
-        window.location.pathname.includes("/profile/rewards");
-      if (!isProfilePage) {
+      
+      const currentPath = window.location.pathname;
+      const isMenuPage = currentPath.includes("/menu");
+      const isCheckoutPage = currentPath.includes("/checkout");
+      const isProfilePage = currentPath.includes("/profile/rewards");
+      
+      if (!isMenuPage && !isCheckoutPage && !isProfilePage) {
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
     }
@@ -703,6 +709,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     setApartmentUnit(value);
     // Redux update is handled by the useEffect above
   };
+
+  React.useEffect(() => {
+    if (open && preSelectedOrderType) {
+      setSelected(preSelectedOrderType);
+    }
+  }, [open, preSelectedOrderType]);
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
