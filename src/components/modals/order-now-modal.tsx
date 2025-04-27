@@ -877,8 +877,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     htmlFor="apartmentUnit"
                     className="font-inter text-zinc-600"
                   >
-                    Unit Number/Apartment{" "}
-                    <span className="text-red-500">*</span>
+                    Unit Number/Apartment
                   </label>
                   <div className="flex-1 rounded-lg overflow-hidden flex">
                     <input
