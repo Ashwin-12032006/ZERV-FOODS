@@ -77,10 +77,11 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const handleDateChange = (newDate) => {
     if (newDate) {
-      setDate(newDate);
+      // Convert the selected date to the branch's timezone
+      const dateInTimezone = moment(newDate).tz(timezone).toDate();
+      setDate(dateInTimezone);
       setSelectedTime("");
     }
-    setSelectedTime("");
     setCalendarOpen(false);
   };
 
@@ -184,7 +185,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         const afterBuffer = moment(selectedDateTime).tz(timezone).add(bufferTimeInMins, 'minutes');
         computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
       }
-      const formattedDate = moment(date).tz(timezone).format("YYYY-MM-DD");
+      const formattedDate = moment(date).startOf('day').format("YYYY-MM-DD");
       dispatch(
         setSelectedOrder({
           date: formattedDate,

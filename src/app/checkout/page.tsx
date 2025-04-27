@@ -29,6 +29,7 @@ import { LocateFixed, MapPin } from "lucide-react";
 
 import { Info } from "lucide-react";
 import moment from "moment";
+import "moment-timezone";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -413,11 +414,12 @@ const CheckoutPage = () => {
                           onClick={() => setIsPickupModalOpen(true)}
                           className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-row items-center justify-center gap-1 text-sm flex-nowrap"
                         >
+                          {console.log(selectedBranch?.timezone, selectedOrder?.date)}
                           {selectedOrder?.date && selectedOrder?.time?.open
                             ? `${
                                 orderType === "pickup" ? "Pickup" : "Delivery"
                               } | ${format(
-                                selectedOrder.date,
+                                moment.tz(selectedOrder.date, selectedBranch?.timezone || 'UTC').toDate(),
                                 "MMMM do"
                               )} at ${formatTimeDisplay(
                                 selectedOrder.time.open

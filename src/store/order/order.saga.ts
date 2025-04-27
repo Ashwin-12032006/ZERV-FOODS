@@ -6,6 +6,7 @@ import { UserService } from "@/services/user.service";
 import systemSlice from "../system/system.slice";
 import { nanoid } from 'nanoid';
 import axios from 'axios';
+import { RootState } from "@/store/store";
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -138,6 +139,8 @@ function* updateCartSaga({
       date: string | null;
       time: { open: string | null; closed: string | null } | null;
     } = yield select(getSelectedOrderData);
+    // Get customer info from Redux state
+    const customerInfo = yield select((state: RootState) => state.system.customerInfo);
 
     // Format the orderTime object to change keys from open/closed to from/to
     const formattedOrderTime = selectedOrder?.time
@@ -213,6 +216,17 @@ function* updateCartSaga({
           formattedOrderTime.to
         ) {
           apiPayload.orderTime = formattedOrderTime;
+        }
+
+        // Add address if order type is delivery and address exists in customer info
+        if (cartPayload.orderType === "delivery" && customerInfo?.address) {
+          apiPayload.address = {
+            apartment: customerInfo.address.apartment || "",
+            streetAddress: customerInfo.address.streetAddress || "",
+            city: customerInfo.address.city || "",
+            zipCode: customerInfo.address.zipCode || "",
+            location: customerInfo.location
+          };
         }
 
         // Call API to update cart in backend using the UserService with cancel token
