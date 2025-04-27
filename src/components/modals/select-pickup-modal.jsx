@@ -208,8 +208,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const displayTime = (() => {
     const availableSlots = getAvailableHours();
+    const timezone = branch?.timezone || 'UTC';
     const now = moment().tz(timezone);
-    const isToday = moment(date).tz(timezone).isSame(now, 'day');
+    const isToday = date && timezone ? moment(date).tz(timezone).isSame(now, 'day') : false;
     const selectedSlot = availableSlots.find(
       (slot) => slot.value === selectedTime
     );
