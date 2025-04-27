@@ -53,7 +53,10 @@ const formatTimeDisplay = (timeStr) => {
 };
 
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {
-  const [date, setDate] = useState(new Date());
+  const [date, setDate] = useState(() => {
+    const now = moment().tz(branch?.timezone || 'UTC');
+    return now.toDate();
+  });
   const [selectedTime, setSelectedTime] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
 
