@@ -28,6 +28,7 @@ import { setCustomerInfo } from "@/store/system/system.slice";
 import { LocateFixed, MapPin } from "lucide-react";
 
 import { Info } from "lucide-react";
+import moment from "moment";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -92,7 +93,9 @@ const CheckoutPage = () => {
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const orderType = useSelector((state: RootState) => state?.order?.orderType);
-  const cartUpdateProcessing = useSelector((state: RootState) => state?.order?.cartUpdateProcessing);
+  const cartUpdateProcessing = useSelector(
+    (state: RootState) => state?.order?.cartUpdateProcessing
+  );
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
@@ -114,6 +117,8 @@ const CheckoutPage = () => {
 
   const user = useSelector((state: RootState) => state?.system?.user);
   const [includeUtensils, setIncludeUtensils] = React.useState(false);
+  const [promotionalEmails, setPromotionalEmails] = React.useState(true);
+  const [promotionalTexts, setPromotionalTexts] = React.useState(false);
   const [specialInstructions, setSpecialInstructions] = React.useState("");
   const [isLocationModalOpen, setLocationModalOpen] = React.useState(false);
   const [userLocation, setUserLocation] = React.useState<{
@@ -160,7 +165,6 @@ const CheckoutPage = () => {
 
     loadStripeLibrary();
   }, [selectedBranch?.stripeInfo?.stripeAccountId]);
-
   const handleOrder = async () => {
     try {
       if (!user?.user?.userId) {
@@ -169,7 +173,7 @@ const CheckoutPage = () => {
       }
 
       let orderData = {
-        orderDate: selectedOrder?.date,
+        orderDate: moment(selectedOrder?.date).format("YYYY-MM-DD"),
         orderTime: {
           from: selectedOrder?.time?.open,
           to: selectedOrder?.time?.closed,
@@ -182,6 +186,8 @@ const CheckoutPage = () => {
           phoneNumber: customerInfo.phoneNumber,
         },
         includeUtensils: includeUtensils,
+        getPromotionalEmails: promotionalEmails,
+        getPromotionalTexts: promotionalTexts,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
         deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
@@ -456,7 +462,7 @@ const CheckoutPage = () => {
                     />
                     <label
                       htmlFor="utensils"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
                       Include utensils & napkins
                     </label>
@@ -574,6 +580,43 @@ const CheckoutPage = () => {
                   </div>
                 </div>
               )}
+
+              <div className="bg-white rounded-xl p-3 space-y-3">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      checked={promotionalEmails}
+                      onCheckedChange={(checked) =>
+                        setPromotionalEmails(checked as boolean)
+                      }
+                      id="promotionalEmails"
+                      className="!accent-primary"
+                    />
+                    <label
+                      htmlFor="promotionalEmails"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                    >
+                      Get promotional emails from {selectedBranch?.name}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      checked={promotionalTexts}
+                      onCheckedChange={(checked) =>
+                        setPromotionalTexts(checked as boolean)
+                      }
+                      id="promotionalTexts"
+                      className="!accent-primary"
+                    />
+                    <label
+                      htmlFor="promotionalTexts"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                    >
+                      Get promotional texts from {selectedBranch?.name}
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* cart items section */}
@@ -733,13 +776,13 @@ const CheckoutPage = () => {
                       </div>
                       {orderType === "delivery" && (
                         <div className="flex items-center justify-between">
-                        <div>Delivery Fee</div>
-                        {cartUpdateProcessing ? (
-                          <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
-                        ) : (
-                          <div>${(deliveryFee || 0)?.toFixed(2)}</div>
-                        )}
-                      </div>
+                          <div>Delivery Fee</div>
+                          {cartUpdateProcessing ? (
+                            <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
+                          ) : (
+                            <div>${(deliveryFee || 0)?.toFixed(2)}</div>
+                          )}
+                        </div>
                       )}
                       {deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
@@ -783,8 +826,27 @@ const CheckoutPage = () => {
                       disabled={isProcessing}
                       className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      {isProcessing ? "Processing..." : "Proceed to Payment"}
+                      {isProcessing ? "Please Wait..." : "Proceed to Payment"}
                     </button>
+
+                    <div>
+                      <div className="text-xs text-zinc-500 leading-snug">
+                        By signing up, you agree to receive email marketing
+                        communications from {selectedBranch?.name} and our
+                        technology partner Ohana and consent to our{" "}
+                        <a
+                          href="https://www.pickohana.com/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline hover:text-primary"
+                        >
+                          Terms & Policies
+                        </a>
+                        . You may receive email or SMS notifications from us for
+                        order updates and account access and can opt out any
+                        time.
+                      </div>
+                    </div>
                   </div>
                 </>
               )}

@@ -260,7 +260,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                 <Calendar
                   classNames={{
                     day_selected:
-                      "bg-primary-light",
+                      "bg-primary text-white",
                   }}
                   mode="single"
                   fromDate={new Date()}
