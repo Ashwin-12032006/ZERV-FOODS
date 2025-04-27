@@ -361,7 +361,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     lat2: number,
     lon2: number
   ) => {
-    const R = 6371; // Earth's radius in kilometers
+    const R = 3959; // Earth's radius in miles (changed from 6371 km)
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
     const a =
@@ -967,7 +967,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                             {/* Display distance if available */}
                             {typeof branch.distance === "number" && (
                               <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} km away
+                                {branch.distance.toFixed(1)} miles away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
                                     (Available for delivery)
@@ -1067,7 +1067,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                             {/* Display distance if available */}
                             {typeof branch.distance === "number" && (
                               <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} km away
+                                {branch.distance.toFixed(1)} miles away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
                                     (Available for delivery)
