@@ -7,7 +7,8 @@ import { OrderStatus, StatusLabels } from "@/constants/order.constants";
 
 interface OrderStatusBarProps {
   currentStatus: string;
-  orderType: 'pickup' | 'delivery';
+  orderType?: 'pickup' | 'delivery';
+  orderDetails: any;
 }
 
 const deliveryStatusOrder = [

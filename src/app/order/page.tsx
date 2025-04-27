@@ -6,7 +6,7 @@ import { UserService } from "@/services/user.service";
 import OrderStatusBar from "@/components/order-status-bar/order-status-bar";
 import { Confetti } from "@/components/magicui/confetti";
 import { Compass, Info } from "lucide-react";
-import { OrderStatus, StatusLabels } from "@/constants/order.constants";
+import { OrderStatus, StatusLabels, PaymentStatusEnum, PaymentStatusLabels, PAYMENT_STATUSES_WITH_CONFETTI, getRefundStatusDescription } from "@/constants/order.constants";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import NoData from "@/components/empty-states/no-data";
 import confetti from "canvas-confetti";
@@ -25,6 +25,25 @@ const shouldShowProgress = (status: string): boolean => {
     OrderStatus.ORDER_COMPLETED,
   ];
   return progressStatuses.includes(status as OrderStatus);
+};
+
+const isRefundStatus = (paymentStatus?: string): boolean => {
+  if (!paymentStatus) return false;
+  
+  const refundStatuses = [
+    PaymentStatusEnum.REFUND_INITIATED,
+    PaymentStatusEnum.REFUND_FAILED,
+    PaymentStatusEnum.REFUND_PROCESSED,
+    PaymentStatusEnum.PARTIALLY_REFUNDED,
+  ];
+  
+  return refundStatuses.includes(paymentStatus as PaymentStatusEnum);
+};
+
+const isPaymentFailedStatus = (paymentStatus?: string): boolean => {
+  if (!paymentStatus) return false;
+  
+  return paymentStatus === PaymentStatusEnum.PAYMENT_FAILED;
 };
 
 const Order = () => {
@@ -50,8 +69,17 @@ const Order = () => {
           OrderStatus.REFUNDED,
           OrderStatus.CANCELLED,
         ];
+        
+        const terminalPaymentStatuses = [
+          PaymentStatusEnum.REFUND_PROCESSED,
+          PaymentStatusEnum.REFUND_FAILED,
+          PaymentStatusEnum.PARTIALLY_REFUNDED,
+        ];
 
-        if (terminalStatuses.includes(data.orderStatus as OrderStatus)) {
+        if (
+          terminalStatuses.includes(data.orderStatus as OrderStatus) ||
+          (data.paymentStatus && terminalPaymentStatuses.includes(data.paymentStatus as PaymentStatusEnum))
+        ) {
           return false;
         }
       }
@@ -62,15 +90,45 @@ const Order = () => {
 
   const renderOrderStatus = () => {
     if (!orderDetails) return null;
-
-    if (!shouldShowProgress(orderDetails.orderStatus)) {
+    
+    if (isPaymentFailedStatus(orderDetails?.paymentStatus)) {
       return (
         <section className="flex flex-col justify-center items-center gap-1 font-montserrat bg-white rounded-lg p-4">
           <div className="text-xl md:text-2xl font-semibold text-red-600">
-            {StatusLabels[orderDetails.orderStatus as OrderStatus]?.text}{" "}
+            {PaymentStatusLabels[orderDetails?.paymentStatus as PaymentStatusEnum]?.text}{" "}
           </div>
           <div className="text-sm text-gray-600 text-center">
-            {StatusLabels[orderDetails.orderStatus as OrderStatus].description}
+            {PaymentStatusLabels[orderDetails?.paymentStatus as PaymentStatusEnum]?.description}
+          </div>
+        </section>
+      );
+    }
+
+    if (isRefundStatus(orderDetails?.paymentStatus)) {
+      const refundDescription = getRefundStatusDescription(
+        orderDetails?.paymentStatus as PaymentStatusEnum,
+        { totalRefundAmount: orderDetails?.totalRefundAmount }
+      );
+      return (
+        <section className="flex flex-col justify-center items-center gap-1 font-montserrat bg-white rounded-lg p-4">
+          <div className="text-xl md:text-2xl font-semibold text-red-600">
+            {PaymentStatusLabels[orderDetails?.paymentStatus as PaymentStatusEnum]?.text}{" "}
+          </div>
+          <div className="text-sm text-gray-600 text-center">
+            {refundDescription}
+          </div>
+        </section>
+      );
+    }
+
+    if (!shouldShowProgress(orderDetails?.orderStatus)) {
+      return (
+        <section className="flex flex-col justify-center items-center gap-1 font-montserrat bg-white rounded-lg p-4">
+          <div className="text-xl md:text-2xl font-semibold text-red-600">
+            {StatusLabels[orderDetails?.orderStatus as OrderStatus]?.text}{" "}
+          </div>
+          <div className="text-sm text-gray-600 text-center">
+            {StatusLabels[orderDetails?.orderStatus as OrderStatus]?.description}
           </div>
         </section>
       );
@@ -78,14 +136,14 @@ const Order = () => {
 
     return (
       <section className="bg-white rounded-lg p-6">
-        <OrderStatusBar orderDetails={orderDetails} currentStatus={orderDetails.orderStatus}/>
+        <OrderStatusBar orderDetails={orderDetails} currentStatus={orderDetails?.orderStatus} orderType={orderDetails?.orderType as 'pickup' | 'delivery'}/>
       </section>
     );
   };
 
   const handleGetDirections = () => {
     if (orderDetails?.branchInfo?.address) {
-      const destination = encodeURIComponent(orderDetails.branchInfo.address);
+      const destination = encodeURIComponent(orderDetails?.branchInfo?.address);
       const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -121,27 +179,22 @@ const Order = () => {
     day: "numeric",
   });
   
-  // Helper to extract formatted time
   const getOrderTimeDisplay = () => {
-    // Try to use orderTime object if it exists in response
     if (orderDetails && 'orderTime' in orderDetails && 
         typeof orderDetails.orderTime === 'object' && 
         orderDetails.orderTime !== null &&
         'from' in orderDetails.orderTime && 
         'to' in orderDetails.orderTime) {
       
-      // If from and to times are the same, show ASAP
       if (orderDetails.orderTime.from === orderDetails.orderTime.to) {
         return "ASAP";
       }
       
-      // Otherwise show the time range in 12-hour format
       const fromTime = moment(orderDetails.orderTime.from as string, "HH:mm").format("h:mm A");
       const toTime = moment(orderDetails.orderTime.to as string, "HH:mm").format("h:mm A");
       return `${fromTime} - ${toTime}`;
     }
     
-    // Fall back to orderDateTime
     if (orderDetails?.orderDateTime) {
       return moment(orderDetails.orderDateTime as string).format("h:mm A");
     }
@@ -153,21 +206,25 @@ const Order = () => {
   
   const scalar = 2;
   const money = confetti.shapeFromText({ text: "💸", scalar });
+  
+  const showRefundStatus = isRefundStatus(orderDetails?.paymentStatus);
+  const statusToShow = showRefundStatus ? 
+    PaymentStatusLabels[orderDetails.paymentStatus as PaymentStatusEnum] : 
+    StatusLabels[orderDetails.orderStatus as OrderStatus];
+  
+  const shouldShowConfetti = showRefundStatus ? 
+    PAYMENT_STATUSES_WITH_CONFETTI.includes(orderDetails.paymentStatus as PaymentStatusEnum) :
+    ORDER_STATUSES_WITH_CONFETTI.includes(orderDetails.orderStatus as OrderStatus);
 
   return (
     <main className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10">
-      {ORDER_STATUSES_WITH_CONFETTI.includes(
-        orderDetails?.orderStatus as OrderStatus
-      ) && (
+      {shouldShowConfetti && (
         <Confetti
           options={{
             startVelocity: 30,
             spread: 150,
             particleCount: 100,
-            shapes:
-              orderDetails?.orderStatus === OrderStatus.REFUNDED
-                ? [money]
-                : undefined,
+            shapes: showRefundStatus || orderDetails?.orderStatus === OrderStatus.REFUNDED ? [money] : undefined,
           }}
           className="pointer-events-none absolute h-[300px] right-0 -top-8 z-10 size-full"
         />
@@ -175,11 +232,11 @@ const Order = () => {
 
       <section className="flex flex-col justify-center items-center gap-1 font-inter bg-white rounded-lg p-4">
         <div className="relative font-montserrat text-xl md:text-3xl font-semibold">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.text}
-          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.emoji}
+          {statusToShow?.text}
+          {statusToShow?.emoji}
         </div>
         <div className="text-xs font-inter text-zinc-600 text-center">
-          {StatusLabels[orderDetails.orderStatus as OrderStatus]?.description}
+          {statusToShow?.description}
         </div>
         <div className="text-sm md:text-base font-medium font-montserrat">
           {formattedDate}
@@ -236,7 +293,7 @@ const Order = () => {
         </section>
       )}
 
-      {orderDetails?.totalPointsToBeAdded > 0 && (
+      {orderDetails?.totalPointsToBeAdded > 0 && orderDetails?.orderStatus !== OrderStatus.CANCELLED && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
           <div className="font-medium text-sm md:text-base">Rewards</div>
           <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
@@ -268,10 +325,10 @@ const Order = () => {
                 {item.modifierGroups && item.modifierGroups.length > 0
                   ? item.modifierGroups
                       .flatMap((group) =>
-                        group.options.map((option) => option.optionName)
+                        group.options.map((option: any) => option.optionName)
                       )
                       .join(", ")
-                  : ""}
+                  : ""} 
               </div>
             </div>
           </div>

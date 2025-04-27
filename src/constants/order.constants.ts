@@ -10,6 +10,18 @@ export enum OrderStatus {
   CANCELLED = "cancelled",
 }
 
+export enum PaymentStatusEnum {
+  PAYMENT_CREATED = 'created',
+  REFUND_INITIATED = 'refundInitiated',
+  REFUND_FAILED = 'refundFailed',
+  REFUND_PROCESSED = 'refundProcessed',
+  PARTIALLY_REFUNDED = 'partiallyRefunded',
+  PAYMENT_FAILED = 'failed',
+  PAYMENT_COMPLETED = 'completed',
+  PAYMENT_PENDING = 'pending',
+  PAYMENT_CANCELLED = 'cancelled'
+}
+
 export const ORDER_STATUSES_WITH_CONFETTI = [
   OrderStatus.PLACED,
   OrderStatus.ACCEPTED,
@@ -71,6 +83,98 @@ export const StatusLabels: Record<
     description: "This order has been cancelled",
   },
 };
+
+export const PaymentStatusLabels: Record<
+  PaymentStatusEnum,
+  {
+    text: string;
+    emoji: string;
+    description: string;
+  }
+> = {
+  [PaymentStatusEnum.PAYMENT_CREATED]: {
+    text: "Payment Created",
+    emoji: "💰",
+    description: "Your payment has been created",
+  },
+  [PaymentStatusEnum.REFUND_INITIATED]: {
+    text: "Refund Initiated",
+    emoji: "💸",
+    description: "Your refund has been initiated and is being processed",
+  },
+  [PaymentStatusEnum.REFUND_FAILED]: {
+    text: "Refund Failed",
+    emoji: "❌",
+    description: "There was an issue processing your refund, please contact support",
+  },
+  [PaymentStatusEnum.REFUND_PROCESSED]: {
+    text: "Refund Processed",
+    emoji: "💸",
+    description: "Your refund has been processed successfully",
+  },
+  [PaymentStatusEnum.PARTIALLY_REFUNDED]: {
+    text: "Partially Refunded",
+    emoji: "💸",
+    description: "Your order has been partially refunded",
+  },
+  [PaymentStatusEnum.PAYMENT_FAILED]: {
+    text: "Payment Failed",
+    emoji: "❌",
+    description: "Your payment couldn't be processed",
+  },
+  [PaymentStatusEnum.PAYMENT_COMPLETED]: {
+    text: "Payment Completed",
+    emoji: "✅",
+    description: "Your payment has been completed successfully",
+  },
+  [PaymentStatusEnum.PAYMENT_PENDING]: {
+    text: "Payment Pending",
+    emoji: "⏳",
+    description: "Your payment is being processed",
+  },
+  [PaymentStatusEnum.PAYMENT_CANCELLED]: {
+    text: "Payment Cancelled",
+    emoji: "❌",
+    description: "Your payment has been cancelled",
+  },
+};
+
+export interface RefundStatusDescriptionProps {
+  totalRefundAmount?: number;
+}
+
+export const getRefundStatusDescription = (
+  status: PaymentStatusEnum, 
+  props?: RefundStatusDescriptionProps
+): string => {
+  const amount = props?.totalRefundAmount ? `$${props.totalRefundAmount.toFixed(2)}` : '';
+  
+  switch (status) {
+    case PaymentStatusEnum.REFUND_INITIATED:
+      return amount ? `Your refund of ${amount} has been initiated and is being processed` : 
+        'Your refund has been initiated and is being processed';
+    
+    case PaymentStatusEnum.REFUND_PROCESSED:
+      return amount ? `Your refund of ${amount} has been processed successfully` : 
+        'Your refund has been processed successfully';
+    
+    case PaymentStatusEnum.REFUND_FAILED:
+      return 'There was an issue processing your refund, please contact support';
+    
+    case PaymentStatusEnum.PARTIALLY_REFUNDED:
+      return amount ? `Your order has been partially refunded with ${amount}` : 
+        'Your order has been partially refunded';
+    
+    default:
+      return '';
+  }
+};
+
+
+export const PAYMENT_STATUSES_WITH_CONFETTI = [
+  PaymentStatusEnum.REFUND_PROCESSED,
+  PaymentStatusEnum.PARTIALLY_REFUNDED,
+];
 
 export const statusOrder = [
   OrderStatus.PLACED,

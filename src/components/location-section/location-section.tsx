@@ -73,10 +73,11 @@ const LocationSection = () => {
             {data.data.items.map((branch: IBranch) => (
               <div
                 key={branch.branchId}
-                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${selectedBranchId === branch.branchId
+                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
+                  selectedBranchId === branch.branchId
                     ? "border-2 border-primary bg-gray-50"
                     : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
-                  }`}
+                }`}
                 onClick={() => {
                   setSelectedBranch(branch);
                   setSelectedBranchId(branch.branchId);
@@ -88,21 +89,23 @@ const LocationSection = () => {
               >
                 <div className="font-inter">
                   <div className="flex flex-col md:flex-row gap-3 items-start justify-between py-1">
-                    <div className="flex flex-col min-w-[200px] md:min-w-[400px]">
+                    <div className="flex flex-col w-full md:max-w-[350px]">
                       <span className="text-base md:text-lg font-montserrat font-semibold">
                         {branch.name}
                       </span>
-                      <span className="text-sm">{branch.address}</span>
+                      <span className="text-sm line-clamp-1">
+                        {branch.address}
+                      </span>
                     </div>
 
                     <div className="text-sm md:text-base flex items-center gap-1 flex-shrink-0">
-
                       <a
                         href={`tel:${branch.phone}`}
                         className="hover:text-primary cursor-pointer hover:underline transition-colors"
                       >
                         {formatPhoneNumber(branch.phone)}
-                      </a>                    </div>
+                      </a>{" "}
+                    </div>
 
                     <button
                       onClick={() => {

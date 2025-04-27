@@ -104,10 +104,15 @@ export interface OrderDetailsResponse {
     total: number;
     pointsToAdd: number;
     totalPointsToBeAdded: number;
+    totalRefundAmount: number;
+    tip: number;
+    deliveryTipAmount: number;
+    platformFee: number;
     pointsToRedeem: number;
     orderId: string;
     createdAt: string;
     updatedAt: string;
+    paymentStatus: string;
   };
 }
 
