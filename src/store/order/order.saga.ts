@@ -34,8 +34,12 @@ export const convertCartToMap = (cart: any) => {
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
         const hashMapKey = item.productId;
-        data[hashMapKey] = item;
-        data[item?.cartItemId] = item;
+        if(data[hashMapKey]){
+          data[hashMapKey].quantity += item.quantity;
+        }else{
+          data[hashMapKey] = Object.assign({}, item);
+        }
+        data[item?.cartItemId] = Object.assign({}, item);
       });
       return data;
     }
