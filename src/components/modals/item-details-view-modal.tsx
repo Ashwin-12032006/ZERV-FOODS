@@ -199,6 +199,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
     const itemToUpdate = {
       ...productDetails,
+      cartItemId,
       IsAddedFromRewards: IsAddedFromRewards,
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
@@ -265,6 +266,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
     const itemToUpdate = {
       ...productDetails,
+      cartItemId,
       IsAddedFromRewards: IsAddedFromRewards,
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
