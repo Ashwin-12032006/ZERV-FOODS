@@ -192,7 +192,12 @@ const Menu = () => {
         sequence: -1 // This ensures it appears first
       };
       
-      setCategories([featuredCategory, ...categoriesData.data.items]);
+      // Filter categories to only include those with items
+      const categoriesWithItems = categoriesData.data.items.filter(category => 
+        category?.items && category.items.length > 0
+      );
+      
+      setCategories([featuredCategory, ...categoriesWithItems]);
       setSelectedCategory("Featured Items"); // Make Featured Items the default selected category
       setSelectedCategoryId("featured-items");
     }
@@ -261,13 +266,30 @@ const Menu = () => {
             }
           });
 
-          categorizedData.push(categoriesMap[category?.categoryId]);
+          // Only add category if it has items after processing
+          if (categoriesMap[category?.categoryId].items.length > 0) {
+            categorizedData.push(categoriesMap[category?.categoryId]);
+          }
         }
       });
 
-      setCategorizedProducts(
-        categorizedData.filter((category) => category.items.length > 0)
-      );
+      // Filter out categories with no items and update both states
+      const categoriesWithItems = categorizedData.filter(category => category.items.length > 0);
+      setCategorizedProducts(categoriesWithItems);
+      
+      // Update categories for the sidebar
+      const sidebarCategories = categoriesWithItems.map(category => ({
+        _id: category.categoryId,
+        categoryName: category.categoryName,
+        description: category.description,
+        categoryId: category.categoryId,
+        items: category.items,
+        sequence: category.categoryId === 'featured-items' ? -1 : 0
+      }));
+      
+      setCategories(sidebarCategories);
+      setSelectedCategory("Featured Items");
+      setSelectedCategoryId("featured-items");
     }
   }, [productsData, categoriesData]);
 

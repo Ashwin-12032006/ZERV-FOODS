@@ -35,6 +35,7 @@ import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
+import "moment-timezone";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
@@ -84,6 +85,7 @@ interface OrderNowModalProps {
   onOpenChange: (open: boolean) => void;
   onSelectBranch?: (branch: IBranch) => void;
   preSelectedBranchId?: string;
+  preSelectedOrderType?: "pickup" | "delivery";
 }
 
 // Add the interfaces for predictions
@@ -107,11 +109,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onOpenChange,
   onSelectBranch,
   preSelectedBranchId,
+  preSelectedOrderType,
 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">(
-    "pickup"
+    preSelectedOrderType || "pickup"
   );
   const [userLocation, setUserLocation] = React.useState<{
     lat: number;
@@ -206,40 +209,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
   );
-
-  // Effect to load saved address from Redux when modal opens
-  useEffect(() => {
-    if (open && customerInfo) {
-      // If we have customer info with address in Redux, load it
-      if (customerInfo.address) {
-        // Set apartment unit from Redux
-        if (customerInfo.address.apartment) {
-          setApartmentUnit(customerInfo.address.apartment);
-        }
-
-        // If we have coordinates, set user location
-        if (customerInfo.location?.coordinates?.length === 2) {
-          // Redux stores as [lng, lat], but we need {lat, lng}
-          setUserLocation({
-            lat: customerInfo.location.coordinates[1],
-            lng: customerInfo.location.coordinates[0],
-          });
-
-          // Create address data object from Redux
-          if (customerInfo.address.streetAddress) {
-            setAddressData({
-              address: customerInfo.address.streetAddress,
-              locality: customerInfo.address.city || "",
-              pincode: customerInfo.address.zipCode || "",
-            });
-
-            // Set the input value to show the address
-            setInputValue(customerInfo.address.streetAddress);
-          }
-        }
-      }
-    }
-  }, [open, customerInfo]);
 
   // Handle pre-selected branch when data loads
   useEffect(() => {
@@ -360,7 +329,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     lat2: number,
     lon2: number
   ) => {
-    const R = 6371; // Earth's radius in kilometers
+    const R = 3959; // Earth's radius in miles (changed from 6371 km)
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
     const a =
@@ -491,11 +460,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
+    console.log("Selected branch:", branch);
 
-    // toast.info(`Selected branch: ${branch.name}`);
+    // Map timezone to IANA format
+    const timezoneMap: { [key: string]: string } = {
+      "US/Eastern": "America/New_York",
+      "US/Central": "America/Chicago",
+      "US/Mountain": "America/Denver",
+      "US/Pacific": "America/Los_Angeles",
+      "US/Alaska": "America/Anchorage",
+      "US/Hawaii": "Pacific/Honolulu",
+      "Pacific/Midway": "Pacific/Midway"
+    };
 
-    const now = moment();
+    const timezone = timezoneMap[branch.timezone] || branch.timezone;
+    console.log("Using timezone:", timezone);
+    
+    // Convert current time to branch's timezone
+    const now = moment().tz(timezone);
     const currentDay = now.format("dddd").toLowerCase();
+    console.log("Current time in branch timezone:", now.format());
 
     // Get hours based on order type
     const hoursToCheck =
@@ -516,13 +500,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       // Find the first available time slot for today if activeHours exists
       if (activeHours && activeHours.length > 0) {
         const availableSlot = activeHours.find((slot) => {
-          const slotTime = moment(slot.open, "HH:mm");
-          const slotDateTime = moment(now).set({
-            hour: slotTime.get("hour"),
-            minute: slotTime.get("minute"),
+          // Create a moment object for the current time in branch's timezone
+          const currentTime = moment().tz(timezone);
+          
+          // Parse the slot time and create a moment object in the same timezone
+          const [hours, minutes] = slot.open.split(':').map(Number);
+          const slotTime = moment().tz(timezone).set({
+            hour: hours,
+            minute: minutes,
             second: 0,
+            millisecond: 0
           });
-          return slotDateTime.isAfter(now);
+
+          console.log("Comparing times:", {
+            currentTime: currentTime.format(),
+            slotTime: slotTime.format(),
+            isAfter: slotTime.isAfter(currentTime)
+          });
+
+          // Compare times
+          return slotTime.isAfter(currentTime);
         });
 
         if (availableSlot) {
@@ -541,7 +538,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           });
         } else {
           // If no slots available today, look for next available day
-          const nextAvailableDay = moment().add(1, "days");
+          const nextAvailableDay = moment().tz(timezone).add(1, "days");
           let found = false;
 
           // Look up to 7 days ahead
@@ -591,7 +588,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       }
     } else {
       // If today is closed, find next available day
-      const nextAvailableDay = moment().add(1, "days");
+      const nextAvailableDay = moment().tz(timezone).add(1, "days");
       let found = false;
 
       // Look up to 7 days ahead
@@ -693,9 +690,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       onOpenChange(false);
-      const isProfilePage =
-        window.location.pathname.includes("/profile/rewards");
-      if (!isProfilePage) {
+      
+      const currentPath = window.location.pathname;
+      const isMenuPage = currentPath.includes("/menu");
+      const isCheckoutPage = currentPath.includes("/checkout");
+      const isProfilePage = currentPath.includes("/profile/rewards");
+      
+      if (!isMenuPage && !isCheckoutPage && !isProfilePage) {
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
     }
@@ -708,6 +709,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     setApartmentUnit(value);
     // Redux update is handled by the useEffect above
   };
+
+  React.useEffect(() => {
+    if (open && preSelectedOrderType) {
+      setSelected(preSelectedOrderType);
+    }
+  }, [open, preSelectedOrderType]);
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -848,8 +855,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     htmlFor="apartmentUnit"
                     className="font-inter text-zinc-600"
                   >
-                    Unit Number/Apartment{" "}
-                    <span className="text-red-500">*</span>
+                    Unit Number/Apartment
                   </label>
                   <div className="flex-1 rounded-lg overflow-hidden flex">
                     <input
@@ -938,7 +944,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                             {/* Display distance if available */}
                             {typeof branch.distance === "number" && (
                               <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} km away
+                                {branch.distance.toFixed(1)} miles away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
                                     (Available for delivery)
@@ -984,7 +990,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       ? "Enter Your Address to Check Delivery"
                       : "All Branches"}
                   </div>
-                  <div className="h-[200px] overflow-y-auto flex flex-col items-center justify-center">
+                  <div className="h-[200px] overflow-y-auto scrollbar
+        scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
+        scrollbar-thumb-zinc-400 scrollbar-w-1">
                     {isLoading ||
                     (isCheckingDelivery && selected === "delivery") ? (
                       <div className="text-center py-4">
@@ -1036,7 +1044,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                             {/* Display distance if available */}
                             {typeof branch.distance === "number" && (
                               <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} km away
+                                {branch.distance.toFixed(1)} miles away
                                 {selected === "delivery" && (
                                   <span className="ml-1 text-green-600">
                                     (Available for delivery)
@@ -1077,16 +1085,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           <button
             className={`font-montserrat font-semibold text-base md:text-lg rounded-lg p-3 ${
               selectedBranch &&
-              !(selected === "delivery" && isOutOfDeliveryRange) &&
-              !(selected === "delivery" && apartmentUnit.trim() === "")
+              !(selected === "delivery" && isOutOfDeliveryRange)
                 ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
             onClick={handleConfirmLocation}
             disabled={
               !selectedBranch ||
-              (selected === "delivery" && isOutOfDeliveryRange) ||
-              (selected === "delivery" && apartmentUnit.trim() === "")
+              (selected === "delivery" && isOutOfDeliveryRange)
             }
           >
             {selected === "delivery" && isOutOfDeliveryRange

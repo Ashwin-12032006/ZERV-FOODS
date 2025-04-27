@@ -74,7 +74,7 @@ const Footer = () => {
           href="https://www.pickohana.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:underline"
+          className="hover:underline hover:text-blue-700"
         >
           Ohana
         </Link>

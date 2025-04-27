@@ -195,7 +195,15 @@ export class MenuService {
   ): Promise<CategoryResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/category?filter={"locations.branchId":"${branchId}", "isDeleted":false, "isAvailable":true}&nonPaginated=true`
+        `/ohana-menu-service/category?filter=${encodeURIComponent(JSON.stringify({
+          isDeleted: false,
+          locations: {
+            $elemMatch: {
+              branchId: branchId,
+              isAvailable: true
+            }
+          }
+        }))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
@@ -236,7 +244,7 @@ export class MenuService {
       }
 
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}`
+        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
       );
 
       return response.data;
@@ -300,7 +308,15 @@ export class MenuService {
   static async getProductsByBranchAvailability(branchId: string): Promise<ProductResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product/availability?filter={"branchId":"${branchId}", "isDeleted":false}&nonPaginated=true`
+        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify({
+          isDeleted: false,
+          locations: {
+            $elemMatch: {
+              branchId: branchId,
+              isAvailable: true
+            }
+          }
+        }))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {

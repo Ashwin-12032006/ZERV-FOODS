@@ -135,7 +135,20 @@ const HeroSection = () => {
                   )}
                 </div>
 
-                <div className="max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
+                <div className="hidden md:block w-[750px] h-[500px] aspect-auto rounded-lg" style={{
+                  backgroundImage: `url(${section.imageUrl})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat',
+                }}>
+                  {!section.imageUrl && (
+                    <div className="w-[750px] h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
+                    <span className="text-zinc-500">No image available</span>
+                  </div>
+                  )}
+                </div>
+
+                <div className="block md:hidden max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
                   {section.imageUrl ? (
                     <img
                       src={section.imageUrl}
@@ -192,7 +205,7 @@ const HeroSection = () => {
 
           <button
             onClick={toggleAutoplay}
-            className="p-2 rounded-full hover:bg-gray-100 font-montserrat border-2 border-gray-300"
+            className="w-24 p-2 rounded-full hover:bg-gray-100 font-montserrat border-2 border-gray-300"
             aria-label={isPlaying ? "Pause autoplay" : "Play autoplay"}
           >
             {isPlaying ? (

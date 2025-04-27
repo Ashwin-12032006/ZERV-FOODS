@@ -4,6 +4,9 @@ import orderSlice from "./order.slice";
 import { Product } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
 import systemSlice from "../system/system.slice";
+import { nanoid } from 'nanoid';
+import axios from 'axios';
+import { RootState } from "@/store/store";
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -31,8 +34,13 @@ export const convertCartToMap = (cart: any) => {
     // Convert items array to a map if it exists
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
-        const hashMapKey = item?.productId;
-        data[hashMapKey] = item;
+        const hashMapKey = item.productId;
+        if(data[hashMapKey]){
+          data[hashMapKey].quantity += item.quantity;
+        }else{
+          data[hashMapKey] = Object.assign({}, item);
+        }
+        data[item?.cartItemId] = Object.assign({}, item);
       });
       return data;
     }
@@ -45,7 +53,10 @@ export const convertCartToMap = (cart: any) => {
 };
 
 // Add a debounce delay constant (in milliseconds)
-const DEBOUNCE_DELAY = 500; // 500ms debounce
+const DEBOUNCE_DELAY = 900; // 500ms debounce
+
+// Create a variable to store the current cancel token
+let currentCancelToken: any = null;
 
 function* getCartInformation(props: { payload: any }) {
   try {
@@ -98,7 +109,7 @@ function* getCartInformation(props: { payload: any }) {
 }
 
 function* updateCartSaga({
-  payload: { action, item, branchId, qty, orderType },
+  payload: { action, item, branchId, qty, orderType, existingItemIndex },
 }: {
   payload: {
     action: "add" | "sub" | "update" | "updateOrderType";
@@ -106,9 +117,18 @@ function* updateCartSaga({
     branchId?: string;
     qty?: number;
     orderType?: string;
+    existingItemIndex?: number;
   };
 }) {
   try {
+    // Cancel any existing request
+    if (currentCancelToken) {
+      currentCancelToken.cancel('New request started');
+    }
+
+    // Create a new cancel token for this request
+    currentCancelToken = axios.CancelToken.source();
+
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
     const user: IUserObject = yield select(getUser);
@@ -119,6 +139,8 @@ function* updateCartSaga({
       date: string | null;
       time: { open: string | null; closed: string | null } | null;
     } = yield select(getSelectedOrderData);
+    // Get customer info from Redux state
+    const customerInfo = yield select((state: RootState) => state.system.customerInfo);
 
     // Format the orderTime object to change keys from open/closed to from/to
     const formattedOrderTime = selectedOrder?.time
@@ -137,8 +159,6 @@ function* updateCartSaga({
         throw new Error("Failed to generate user ID");
       }
     }
-
-    // if (cartUpdateProcessing) return;
 
     let cartPayload = JSON.parse(
       JSON.stringify(
@@ -172,13 +192,13 @@ function* updateCartSaga({
           items: Array.isArray(cartPayload.items)
             ? cartPayload.items.map((item: any) => ({
                 productId: item.productId,
-                quantity: qty ?? item.quantity,
+                quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
-                quantity: qty ?? item.quantity,
+                quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
               })),
@@ -198,19 +218,29 @@ function* updateCartSaga({
           apiPayload.orderTime = formattedOrderTime;
         }
 
-       
-              // Call API to update cart in backend using the UserService
-      const { data } = yield call(() =>
-        UserService.updateCart(user.userId, apiPayload)
-      );
+        // Add address if order type is delivery and address exists in customer info
+        if (cartPayload.orderType === "delivery" && customerInfo?.address) {
+          apiPayload.address = {
+            apartment: customerInfo.address.apartment || "",
+            streetAddress: customerInfo.address.streetAddress || "",
+            city: customerInfo.address.city || "",
+            zipCode: customerInfo.address.zipCode || "",
+            location: customerInfo.location
+          };
+        }
 
-      // Set processing back to false after operation is complete
-      yield put(
-        orderSlice.actions.orderConfiguration({
-          cart: data,
-          cartUpdateProcessing: false,
-        })
-      );
+        // Call API to update cart in backend using the UserService with cancel token
+        const { data } = yield call(() =>
+          UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
+        );
+
+        // Set processing back to false after operation is complete
+        yield put(
+          orderSlice.actions.orderConfiguration({
+            cart: data,
+            cartUpdateProcessing: false,
+          })
+        );
       }
 
       // Set processing back to false after operation is complete
@@ -219,6 +249,9 @@ function* updateCartSaga({
           cartUpdateProcessing: false,
         })
       );
+
+      // Clear the cancel token after successful completion
+      currentCancelToken = null;
 
       return true;
     }
@@ -245,22 +278,23 @@ function* updateCartSaga({
       return false;
     }
 
-    const hashMapKey = `${item.productId}`;
-    const existingItemIndex = cartPayload.items.findIndex(
-      (cartItem: any) => cartItem.productId === item.productId
-    );
+    if (typeof existingItemIndex !== 'number' || existingItemIndex === undefined || existingItemIndex === null) {
+      existingItemIndex = -1;
+      // existingItemIndex = cartPayload.items.findIndex(
+      //   (cartItem: any) => cartItem.productId === item.productId
+      // );
+    }
 
     // Handle actions
     if (action === "update") {
       // Only update if item exists in cart
       if (existingItemIndex !== -1) {
-        // Preserve the existing quantity
+        // Preserve the existing quantity and nanoId
         const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
-
-        // Update item with new details but keep the same quantity
+        // Update item with new details but keep the same quantity and nanoId
         cartPayload.items[existingItemIndex] = {
           ...item,
-          quantity: qty ?? currentQty,
+          quantity: qty ?? currentQty, // Preserve existing nanoId
         };
       } else {
         // Item not in cart, can't update
@@ -269,10 +303,10 @@ function* updateCartSaga({
     } else if (existingItemIndex === -1) {
       // Item not in cart
       if (action === "add") {
-        // New item - start with quantity 1
+        // New item - start with quantity 1 and generate new nanoId
         cartPayload.items.push({
           ...item,
-          quantity: qty ?? 1,
+          quantity: qty ?? 1, // Generate new nanoId for new items
         });
       }
       // Ignore 'sub' action for non-existent items
@@ -282,13 +316,14 @@ function* updateCartSaga({
 
       if (action === "add") {
         cartPayload.items[existingItemIndex].quantity = qty ?? currentQty + 1;
+        // Preserve nanoId when adding quantity
       } else if (action === "sub") {
         if (currentQty <= 1) {
           // Remove item if quantity would become 0
           cartPayload.items.splice(existingItemIndex, 1);
         } else {
           // Decrease quantity
-          cartPayload.items[existingItemIndex].quantity = qty ?? currentQty - 1;
+          cartPayload.items[existingItemIndex].quantity = currentQty - 1;
         }
       }
     }
@@ -332,8 +367,7 @@ function* updateCartSaga({
         branchId: cartPayload.branchId,
         orderType: cartPayload.orderType || "delivery",
         items: cartPayload.items.map((item: any) => ({
-          productId: item.productId,
-          quantity: qty ?? item.quantity,
+          ...item,
           modifierGroups: item.modifierGroups || [],
           IsAddedFromRewards: item?.IsAddedFromRewards,
         })),
@@ -353,9 +387,9 @@ function* updateCartSaga({
         apiPayload.orderTime = formattedOrderTime;
       }
 
-      // Call API to update cart in backend using the UserService
+      // Call API to update cart in backend using the UserService with cancel token
       const { data } = yield call(() =>
-        UserService.updateCart(user.userId, apiPayload)
+        UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
       );
 
       // Set processing back to false after operation is complete
@@ -367,9 +401,17 @@ function* updateCartSaga({
       );
     }
 
+    // Clear the cancel token after successful completion
+    currentCancelToken = null;
+
     // Return success for update action
     return action === "update" ? true : undefined;
   } catch (error) {
+    // If it's a cancel token error, just return without doing anything
+    if (axios.isCancel(error)) {
+      return;
+    }
+
     console.error("Error in updateCartSaga:", error);
     yield put(
       orderSlice.actions.orderConfiguration({

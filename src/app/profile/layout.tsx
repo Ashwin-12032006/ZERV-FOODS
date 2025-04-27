@@ -65,7 +65,7 @@ export default function ProfileLayout({
                     className={`block p-2 rounded-lg transition-colors text-sm md:text-base text-nowrap ${
                       pathname === item.path
                         ? "bg-secondary text-white"
-                        : "hover:bg-zinc-100"
+                        : "hover:bg-gray-200"
                     }`}
                   >
                     {item.name}

@@ -4,6 +4,7 @@ interface ItemDetailsModalState {
   isOpen: boolean;
   productId: string | null;
   branchId: string | null;
+  existingCartItemId: string | null;
 }
 
 interface ModalState {
@@ -15,6 +16,7 @@ const initialState: ModalState = {
     isOpen: false,
     productId: null,
     branchId: null,
+    existingCartItemId: null,
   },
 };
 
@@ -26,11 +28,15 @@ const modalSlice = createSlice({
       state.itemDetailsModal.isOpen = true;
       state.itemDetailsModal.productId = action.payload.productId;
       state.itemDetailsModal.branchId = action.payload.branchId;
+      state.itemDetailsModal.existingCartItemId = action.payload.existingCartItemId;
+      state.itemDetailsModal.existingItemIndex = action.payload.existingItemIndex;
     },
     closeItemDetailsModal: (state) => {
       state.itemDetailsModal.isOpen = false;
       state.itemDetailsModal.productId = null;
       state.itemDetailsModal.branchId = null;
+      state.itemDetailsModal.existingCartItemId = null;
+      state.itemDetailsModal.existingItemIndex = null;
     },
   },
 });

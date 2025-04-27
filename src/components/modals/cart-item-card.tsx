@@ -41,6 +41,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
   item,
   name,
   cart,
+  existingItemIndex,
 }) => {
   const dispatch = useDispatch();
 
@@ -61,7 +62,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
       });
     }
 
-    return itemPrice.toFixed(2);
+    return itemPrice;
   };
 
   const handleModifyClick = () => {
@@ -69,6 +70,8 @@ const CartItemCard: React.FC<CartItemProps> = ({
       openItemDetailsModal({
         productId: item.productId,
         branchId: cart.branchId,
+        existingCartItemId: item?.cartItemId,
+        existingItemIndex: existingItemIndex,
       })
     );
     onModify();
@@ -117,8 +120,8 @@ const CartItemCard: React.FC<CartItemProps> = ({
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}
           </div>
-          <div className="text-lg font-semibold">
-            ${(item?.price * (item?.quantity || 1)).toFixed(2)}
+          <div className="text-base font-medium">
+            ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
           </div>
           {item?.productId && (
             <div className="flex gap-3 w-full font-inter">
@@ -141,7 +144,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             style={{ backgroundImage: `url(${item?.imageUrl})` }}
           />
           <div className="absolute -bottom-6 left-0 right-0 mx-auto w-fit">
-            <QuantityControl branchId={cart?.branchId} item={item} />
+            <QuantityControl branchId={cart?.branchId} item={item} existingItemIndex={existingItemIndex}/>
           </div>
         </div>
       </div>
