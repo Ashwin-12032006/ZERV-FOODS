@@ -535,7 +535,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               {productDetails.productName}
             </p>
             <p className="text-sm mb-2">
-              {productDetails.description || "No description available."}
+              {productDetails.description}
             </p>
           </div>
 
