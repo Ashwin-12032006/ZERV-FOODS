@@ -62,7 +62,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
       });
     }
 
-    return itemPrice.toFixed(2);
+    return itemPrice;
   };
 
   const handleModifyClick = () => {
@@ -121,7 +121,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             {item?.name || item?.productName}
           </div>
           <div className="text-base font-medium">
-            ${(item?.price * (item?.quantity || 1)).toFixed(2)}
+            ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
           </div>
           {item?.productId && (
             <div className="flex gap-3 w-full font-inter">
