@@ -53,19 +53,29 @@ const formatTimeDisplay = (timeStr) => {
 };
 
 const SelectPickupModal = ({ open, onOpenChange, branch }) => {
-  const [date, setDate] = useState(() => {
-    const now = moment().tz(branch?.timezone || 'UTC');
-    return now.toDate();
-  });
-  const [selectedTime, setSelectedTime] = useState("");
-  const [calendarOpen, setCalendarOpen] = useState(false);
-
-  const bufferTimeInMins = branch?.preparationTimeInMins || 15;
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
+  const timezone = branch?.timezone || 'UTC';
+  
+  const [date, setDate] = useState(() => {
+    if (selectedOrder?.date) {
+      return moment(selectedOrder.date).tz(timezone).toDate();
+    }
+    return moment().tz(timezone).toDate();
+  });
+  
+  const [selectedTime, setSelectedTime] = useState(() => {
+    if (selectedOrder?.time?.open && selectedOrder?.time?.closed) {
+      return `${selectedOrder.time.open}-${selectedOrder.time.closed}`;
+    }
+    return "";
+  });
+  
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const timezone = branch?.timezone;
+  const bufferTimeInMins = branch?.preparationTimeInMins || 15;
+  
   const isMissingDateOrTime =
     !selectedOrder?.date ||
     !selectedOrder?.time?.open ||
@@ -74,6 +84,16 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const orderTypeDisplay = orderType
     ? orderType.charAt(0).toUpperCase() + orderType.slice(1)
     : "";
+
+  useEffect(() => {
+    if (selectedOrder?.date) {
+      setDate(moment(selectedOrder.date).tz(timezone).toDate());
+    }
+    
+    if (selectedOrder?.time?.open && selectedOrder?.time?.closed) {
+      setSelectedTime(`${selectedOrder.time.open}-${selectedOrder.time.closed}`);
+    }
+  }, [selectedOrder, timezone]);
 
   const handleDateChange = (newDate) => {
     if (newDate) {
@@ -163,11 +183,38 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   useEffect(() => {
     if (open) {
       const availableSlots = getAvailableHours();
-      if (availableSlots.length > 0 && !selectedTime) {
+      
+      // If we have a selected order with a time
+      if (selectedOrder?.time?.open) {
+        // Try to find a matching slot with the same open time
+        const matchingSlot = availableSlots.find(
+          slot => slot.openTime === selectedOrder.time.open
+        );
+        
+        if (matchingSlot) {
+          // If found, set the time using the slot's value format
+          setSelectedTime(matchingSlot.value);
+          return;
+        }
+      }
+      
+      // If no match found or no time in selectedOrder, check current selectedTime
+      if (selectedTime) {
+        // If currently selected time isn't in available slots, reset to first available
+        if (!availableSlots.some(slot => slot.value === selectedTime)) {
+          if (availableSlots.length > 0) {
+            setSelectedTime(availableSlots[0].value);
+          } else {
+            setSelectedTime("");
+          }
+        }
+      } 
+      // If no time selected at all but slots are available, select first one
+      else if (availableSlots.length > 0) {
         setSelectedTime(availableSlots[0].value);
       }
     }
-  }, [open, date, orderType]);
+  }, [open, date, orderType, selectedOrder?.time]);
 
   const handleConfirm = () => {
     if (selectedTime) {
