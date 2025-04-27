@@ -26,12 +26,25 @@ import { IBranch } from "@/interfaces/branch.interface";
 import { useSelector, useDispatch } from "react-redux";
 import { setSelectedOrder } from "@/store/order/order.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import moment from "moment";
+import "moment-timezone";
 
 // Add a helper function to create a Date with the given time string on a selected date
-const createDateTime = (date, timeStr) => {
+const createDateTime = (date, timeStr, timezone) => {
   const [hours, minutes] = timeStr.split(":").map(Number);
-  const dt = new Date(date);
-  dt.setHours(hours, minutes, 0, 0);
+  // Create a moment object in the branch's timezone
+  const dt = moment.tz(timezone);
+  // Set the date and time
+  dt.set({
+    year: date.getFullYear(),
+    month: date.getMonth(),
+    date: date.getDate(),
+    hour: hours,
+    minute: minutes,
+    second: 0,
+    millisecond: 0
+  });
+  // Keep the time in the original timezone
   return dt;
 };
 
@@ -49,6 +62,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
 
+  const timezone = branch?.timezone;
   const isMissingDateOrTime =
     !selectedOrder?.date ||
     !selectedOrder?.time?.open ||
@@ -71,22 +85,21 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
-    const now = new Date();
-    const isToday =
-      date.getFullYear() === now.getFullYear() &&
-      date.getMonth() === now.getMonth() &&
-      date.getDate() === now.getDate();
+    const now = moment().tz(timezone);
+    const isToday = moment(date).tz(timezone).isSame(now, 'day');
     const preparationTime = branch?.preparationTimeInMins || 5;
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
     );
+
     if (!daySchedule) return [];
 
-    const intervals = daySchedule.activeHours.map((period) => ({
-      start: createDateTime(date, period.open),
-      end: createDateTime(date, period.close),
-    }));
+    const intervals = daySchedule.activeHours.map((period) => {
+      const start = createDateTime(date, period.open, timezone);
+      const end = createDateTime(date, period.close, timezone);
+      return { start, end };
+    });
     intervals.sort((a, b) => a.start - b.start);
 
     let mergedIntervals = [];
@@ -107,36 +120,39 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     let resultSlots = [];
     mergedIntervals.forEach((interval) => {
-      let slot = new Date(interval.start.getTime() + bufferTimeInMins * 60000);
-      while (slot < interval.end) {
-        const slotValue = format(slot, "HH:mm");
+      let slot = moment(interval.start).add(bufferTimeInMins, 'minutes');
+      while (slot.isBefore(interval.end)) {
+        const slotValue = slot.format("HH:mm");
         resultSlots.push({
           value: `${slotValue}-${slotValue}`,
           label: formatTimeDisplay(slotValue),
           openTime: slotValue,
           closeTime: slotValue,
         });
-        slot = new Date(slot.getTime() + bufferTimeInMins * 60000);
+        slot = slot.add(bufferTimeInMins, 'minutes');
       }
     });
 
     if (isToday) {
-      const candidateThreshold = new Date(
-        now.getTime() + preparationTime * 60000
-      );
+      const candidateThreshold = moment().tz(timezone).add(preparationTime, 'minutes');
       resultSlots = resultSlots.filter((slotObj) => {
-        // Convert slot time to a Date on the selected day.
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
-        const slotDate = new Date(date);
-        slotDate.setHours(hours, minutes, 0, 0);
-        return slotDate >= candidateThreshold;
+        const slotDate = moment(date).tz(timezone).set({
+          hour: hours,
+          minute: minutes,
+          second: 0,
+          millisecond: 0
+        });
+        return slotDate.isAfter(candidateThreshold);
       });
+      
       if (resultSlots.length > 0) {
         resultSlots[0].label = bufferTimeInMins
           ? `ASAP - ${bufferTimeInMins} mins`
           : "ASAP";
       }
     }
+    
     return resultSlots;
   };
 
@@ -147,17 +163,13 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         setSelectedTime(availableSlots[0].value);
       }
     }
-  }, [open, date, orderType]); // removed bufferTime from dependency
+  }, [open, date, orderType]);
 
   const handleConfirm = () => {
-    console.log("selectedTime", selectedTime);
     if (selectedTime) {
       const availableSlots = getAvailableHours();
-      const now = new Date();
-      const isToday =
-        date.getFullYear() === now.getFullYear() &&
-        date.getMonth() === now.getMonth() &&
-        date.getDate() === now.getDate();
+      const now = moment().tz(timezone);
+      const isToday = moment(date).tz(timezone).isSame(now, 'day');
       const isASAP =
         isToday &&
         availableSlots?.length > 0 &&
@@ -165,13 +177,11 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       const openTime = selectedTime.split("-")[0];
       let computedCloseTime = openTime;
       if (!isASAP) {
-        const selectedDateTime = createDateTime(date, openTime);
-        const afterBuffer = new Date(
-          selectedDateTime.getTime() + bufferTimeInMins * 60000
-        );
-        computedCloseTime = format(afterBuffer, "HH:mm");
+        const selectedDateTime = createDateTime(date, openTime, timezone);
+        const afterBuffer = moment(selectedDateTime).tz(timezone).add(bufferTimeInMins, 'minutes');
+        computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
       }
-      const formattedDate = date.toISOString();
+      const formattedDate = moment(date).tz(timezone).format("YYYY-MM-DD");
       dispatch(
         setSelectedOrder({
           date: formattedDate,
@@ -195,11 +205,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const displayTime = (() => {
     const availableSlots = getAvailableHours();
-    const now = new Date();
-    const isToday =
-      date.getFullYear() === now.getFullYear() &&
-      date.getMonth() === now.getMonth() &&
-      date.getDate() === now.getDate();
+    const now = moment().tz(timezone);
+    const isToday = moment(date).tz(timezone).isSame(now, 'day');
     const selectedSlot = availableSlots.find(
       (slot) => slot.value === selectedTime
     );

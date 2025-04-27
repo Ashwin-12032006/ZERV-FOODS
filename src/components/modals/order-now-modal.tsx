@@ -35,6 +35,7 @@ import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
+import "moment-timezone";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
 import { Loader2, Search } from "lucide-react";
@@ -491,11 +492,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
+    console.log("Selected branch:", branch);
 
-    // toast.info(`Selected branch: ${branch.name}`);
+    // Map timezone to IANA format
+    const timezoneMap: { [key: string]: string } = {
+      "US/Eastern": "America/New_York",
+      "US/Central": "America/Chicago",
+      "US/Mountain": "America/Denver",
+      "US/Pacific": "America/Los_Angeles",
+      "US/Alaska": "America/Anchorage",
+      "US/Hawaii": "Pacific/Honolulu",
+      "Pacific/Midway": "Pacific/Midway"
+    };
 
-    const now = moment();
+    const timezone = timezoneMap[branch.timezone] || branch.timezone;
+    console.log("Using timezone:", timezone);
+    
+    // Convert current time to branch's timezone
+    const now = moment().tz(timezone);
     const currentDay = now.format("dddd").toLowerCase();
+    console.log("Current time in branch timezone:", now.format());
 
     // Get hours based on order type
     const hoursToCheck =
@@ -516,13 +532,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       // Find the first available time slot for today if activeHours exists
       if (activeHours && activeHours.length > 0) {
         const availableSlot = activeHours.find((slot) => {
-          const slotTime = moment(slot.open, "HH:mm");
-          const slotDateTime = moment(now).set({
-            hour: slotTime.get("hour"),
-            minute: slotTime.get("minute"),
+          // Create a moment object for the current time in branch's timezone
+          const currentTime = moment().tz(timezone);
+          
+          // Parse the slot time and create a moment object in the same timezone
+          const [hours, minutes] = slot.open.split(':').map(Number);
+          const slotTime = moment().tz(timezone).set({
+            hour: hours,
+            minute: minutes,
             second: 0,
+            millisecond: 0
           });
-          return slotDateTime.isAfter(now);
+
+          console.log("Comparing times:", {
+            currentTime: currentTime.format(),
+            slotTime: slotTime.format(),
+            isAfter: slotTime.isAfter(currentTime)
+          });
+
+          // Compare times
+          return slotTime.isAfter(currentTime);
         });
 
         if (availableSlot) {
@@ -541,7 +570,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           });
         } else {
           // If no slots available today, look for next available day
-          const nextAvailableDay = moment().add(1, "days");
+          const nextAvailableDay = moment().tz(timezone).add(1, "days");
           let found = false;
 
           // Look up to 7 days ahead
@@ -591,7 +620,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       }
     } else {
       // If today is closed, find next available day
-      const nextAvailableDay = moment().add(1, "days");
+      const nextAvailableDay = moment().tz(timezone).add(1, "days");
       let found = false;
 
       // Look up to 7 days ahead
