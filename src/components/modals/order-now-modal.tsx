@@ -1107,16 +1107,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           <button
             className={`font-montserrat font-semibold text-base md:text-lg rounded-lg p-3 ${
               selectedBranch &&
-              !(selected === "delivery" && isOutOfDeliveryRange) &&
-              !(selected === "delivery" && apartmentUnit.trim() === "")
+              !(selected === "delivery" && isOutOfDeliveryRange)
                 ? "bg-primary hover:bg-primary-hover text-white"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
             onClick={handleConfirmLocation}
             disabled={
               !selectedBranch ||
-              (selected === "delivery" && isOutOfDeliveryRange) ||
-              (selected === "delivery" && apartmentUnit.trim() === "")
+              (selected === "delivery" && isOutOfDeliveryRange)
             }
           >
             {selected === "delivery" && isOutOfDeliveryRange
