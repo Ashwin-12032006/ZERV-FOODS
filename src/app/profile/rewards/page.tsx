@@ -52,7 +52,7 @@ const Rewards = () => {
   const selectedBranchData = useSelector(
     (state: any) => state?.order?.selectedBranchData
   );
-
+  
   // Update the rewards query to include userId
   const { data: rewardsData } = useQuery({
     queryKey: ["userRewards", userId],
@@ -69,22 +69,22 @@ const Rewards = () => {
     queryKey: ["rewardProducts", selectedBranchData?.branchId, selectedPoints],
     queryFn: async () => {
       const response = await MenuService.getProductsByBranchAndCategory(
-        selectedBranchData?.branchId || undefined,
+        selectedBranchData?.branchId,
         undefined,
         {
-          pointsToRedeem: selectedPoints,
+
           isAvailable: true,
           isDeleted: false,
         }
       );
       return response?.data?.items || [];
     },
-    enabled: !!selectedBranchData?.branchId,
+    enabled: Boolean(selectedBranchData?.branchId),
   });
 
   // Filter products to show only items the user has enough points for
   const affordableProducts = products?.filter(
-    (product: Product) => userPoints >= selectedPoints
+    (product: Product) => product?.pointsToRedeem === selectedPoints
   );
 
   const handleSelectBranch = (branch: IBranch) => {
@@ -157,7 +157,7 @@ const Rewards = () => {
                 <SkeletonMenuItem key={index} />
               ))}
             </div>
-          ) : affordableProducts && affordableProducts.length > 0 ? (
+          ) : affordableProducts ? (
             <div className="grid grid-cols-1 gap-8">
               {affordableProducts.map((product: Product) => {
                 return (
@@ -165,7 +165,7 @@ const Rewards = () => {
                     key={product._id}
                     item={{ ...product, IsAddedFromRewards: true }}
                     branchId={selectedBranchData.branchId}
-                    pointsToRedeem={selectedPoints}
+                    userPoints={userPoints}
                     onPressCard={() => {
                       dispatch(
                         openItemDetailsModal({

@@ -244,7 +244,7 @@ export class MenuService {
       }
 
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}`
+        `/ohana-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
       );
 
       return response.data;

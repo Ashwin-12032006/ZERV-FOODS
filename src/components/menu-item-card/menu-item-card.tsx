@@ -8,16 +8,16 @@ interface MenuItemCardProps {
   item: any;
   branchId: string;
   onPressCard: () => void;
+  userPoints?: number;
 }
 
-const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
+const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   // Handler for opening the modal
   const handleOpenModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsModalOpen(true);
   };
-
   return (
     <>
       <div
@@ -38,13 +38,13 @@ const MenuItemCard = ({ item, branchId, onPressCard }: MenuItemCardProps) => {
             style={{ backgroundImage: `url(${item.imageUrl})` }}
           />
           <div className="absolute bottom-2 right-2 w-fit">
-            <QuantityControl
+            {(typeof userPoints === 'number' ? item?.pointsToRedeem <= userPoints : true) && <QuantityControl
               branchId={branchId}
               item={item}
               isSmallButton={true}
               isMenuCard={true}
               onAddToCartClick={handleOpenModal}
-            />
+            />}
           </div>
         </div>
       </div>
