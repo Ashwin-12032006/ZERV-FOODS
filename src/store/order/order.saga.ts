@@ -5,6 +5,7 @@ import { Product } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
 import systemSlice from "../system/system.slice";
 import { nanoid } from 'nanoid';
+import axios from 'axios';
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -48,6 +49,9 @@ export const convertCartToMap = (cart: any) => {
 
 // Add a debounce delay constant (in milliseconds)
 const DEBOUNCE_DELAY = 900; // 500ms debounce
+
+// Create a variable to store the current cancel token
+let currentCancelToken: any = null;
 
 function* getCartInformation(props: { payload: any }) {
   try {
@@ -112,6 +116,14 @@ function* updateCartSaga({
   };
 }) {
   try {
+    // Cancel any existing request
+    if (currentCancelToken) {
+      currentCancelToken.cancel('New request started');
+    }
+
+    // Create a new cancel token for this request
+    currentCancelToken = axios.CancelToken.source();
+
     const cart: any = yield select(getCartData);
     const cartUpdateProcessing: boolean = yield select(getCartUpdateProcessing);
     const user: IUserObject = yield select(getUser);
@@ -199,9 +211,9 @@ function* updateCartSaga({
           apiPayload.orderTime = formattedOrderTime;
         }
 
-        // Call API to update cart in backend using the UserService
+        // Call API to update cart in backend using the UserService with cancel token
         const { data } = yield call(() =>
-          UserService.updateCart(user.userId, apiPayload)
+          UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
         );
 
         // Set processing back to false after operation is complete
@@ -219,6 +231,9 @@ function* updateCartSaga({
           cartUpdateProcessing: false,
         })
       );
+
+      // Clear the cancel token after successful completion
+      currentCancelToken = null;
 
       return true;
     }
@@ -354,9 +369,9 @@ function* updateCartSaga({
         apiPayload.orderTime = formattedOrderTime;
       }
 
-      // Call API to update cart in backend using the UserService
+      // Call API to update cart in backend using the UserService with cancel token
       const { data } = yield call(() =>
-        UserService.updateCart(user.userId, apiPayload)
+        UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
       );
 
       // Set processing back to false after operation is complete
@@ -368,9 +383,17 @@ function* updateCartSaga({
       );
     }
 
+    // Clear the cancel token after successful completion
+    currentCancelToken = null;
+
     // Return success for update action
     return action === "update" ? true : undefined;
   } catch (error) {
+    // If it's a cancel token error, just return without doing anything
+    if (axios.isCancel(error)) {
+      return;
+    }
+
     console.error("Error in updateCartSaga:", error);
     yield put(
       orderSlice.actions.orderConfiguration({

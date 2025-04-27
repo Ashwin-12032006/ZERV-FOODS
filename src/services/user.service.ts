@@ -1,5 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { v4 as uuidv4 } from 'uuid';
+import axios from 'axios';
 
 export interface UserResponse {
   items: any;
@@ -196,15 +197,21 @@ export class UserService {
    */
   static async updateCart(
     userId: string,
-    cartData: any
+    cartData: any,
+    cancelToken?: any
   ): Promise<CartResponse> {
     try {
       const response = await axiosInstance.put(
         `/ohana-user-service/cart/${userId}`,
-        cartData
+        cartData,
+        { cancelToken }
       );
       return response.data;
     } catch (error) {
+      if (axios.isCancel(error)) {
+        console.log('Request canceled:', error.message);
+        throw error;
+      }
       console.error("Error updating user cart:", error);
       throw error;
     }
