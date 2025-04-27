@@ -208,40 +208,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     (state: RootState) => state?.system?.customerInfo
   );
 
-  // Effect to load saved address from Redux when modal opens
-  useEffect(() => {
-    if (open && customerInfo) {
-      // If we have customer info with address in Redux, load it
-      if (customerInfo.address) {
-        // Set apartment unit from Redux
-        if (customerInfo.address.apartment) {
-          setApartmentUnit(customerInfo.address.apartment);
-        }
-
-        // If we have coordinates, set user location
-        if (customerInfo.location?.coordinates?.length === 2) {
-          // Redux stores as [lng, lat], but we need {lat, lng}
-          setUserLocation({
-            lat: customerInfo.location.coordinates[1],
-            lng: customerInfo.location.coordinates[0],
-          });
-
-          // Create address data object from Redux
-          if (customerInfo.address.streetAddress) {
-            setAddressData({
-              address: customerInfo.address.streetAddress,
-              locality: customerInfo.address.city || "",
-              pincode: customerInfo.address.zipCode || "",
-            });
-
-            // Set the input value to show the address
-            setInputValue(customerInfo.address.streetAddress);
-          }
-        }
-      }
-    }
-  }, [open, customerInfo]);
-
   // Handle pre-selected branch when data loads
   useEffect(() => {
     if (open && preSelectedBranchId && data?.data?.items) {
