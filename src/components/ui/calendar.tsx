@@ -51,7 +51,7 @@ function Calendar({
         ),
         day_selected:
           "bg-primary text-primary-foreground hover:bg-primary text-white focus:bg-primary",
-        day_today: "bg-primary-light text-accent-foreground",
+        day_today: "bg-zinc-500 text-white",
         day_outside: "text-muted-foreground opacity-50",
         day_disabled: "text-muted-foreground opacity-50",
         day_range_middle:
