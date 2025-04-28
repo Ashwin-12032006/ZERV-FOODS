@@ -56,7 +56,7 @@ const isPaymentFailedStatus = (paymentStatus?: string): boolean => {
 const Order = () => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
-  
+
   const {
     data: orderDetails,
     isLoading,
@@ -283,7 +283,7 @@ const Order = () => {
   const orderTimeDisplay = getOrderTimeDisplay();
 
   const scalar = 2;
-  const money = confetti.shapeFromText({ text: "💸", scalar });
+  const money = confetti.shapeFromText({ text: "🪙", scalar });
 
   const showRefundStatus = isRefundStatus(orderDetails?.paymentStatus);
   const statusToShow = showRefundStatus
