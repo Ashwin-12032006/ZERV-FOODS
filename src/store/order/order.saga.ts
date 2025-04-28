@@ -7,6 +7,7 @@ import systemSlice from "../system/system.slice";
 import { nanoid } from 'nanoid';
 import axios from 'axios';
 import { RootState } from "@/store/store";
+import { current } from "@reduxjs/toolkit";
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -57,6 +58,56 @@ const DEBOUNCE_DELAY = 900; // 500ms debounce
 
 // Create a variable to store the current cancel token
 let currentCancelToken: any = null;
+
+// Helper function to check if two items match exactly (including modifiers)
+const areItemsExactMatch = (item1: any, item2: any): boolean => {
+  // First check productId
+  if (item1.productId !== item2.productId) {
+    return false;
+  }
+
+  // Get modifier groups from both items
+  const groups1 = item1.modifierGroups || [];
+  const groups2 = item2.modifierGroups || [];
+
+  // If different number of modifier groups, they don't match
+  if (groups1.length !== groups2.length) {
+    return false;
+  }
+
+  // Check each modifier group
+  for (const group1 of groups1) {
+    // Find matching group in item2
+    const group2 = groups2.find(g => g.modifierGroupId === group1.modifierGroupId);
+    
+    // If group not found, they don't match
+    if (!group2) {
+      return false;
+    }
+
+    // Get options from both groups
+    const options1 = group1.options || [];
+    const options2 = group2.options || [];
+
+    // If different number of options, they don't match
+    if (options1.length !== options2.length) {
+      return false;
+    }
+
+    // Check each option
+    for (const option1 of options1) {
+      // Find matching option in group2
+      const option2 = options2.find(o => o.optionId === option1.optionId);
+      
+      // If option not found, they don't match
+      if (!option2) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+};
 
 function* getCartInformation(props: { payload: any }) {
   try {
@@ -283,6 +334,15 @@ function* updateCartSaga({
       // existingItemIndex = cartPayload.items.findIndex(
       //   (cartItem: any) => cartItem.productId === item.productId
       // );
+    }
+
+    if( existingItemIndex === -1){
+      existingItemIndex = cartPayload.items.findIndex(
+        (cartItem: any) => areItemsExactMatch(cartItem, item)
+      );
+      if(existingItemIndex !== -1){
+        qty = (cartPayload.items[existingItemIndex].quantity || 0) + qty;
+      }
     }
 
     // Handle actions

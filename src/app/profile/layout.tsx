@@ -47,17 +47,14 @@ export default function ProfileLayout({
   };
 
   return (
-    <section className="max-w-screen-2xl mx-auto px-2 md:px-0 py-4 md:py-8 space-y-6">
-      <div className="px-2">
+    <section className="relative max-w-screen-2xl mx-auto px-2 md:px-0 py-4 md:py-8 space-y-6">
+      <div className="sticky top-[80px] px-2 bg-background z-10 py-4 md:py-0">
         <ProfileBreadcrumb />
       </div>
-      <div className="flex flex-col md:flex-row px-2">
-        <aside className="w-full md:w-1/5 min-w-[200px] border-r border-gray-200 h-full md:min-h-[calc(100vh-10vh)] pr-4 overflow-x-auto mb-10">
-          <nav className="flex flex-col just  h-full">
-            <ul
-              className="flex flex-row md:flex-col gap-2 pb-4 md:pb-0"
-              style={{ scrollbarWidth: "none" }}
-            >
+      <div className="relative flex flex-col md:flex-row px-2">
+        <aside className="sticky top-[120px] w-full md:w-1/5 min-w-[200px] border-none md:border-r border-gray-200 h-full md:min-h-[calc(100vh-10vh)] pr-4 md:pt-0 overflow-x-auto mb-10 bg-background z-10">
+          <nav className="flex flex-col h-full">
+            <ul className="flex flex-row md:flex-col gap-2 pb-2 md:pb-0 overflow-x-auto scrollbar scrollbar-thumb-rounded-full  scrollbar-track-rounded-full scrollbar-thumb-zinc-400 scrollbar-h-1 md:scrollbar-w-1">
               {sidebarItems.map((item) => (
                 <li key={item.path}>
                   <Link

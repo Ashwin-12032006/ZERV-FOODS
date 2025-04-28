@@ -254,11 +254,11 @@ const AccountDetails = () => {
           </button>
         </div>
 
-        <div className="space-y-1">
-          <div className="font-medium font-montserrat text-xl">
+        <div className="space-y-1 pt-10 md:pt-4">
+          <div className="font-medium font-montserrat text-lg md:text-xl">
             Other Actions
           </div>
-          <div className="flex items-center gap-2 font-inter text-gray-500">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-1 md:gap-2 font-inter text-gray-500 text-sm md:text-base">
             Permanently remove your account and data?
             <button
               onClick={() => setDeleteModalOpen(true)}

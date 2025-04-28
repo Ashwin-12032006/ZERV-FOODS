@@ -9,7 +9,7 @@ const Footer = () => {
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
   const socialProfiles = config.socialProfiles;
-  const POLICY_LINK = "https://www.pickohana.com/"
+  const POLICY_LINK = "https://www.pickohana.com/";
   return (
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-[#EBEBEC] text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
@@ -19,11 +19,19 @@ const Footer = () => {
           <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
         )}
 
-        <span className="text-black">
-          <a href={POLICY_LINK}>Privacy Policy </a>|{" "}
-          <a href={POLICY_LINK}>Terms of Service</a> |{" "}
-          <a href={POLICY_LINK}>All Rights Reserved</a>
-        </span>
+        <div className="flex flex-col md:flex-row items-center gap-2 text-black text-center">
+          <a href={POLICY_LINK} className="hover:underline">
+            Privacy Policy
+          </a>
+          <span className="hidden md:inline">|</span>
+          <a href={POLICY_LINK} className="hover:underline">
+            Terms of Service
+          </a>
+          <span className="hidden md:inline">|</span>
+          <a href={POLICY_LINK} className="hover:underline">
+            All Rights Reserved
+          </a>
+        </div>
 
         <div className="flex items-center gap-2 text-black">
           {socialProfiles?.twitter && (

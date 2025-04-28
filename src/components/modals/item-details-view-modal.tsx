@@ -609,7 +609,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
           <div className="flex items-center">
             {/* Local quantity controls */}
-            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md">
+            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden">
               <div className="flex items-center gap-2 p-2">
                 <button
                   onClick={() =>

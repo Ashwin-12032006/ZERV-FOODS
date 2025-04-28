@@ -30,6 +30,7 @@ import { LocateFixed, MapPin } from "lucide-react";
 import { Info } from "lucide-react";
 import moment from "moment";
 import "moment-timezone";
+import { Input } from "@/components/ui/input";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -275,7 +276,7 @@ const CheckoutPage = () => {
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    if (inputValue === "" || /^\d+$/.test(inputValue)) {
+    if (inputValue === "" || (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)){
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
       setTipPercentage(0);
@@ -431,7 +432,9 @@ const CheckoutPage = () => {
                             ? `${
                                 orderType === "pickup" ? "Pickup" : "Delivery"
                               } | ${format(
-                                moment.tz(selectedOrder.date, selectedBranch?.timezone || 'UTC').toDate(),
+                                moment(selectedOrder.date)
+                                  .tz(selectedBranch?.timezone || "UTC")
+                                  .toDate(),
                                 "MMMM do"
                               )} at ${formatTimeDisplay(
                                 selectedOrder.time.open
@@ -636,7 +639,7 @@ const CheckoutPage = () => {
             {/* cart items section */}
             <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
               <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
-                <ScrollArea className="h-full pr-4">
+                <ScrollArea className="h-full pr-0 md:pr-4">
                   <div className="space-y-2 pb-2">
                     {cartItems.length === 0 ? (
                       <div className="flex items-center justify-center py-6">
@@ -705,17 +708,19 @@ const CheckoutPage = () => {
                         <span>${(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
-                        className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                          customTip ? "border-2 border-primary" : ""
+                        className={` justify-center h-full flex flex-col rounded-lg p-2 ${
+                          customTip ? "bg-primary text-white" : "bg-zinc-300"
                         }`}
                       >
                         <span>Custom</span>
-                        <input
-                          type="text"
+                        <Input
+                          type="number"
+                          max={1000}
+                          min={1}
                           value={customTip}
                           onChange={handleCustomTipChange}
-                          className="w-full border border-gray-300 rounded-lg px-2"
-                          placeholder="Enter amount"
+                          className="w-full bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
+                          placeholder="Tip"
                           pattern="\d*"
                         />
                       </div>
@@ -845,20 +850,62 @@ const CheckoutPage = () => {
 
                     <div>
                       <div className="text-xs text-zinc-500 leading-snug">
-                        By signing up, you agree to receive email marketing
-                        communications from {selectedBranch?.name} and our
-                        technology partner Ohana and consent to our{" "}
-                        <a
-                          href="https://www.pickohana.com/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary"
-                        >
-                          Terms & Policies
-                        </a>
-                        . You may receive email or SMS notifications from us for
-                        order updates and account access and can opt out any
-                        time.
+                        {(() => {
+                          const TermsPolicyLink = () => (
+                            <a
+                              href="https://www.pickohana.com/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:text-primary"
+                            >
+                              Terms & Policies
+                            </a>
+                          );
+
+                          const notificationText =
+                            "You may receive email or SMS notifications from us for order updates and account access and can opt out any time.";
+
+                          if (promotionalEmails && promotionalTexts) {
+                            return (
+                              <>
+                                By signing up, you agree to receive email and
+                                SMS marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />.
+                              </>
+                            );
+                          } else if (promotionalEmails) {
+                            return (
+                              <>
+                                By signing up, you agree to receive email
+                                marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />. {notificationText}
+                              </>
+                            );
+                          } else if (promotionalTexts) {
+                            return (
+                              <>
+                                By signing up, you agree to receive SMS
+                                marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />. {notificationText}
+                              </>
+                            );
+                          } else {
+                            return (
+                              <>
+                                By signing up, you agree to the{" "}
+                                <TermsPolicyLink /> of {selectedBranch?.name}{" "}
+                                and our technology partner Ohana.{" "}
+                                {notificationText}
+                              </>
+                            );
+                          }
+                        })()}
                       </div>
                     </div>
                   </div>
