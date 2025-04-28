@@ -10,6 +10,7 @@ import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import { setOrderType, setSelectedOrder } from "@/store/order/order.slice";
 import OrderTypeSwitcher from "@/components/order-type-switcher/order-type-switcher";
+import moment from "moment";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -18,7 +19,6 @@ const OrderDetails = ({ selectedBranch }) => {
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
   const { config } = useWebsiteConfig();
   const dispatch = useDispatch();
-
   const heroImage = config.heroSections?.[0]?.imageUrl;
 
   const formatSelectedDateTime = () => {
@@ -29,8 +29,8 @@ const OrderDetails = ({ selectedBranch }) => {
     ) {
       return "Select date and time";
     }
-
-    const date = new Date(selectedOrder?.date);
+    const timezone = selectedBranch?.timezone || 'UTC';
+    const date = moment(selectedOrder.date).tz(timezone).toDate();
 
     if (selectedOrder.time.open === selectedOrder.time.closed) {
       const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");

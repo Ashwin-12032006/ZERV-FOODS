@@ -130,7 +130,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0 && isSmallButton) {
     return (
       <motion.button
-        className="bg-white text-black font-montserrat font-medium text-sm p-2 rounded-full"
+        className="bg-white text-zinc-900 font-montserrat font-medium text-sm p-2 rounded-full hover:bg-zinc-200"
         onClick={handleAddToCart}
       >
         <Plus />
@@ -138,7 +138,6 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     );
   }
 
-  // If quantity is 0 and it's a regular button, show the Add To Cart button
   if (quantity === 0) {
     return (
       <motion.button
@@ -150,7 +149,17 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     );
   }
 
-  // If quantity is 1 or more, show the normal quantity controls
+  if (isMenuCard && quantity > 0) {
+    return (
+      <motion.div
+        className="bg-white text-zinc-900 font-montserrat font-medium text-sm md:text-lg p-2 rounded-full flex items-center justify-center"
+        style={{ width: 40, height: 40 }}
+      >
+        {quantity}
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={false}

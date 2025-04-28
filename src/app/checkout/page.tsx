@@ -431,7 +431,7 @@ const CheckoutPage = () => {
                             ? `${
                                 orderType === "pickup" ? "Pickup" : "Delivery"
                               } | ${format(
-                                moment.tz(selectedOrder.date, selectedBranch?.timezone || 'UTC').toDate(),
+                                moment(selectedOrder.date).tz(selectedBranch?.timezone || 'UTC').toDate(),
                                 "MMMM do"
                               )} at ${formatTimeDisplay(
                                 selectedOrder.time.open
@@ -636,7 +636,7 @@ const CheckoutPage = () => {
             {/* cart items section */}
             <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
               <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
-                <ScrollArea className="h-full pr-4">
+                <ScrollArea className="h-full pr-0 md:pr-4">
                   <div className="space-y-2 pb-2">
                     {cartItems.length === 0 ? (
                       <div className="flex items-center justify-center py-6">
