@@ -30,6 +30,7 @@ import { LocateFixed, MapPin } from "lucide-react";
 import { Info } from "lucide-react";
 import moment from "moment";
 import "moment-timezone";
+import { Input } from "@/components/ui/input";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -275,7 +276,7 @@ const CheckoutPage = () => {
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    if (inputValue === "" || /^\d+$/.test(inputValue)) {
+    if (inputValue === "" || (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)){
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
       setTipPercentage(0);
@@ -705,17 +706,19 @@ const CheckoutPage = () => {
                         <span>${(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
-                        className={`bg-zinc-300 justify-center h-full flex flex-col rounded-lg p-2 ${
-                          customTip ? "border-2 border-primary" : ""
+                        className={` justify-center h-full flex flex-col rounded-lg p-2 ${
+                          customTip ? "bg-primary text-white" : "bg-zinc-300"
                         }`}
                       >
                         <span>Custom</span>
-                        <input
-                          type="text"
+                        <Input
+                          type="number"
+                          max={1000}
+                          min={1}
                           value={customTip}
                           onChange={handleCustomTipChange}
-                          className="w-full border border-gray-300 rounded-lg px-2"
-                          placeholder="Enter amount"
+                          className="w-full bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
+                          placeholder="Tip"
                           pattern="\d*"
                         />
                       </div>
