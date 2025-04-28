@@ -13,11 +13,11 @@ import {
   PaymentStatusLabels,
   PAYMENT_STATUSES_WITH_CONFETTI,
   getRefundStatusDescription,
+  ORDER_STATUSES_WITH_CONFETTI
 } from "@/constants/order.constants";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import NoData from "@/components/empty-states/no-data";
 import confetti from "canvas-confetti";
-import { ORDER_STATUSES_WITH_CONFETTI } from "@/constants/order.constants";
 import { useQuery } from "@tanstack/react-query";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import moment from "moment";
@@ -49,7 +49,6 @@ const isRefundStatus = (paymentStatus?: string): boolean => {
 
 const isPaymentFailedStatus = (paymentStatus?: string): boolean => {
   if (!paymentStatus) return false;
-
   return paymentStatus === PaymentStatusEnum.PAYMENT_FAILED;
 };
 
@@ -98,8 +97,22 @@ const Order = () => {
     },
   });
 
-  const shouldShowSideCannons =
-  orderDetails?.orderStatus === OrderStatus.ORDER_COMPLETED;
+  const showRefundStatus = orderDetails && isRefundStatus(orderDetails?.paymentStatus);
+  const statusToShow = orderDetails && (showRefundStatus
+    ? PaymentStatusLabels[orderDetails.paymentStatus as PaymentStatusEnum]
+    : StatusLabels[orderDetails.orderStatus as OrderStatus]);
+
+  const shouldShowConfetti = orderDetails && (showRefundStatus
+    ? PAYMENT_STATUSES_WITH_CONFETTI.includes(
+        orderDetails.paymentStatus as PaymentStatusEnum
+      )
+    : ORDER_STATUSES_WITH_CONFETTI.includes(
+        orderDetails.orderStatus as OrderStatus
+      ));
+      
+  const shouldShowSideCannons = orderDetails?.orderStatus === OrderStatus.ORDER_COMPLETED;
+  const scalar = 3;
+  const money = confetti.shapeFromText({ text: "🪙", scalar });
 
   React.useEffect(() => {
     if (shouldShowSideCannons) {
@@ -107,6 +120,74 @@ const Order = () => {
     }
   }, [shouldShowSideCannons]);
 
+  const runCannons = () => {
+    const end = Date.now() + 3 * 1000;
+    const colors = ["#a786ff", "#fd8bbc", "#eca184", "#f8deb1"];
+
+    const frame = () => {
+      if (Date.now() < end) {
+        confetti({
+          particleCount: 2,
+          angle: 60,
+          spread: 55,
+          startVelocity: 60,
+          origin: { x: 0, y: 0.5 },
+          colors: colors,
+        });
+        confetti({
+          particleCount: 2,
+          angle: 120,
+          spread: 55,
+          startVelocity: 60,
+          origin: { x: 1, y: 0.5 },
+          colors: colors,
+        });
+
+        requestAnimationFrame(frame);
+      }
+    };
+
+    frame();
+  };
+
+  const handleGetDirections = () => {
+    if (orderDetails?.branchInfo?.address) {
+      const destination = encodeURIComponent(orderDetails?.branchInfo?.address);
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const getOrderTimeDisplay = () => {
+    if (
+      orderDetails &&
+      "orderTime" in orderDetails &&
+      typeof orderDetails.orderTime === "object" &&
+      orderDetails.orderTime !== null &&
+      "from" in orderDetails.orderTime &&
+      "to" in orderDetails.orderTime
+    ) {
+      if (orderDetails.orderTime.from === orderDetails.orderTime.to) {
+        return "ASAP";
+      }
+
+      const fromTime = moment(
+        orderDetails.orderTime.from as string,
+        "HH:mm"
+      ).format("h:mm A");
+      const toTime = moment(
+        orderDetails.orderTime.to as string,
+        "HH:mm"
+      ).format("h:mm A");
+      return `${fromTime} - ${toTime}`;
+    }
+
+    if (orderDetails?.orderDateTime) {
+      return moment(orderDetails.orderDateTime as string).format("h:mm A");
+    }
+
+    return "";
+  };
 
   const renderOrderStatus = () => {
     if (!orderDetails) return null;
@@ -180,14 +261,6 @@ const Order = () => {
     );
   };
 
-  const handleGetDirections = () => {
-    if (orderDetails?.branchInfo?.address) {
-      const destination = encodeURIComponent(orderDetails?.branchInfo?.address);
-      const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10 h-[90vh]">
@@ -217,86 +290,7 @@ const Order = () => {
     month: "long",
     day: "numeric",
   });
-
-  const getOrderTimeDisplay = () => {
-    if (
-      orderDetails &&
-      "orderTime" in orderDetails &&
-      typeof orderDetails.orderTime === "object" &&
-      orderDetails.orderTime !== null &&
-      "from" in orderDetails.orderTime &&
-      "to" in orderDetails.orderTime
-    ) {
-      if (orderDetails.orderTime.from === orderDetails.orderTime.to) {
-        return "ASAP";
-      }
-
-      const fromTime = moment(
-        orderDetails.orderTime.from as string,
-        "HH:mm"
-      ).format("h:mm A");
-      const toTime = moment(
-        orderDetails.orderTime.to as string,
-        "HH:mm"
-      ).format("h:mm A");
-      return `${fromTime} - ${toTime}`;
-    }
-
-    if (orderDetails?.orderDateTime) {
-      return moment(orderDetails.orderDateTime as string).format("h:mm A");
-    }
-
-    return "";
-  };
-
-  const runCannons = () => {
-    const end = Date.now() + 2 * 1000;
-    const colors = ["#a786ff", "#fd8bbc", "#eca184", "#f8deb1"];
-
-    const frame = () => {
-      if (Date.now() < end) {
-        confetti({
-          particleCount: 4,
-          angle: 60,
-          spread: 55,
-          startVelocity: 60,
-          origin: { x: 0, y: 0.5 },
-          colors: colors,
-        });
-        confetti({
-          particleCount: 4,
-          angle: 120,
-          spread: 55,
-          startVelocity: 60,
-          origin: { x: 1, y: 0.5 },
-          colors: colors,
-        });
-
-        requestAnimationFrame(frame);
-      }
-    };
-
-    frame();
-  };
-
-  
   const orderTimeDisplay = getOrderTimeDisplay();
-
-  const scalar = 2;
-  const money = confetti.shapeFromText({ text: "🪙", scalar });
-
-  const showRefundStatus = isRefundStatus(orderDetails?.paymentStatus);
-  const statusToShow = showRefundStatus
-    ? PaymentStatusLabels[orderDetails.paymentStatus as PaymentStatusEnum]
-    : StatusLabels[orderDetails.orderStatus as OrderStatus];
-
-  const shouldShowConfetti = showRefundStatus
-    ? PAYMENT_STATUSES_WITH_CONFETTI.includes(
-        orderDetails.paymentStatus as PaymentStatusEnum
-      )
-    : ORDER_STATUSES_WITH_CONFETTI.includes(
-        orderDetails.orderStatus as OrderStatus
-      );
 
   return (
     <main className="relative max-w-screen-2xl space-y-4 mx-auto py-4 md:py-10">
