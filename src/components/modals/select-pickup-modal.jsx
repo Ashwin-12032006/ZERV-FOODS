@@ -286,6 +286,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     onOpenChange(isOpen);
   };
 
+  // Get today's date in the branch's timezone to use as minimum date for calendar
+  const branchToday = moment().tz(timezone).startOf('day').toDate();
+
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent className="sm:max-w-[600px] max-h-[650px] overflow-y-auto">
@@ -322,7 +325,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                       "bg-primary text-white",
                   }}
                   mode="single"
-                  fromDate={new Date()}
+                  fromDate={branchToday}
                   selected={date}
                   onSelect={handleDateChange}
                 />
