@@ -65,8 +65,10 @@ const OrderDetails = ({ selectedBranch }) => {
       "friday",
       "saturday",
     ];
-    const now = new Date();
-    const currentDay = days[now.getDay()];
+    
+    const timezone = selectedBranch?.timezone || 'UTC';
+    const now = moment().tz(timezone);
+    const currentDay = days[now.day()];
 
     const todaySchedule = selectedBranch.hours.storeHours.find(
       (schedule) => schedule.day === currentDay
@@ -78,24 +80,29 @@ const OrderDetails = ({ selectedBranch }) => {
 
     // Check if current time falls within any active hours slot
     for (const slot of todaySchedule.activeHours) {
-      // Create Date objects for the opening and closing times
-      const openTime = set(new Date(), {
-        hours: parseInt(slot.open.split(":")[0]),
-        minutes: parseInt(slot.open.split(":")[1]),
+      // Create moment objects for the opening and closing times in branch's timezone
+      const [openHours, openMinutes] = slot.open.split(":").map(Number);
+      const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
+      
+      const openTime = moment().tz(timezone).set({
+        hours: openHours,
+        minutes: openMinutes,
         seconds: 0,
+        milliseconds: 0
       });
-
-      const closeTime = set(new Date(), {
-        hours: parseInt(slot.close.split(":")[0]),
-        minutes: parseInt(slot.close.split(":")[1]),
+      
+      const closeTime = moment().tz(timezone).set({
+        hours: closeHours,
+        minutes: closeMinutes,
         seconds: 0,
+        milliseconds: 0
       });
 
       // Check if current time is within this interval
-      if (isWithinInterval(now, { start: openTime, end: closeTime })) {
+      if (now.isBetween(openTime, closeTime, null, '[]')) {
         return {
           isOpen: true,
-          text: `Open until ${format(closeTime, "h:mm a")}`,
+          text: `Open until ${closeTime.format("h:mm a")}`,
         };
       }
     }
@@ -103,21 +110,23 @@ const OrderDetails = ({ selectedBranch }) => {
     // Check if there's an upcoming slot today
     const upcomingSlots = todaySchedule.activeHours
       .map((slot) => {
-        const openTime = set(new Date(), {
-          hours: parseInt(slot.open.split(":")[0]),
-          minutes: parseInt(slot.open.split(":")[1]),
+        const [openHours, openMinutes] = slot.open.split(":").map(Number);
+        const openTime = moment().tz(timezone).set({
+          hours: openHours,
+          minutes: openMinutes,
           seconds: 0,
+          milliseconds: 0
         });
         return { slot, openTime };
       })
-      .filter(({ openTime }) => openTime > now)
-      .sort((a, b) => a.openTime - b.openTime);
+      .filter(({ openTime }) => openTime.isAfter(now))
+      .sort((a, b) => a.openTime.valueOf() - b.openTime.valueOf());
 
     if (upcomingSlots.length > 0) {
       const nextOpeningTime = upcomingSlots[0].openTime;
       return {
         isOpen: false,
-        text: `Closed, opens at ${format(nextOpeningTime, "h:mm a")}`,
+        text: `Closed, opens at ${nextOpeningTime.format("h:mm a")}`,
       };
     }
 
