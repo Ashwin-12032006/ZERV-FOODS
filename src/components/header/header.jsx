@@ -36,8 +36,7 @@ const Header = () => {
     }
   };
 
-  // Check if the current page is checkout or menu
-  const isCheckoutOrMenuPage = pathname === "/checkout" || pathname === "/menu";
+  const isCheckoutOrMenuPage = pathname === "/checkout" || pathname === "/menu" || pathname.startsWith("/profile");
 
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">

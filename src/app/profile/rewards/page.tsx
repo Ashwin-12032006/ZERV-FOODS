@@ -12,7 +12,7 @@ import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
 import { UserService } from "@/services/user.service";
 import OrderNowModal from "@/components/modals/order-now-modal";
-import { MapPin } from "lucide-react";
+import { Loader, Loader2, MapPin } from "lucide-react";
 
 // Add the interfaces from menu page
 interface Product {
@@ -54,7 +54,7 @@ const Rewards = () => {
   );
   
   // Update the rewards query to include userId
-  const { data: rewardsData } = useQuery({
+  const { data: rewardsData, isLoading: isPointsLoading } = useQuery({
     queryKey: ["userRewards", userId],
     queryFn: () => UserService.getUserRewards(userId),
     retry: false,
@@ -105,24 +105,30 @@ const Rewards = () => {
             History
           </button>
         </div>
-        <div className="flex items-center justify-between gap-2 text-4xl font-bold font-montserrat">
-          <div className="text-primary">{Math.round(userPoints)}</div>
+        <div className="flex items-center justify-between gap-2 text-2xl md:text-4xl font-bold font-montserrat">
+          {isPointsLoading ? (
+            <div className="flex items-center">
+              <Loader2 className="h-7 w-7 animate-spin text-primary" />
+            </div>
+          ) : (
+            <div className="text-primary">{Math.round(userPoints)}</div>
+          )}
           <Icons.reward className="w-10 h-10 text-primary" />
         </div>
       </div>
       <div className="flex justify-between items-center">
-        <div className="text-xl font-medium font-montserrat">Redeem Points</div>
+        <div className="text-sm md:text-xl font-medium font-montserrat">Redeem Points</div>
         <button
           onClick={() => setOrderModalOpen(true)}
-          className="flex items-center gap-1 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-lg transition-colors font-inter"
+          className="flex items-center gap-1 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-lg transition-colors font-inter text-sm md:text-base"
         >
           <MapPin size={17} />
-          <span className="font-medium">
+          <span className="font-medium text-nowrap">
             {selectedBranchData?.branchName || "Select Branch"}
           </span>
         </button>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-zinc-400 scrollbar-h-1 text-sm md:text-base">
         {[
           { value: 500, label: "500" },
           { value: 1000, label: "1K" },
