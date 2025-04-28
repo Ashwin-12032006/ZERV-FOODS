@@ -432,7 +432,9 @@ const CheckoutPage = () => {
                             ? `${
                                 orderType === "pickup" ? "Pickup" : "Delivery"
                               } | ${format(
-                                moment(selectedOrder.date).tz(selectedBranch?.timezone || 'UTC').toDate(),
+                                moment(selectedOrder.date)
+                                  .tz(selectedBranch?.timezone || "UTC")
+                                  .toDate(),
                                 "MMMM do"
                               )} at ${formatTimeDisplay(
                                 selectedOrder.time.open
@@ -848,20 +850,62 @@ const CheckoutPage = () => {
 
                     <div>
                       <div className="text-xs text-zinc-500 leading-snug">
-                        By signing up, you agree to receive email marketing
-                        communications from {selectedBranch?.name} and our
-                        technology partner Ohana and consent to our{" "}
-                        <a
-                          href="https://www.pickohana.com/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-primary"
-                        >
-                          Terms & Policies
-                        </a>
-                        . You may receive email or SMS notifications from us for
-                        order updates and account access and can opt out any
-                        time.
+                        {(() => {
+                          const TermsPolicyLink = () => (
+                            <a
+                              href="https://www.pickohana.com/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:text-primary"
+                            >
+                              Terms & Policies
+                            </a>
+                          );
+
+                          const notificationText =
+                            "You may receive email or SMS notifications from us for order updates and account access and can opt out any time.";
+
+                          if (promotionalEmails && promotionalTexts) {
+                            return (
+                              <>
+                                By signing up, you agree to receive email and
+                                SMS marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />.
+                              </>
+                            );
+                          } else if (promotionalEmails) {
+                            return (
+                              <>
+                                By signing up, you agree to receive email
+                                marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />. {notificationText}
+                              </>
+                            );
+                          } else if (promotionalTexts) {
+                            return (
+                              <>
+                                By signing up, you agree to receive SMS
+                                marketing communications from{" "}
+                                {selectedBranch?.name} and our technology
+                                partner Ohana and consent to our{" "}
+                                <TermsPolicyLink />. {notificationText}
+                              </>
+                            );
+                          } else {
+                            return (
+                              <>
+                                By signing up, you agree to the{" "}
+                                <TermsPolicyLink /> of {selectedBranch?.name}{" "}
+                                and our technology partner Ohana.{" "}
+                                {notificationText}
+                              </>
+                            );
+                          }
+                        })()}
                       </div>
                     </div>
                   </div>
