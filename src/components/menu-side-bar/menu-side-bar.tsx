@@ -81,7 +81,7 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
       className="flex w-full flex-row py-4 md:py-2 md:flex-col gap-2 
         overflow-x-auto md:overflow-y-auto md:h-[70vh] scrollbar
         scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
-        scrollbar-thumb-zinc-400 scrollbar-h-2 md:scrollbar-w-1"
+        scrollbar-thumb-zinc-400 scrollbar-h-1 md:scrollbar-w-1"
       aria-label="Menu categories"
     >
       {categories.map((category) => {

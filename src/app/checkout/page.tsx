@@ -5,7 +5,7 @@ import { UserService } from "@/services/user.service";
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown, MapPinHouse } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -118,7 +118,7 @@ const CheckoutPage = () => {
   );
 
   const user = useSelector((state: RootState) => state?.system?.user);
-  const [includeUtensils, setIncludeUtensils] = React.useState(false);
+  const [includeUtensils, setIncludeUtensils] = React.useState(true);
   const [promotionalEmails, setPromotionalEmails] = React.useState(true);
   const [promotionalTexts, setPromotionalTexts] = React.useState(false);
   const [specialInstructions, setSpecialInstructions] = React.useState("");
@@ -411,8 +411,7 @@ const CheckoutPage = () => {
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
                   {branchLoading ? (
-                    <div className="p-4 text-center">
-                      Loading branch information...
+                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse">
                     </div>
                   ) : selectedBranch ? (
                     <>
@@ -510,6 +509,25 @@ const CheckoutPage = () => {
                   </div>
                 </div>
               </div>
+
+              {orderType === "delivery" && (
+                <div className="flex flex-col gap-2">
+                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
+                    Delivery Details
+                  </span>
+                  <div className="bg-white rounded-xl p-3 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <MapPinHouse className="w-5 h-5 text-primary" />
+                      <div>
+                        Delivering to{" "}
+                        <span className="font-medium">
+                          {customerInfo.address.streetAddress}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {!user?.isAuthenticated && (
                 <div className="flex flex-col gap-2">
@@ -835,8 +853,9 @@ const CheckoutPage = () => {
 
                     {cart?.totalPointsToBeAdded > 0 && (
                       <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
-                        Awesome 🎉! This order earns you rewards{" "}
-                        {cart?.totalPointsToBeAdded} points
+                        {user?.isAuthenticated
+                          ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
+                          : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
                       </div>
                     )}
 
