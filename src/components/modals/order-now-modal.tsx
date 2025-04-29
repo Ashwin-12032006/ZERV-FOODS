@@ -44,6 +44,7 @@ import {
   updateDeliveryTipAmount,
 } from "@/store/system/system.slice";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 // Define types for the Redux state
 interface OrderState {
@@ -103,6 +104,27 @@ interface AddressData {
   pincode: string;
   locality: string;
 }
+const createDateTime = (date, timeStr, timezone) => {
+  const [hours, minutes] = timeStr.split(":").map(Number);
+  // Create a moment object in the branch's timezone
+  const dt = moment.tz(timezone);
+  // Set the date and time
+  dt.set({
+    year: date.getFullYear(),
+    month: date.getMonth(),
+    date: date.getDate(),
+    hour: hours,
+    minute: minutes,
+    second: 0,
+    millisecond: 0
+  });
+  // Keep the time in the original timezone
+  return dt;
+};
+
+const formatTimeDisplay = (timeStr) => {
+  return format(new Date(`1970-01-01T${timeStr}:00`), "h:mm a");
+};
 
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
@@ -458,6 +480,82 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     return data.data.items;
   }, [data?.data?.items, userLocation, selected, availableDeliveryBranches]);
 
+  const getAvailableHours = (branch: IBranch, orderType: "pickup" | "delivery") => {
+    const date = moment().tz(branch?.timezone).startOf('day').toDate();
+    const bufferTimeInMins = branch?.preparationTimeInMins || 15;
+    if (!branch?.hours || !date) return [];
+    const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
+    const dayOfWeek = format(date, "EEEE").toLowerCase();
+    const now = moment().tz(branch?.timezone);
+    const isToday = moment(date).tz(branch?.timezone).isSame(now, 'day');
+    const preparationTime = branch?.preparationTimeInMins || 5;
+
+    const daySchedule = branch.hours[hoursKey]?.find(
+      (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+    );
+
+    if (!daySchedule) return [];
+
+    const intervals = daySchedule.activeHours.map((period) => {
+      const start = createDateTime(date, period.open, branch?.timezone);
+      const end = createDateTime(date, period.close, branch?.timezone);
+      return { start, end };
+    });
+    intervals.sort((a, b) => a.start - b.start);
+
+    let mergedIntervals = [];
+    intervals.forEach((interval) => {
+      if (mergedIntervals.length === 0) {
+        mergedIntervals.push({ ...interval });
+      } else {
+        let last = mergedIntervals[mergedIntervals.length - 1];
+        if (interval.start <= last.end) {
+          last.end = new Date(
+            Math.max(last.end.getTime(), interval.end.getTime())
+          );
+        } else {
+          mergedIntervals.push({ ...interval });
+        }
+      }
+    });
+
+    let resultSlots = [];
+    mergedIntervals.forEach((interval) => {
+      let slot = moment(interval.start).add(bufferTimeInMins, 'minutes');
+      while (slot.isBefore(interval.end)) {
+        const slotValue = slot.format("HH:mm");
+        resultSlots.push({
+          value: `${slotValue}-${slotValue}`,
+          label: formatTimeDisplay(slotValue),
+          openTime: slotValue,
+          closeTime: slotValue,
+        });
+        slot = slot.add(bufferTimeInMins, 'minutes');
+      }
+    });
+
+    if (isToday) {
+      const candidateThreshold = moment().tz(branch?.timezone).add(preparationTime, 'minutes');
+      resultSlots = resultSlots.filter((slotObj) => {
+        const [hours, minutes] = slotObj.openTime.split(":").map(Number);
+        const slotDate = moment(date).tz(branch?.timezone).set({
+          hour: hours,
+          minute: minutes,
+          second: 0,
+          millisecond: 0
+        });
+        return slotDate.isAfter(candidateThreshold);
+      });
+      
+      if (resultSlots.length > 0) {
+        resultSlots[0].label = bufferTimeInMins
+          ? `ASAP - ${bufferTimeInMins} mins`
+          : "ASAP";
+      }
+    }
+    
+    return resultSlots;
+  };
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
     console.log("Selected branch:", branch);
@@ -634,6 +732,34 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleConfirmLocation = () => {
     if (selectedBranch) {
+      const availableSlots = getAvailableHours(selectedBranch, selected);
+     const initdata = moment().tz(selectedBranch?.timezone).toDate()
+     const now = moment().tz(selectedBranch?.timezone);
+     const isToday = moment(initdata).tz(selectedBranch?.timezone).isSame(now, 'day');
+     const selectedTime = availableSlots[0]?.value;
+     const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
+     const isASAP =
+       isToday &&
+       availableSlots?.length > 0 &&
+       selectedTime === availableSlots[0]?.value;
+     const openTime = selectedTime.split("-")[0];
+     let computedCloseTime = openTime;
+     if (!isASAP) {
+       const selectedDateTime = createDateTime(initdata, openTime, selectedBranch?.timezone);
+       const afterBuffer = moment(selectedDateTime).tz(selectedBranch?.timezone).add(bufferTimeInMins, 'minutes');
+       computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
+     }
+     const formattedDate = moment(initdata).startOf('day').format("YYYY-MM-DD");
+     dispatch(
+       setSelectedOrder({
+         date: formattedDate,
+         time: {
+           open: openTime,
+           closed: computedCloseTime,
+         },
+       })
+     );
+      console.log("availableSlots", availableSlots);
       if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
         dispatch(clearCart());
         if (userId) {
@@ -655,12 +781,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         })
       );
 
-      dispatch(
-        setSelectedOrder({
-          date: "",
-          time: { open: "", closed: "" },
-        })
-      );
 
       // Always update customer info, with or without apartment info
       dispatch(
@@ -700,6 +820,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
     }
+    
   };
 
   // Also update the apartment/unit input to update state only, not Redux
