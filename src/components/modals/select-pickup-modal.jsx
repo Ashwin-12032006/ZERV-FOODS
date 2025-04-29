@@ -87,7 +87,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   useEffect(() => {
     if (selectedOrder?.date) {
-      setDate(moment(selectedOrder.date).tz(timezone).toDate());
+      setDate(moment(selectedOrder.date, "YYYY-MM-DD").tz(timezone).toDate());
     }
     
     if (selectedOrder?.time?.open && selectedOrder?.time?.closed) {
