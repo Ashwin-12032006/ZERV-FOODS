@@ -49,7 +49,7 @@ const OrderDetails = ({ selectedBranch }) => {
     const closeTime = formatTimeString(selectedOrder.time.closed);
 
     const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
-    return `${dateDisplay}, ${openTime} - ${closeTime}`;
+    return `${dateDisplay}, ${openTime}`;
   };
 
   const getBranchStatus = () => {

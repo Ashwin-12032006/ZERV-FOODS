@@ -21,6 +21,8 @@ import confetti from "canvas-confetti";
 import { useQuery } from "@tanstack/react-query";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import moment from "moment";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store/store";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -55,6 +57,7 @@ const isPaymentFailedStatus = (paymentStatus?: string): boolean => {
 const Order = () => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
+  const user = useSelector((state: RootState) => state?.system?.user);
 
   const {
     data: orderDetails,
@@ -373,14 +376,14 @@ const Order = () => {
         </section>
       )}
 
-      {orderDetails?.totalPointsToBeAdded > 0 &&
+      {user?.isAuthenticated && orderDetails?.totalPointsToBeAdded > 0 &&
         orderDetails?.orderStatus !== OrderStatus.CANCELLED && (
           <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
             <div className="font-medium text-sm md:text-base">Rewards</div>
             <div className="bg-primary-light rounded-lg text-center p-4 flex flex-col justify-between items-center">
               <div className="font-medium text-xs md:text-base">
                 <span className="font-semibold text-primary">Awesome 🎉!</span>{" "}
-                You&apos;ve earned {orderDetails?.totalPointsToBeAdded} bonus
+                This order earned you {orderDetails?.totalPointsToBeAdded} reward
                 points.
               </div>
             </div>
