@@ -91,23 +91,23 @@ export type UpdateUserResponse = {
 };
 
 export const authService = {
-  sendOTP: async (phoneNumber: string): Promise<SendOTPResponse> => {
+  sendOTP: async (email: string): Promise<SendOTPResponse> => {
     const response = await axios.post(
       `${API_BASE_URL}/ohana-user-service/auth/generate-otp`,
       {
-        phoneNumber,
+        email,
       }
     );
     return response.data;
   },
 
   verifyOTP: async (params: {
-    phoneNumber: string;
-    code: string;
+    email: string;
+    otp: string;
     session: string;
   }): Promise<SignInResponse> => {
     const response = await axios.post(
-      `${API_BASE_URL}/ohana-user-service/auth/signin`,
+      `${API_BASE_URL}/ohana-user-service/auth/verify-otp`,
       params
     );
     return response.data;

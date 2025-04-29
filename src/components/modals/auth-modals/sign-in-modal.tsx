@@ -94,6 +94,8 @@ export function SignInModal({
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
   const dispatch = useDispatch();
   const authSession = useSelector(
     (state: RootState) => state?.system?.authSession
@@ -158,8 +160,8 @@ export function SignInModal({
         error.response?.status === 400 &&
         error.response?.data?.message === "User does not exist"
       ) {
-        form.setValue("phoneNumber", phoneData.phone);
-        form.trigger("phoneNumber");
+        form.setValue("email", email);
+        form.trigger("email");
         setStep("create-account");
         toast.info("Please create an account to continue");
       } else {
@@ -210,21 +212,43 @@ export function SignInModal({
     },
   });
 
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return "Please enter a valid email address";
+    }
+    return "";
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEmail = e.target.value;
+    setEmail(newEmail);
+    
+    if (emailTouched) {
+      setEmailError(validateEmail(newEmail));
+    }
+  };
+
   const handleGetOTP = () => {
-    if (!phoneData.phone) return;
-    sendOTPMutation.mutate("+" + phoneData.phone);
+    setEmailTouched(true);
+    const error = validateEmail(email);
+    if (error) {
+      setEmailError(error);
+      return;
+    }
+    sendOTPMutation.mutate(email);
   };
 
   const handleVerifyOTP = () => {
-    if (!otp || !phoneData.phone || !authSession) {
+    if (!otp || !email) {
       toast.error("Missing required information");
       return;
     }
 
     verifyOTPMutation.mutate({
-      phoneNumber: "+" + phoneData.phone,
-      code: otp,
-      session: authSession,
+      email: email,
+      otp: otp,
+      session: "",
     });
   };
 
@@ -246,50 +270,45 @@ export function SignInModal({
   const renderPhoneStep = () => (
     <>
       <DialogHeader>
-        <DialogTitle className="font-montserrat font-bold text-2xl">
-          Continue with Mobile Number
+        <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
+          Continue with Email
         </DialogTitle>
         <DialogDescription className="font-inter text-base">
-          If your number is registered, you'll be logged in. Otherwise, you'll
+          If your email is registered, you'll be logged in. Otherwise, you'll
           set up a new account.
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-2">
         <label
-          htmlFor="phone-input"
+          htmlFor="email-input"
           className="font-medium font-inter text-base"
         >
-          Phone Number
+          Email
           <span className="text-red-600"> *</span>
         </label>
-        <PhoneInput
-          country={"us"}
-          value={phoneData.phone}
-          onChange={(phone, country: any) => {
-            setPhoneData({
-              phone: phone,
-              country: country.countryCode,
-            });
+        <Input
+          id="email-input"
+          type="email"
+          value={email}
+          onChange={handleEmailChange}
+          onBlur={() => {
+            setEmailTouched(true);
+            setEmailError(validateEmail(email));
           }}
-          containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-          inputClass="!w-full !h-[50px] !border-2 !border-zinc-200 !rounded-lg"
-          buttonClass="!border-2 !border-zinc-200 !rounded-l-lg"
-          inputStyle={{
-            width: "100%",
-            fontSize: "16px",
-          }}
-          dropdownStyle={{
-            width: "300px",
-            maxHeight: "300px",
-            borderRadius: "8px",
-          }}
-          enableSearch={true}
-          searchPlaceholder="Search for your country"
+          placeholder="e.g., johndoe@gmail.com"
+          className={`text-base font-montserrat border-2 ${
+            emailError && emailTouched ? "border-red-500" : "border-zinc-200"
+          } rounded-lg shadow-none h-[50px]`}
         />
+        {emailError && emailTouched && (
+          <div className="text-red-500 text-xs font-inter">
+            {emailError}
+          </div>
+        )}
       </div>
       <button
         onClick={handleGetOTP}
-        disabled={sendOTPMutation.isPending || !phoneData.phone}
+        disabled={sendOTPMutation.isPending || !email}
         className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
       >
         {sendOTPMutation.isPending ? (
@@ -307,14 +326,14 @@ export function SignInModal({
   const renderOTPStep = () => (
     <>
       <DialogHeader>
-        <DialogTitle className="font-montserrat gap-1 flex items-center font-bold text-2xl">
+        <DialogTitle className="font-montserrat gap-1 flex items-center font-bold text-xl md:text-2xl">
           Welcome Back!{" "}
           <span className="text-3xl animate-wave-animation origin-[70%_70%] inline-block">
             👋
           </span>
         </DialogTitle>
         <DialogDescription className="text-zinc-600 font-inter text-base">
-          We've sent a 4-digit code to your mobile number +{phoneData.phone}.
+          We've sent a 4-digit code to your email {email}.
           Please enter it below.
         </DialogDescription>
       </DialogHeader>
@@ -357,12 +376,12 @@ export function SignInModal({
         </div>
 
         <div className="text-zinc-600 self-start font-inter">
-          Entered the wrong number?{" "}
+          Entered the wrong email?{" "}
           <span
             onClick={() => setStep("phone")}
             className="cursor-pointer hover:underline text-primary"
           >
-            Edit Phone Number
+            Edit Email
           </span>
         </div>
 
@@ -387,7 +406,7 @@ export function SignInModal({
   const renderCreateAccountStep = () => (
     <>
       <DialogHeader>
-        <DialogTitle className="font-montserrat font-bold text-2xl flex items-center gap-2">
+        <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl flex items-center gap-2">
           <button
             onClick={() => setStep("phone")}
             className="p-2 hover:bg-gray-100 rounded-full"
@@ -609,6 +628,13 @@ export function SignInModal({
       form.trigger("phoneNumber");
     }
   }, [step, phoneData.phone]);
+
+  useEffect(() => {
+    if (step === "create-account" && email) {
+      form.setValue("email", email);
+      form.trigger("email");
+    }
+  }, [step, email, form]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
