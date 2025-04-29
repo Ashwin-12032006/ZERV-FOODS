@@ -447,6 +447,16 @@ function* updateCartSaga({
         apiPayload.orderTime = formattedOrderTime;
       }
 
+      if (apiPayload.orderType === "delivery" && customerInfo?.address) {
+        apiPayload.address = {
+          apartment: customerInfo.address.apartment || "",
+          streetAddress: customerInfo.address.streetAddress || "",
+          city: customerInfo.address.city || "",
+          zipCode: customerInfo.address.zipCode || "",
+          location: customerInfo.location
+        };
+      }
+
       // Call API to update cart in backend using the UserService with cancel token
       const { data } = yield call(() =>
         UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)

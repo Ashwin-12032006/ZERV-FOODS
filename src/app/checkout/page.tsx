@@ -513,7 +513,7 @@ const CheckoutPage = () => {
               {orderType === "delivery" && (
                 <div className="flex flex-col gap-2">
                   <span className="font-montserrat font-bold text-lg md:text-xl px-3">
-                    Delivery details
+                    Delivery Details
                   </span>
                   <div className="bg-white rounded-xl p-3 space-y-3">
                     <div className="flex items-center gap-2">
