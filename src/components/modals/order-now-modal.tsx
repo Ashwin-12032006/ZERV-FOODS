@@ -802,14 +802,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   </div>
                 </div>
 
-                {/* Current location button with matching styling */}
-                <button
+                {/* <button
                   className="border-2 border-zinc-300 rounded-lg p-2 flex items-center justify-center hover:bg-gray-50"
                   onClick={handleNearbySearch}
                   title="Use my current location"
                 >
                   <LocateFixed className="text-primary" size={20} />
-                </button>
+                </button> */}
               </div>
 
               {/* Predictions dropdown */}

@@ -121,13 +121,13 @@ const Order = () => {
   }, [shouldShowSideCannons]);
 
   const runCannons = () => {
-    const end = Date.now() + 3 * 1000;
-    const colors = ["#a786ff", "#fd8bbc", "#eca184", "#f8deb1"];
+    const end = Date.now() + 2 * 1000;
+    const colors = ["#a786ff", "#fd8bbc", "#eca184", "#4ade80"];
 
     const frame = () => {
       if (Date.now() < end) {
         confetti({
-          particleCount: 2,
+          particleCount: 4,
           angle: 60,
           spread: 55,
           startVelocity: 60,
@@ -135,7 +135,7 @@ const Order = () => {
           colors: colors,
         });
         confetti({
-          particleCount: 2,
+          particleCount: 4,
           angle: 120,
           spread: 55,
           startVelocity: 60,
