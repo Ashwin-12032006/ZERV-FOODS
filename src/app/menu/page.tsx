@@ -416,7 +416,7 @@ const Menu = () => {
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
         <div className="flex flex-col md:flex-row h-full w-full">
-          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto">
+          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto z-10 md:z-0">
             <div className="sticky top-0 pb-6 border-b bg-background">
               <div className="relative">
                 <input
