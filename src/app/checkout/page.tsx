@@ -170,11 +170,11 @@ const CheckoutPage = () => {
 
   useEffect(() => {
     if (cart) {
-      if ('getPromotionalEmails' in cart) {
+      if ("getPromotionalEmails" in cart) {
         setPromotionalEmails(Boolean(cart.getPromotionalEmails));
       }
-      
-      if ('getPromotionalTexts' in cart) {
+
+      if ("getPromotionalTexts" in cart) {
         setPromotionalTexts(Boolean(cart.getPromotionalTexts));
       }
     }
@@ -182,12 +182,13 @@ const CheckoutPage = () => {
 
   const formatTimeDisplay = (timeStr: any) => {
     if (selectedOrder?.time?.open === selectedOrder?.time?.closed) {
-      const bufferTimeInMins = orderType === "delivery" 
-        ? Number(selectedBranch?.preparationTimeInMins) + 25 
-        : Number(selectedBranch?.preparationTimeInMins) || 15;
+      const bufferTimeInMins =
+        orderType === "delivery"
+          ? Number(selectedBranch?.preparationTimeInMins) + 25
+          : Number(selectedBranch?.preparationTimeInMins) || 15;
       return `ASAP - ${bufferTimeInMins} mins`;
     }
-  
+
     const [hours, minutes] = timeStr.split(":");
     const timeDate = new Date();
     timeDate.setHours(parseInt(hours), parseInt(minutes));
@@ -290,7 +291,10 @@ const CheckoutPage = () => {
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    if (inputValue === "" || (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)){
+    if (
+      inputValue === "" ||
+      (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
+    ) {
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
       setTipPercentage(0);
@@ -425,8 +429,7 @@ const CheckoutPage = () => {
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
                   {branchLoading ? (
-                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse">
-                    </div>
+                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse"></div>
                   ) : selectedBranch ? (
                     <>
                       <div className="bg-zinc-200 flex flex-col md:flex-row justify-between gap-3 font-montserrat font-medium md:text-lg p-2 rounded-lg">
@@ -696,45 +699,45 @@ const CheckoutPage = () => {
                 </ScrollArea>
               </div>
 
-              <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center space-x-2 cursor-pointer">
-                    <Checkbox
-                      checked={promotionalEmails}
-                      onCheckedChange={(checked) =>
-                        setPromotionalEmails(checked as boolean)
-                      }
-                      id="promotionalEmails"
-                      className="!accent-primary"
-                    />
-                    <label
-                      htmlFor="promotionalEmails"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                    >
-                      Get promotional emails from {selectedBranch?.name}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 cursor-pointer">
-                    <Checkbox
-                      checked={promotionalTexts}
-                      onCheckedChange={(checked) =>
-                        setPromotionalTexts(checked as boolean)
-                      }
-                      id="promotionalTexts"
-                      className="!accent-primary"
-                    />
-                    <label
-                      htmlFor="promotionalTexts"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                    >
-                      Get promotional texts from {selectedBranch?.name}
-                    </label>
-                  </div>
-                </div>
-              </div>
-
               {cartItems.length > 0 && (
                 <>
+                 <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center space-x-2 cursor-pointer">
+                        <Checkbox
+                          checked={promotionalEmails}
+                          onCheckedChange={(checked) =>
+                            setPromotionalEmails(checked as boolean)
+                          }
+                          id="promotionalEmails"
+                          className="!accent-primary"
+                        />
+                        <label
+                          htmlFor="promotionalEmails"
+                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                        >
+                          Get promotional emails from {selectedBranch?.name}
+                        </label>
+                      </div>
+                      <div className="flex items-center space-x-2 cursor-pointer">
+                        <Checkbox
+                          checked={promotionalTexts}
+                          onCheckedChange={(checked) =>
+                            setPromotionalTexts(checked as boolean)
+                          }
+                          id="promotionalTexts"
+                          className="!accent-primary"
+                        />
+                        <label
+                          htmlFor="promotionalTexts"
+                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                        >
+                          Get promotional texts from {selectedBranch?.name}
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="bg-white rounded-lg p-3 space-y-2">
                     <div className="font-inter font-medium text-lg">
                       Add a Tip
@@ -1015,7 +1018,5 @@ const CheckoutPage = () => {
     </>
   );
 };
-
-
 
 export default CheckoutPage;
