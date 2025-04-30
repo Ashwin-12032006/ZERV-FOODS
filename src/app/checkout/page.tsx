@@ -630,7 +630,7 @@ const CheckoutPage = () => {
                 </div>
               )}
 
-              <div className="bg-white rounded-xl p-3 space-y-3">
+              <div className="hidden md:block bg-white rounded-xl p-3 space-y-3">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center space-x-2 cursor-pointer">
                     <Checkbox
@@ -669,7 +669,7 @@ const CheckoutPage = () => {
             </div>
 
             {/* cart items section */}
-            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
+            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-0 md:p-3 ">
               <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
                 <ScrollArea className="h-full pr-0 md:pr-4">
                   <div className="space-y-2 pb-2">
@@ -694,6 +694,43 @@ const CheckoutPage = () => {
                     )}
                   </div>
                 </ScrollArea>
+              </div>
+
+              <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      checked={promotionalEmails}
+                      onCheckedChange={(checked) =>
+                        setPromotionalEmails(checked as boolean)
+                      }
+                      id="promotionalEmails"
+                      className="!accent-primary"
+                    />
+                    <label
+                      htmlFor="promotionalEmails"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                    >
+                      Get promotional emails from {selectedBranch?.name}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      checked={promotionalTexts}
+                      onCheckedChange={(checked) =>
+                        setPromotionalTexts(checked as boolean)
+                      }
+                      id="promotionalTexts"
+                      className="!accent-primary"
+                    />
+                    <label
+                      htmlFor="promotionalTexts"
+                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                    >
+                      Get promotional texts from {selectedBranch?.name}
+                    </label>
+                  </div>
+                </div>
               </div>
 
               {cartItems.length > 0 && (
