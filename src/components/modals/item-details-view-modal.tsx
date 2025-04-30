@@ -427,58 +427,222 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogTitle className="sr-only">Loading...</DialogTitle>
         <DialogContent
-          onImageCloseButton={
-            <div className="bg-white rounded-full flex items-center justify-center w-10 h-10">
-              <X className="h-7 w-7" />
-            </div>
-          }
-          className="sm:max-w-[500px] max-h-[600px] overflow-y-scroll pb-0 font-inter p-0"
+          className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
           style={{ scrollbarWidth: "none" }}
         >
-          <DialogHeader>
-            <Skeleton className="w-full h-48 rounded-lg" />
+          <DialogTitle className="sr-only">
+            {isLoading ? "Loading..." : productDetails?.productName}
+          </DialogTitle>
+          
+          <DialogHeader className="-mt-12">
+            <div className="sticky top-2 mr-2 flex justify-end">
+              <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
+                <X className="h-6 w-6 text-gray-700" />
+              </DialogClose>
+            </div>
+
+            {isLoading ? (
+              <Skeleton className="w-full h-48 rounded-lg" />
+            ) : isError || !productDetails ? (
+              <div className="w-full h-12 rounded-lg" />
+            ) : (
+              productDetails?.imageUrl ? (
+                <div className="w-full h-80">
+                  <img
+                    src={productDetails?.imageUrl}
+                    alt={productDetails?.productName || "Product Image"}
+                    className="w-full h-full rounded-lg object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="w-full h-12 rounded-lg" />
+              )
+            )}
           </DialogHeader>
 
-          {/* Price skeleton */}
-          <Skeleton className="h-10 w-24 mt-2 ml-4" />
+          {isLoading ? (
+            <div className="container mx-auto px-4 py-6 pt-0">
+              <Skeleton className="h-10 w-3/4 mt-2" />
+              <Skeleton className="h-4 w-full mt-4" />
+              <Skeleton className="h-4 w-3/4 mt-1" />
 
-          {/* Description skeleton */}
-          <Skeleton className="h-4 w-full mt-4 ml-4" />
-          <Skeleton className="h-4 w-3/4 mt-1 ml-4" />
-
-          {/* Modifier groups skeleton */}
-          <div className="space-y-6 mt-6 mx-4">
-            {[1, 2, 3].map((index) => (
-              <div key={index} className="space-y-4">
-                <Skeleton className="h-6 w-1/2" />
-                <div className="space-y-2">
-                  {[1, 2, 3].map((optionIndex) => (
-                    <div
-                      key={optionIndex}
-                      className="flex items-center justify-between"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-3 w-3 rounded-full" />
-                        <div className="space-y-1">
-                          <Skeleton className="h-4 w-32" />
-                          <Skeleton className="h-3 w-24" />
+              <div className="space-y-6 mt-6">
+                {[1, 2, 3].map((index) => (
+                  <div key={index} className="space-y-4">
+                    <Skeleton className="h-6 w-1/2" />
+                    <div className="space-y-2">
+                      {[1, 2, 3].map((optionIndex) => (
+                        <div
+                          key={optionIndex}
+                          className="flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-3 w-3 rounded-full" />
+                            <div className="space-y-1">
+                              <Skeleton className="h-4 w-32" />
+                              <Skeleton className="h-3 w-24" />
+                            </div>
+                          </div>
+                          <Skeleton className="h-4 w-12" />
                         </div>
-                      </div>
-                      <Skeleton className="h-4 w-12" />
+                      ))}
                     </div>
-                  ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : isError || !productDetails ? (
+            <div className="container mx-auto px-4 py-6">
+              <div className="text-xl text-red-500 font-semibold">Error</div>
+              <p>Failed to load product details. Please try again later.</p>
+            </div>
+          ) : (
+            <div className="container mx-auto px-4 py-6 pt-0">
+              <div className="sticky top-0 bg-white pb-2">
+                <p className="text-2xl font-semibold font-montserrat">
+                  {productDetails.productName}
+                </p>
+                <p className="text-sm mb-2">
+                  {productDetails.description}
+                </p>
+              </div>
+
+              {productDetails.modifierGroups?.map((group) => (
+                <div key={group.modifierGroupId} className="mb-6">
+                  <label className="text-lg font-semibold font-montserrat">
+                    {group.modifierGroupName}
+                  </label>
+                  <div className="flex flex-row items-center gap-1">
+                    {group.isRequired && (
+                      <p className="text-red-500 text-sm font-medium">Required</p>
+                    )}
+                    <p className="text-gray-600 text-sm">
+                      {group.limitType === "maxLimit" &&
+                        `Choose up to ${group.maxLimit}`}
+                    </p>
+                  </div>
+                  <p className="text-sm text-gray-500 mb-2">{group.description}</p>
+
+                  <div className="space-y-2 mt-2">
+                    {Array.isArray(group.options) &&
+                      group.options.map((option) => (
+                        <div
+                          key={option.optionId}
+                          className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
+                          onClick={() => handleModifierChange(group, option)}
+                        >
+                          <div className="flex items-center">
+                            <div
+                              className={`w-3 h-3 border ${
+                                group.maxLimit === 1 ? "rounded-full" : "rounded"
+                              } flex items-center justify-center transition-all mr-3 ${
+                                selectedModifiers[group.modifierGroupId]?.some(
+                                  (selected) =>
+                                    selected.optionId === option.optionId
+                                )
+                                  ? "bg-primary border-2 border-transparent"
+                                  : "border-gray-400 border-2"
+                              }`}
+                            >
+                              {selectedModifiers[group.modifierGroupId]?.some(
+                                (selected) => selected.optionId === option.optionId
+                              ) && (
+                                <div
+                                  className={`${
+                                    group.maxLimit === 1
+                                      ? "w-1.5 h-1.5 rounded-full"
+                                      : "w-2 h-2 rounded"
+                                  } border-transparent`}
+                                />
+                              )}
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="font-medium">
+                                {option.optionName}
+                              </span>
+                              <span className="text-sm text-gray-500">
+                                {option.description}
+                              </span>
+                            </div>
+                          </div>
+                          {option.price > 0 && (
+                            <span className="text-sm font-medium">
+                              +${option.price.toFixed(2)}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
+            {isLoading ? (
+              <div className="flex-1 mx-4">
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : isError || !productDetails ? (
+              <Button
+                onClick={() => onOpenChange(false)}
+                className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
+              >
+                Close
+              </Button>
+            ) : (
+              <div className="flex items-center gap-2 w-full">
+                {/* Local quantity controls */}
+                <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
+                  <div className="flex items-center gap-2 p-2">
+                    <button
+                      onClick={() =>
+                        setLocalQuantity((prev) => Math.max(1, prev - 1))
+                      }
+                      className="hover:bg-white/10 rounded-full text-lg"
+                      disabled={localQuantity <= 1}
+                    >
+                      <Minus className="h-5 w-5 text-gray-950" />
+                    </button>
+                    <span className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base">
+                      {localQuantity}
+                    </span>
+                    <button
+                      onClick={() => setLocalQuantity((prev) => prev + 1)}
+                      className="hover:bg-white/10 rounded-full"
+                    >
+                      <Plus className="h-5 w-5 text-gray-950" />
+                    </button>
+                  </div>
+                </div>
+                <div className="w-full">
+                  {modifiersChanged ? (
+                    <Button
+                      onClick={updateItemDetailsWithQuantity}
+                      className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
+                    >
+                      Update Cart
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={addToCartWithQuantity}
+                      className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${
+                        isItemAlreadyInCart()
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : "bg-primary hover:bg-primary-hover text-white"
+                      }`}
+                      disabled={isItemAlreadyInCart()}
+                    >
+                      Add to Cart | ${calculateTotalPrice().toFixed(2)}
+                    </Button>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
-
-          {/* Bottom section skeleton */}
-          <div className="sticky bottom-0 py-4 border-t border-zinc-200 bg-background flex items-center justify-between gap-4">
-            <div className="flex-1 mx-4">
-              <Skeleton className="h-10 w-32" />
-            </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -509,7 +673,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         </DialogTitle>
         <DialogHeader className="-mt-12">
           <div className="sticky top-2 mr-2 flex justify-end">
-
             <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
               <X className="h-6 w-6 text-gray-700" />
             </DialogClose>
@@ -607,9 +770,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           ))}
         </div>
         <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
-          <div className="flex items-center">
+          <div className="flex items-center gap-2 w-full">
             {/* Local quantity controls */}
-            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden">
+            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
               <div className="flex items-center gap-2 p-2">
                 <button
                   onClick={() =>
@@ -631,18 +794,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 </button>
               </div>
             </div>
-            <div className="ml-2">
+            <div className="w-full">
               {modifiersChanged ? (
                 <Button
                   onClick={updateItemDetailsWithQuantity}
-                  className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
+                  className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
                 >
                   Update Cart
                 </Button>
               ) : (
                 <Button
                   onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-56 rounded-lg text-base ${isItemAlreadyInCart()
+                  className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"
                     }`}
@@ -653,13 +816,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               )}
             </div>
           </div>
-
-          {/* Use conditional rendering to show different buttons based on state */}
-
-          {/* 
-          <div className="text-lg font-semibold whitespace-nowrap font-montserrat">
-            ${calculateTotalPrice().toFixed(2)}
-          </div> */}
         </div>
       </DialogContent>
     </Dialog>

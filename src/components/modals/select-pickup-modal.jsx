@@ -75,6 +75,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const bufferTimeInMins = branch?.preparationTimeInMins || 15;
+  const displayBufferTime = orderType === "delivery" 
+    ? Number(bufferTimeInMins) + 25 
+    : Number(bufferTimeInMins);
   
   const isMissingDateOrTime =
     !selectedOrder?.date ||
@@ -171,8 +174,8 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       });
       
       if (resultSlots.length > 0) {
-        resultSlots[0].label = bufferTimeInMins
-          ? `ASAP - ${bufferTimeInMins} mins`
+        resultSlots[0].label = displayBufferTime
+          ? `ASAP - ${displayBufferTime} mins`
           : "ASAP";
       }
     }
@@ -268,7 +271,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         availableSlots.length &&
         selectedSlot.value === availableSlots[0].value
       ) {
-        return bufferTimeInMins ? `ASAP - ${bufferTimeInMins} mins` : "ASAP";
+        return displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP";
       }
       return selectedSlot.label;
     }

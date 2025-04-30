@@ -4,7 +4,7 @@ import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, isToday } from "date-fns";
 import { ChevronsUpDown, MapPinHouse } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -170,15 +170,30 @@ const CheckoutPage = () => {
 
   useEffect(() => {
     if (cart) {
-      if ('getPromotionalEmails' in cart) {
+      if ("getPromotionalEmails" in cart) {
         setPromotionalEmails(Boolean(cart.getPromotionalEmails));
       }
-      
-      if ('getPromotionalTexts' in cart) {
+
+      if ("getPromotionalTexts" in cart) {
         setPromotionalTexts(Boolean(cart.getPromotionalTexts));
       }
     }
   }, [cart]);
+
+  const formatTimeDisplay = (timeStr: any) => {
+    if (selectedOrder?.time?.open === selectedOrder?.time?.closed) {
+      const bufferTimeInMins =
+        orderType === "delivery"
+          ? Number(selectedBranch?.preparationTimeInMins) + 25
+          : Number(selectedBranch?.preparationTimeInMins) || 15;
+      return `ASAP - ${bufferTimeInMins} mins`;
+    }
+
+    const [hours, minutes] = timeStr.split(":");
+    const timeDate = new Date();
+    timeDate.setHours(parseInt(hours), parseInt(minutes));
+    return format(timeDate, "h:mm a");
+  };
 
   const handleOrder = async () => {
     try {
@@ -276,7 +291,10 @@ const CheckoutPage = () => {
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    if (inputValue === "" || (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)){
+    if (
+      inputValue === "" ||
+      (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
+    ) {
       setCustomTip(inputValue);
       const numericValue = parseInt(inputValue) || 0;
       setTipPercentage(0);
@@ -411,8 +429,7 @@ const CheckoutPage = () => {
                 </span>
                 <div className="bg-white rounded-xl p-3 space-y-3">
                   {branchLoading ? (
-                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse">
-                    </div>
+                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse"></div>
                   ) : selectedBranch ? (
                     <>
                       <div className="bg-zinc-200 flex flex-col md:flex-row justify-between gap-3 font-montserrat font-medium md:text-lg p-2 rounded-lg">
@@ -616,7 +633,7 @@ const CheckoutPage = () => {
                 </div>
               )}
 
-              <div className="bg-white rounded-xl p-3 space-y-3">
+              <div className="hidden md:block bg-white rounded-xl p-3 space-y-3">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center space-x-2 cursor-pointer">
                     <Checkbox
@@ -655,7 +672,7 @@ const CheckoutPage = () => {
             </div>
 
             {/* cart items section */}
-            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-3 ">
+            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-0 md:p-3 ">
               <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
                 <ScrollArea className="h-full pr-0 md:pr-4">
                   <div className="space-y-2 pb-2">
@@ -684,12 +701,49 @@ const CheckoutPage = () => {
 
               {cartItems.length > 0 && (
                 <>
+                 <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center space-x-2 cursor-pointer">
+                        <Checkbox
+                          checked={promotionalEmails}
+                          onCheckedChange={(checked) =>
+                            setPromotionalEmails(checked as boolean)
+                          }
+                          id="promotionalEmails"
+                          className="!accent-primary"
+                        />
+                        <label
+                          htmlFor="promotionalEmails"
+                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                        >
+                          Get promotional emails from {selectedBranch?.name}
+                        </label>
+                      </div>
+                      <div className="flex items-center space-x-2 cursor-pointer">
+                        <Checkbox
+                          checked={promotionalTexts}
+                          onCheckedChange={(checked) =>
+                            setPromotionalTexts(checked as boolean)
+                          }
+                          id="promotionalTexts"
+                          className="!accent-primary"
+                        />
+                        <label
+                          htmlFor="promotionalTexts"
+                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                        >
+                          Get promotional texts from {selectedBranch?.name}
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="bg-white rounded-lg p-3 space-y-2">
                     <div className="font-inter font-medium text-lg">
                       Add a Tip
                     </div>
                     <div
-                      className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                      className="flex items-center h-18 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
                       style={{ scrollbarWidth: "none" }}
                     >
                       <div
@@ -737,7 +791,7 @@ const CheckoutPage = () => {
                           min={1}
                           value={customTip}
                           onChange={handleCustomTipChange}
-                          className="w-full bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
+                          className="w-full py-0 md:py-1 h-fit bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
                           placeholder="Tip"
                           pattern="\d*"
                         />
@@ -852,7 +906,7 @@ const CheckoutPage = () => {
                     </div>
 
                     {cart?.totalPointsToBeAdded > 0 && (
-                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center text-sm md:text-base">
                         {user?.isAuthenticated
                           ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
                           : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
@@ -963,13 +1017,6 @@ const CheckoutPage = () => {
       </main>
     </>
   );
-};
-
-const formatTimeDisplay = (timeStr: any) => {
-  const [hours, minutes] = timeStr.split(":");
-  const timeDate = new Date();
-  timeDate.setHours(parseInt(hours), parseInt(minutes));
-  return format(timeDate, "h:mm a");
 };
 
 export default CheckoutPage;

@@ -38,6 +38,14 @@ const Header = () => {
 
   const isCheckoutOrMenuPage = pathname === "/checkout" || pathname === "/menu" || pathname.startsWith("/profile");
 
+  const getTotalQuantity = () => {
+    if (!cart?.items) return 0;
+    
+    return Object.values(cart.items).reduce((total, item) => {
+      return total + (item.quantity || 0);
+    }, 0);
+  };
+
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
       <section className="flex justify-between items-center h-full w-full py-1 px-4">
@@ -98,7 +106,7 @@ const Header = () => {
                 <>
                   <div className="absolute -top-2 -right-2">
                     <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
-                      {Object.keys(cart.items).length}
+                      {getTotalQuantity()}
                     </span>
                   </div>
                 </>

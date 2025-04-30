@@ -34,7 +34,7 @@ const OrderDetails = ({ selectedBranch }) => {
 
     if (selectedOrder.time.open === selectedOrder.time.closed) {
       const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
-      const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
+      const bufferTimeInMins = orderType === "delivery" ? Number(selectedBranch?.preparationTimeInMins) + 25 : Number(selectedBranch?.preparationTimeInMins) || 15;
       return `${dateDisplay}, ASAP - ${bufferTimeInMins} mins`;
     }
 
