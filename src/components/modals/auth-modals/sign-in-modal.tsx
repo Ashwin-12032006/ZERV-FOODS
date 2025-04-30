@@ -131,6 +131,8 @@ export function SignInModal({
     setOtp("");
     setName("");
     setEmail("");
+    setEmailTouched(false);
+    setEmailError("");
 
     form.reset({
       email: "",
@@ -292,8 +294,10 @@ export function SignInModal({
           value={email}
           onChange={handleEmailChange}
           onBlur={() => {
-            setEmailTouched(true);
-            setEmailError(validateEmail(email));
+            if (email !== "") {
+              setEmailTouched(true);
+              setEmailError(validateEmail(email));
+            }
           }}
           placeholder="e.g., johndoe@gmail.com"
           className={`text-base font-montserrat border-2 ${

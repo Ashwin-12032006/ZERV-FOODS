@@ -181,7 +181,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </button>
         </DialogHeader>
 
-        <div className="px-5">
+        <div className="px-5 pb-5">
           <GoogleMap
             mapContainerStyle={mapContainerStyle}
             center={{
@@ -211,18 +211,16 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
             />
           </GoogleMap>
 
-          <div className="space-y-1 font-inter mt-3">
-            <div className="font-montserrat font-semibold text-xl">
+          <div className="font-inter mt-3">
+            <div className="font-montserrat font-semibold text-lg md:text-xl">
               {branch.name}
             </div>
-            <div className="font-inter font-normal">{branch.address}</div>
+            <div className="font-inter text-sm md:text-base font-normal">{branch.address}</div>
             <div className="flex items-center space-x-2 text-black-900">
-              {/* <Phone className="w-4 h-4" /> */}
               <p>
-                {" "}
                 <a
                   href={`tel:${branch.phone}`}
-                  className="hover:text-primary cursor-pointer hover:underline transition-colors"
+                  className="hover:text-primary text-sm md:text-base cursor-pointer hover:underline transition-colors"
                 >
                   {formatPhoneNumber(branch.phone)}
                 </a>
@@ -232,18 +230,17 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
 
           <button
             onClick={handleGetDirections}
-            className="w-full mt-3 h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-2 rounded-md"
+            className="w-full mt-3 h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-base md:text-lg text-white py-2 rounded-md"
           >
             Get Directions
           </button>
-          <div className="w-full border-t-2 border-zinc-300 mx-auto"></div>
 
           <div className="mt-3">
-            <div className="text-lg flex space-x-4 pb-2 font-montserrat">
+            <div className="text-sm md:text-lg flex space-x-4 pb-2 font-montserrat">
               <button
                 className={`font-semibold pb-1 ${
                   activeTab === "store"
-                    ? "border-b-2 border-gray-800 text-gray-900"
+                    ? "border-b-2 border-zinc-800 text-zinc-800"
                     : "text-gray-500 border-b-2 border-transparent"
                 }`}
                 onClick={() => setActiveTab("store")}
@@ -253,7 +250,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               <button
                 className={`font-semibold pb-1 ${
                   activeTab === "pickup"
-                    ? "border-b-2 border-gray-800 text-gray-900"
+                    ? "border-b-2 border-zinc-800 text-zinc-800"
                     : "text-gray-500 border-b-2 border-transparent"
                 }`}
                 onClick={() => setActiveTab("pickup")}
@@ -263,7 +260,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               <button
                 className={`font-semibold pb-1 ${
                   activeTab === "delivery"
-                    ? "border-b-2 border-gray-800 text-gray-900"
+                    ? "border-b-2 border-zinc-800 text-zinc-800"
                     : "text-gray-500 border-b-2 border-transparent"
                 }`}
                 onClick={() => setActiveTab("delivery")}
@@ -281,22 +278,26 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
               ).map((schedule, index) => (
                 <div
                   key={index}
-                  className={`flex flex-col text-lg text-gray-700 ${
+                  className={`flex flex-col text-sm md:text-lg text-gray-700 ${
                     schedule.isToday ? "font-medium text-gray-900" : ""
                   }`}
                 >
                   <div
-                    className={`flex justify-between cursor-pointer  text-lg text-gray-700 ${
+                    className={`flex justify-between cursor-pointer text-gray-700 ${
                       schedule.isToday ? "font-medium text-gray-900" : ""
                     }`}
                     onClick={() => toggleDay(schedule.day)}
                   >
                     <span>{schedule.isToday ? "Today" : schedule.day}</span>
                     <span>
-                      {expandedDay === schedule.day ? (
-                        <FaChevronUp />
+                      {schedule.time === "Closed" ? (
+                        <span className="text-red-500 font-medium">Closed</span>
                       ) : (
-                        <FaChevronDown />
+                        <FaChevronDown 
+                          className={`transition-transform text-zinc-600 duration-300 ease-in-out ${
+                            expandedDay === schedule.day ? "rotate-180" : ""
+                          }`}
+                        />
                       )}
                     </span>
                   </div>

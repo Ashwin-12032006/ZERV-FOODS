@@ -607,9 +607,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           ))}
         </div>
         <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
-          <div className="flex items-center">
+          <div className="flex items-center gap-2 w-full">
             {/* Local quantity controls */}
-            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden">
+            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
               <div className="flex items-center gap-2 p-2">
                 <button
                   onClick={() =>
@@ -631,18 +631,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 </button>
               </div>
             </div>
-            <div className="ml-2">
+            <div className="w-full">
               {modifiersChanged ? (
                 <Button
                   onClick={updateItemDetailsWithQuantity}
-                  className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-56"
+                  className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
                 >
                   Update Cart
                 </Button>
               ) : (
                 <Button
                   onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-56 rounded-lg text-base ${isItemAlreadyInCart()
+                  className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"
                     }`}
