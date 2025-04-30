@@ -4,7 +4,7 @@ import { MenuService } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, isToday } from "date-fns";
 import { ChevronsUpDown, MapPinHouse } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -179,6 +179,20 @@ const CheckoutPage = () => {
       }
     }
   }, [cart]);
+
+  const formatTimeDisplay = (timeStr: any) => {
+    if (selectedOrder?.time?.open === selectedOrder?.time?.closed) {
+      const bufferTimeInMins = orderType === "delivery" 
+        ? Number(selectedBranch?.preparationTimeInMins) + 25 
+        : Number(selectedBranch?.preparationTimeInMins) || 15;
+      return `ASAP - ${bufferTimeInMins} mins`;
+    }
+  
+    const [hours, minutes] = timeStr.split(":");
+    const timeDate = new Date();
+    timeDate.setHours(parseInt(hours), parseInt(minutes));
+    return format(timeDate, "h:mm a");
+  };
 
   const handleOrder = async () => {
     try {
@@ -689,7 +703,7 @@ const CheckoutPage = () => {
                       Add a Tip
                     </div>
                     <div
-                      className="flex items-center h-16 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                      className="flex items-center h-18 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
                       style={{ scrollbarWidth: "none" }}
                     >
                       <div
@@ -737,7 +751,7 @@ const CheckoutPage = () => {
                           min={1}
                           value={customTip}
                           onChange={handleCustomTipChange}
-                          className="w-full bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
+                          className="w-full py-0 md:py-1 h-fit bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
                           placeholder="Tip"
                           pattern="\d*"
                         />
@@ -852,7 +866,7 @@ const CheckoutPage = () => {
                     </div>
 
                     {cart?.totalPointsToBeAdded > 0 && (
-                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center">
+                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center text-sm md:text-base">
                         {user?.isAuthenticated
                           ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
                           : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
@@ -965,11 +979,6 @@ const CheckoutPage = () => {
   );
 };
 
-const formatTimeDisplay = (timeStr: any) => {
-  const [hours, minutes] = timeStr.split(":");
-  const timeDate = new Date();
-  timeDate.setHours(parseInt(hours), parseInt(minutes));
-  return format(timeDate, "h:mm a");
-};
+
 
 export default CheckoutPage;
