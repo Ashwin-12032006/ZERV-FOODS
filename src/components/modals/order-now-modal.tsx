@@ -268,11 +268,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       const response = await AddressService.locateUser(lat, lng);
       setAddressData(response?.data);
 
-      // Show toast instead of confirmation message
-      toast.success(
-        `Address found: ${response?.data?.address || "Location selected"}`
-      );
-
       // Keep existing apartment unit if we already have one
       const existingApartment =
         apartmentUnit || customerInfo?.address?.apartment || "";
@@ -776,8 +771,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             },
           })
         );
-      }
-      else{
+      } else {
         dispatch(
           setSelectedOrder({
             date: null,
@@ -1144,10 +1138,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                   >
                     {isLoading ||
                     (isCheckingDelivery && selected === "delivery") ? (
-                      <div className="text-center py-4">
-                        {selected === "delivery" && isCheckingDelivery
-                          ? "Checking delivery availability..."
-                          : "Loading branches..."}
+                      <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
+                        <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
+                        <div className="">
+                          {selected === "delivery" && isCheckingDelivery
+                            ? "Checking Delivery Availability"
+                            : "Loading branches..."}
+                        </div>
                       </div>
                     ) : error ? (
                       <div className="text-center py-4 text-red-500">
