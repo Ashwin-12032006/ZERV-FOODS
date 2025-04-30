@@ -116,7 +116,7 @@ const createDateTime = (date, timeStr, timezone) => {
     hour: hours,
     minute: minutes,
     second: 0,
-    millisecond: 0
+    millisecond: 0,
   });
   // Keep the time in the original timezone
   return dt;
@@ -480,14 +480,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     return data.data.items;
   }, [data?.data?.items, userLocation, selected, availableDeliveryBranches]);
 
-  const getAvailableHours = (branch: IBranch, orderType: "pickup" | "delivery") => {
-    const date = moment().tz(branch?.timezone).startOf('day').toDate();
+  const getAvailableHours = (
+    branch: IBranch,
+    orderType: "pickup" | "delivery"
+  ) => {
+    const date = moment().tz(branch?.timezone).startOf("day").toDate();
     const bufferTimeInMins = branch?.preparationTimeInMins || 15;
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
     const now = moment().tz(branch?.timezone);
-    const isToday = moment(date).tz(branch?.timezone).isSame(now, 'day');
+    const isToday = moment(date).tz(branch?.timezone).isSame(now, "day");
     const preparationTime = branch?.preparationTimeInMins || 5;
 
     const daySchedule = branch.hours[hoursKey]?.find(
@@ -521,7 +524,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     let resultSlots = [];
     mergedIntervals.forEach((interval) => {
-      let slot = moment(interval.start).add(bufferTimeInMins, 'minutes');
+      let slot = moment(interval.start).add(bufferTimeInMins, "minutes");
       while (slot.isBefore(interval.end)) {
         const slotValue = slot.format("HH:mm");
         resultSlots.push({
@@ -530,30 +533,32 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           openTime: slotValue,
           closeTime: slotValue,
         });
-        slot = slot.add(bufferTimeInMins, 'minutes');
+        slot = slot.add(bufferTimeInMins, "minutes");
       }
     });
 
     if (isToday) {
-      const candidateThreshold = moment().tz(branch?.timezone).add(preparationTime, 'minutes');
+      const candidateThreshold = moment()
+        .tz(branch?.timezone)
+        .add(preparationTime, "minutes");
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
         const slotDate = moment(date).tz(branch?.timezone).set({
           hour: hours,
           minute: minutes,
           second: 0,
-          millisecond: 0
+          millisecond: 0,
         });
         return slotDate.isAfter(candidateThreshold);
       });
-      
+
       if (resultSlots.length > 0) {
         resultSlots[0].label = bufferTimeInMins
           ? `ASAP - ${bufferTimeInMins} mins`
           : "ASAP";
       }
     }
-    
+
     return resultSlots;
   };
   const handleSelectBranch = (branch: IBranch) => {
@@ -568,12 +573,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       "US/Pacific": "America/Los_Angeles",
       "US/Alaska": "America/Anchorage",
       "US/Hawaii": "Pacific/Honolulu",
-      "Pacific/Midway": "Pacific/Midway"
+      "Pacific/Midway": "Pacific/Midway",
     };
 
     const timezone = timezoneMap[branch.timezone] || branch.timezone;
     console.log("Using timezone:", timezone);
-    
+
     // Convert current time to branch's timezone
     const now = moment().tz(timezone);
     const currentDay = now.format("dddd").toLowerCase();
@@ -600,20 +605,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         const availableSlot = activeHours.find((slot) => {
           // Create a moment object for the current time in branch's timezone
           const currentTime = moment().tz(timezone);
-          
+
           // Parse the slot time and create a moment object in the same timezone
-          const [hours, minutes] = slot.open.split(':').map(Number);
+          const [hours, minutes] = slot.open.split(":").map(Number);
           const slotTime = moment().tz(timezone).set({
             hour: hours,
             minute: minutes,
             second: 0,
-            millisecond: 0
+            millisecond: 0,
           });
 
           console.log("Comparing times:", {
             currentTime: currentTime.format(),
             slotTime: slotTime.format(),
-            isAfter: slotTime.isAfter(currentTime)
+            isAfter: slotTime.isAfter(currentTime),
           });
 
           // Compare times
@@ -733,32 +738,56 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleConfirmLocation = () => {
     if (selectedBranch) {
       const availableSlots = getAvailableHours(selectedBranch, selected);
-     const initdata = moment().tz(selectedBranch?.timezone).toDate()
-     const now = moment().tz(selectedBranch?.timezone);
-     const isToday = moment(initdata).tz(selectedBranch?.timezone).isSame(now, 'day');
-     const selectedTime = availableSlots[0]?.value;
-     const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
-     const isASAP =
-       isToday &&
-       availableSlots?.length > 0 &&
-       selectedTime === availableSlots[0]?.value;
-     const openTime = selectedTime.split("-")[0];
-     let computedCloseTime = openTime;
-     if (!isASAP) {
-       const selectedDateTime = createDateTime(initdata, openTime, selectedBranch?.timezone);
-       const afterBuffer = moment(selectedDateTime).tz(selectedBranch?.timezone).add(bufferTimeInMins, 'minutes');
-       computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
-     }
-     const formattedDate = moment(initdata).startOf('day').format("YYYY-MM-DD");
-     dispatch(
-       setSelectedOrder({
-         date: formattedDate,
-         time: {
-           open: openTime,
-           closed: computedCloseTime,
-         },
-       })
-     );
+      const initdata = moment().tz(selectedBranch?.timezone).toDate();
+      const now = moment().tz(selectedBranch?.timezone);
+      const isToday = moment(initdata)
+        .tz(selectedBranch?.timezone)
+        .isSame(now, "day");
+      console.log("isToday", availableSlots);
+      const selectedTime = availableSlots?.[0]?.value;
+      if (selectedTime) {
+        const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
+        const isASAP =
+          isToday &&
+          availableSlots?.length > 0 &&
+          selectedTime === availableSlots[0]?.value;
+        const openTime = selectedTime.split("-")[0];
+        let computedCloseTime = openTime;
+        if (!isASAP) {
+          const selectedDateTime = createDateTime(
+            initdata,
+            openTime,
+            selectedBranch?.timezone
+          );
+          const afterBuffer = moment(selectedDateTime)
+            .tz(selectedBranch?.timezone)
+            .add(bufferTimeInMins, "minutes");
+          computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
+        }
+        const formattedDate = moment(initdata)
+          .startOf("day")
+          .format("YYYY-MM-DD");
+        dispatch(
+          setSelectedOrder({
+            date: formattedDate,
+            time: {
+              open: openTime,
+              closed: computedCloseTime,
+            },
+          })
+        );
+      }
+      else{
+        dispatch(
+          setSelectedOrder({
+            date: null,
+            time: {
+              open: null,
+              closed: null,
+            },
+          })
+        );
+      }
       console.log("availableSlots", availableSlots);
       if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
         dispatch(clearCart());
@@ -780,7 +809,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           branchName: selectedBranch.name,
         })
       );
-
 
       // Always update customer info, with or without apartment info
       dispatch(
@@ -810,17 +838,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       onOpenChange(false);
-      
+
       const currentPath = window.location.pathname;
       const isMenuPage = currentPath.includes("/menu");
       const isCheckoutPage = currentPath.includes("/checkout");
       const isProfilePage = currentPath.includes("/profile/rewards");
-      
+
       if (!isMenuPage && !isCheckoutPage && !isProfilePage) {
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
     }
-    
   };
 
   // Also update the apartment/unit input to update state only, not Redux
@@ -1110,9 +1137,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       ? "Enter Your Address to Check Delivery"
                       : "All Branches"}
                   </div>
-                  <div className="h-[200px] overflow-y-auto scrollbar
+                  <div
+                    className="h-[200px] overflow-y-auto scrollbar
         scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
-        scrollbar-thumb-zinc-400 scrollbar-w-1">
+        scrollbar-thumb-zinc-400 scrollbar-w-1"
+                  >
                     {isLoading ||
                     (isCheckingDelivery && selected === "delivery") ? (
                       <div className="text-center py-4">
@@ -1129,10 +1158,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                         sortedBranches?.length === 0) ? (
                       <div className="w-full flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
                         {selected === "delivery" ? (
-                            <MapPinHouse className="w-10 h-10" />
-                          ) : (
-                            <MapPinX className="w-10 h-10" />
-                          )}
+                          <MapPinHouse className="w-10 h-10" />
+                        ) : (
+                          <MapPinX className="w-10 h-10" />
+                        )}
                         <div className="text-center">
                           {selected === "delivery"
                             ? "Please enter your address to find branches that can deliver to you"
