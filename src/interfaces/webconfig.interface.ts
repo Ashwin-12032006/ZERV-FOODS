@@ -34,6 +34,12 @@ export interface IWebsiteConfig {
   section2: IStorySection;
   theme: IThemeColors;
   socialProfiles: ISocialProfiles;
+  restaurantName: string;
+  legalEntityName: string;
+  contactInfo: {
+    phone: string;
+    email: string;
+  };
   configId: string;
 }
 
@@ -48,6 +54,12 @@ export interface IWebsiteConfigContextType {
       logoUrl?: string;
     };
     socialProfiles: ISocialProfiles;
+    restaurantName: string;
+    legalEntityName: string;
+    contactInfo: {
+      phone: string;
+      email: string;
+    };
   };
   isConfigLoaded: boolean;
   isLoading: boolean;

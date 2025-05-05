@@ -25,6 +25,12 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     instagram: "",
     youTube: "",
   },
+  restaurantName: "",
+  legalEntityName: "",
+  contactInfo: {
+    phone: "",
+    email: ""
+  }
 };
 
 const getStoredTheme = () => {
@@ -118,6 +124,9 @@ export function WebsiteConfigProvider({
       },
       socialProfiles:
         configData?.socialProfiles || defaultConfig.socialProfiles,
+      restaurantName: configData?.restaurantName || defaultConfig.restaurantName,
+      legalEntityName: configData?.legalEntityName || defaultConfig.legalEntityName,
+      contactInfo: configData?.contactInfo || defaultConfig.contactInfo,
     },
     isConfigLoaded,
     isLoading,
