@@ -31,6 +31,7 @@ import { Info } from "lucide-react";
 import moment from "moment";
 import "moment-timezone";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -922,63 +923,8 @@ const CheckoutPage = () => {
                     </button>
 
                     <div>
-                      <div className="text-xs text-zinc-500 leading-snug">
-                        {(() => {
-                          const TermsPolicyLink = () => (
-                            <a
-                              href="https://www.pickohana.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline hover:text-primary"
-                            >
-                              Terms & Policies
-                            </a>
-                          );
-
-                          const notificationText =
-                            "You may receive email or SMS notifications from us for order updates and account access and can opt out any time.";
-
-                          if (promotionalEmails && promotionalTexts) {
-                            return (
-                              <>
-                                By signing up, you agree to receive email and
-                                SMS marketing communications from{" "}
-                                {selectedBranch?.name} and our technology
-                                partner Ohana and consent to our{" "}
-                                <TermsPolicyLink />.
-                              </>
-                            );
-                          } else if (promotionalEmails) {
-                            return (
-                              <>
-                                By signing up, you agree to receive email
-                                marketing communications from{" "}
-                                {selectedBranch?.name} and our technology
-                                partner Ohana and consent to our{" "}
-                                <TermsPolicyLink />. {notificationText}
-                              </>
-                            );
-                          } else if (promotionalTexts) {
-                            return (
-                              <>
-                                By signing up, you agree to receive SMS
-                                marketing communications from{" "}
-                                {selectedBranch?.name} and our technology
-                                partner Ohana and consent to our{" "}
-                                <TermsPolicyLink />. {notificationText}
-                              </>
-                            );
-                          } else {
-                            return (
-                              <>
-                                By signing up, you agree to the{" "}
-                                <TermsPolicyLink /> of {selectedBranch?.name}{" "}
-                                and our technology partner Ohana.{" "}
-                                {notificationText}
-                              </>
-                            );
-                          }
-                        })()}
+                      <div className="text-xs text-zinc-500 leading-tight">
+                        By signing up, you agree to receive email and SMS notifications from {selectedBranch?.name} and our technology partner, Ohana, for order updates and account access. You can choose to receive promotional emails or texts (msg & data rates may apply) by selecting the corresponding options on this page. You can opt out of marketing messages at any time by clicking "unsubscribe" in emails or replying "STOP" to text messages. By continuing, you consent to our <Link href="/terms-of-use" className="underline hover:text-primary">Terms of Use</Link> and <Link href="/privacy-policy" className="underline hover:text-primary">Privacy Policy</Link>.
                       </div>
                     </div>
                   </div>

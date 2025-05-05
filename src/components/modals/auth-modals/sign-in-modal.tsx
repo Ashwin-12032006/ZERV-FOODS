@@ -42,7 +42,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
 import { RootState } from "@/store/store";
-
+import Link from "next/link";
 
 const signUpFormSchema = z.object({
   email: z.string().email({
@@ -89,7 +89,7 @@ export function SignInModal({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState("phone");
+  const [step, setStep] = useState("create-account");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
@@ -225,7 +225,7 @@ export function SignInModal({
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value;
     setEmail(newEmail);
-    
+
     if (emailTouched) {
       setEmailError(validateEmail(newEmail));
     }
@@ -305,25 +305,36 @@ export function SignInModal({
           } rounded-lg shadow-none h-[50px]`}
         />
         {emailError && emailTouched && (
-          <div className="text-red-500 text-xs font-inter">
-            {emailError}
-          </div>
+          <div className="text-red-500 text-xs font-inter">{emailError}</div>
         )}
       </div>
-      <button
-        onClick={handleGetOTP}
-        disabled={sendOTPMutation.isPending || !email}
-        className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
-      >
-        {sendOTPMutation.isPending ? (
-          <div className="flex items-center justify-center gap-2">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            Sending...
-          </div>
-        ) : (
-          "Get OTP"
-        )}
-      </button>
+      <div className="flex flex-col gap-2">
+        <button
+          onClick={handleGetOTP}
+          disabled={sendOTPMutation.isPending || !email}
+          className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+        >
+          {sendOTPMutation.isPending ? (
+            <div className="flex items-center justify-center gap-2">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              Sending...
+            </div>
+          ) : (
+            "Get OTP"
+          )}
+        </button>
+        <div className="text-zinc-500 text-xs font-inter leading-tight">
+          By continuing you agree to our{" "}
+          <Link href="/terms-of-use" className="underline hover:text-primary">
+            Terms of Use
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy-policy" className="underline hover:text-primary">
+            Privacy Policy
+          </Link>
+          . You may receive account-related notififications via email or SMS.
+        </div>
+      </div>
     </>
   );
 
@@ -337,8 +348,8 @@ export function SignInModal({
           </span>
         </DialogTitle>
         <DialogDescription className="text-zinc-600 font-inter text-base">
-          We've sent a 4-digit code to your email {email}.
-          Please enter it below.
+          We've sent a 4-digit code to your email {email}. Please enter it
+          below.
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col items-center gap-4">
@@ -574,7 +585,9 @@ export function SignInModal({
                         selected={
                           field.value ? new Date(field.value) : undefined
                         }
-                        defaultMonth={field.value ? new Date(field.value) : new Date()}
+                        defaultMonth={
+                          field.value ? new Date(field.value) : new Date()
+                        }
                         onSelect={(date) => {
                           field.onChange(
                             date ? format(date, "yyyy-MM-dd") : ""
@@ -607,20 +620,47 @@ export function SignInModal({
             }}
           />
 
-          <button
-            type="submit"
-            disabled={createUserMutation.isPending || !isFormValid()}
-            className="w-full py-2 mt-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
-          >
-            {createUserMutation.isPending ? (
-              <div className="flex items-center justify-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Creating Account...
-              </div>
-            ) : (
-              "Create Account"
-            )}
-          </button>
+          <div className="flex flex-col gap-2">
+            <button
+              type="submit"
+              disabled={createUserMutation.isPending || !isFormValid()}
+              className="w-full py-2 mt-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
+            >
+              {createUserMutation.isPending ? (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Creating Account...
+                </div>
+              ) : (
+                "Create Account"
+              )}
+            </button>
+            <div className="text-zinc-500 text-xs font-inter leading-tight">
+              By signing up, you agree to our{" "}
+              <Link href="/terms-of-use" className="underline hover:text-primary">
+                Terms of Use
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/privacy-policy"
+                className="underline hover:text-primary"
+              >
+                Privacy Policy
+              </Link>
+              . You may receive emails or SMS messages from us and our technology
+              partner, Ohana, related to orders, account access, rewards, and
+              promotional offers. You can opt out of marketing messages at any
+              time by clicking “unsubscribeˮ in emails or replying “STOPˮ to
+              text messages. By continuing, you consent to our{" "}
+              <Link href="/terms-of-use" className="underline hover:text-primary">
+                Terms of Use
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy-policy" className="underline hover:text-primary">
+                Privacy Policy
+              </Link>
+            </div>
+          </div>
         </form>
       </Form>
     </>

@@ -20,17 +20,17 @@ const Footer = () => {
         )}
 
         <div className="flex flex-col md:flex-row items-center gap-2 text-black text-center">
-          <a href={POLICY_LINK} className="hover:underline">
+          <Link href="/privacy-policy" className="hover:underline">
             Privacy Policy
-          </a>
+          </Link>
           <span className="hidden md:inline">|</span>
-          <a href={POLICY_LINK} className="hover:underline">
-            Terms of Service
-          </a>
+          <Link href="/terms-of-use" className="hover:underline">
+            Terms of Use
+          </Link>
           <span className="hidden md:inline">|</span>
-          <a href={POLICY_LINK} className="hover:underline">
+          <Link href={POLICY_LINK} className="hover:underline">
             All Rights Reserved
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center gap-2 text-black">
