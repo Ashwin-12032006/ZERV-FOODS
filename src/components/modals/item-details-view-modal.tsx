@@ -57,9 +57,6 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   existingItemIndex
 }) => {
   const dispatch = useDispatch();
-  const selectedBranchId = useSelector(
-    (state: RootState) => state?.order?.selectedBranchData?.branchId
-  );
   const [selectedModifiers, setSelectedModifiers] = useState<{
     [modifierGroupId: string]: ModifierOption[];
   }>({});
@@ -72,10 +69,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["menuItemId", productId, selectedBranchId],
+    queryKey: ["menuItemId", productId, branchId], 
     queryFn: () =>
-      MenuService.getMenuItemById(productId || "", selectedBranchId),
-    enabled: open && !!productId, // Only fetch when the modal is open and productId is available
+      MenuService.getMenuItemById(productId || "", branchId), 
+    enabled: open && !!productId && !!branchId, 
   });
 
   // Effect to set product details from the API response
@@ -83,7 +80,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     if (data) {
       // Filter product availability for the selected branch
       const isProductAvailable = data.data.locations?.some(
-        (location) => location.branchId === selectedBranchId && location.isAvailable
+        (location) => location.branchId === branchId && location.isAvailable
       );
 
       if (!isProductAvailable) {
@@ -98,7 +95,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           data.data.modifierGroups
             ?.filter((group) =>
               group.locations?.some(
-                (location) => location.branchId === selectedBranchId && location.isAvailable
+                (location) => location.branchId === branchId && location.isAvailable
               )
             )
             .map((group) => ({
@@ -106,7 +103,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               options:
                 group.options?.filter((option) =>
                   option.locations?.some(
-                    (location) => location.branchId === selectedBranchId && location.isAvailable
+                    (location) => location.branchId === branchId && location.isAvailable
                   )
                 ) || [],
             })) || [],
@@ -143,7 +140,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         }
       }
     }
-  }, [data, productId, selectedBranchId, cartMap]);
+  }, [data, productId, branchId, cartMap]);
 
   // Effect to generate new cartItemId when modal opens
   useEffect(() => {
