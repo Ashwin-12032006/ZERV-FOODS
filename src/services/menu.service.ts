@@ -152,10 +152,10 @@ export class MenuService {
     }
   }
 
-  static async getMenuItemById(menuItemId: string): Promise<any> {
+  static async getMenuItemById(menuItemId: string, branchId?: string): Promise<any> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-menu-service/product/${menuItemId}/customer-view`
+        `/ohana-menu-service/product/${menuItemId}/customer-view${branchId ? `?branchId=${branchId}` : ""}`
       );
       return response.data;
     } catch (error) {
@@ -164,10 +164,10 @@ export class MenuService {
     }
   }
 
-  static async getMenuCategories(): Promise<any> {
+  static async getMenuCategories(branchId?: string): Promise<any> {
     try {
       const response = await axiosInstance.get(
-        "/ohana-menu-service/categories"
+        `/ohana-menu-service/categories${branchId ? `?branchId=${branchId}` : ""}`
       );
       return response.data;
     } catch (error) {
