@@ -88,8 +88,7 @@ export function SignInModal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const router = useRouter();
-  const [step, setStep] = useState("create-account");
+  const [step, setStep] = useState("phone");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
@@ -97,9 +96,6 @@ export function SignInModal({
   const [emailError, setEmailError] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const dispatch = useDispatch();
-  const authSession = useSelector(
-    (state: RootState) => state?.system?.authSession
-  );
 
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
