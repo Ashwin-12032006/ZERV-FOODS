@@ -100,6 +100,7 @@ const HeroSection = () => {
       <Carousel
         opts={{
           watchDrag: false,
+          loop: true,
         }}
         plugins={[
           Autoplay({
