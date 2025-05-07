@@ -28,7 +28,7 @@ const AccountDetails = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
-  const [date, setDate] = React.useState<Date>();
+  const [date, setDate] = useState<Date>();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
@@ -45,7 +45,9 @@ const AccountDetails = () => {
       });
 
       if (customerInfo.birthday) {
-        setDate(new Date(customerInfo.birthday));
+        const birthdayDate = new Date(customerInfo.birthday);
+        birthdayDate.setMinutes(birthdayDate.getMinutes() + birthdayDate.getTimezoneOffset());
+        setDate(birthdayDate);
       }
     }
   }, [customerInfo, email, firstName, lastName, date]);
