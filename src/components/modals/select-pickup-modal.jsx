@@ -125,7 +125,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     const intervals = daySchedule.activeHours.map((period) => {
       const start = createDateTime(date, period.open, timezone);
       const end = createDateTime(date, period.close, timezone);
-      return { start, end };
+      return { start, end, open: period.open, close: period.close };
     });
     intervals.sort((a, b) => a.start - b.start);
 
@@ -139,6 +139,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           last.end = new Date(
             Math.max(last.end.getTime(), interval.end.getTime())
           );
+          last.close = interval.close; // update close time to latest
         } else {
           mergedIntervals.push({ ...interval });
         }
@@ -160,8 +161,10 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       }
     });
 
+    // --- Always add closing time as ASAP if within buffer window ---
     if (isToday) {
       const candidateThreshold = moment().tz(timezone).add(preparationTime, 'minutes');
+      // Remove slots before candidateThreshold
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
         const slotDate = moment(date).tz(timezone).set({
@@ -172,14 +175,47 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         });
         return slotDate.isAfter(candidateThreshold);
       });
-      
-      if (resultSlots.length > 0) {
+
+      // For each closing time, if now is before closing and within buffer, add as ASAP
+      let closingAsapAdded = false;
+      mergedIntervals.forEach((interval) => {
+        const closeMoment = moment(date).tz(timezone).set({
+          hour: Number(interval.close.split(":")[0]),
+          minute: Number(interval.close.split(":")[1]),
+          second: 0,
+          millisecond: 0
+        });
+        const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
+        // If now is before closing and after (closing - buffer), or if now is before closing and there are no slots at all
+        if (
+          now.isBefore(closeMoment) &&
+          (now.isSameOrAfter(bufferStart) || resultSlots.length === 0)
+        ) {
+          const closeValue = closeMoment.format("HH:mm");
+          // Only add if not already present
+          if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
+            resultSlots.unshift({
+              value: `${closeValue}-${closeValue}`,
+              label: displayBufferTime
+                ? `ASAP - ${displayBufferTime} mins`
+                : "ASAP",
+              openTime: closeValue,
+              closeTime: closeValue,
+              isClosing: true,
+            });
+            closingAsapAdded = true;
+          }
+        }
+      });
+
+      // If there are other slots, set the first one as ASAP if not already set by closing slot
+      if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
         resultSlots[0].label = displayBufferTime
           ? `ASAP - ${displayBufferTime} mins`
           : "ASAP";
       }
     }
-    
+
     return resultSlots;
   };
 
