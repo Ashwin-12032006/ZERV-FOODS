@@ -104,7 +104,7 @@ interface AddressData {
   pincode: string;
   locality: string;
 }
-const createDateTime = (date, timeStr, timezone) => {
+const createDateTime = (date: Date, timeStr: string, timezone: string) => {
   const [hours, minutes] = timeStr.split(":").map(Number);
   // Create a moment object in the branch's timezone
   const dt = moment.tz(timezone);
@@ -122,7 +122,7 @@ const createDateTime = (date, timeStr, timezone) => {
   return dt;
 };
 
-const formatTimeDisplay = (timeStr) => {
+const formatTimeDisplay = (timeStr: string) => {
   return format(new Date(`1970-01-01T${timeStr}:00`), "h:mm a");
 };
 
@@ -480,13 +480,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     orderType: "pickup" | "delivery"
   ) => {
     const date = moment().tz(branch?.timezone).startOf("day").toDate();
-    const bufferTimeInMins = branch?.preparationTimeInMins || 15;
+    const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
+    ? branch.preparationTimeInMins[0]
+    : branch?.preparationTimeInMins || 15;
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
     const now = moment().tz(branch?.timezone);
     const isToday = moment(date).tz(branch?.timezone).isSame(now, "day");
-    const preparationTime = branch?.preparationTimeInMins || 5;
+    const preparationTime = Array.isArray(branch?.preparationTimeInMins)
+  ? branch.preparationTimeInMins[0]
+  : branch?.preparationTimeInMins || 5;
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
@@ -494,30 +498,42 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     if (!daySchedule) return [];
 
+    if (!daySchedule || !daySchedule.activeHours) return [];
+
     const intervals = daySchedule.activeHours.map((period) => {
       const start = createDateTime(date, period.open, branch?.timezone);
       const end = createDateTime(date, period.close, branch?.timezone);
-      return { start, end };
+      return { start, end, open: period.open, close: period.close };
     });
-    intervals.sort((a, b) => a.start - b.start);
+    intervals.sort((a, b) => a.start.valueOf() - b.start.valueOf());
 
-    let mergedIntervals = [];
+    let mergedIntervals: {
+      start: moment.Moment;
+      end: moment.Moment;
+      open: string;
+      close: string;
+    }[] = [];
     intervals.forEach((interval) => {
       if (mergedIntervals.length === 0) {
         mergedIntervals.push({ ...interval });
       } else {
         let last = mergedIntervals[mergedIntervals.length - 1];
         if (interval.start <= last.end) {
-          last.end = new Date(
-            Math.max(last.end.getTime(), interval.end.getTime())
-          );
+          last.end = moment(Math.max(last.end.valueOf(), interval.end.valueOf()));
+          last.close = interval.close; // update close time to latest
         } else {
           mergedIntervals.push({ ...interval });
         }
       }
     });
 
-    let resultSlots = [];
+    let resultSlots: {
+      value: string;
+      label: string;
+      openTime: string;
+      closeTime: string;
+      isClosing?: boolean;
+    }[] = [];
     mergedIntervals.forEach((interval) => {
       let slot = moment(interval.start).add(bufferTimeInMins, "minutes");
       while (slot.isBefore(interval.end)) {
@@ -532,6 +548,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       }
     });
 
+    // --- Always add closing time as ASAP if within buffer window ---
     if (isToday) {
       const candidateThreshold = moment()
         .tz(branch?.timezone)
@@ -547,7 +564,36 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         return slotDate.isAfter(candidateThreshold);
       });
 
-      if (resultSlots.length > 0) {
+      let closingAsapAdded = false;
+      mergedIntervals.forEach((interval) => {
+        const closeMoment = moment(date).tz(branch?.timezone).set({
+          hour: Number(interval.close.split(":")[0]),
+          minute: Number(interval.close.split(":")[1]),
+          second: 0,
+          millisecond: 0,
+        });
+        const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
+        if (
+          now.isBefore(closeMoment) &&
+          (now.isSameOrAfter(bufferStart) || resultSlots.length === 0)
+        ) {
+          const closeValue = closeMoment.format("HH:mm");
+          if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
+            resultSlots.unshift({
+              value: `${closeValue}-${closeValue}`,
+              label: bufferTimeInMins
+                ? `ASAP - ${bufferTimeInMins} mins`
+                : "ASAP",
+              openTime: closeValue,
+              closeTime: closeValue,
+              isClosing: true,
+            });
+            closingAsapAdded = true;
+          }
+        }
+      });
+
+      if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
         resultSlots[0].label = bufferTimeInMins
           ? `ASAP - ${bufferTimeInMins} mins`
           : "ASAP";
@@ -556,6 +602,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     return resultSlots;
   };
+
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
     console.log("Selected branch:", branch);
@@ -741,7 +788,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       console.log("isToday", availableSlots);
       const selectedTime = availableSlots?.[0]?.value;
       if (selectedTime) {
-        const bufferTimeInMins = selectedBranch?.preparationTimeInMins || 15;
+        const bufferTimeInMins = Array.isArray(
+          selectedBranch?.preparationTimeInMins
+        )
+          ? selectedBranch.preparationTimeInMins[0]
+          : selectedBranch?.preparationTimeInMins || 15;
         const isASAP =
           isToday &&
           availableSlots?.length > 0 &&

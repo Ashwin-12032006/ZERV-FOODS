@@ -32,6 +32,7 @@ import moment from "moment";
 import "moment-timezone";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { clearCart } from "@/store/order/order.slice";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -246,6 +247,13 @@ const CheckoutPage = () => {
           setClientSecret(response.data.clientSecret);
           return true;
         } else {
+          // If total is zero and no clientSecret, just go to order details and clear cart
+          if (total === 0) {
+            toast.success("Order placed successfully!");
+            dispatch(clearCart());
+            router.push(`/order?orderId=${response.data.order.orderId}`);
+            return false;
+          }
           toast.error("Could not initialize payment. Please try again.");
           throw new Error("No client secret in response");
         }
@@ -919,7 +927,11 @@ const CheckoutPage = () => {
                       disabled={isProcessing}
                       className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      {isProcessing ? "Please Wait..." : "Proceed to Payment"}
+                      {isProcessing
+                        ? "Please Wait..."
+                        : total === 0
+                        ? "Place Order"
+                        : "Proceed to Payment"}
                     </button>
 
                     <div>
