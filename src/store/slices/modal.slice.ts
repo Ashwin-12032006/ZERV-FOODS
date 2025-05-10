@@ -30,6 +30,7 @@ const modalSlice = createSlice({
       state.itemDetailsModal.branchId = action.payload.branchId;
       state.itemDetailsModal.existingCartItemId = action.payload.existingCartItemId;
       state.itemDetailsModal.existingItemIndex = action.payload.existingItemIndex;
+      state.itemDetailsModal.IsAddedFromRewards = action.payload.IsAddedFromRewards;
     },
     closeItemDetailsModal: (state) => {
       state.itemDetailsModal.isOpen = false;
@@ -37,6 +38,7 @@ const modalSlice = createSlice({
       state.itemDetailsModal.branchId = null;
       state.itemDetailsModal.existingCartItemId = null;
       state.itemDetailsModal.existingItemIndex = null;
+      state.itemDetailsModal.IsAddedFromRewards = false;
     },
   },
 });

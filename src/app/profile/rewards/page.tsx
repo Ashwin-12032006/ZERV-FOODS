@@ -178,6 +178,7 @@ const Rewards = () => {
                           productId: product.productId,
                           branchId: selectedBranchData.branchId,
                           pointsToRedeem: selectedPoints,
+                          IsAddedFromRewards: true,
                         })
                       );
                     }}

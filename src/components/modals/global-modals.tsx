@@ -7,7 +7,7 @@ import { closeItemDetailsModal } from "@/store/slices/modal.slice";
 
 const GlobalModals = () => {
   const dispatch = useDispatch();
-  const { isOpen, productId, branchId, existingCartItemId = null, existingItemIndex = -1 } = useSelector(
+  const { isOpen, productId, branchId, existingCartItemId = null, existingItemIndex = -1, IsAddedFromRewards = false } = useSelector(
     (state: RootState) => state?.modal?.itemDetailsModal
   );
   if(!isOpen) {
@@ -27,6 +27,7 @@ const GlobalModals = () => {
         branchId={branchId!}
         existingCartItemId={existingCartItemId}
         existingItemIndex={existingItemIndex}
+        IsAddedFromRewards={IsAddedFromRewards}
       />
     </>
   );
