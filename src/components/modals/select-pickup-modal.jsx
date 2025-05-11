@@ -161,10 +161,19 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       }
     });
 
-    // --- Always add closing time as ASAP if within buffer window ---
+    // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
+      const nowTime = moment().tz(timezone);
+      let isWithinAnyInterval = false;
+      mergedIntervals.forEach((interval) => {
+        const intervalStart = moment(interval.start);
+        const intervalEnd = moment(interval.end);
+        if (nowTime.isSameOrAfter(intervalStart) && nowTime.isBefore(intervalEnd)) {
+          isWithinAnyInterval = true;
+        }
+      });
+
       const candidateThreshold = moment().tz(timezone).add(preparationTime, 'minutes');
-      // Remove slots before candidateThreshold
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
         const slotDate = moment(date).tz(timezone).set({
@@ -176,44 +185,43 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         return slotDate.isAfter(candidateThreshold);
       });
 
-      // For each closing time, if now is before closing and within buffer, add as ASAP
       let closingAsapAdded = false;
-      mergedIntervals.forEach((interval) => {
-        const closeMoment = moment(date).tz(timezone).set({
-          hour: Number(interval.close.split(":")[0]),
-          minute: Number(interval.close.split(":")[1]),
-          second: 0,
-          millisecond: 0
-        });
-        const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
-        // If now is before closing and after (closing - buffer), or if now is before closing and there are no slots at all
-        if (
-          now.isBefore(closeMoment) &&
-          (now.isSameOrAfter(bufferStart) || resultSlots.length === 0)
-        ) {
-          const closeValue = closeMoment.format("HH:mm");
-          // Only add if not already present
-          if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
-            resultSlots.unshift({
-              value: `${closeValue}-${closeValue}`,
-              label: displayBufferTime
-                ? `ASAP - ${displayBufferTime} mins`
-                : "ASAP",
-              openTime: closeValue,
-              closeTime: closeValue,
-              isClosing: true,
-            });
-            closingAsapAdded = true;
+      if (isWithinAnyInterval) {
+        mergedIntervals.forEach((interval) => {
+          const closeMoment = moment(date).tz(timezone).set({
+            hour: Number(interval.close.split(":")[0]),
+            minute: Number(interval.close.split(":")[1]),
+            second: 0,
+            millisecond: 0
+          });
+          const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
+          if (
+            nowTime.isBefore(closeMoment) &&
+            (nowTime.isSameOrAfter(bufferStart) || resultSlots.length === 0)
+          ) {
+            const closeValue = closeMoment.format("HH:mm");
+            if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
+              resultSlots.unshift({
+                value: `${closeValue}-${closeValue}`,
+                label: displayBufferTime
+                  ? `ASAP - ${displayBufferTime} mins`
+                  : "ASAP",
+                openTime: closeValue,
+                closeTime: closeValue,
+                isClosing: true,
+              });
+              closingAsapAdded = true;
+            }
           }
-        }
-      });
+        });
 
-      // If there are other slots, set the first one as ASAP if not already set by closing slot
-      if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
-        resultSlots[0].label = displayBufferTime
-          ? `ASAP - ${displayBufferTime} mins`
-          : "ASAP";
+        if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
+          resultSlots[0].label = displayBufferTime
+            ? `ASAP - ${displayBufferTime} mins`
+            : "ASAP";
+        }
       }
+      // If not within any interval, do NOT set ASAP label on first slot
     }
 
     return resultSlots;
