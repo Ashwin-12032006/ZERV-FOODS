@@ -548,8 +548,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       }
     });
 
-    // --- Always add closing time as ASAP if within buffer window ---
+    // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
+      const nowTime = moment().tz(branch?.timezone);
+      let isWithinAnyInterval = false;
+      mergedIntervals.forEach((interval) => {
+        if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
+          isWithinAnyInterval = true;
+        }
+      });
+
       const candidateThreshold = moment()
         .tz(branch?.timezone)
         .add(preparationTime, "minutes");
@@ -565,39 +573,42 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       let closingAsapAdded = false;
-      mergedIntervals.forEach((interval) => {
-        const closeMoment = moment(date).tz(branch?.timezone).set({
-          hour: Number(interval.close.split(":")[0]),
-          minute: Number(interval.close.split(":")[1]),
-          second: 0,
-          millisecond: 0,
-        });
-        const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
-        if (
-          now.isBefore(closeMoment) &&
-          (now.isSameOrAfter(bufferStart) || resultSlots.length === 0)
-        ) {
-          const closeValue = closeMoment.format("HH:mm");
-          if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
-            resultSlots.unshift({
-              value: `${closeValue}-${closeValue}`,
-              label: bufferTimeInMins
-                ? `ASAP - ${bufferTimeInMins} mins`
-                : "ASAP",
-              openTime: closeValue,
-              closeTime: closeValue,
-              isClosing: true,
-            });
-            closingAsapAdded = true;
+      if (isWithinAnyInterval) {
+        mergedIntervals.forEach((interval) => {
+          const closeMoment = moment(date).tz(branch?.timezone).set({
+            hour: Number(interval.close.split(":")[0]),
+            minute: Number(interval.close.split(":")[1]),
+            second: 0,
+            millisecond: 0,
+          });
+          const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
+          if (
+            nowTime.isBefore(closeMoment) &&
+            (nowTime.isSameOrAfter(bufferStart) || resultSlots.length === 0)
+          ) {
+            const closeValue = closeMoment.format("HH:mm");
+            if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
+              resultSlots.unshift({
+                value: `${closeValue}-${closeValue}`,
+                label: bufferTimeInMins
+                  ? `ASAP - ${bufferTimeInMins} mins`
+                  : "ASAP",
+                openTime: closeValue,
+                closeTime: closeValue,
+                isClosing: true,
+              });
+              closingAsapAdded = true;
+            }
           }
-        }
-      });
+        });
 
-      if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
-        resultSlots[0].label = bufferTimeInMins
-          ? `ASAP - ${bufferTimeInMins} mins`
-          : "ASAP";
+        if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
+          resultSlots[0].label = bufferTimeInMins
+            ? `ASAP - ${bufferTimeInMins} mins`
+            : "ASAP";
+        }
       }
+      // If not within any interval, do NOT set ASAP label on first slot
     }
 
     return resultSlots;
