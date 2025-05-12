@@ -366,7 +366,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                       "bg-primary text-white",
                   }}
                   mode="single"
-                  fromDate={new Date()}
+                  fromDate={moment.tz(timezone).toDate()}
                   selected={date.toDate()}
                   onSelect={(d) => handleDateChange(moment.tz(d, timezone))}
                 />
