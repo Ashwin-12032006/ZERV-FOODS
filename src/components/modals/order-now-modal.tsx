@@ -550,20 +550,27 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
+      // Use the real current time in the branch's timezone
       const nowTime = moment().tz(branch?.timezone);
-      let isWithinAnyInterval = false;
-      mergedIntervals.forEach((interval) => {
-        if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
-          isWithinAnyInterval = true;
-        }
-      });
 
-      const candidateThreshold = moment()
-        .tz(branch?.timezone)
-        .add(preparationTime, "minutes");
+      let isWithinAnyInterval = false;
+      let isBeforeAllIntervals = false;
+      if (mergedIntervals.length > 0) {
+        // Compare with the real current time, not just start of day
+        if (nowTime.isBefore(mergedIntervals[0].start)) {
+          isBeforeAllIntervals = true;
+        }
+        mergedIntervals.forEach((interval) => {
+          if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
+            isWithinAnyInterval = true;
+          }
+        });
+      }
+
+      const candidateThreshold = nowTime.clone().add(preparationTime, "minutes");
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
-        const slotDate = moment(date).tz(branch?.timezone).set({
+        const slotDate = nowTime.clone().set({
           hour: hours,
           minute: minutes,
           second: 0,
@@ -575,7 +582,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       let closingAsapAdded = false;
       if (isWithinAnyInterval) {
         mergedIntervals.forEach((interval) => {
-          const closeMoment = moment(date).tz(branch?.timezone).set({
+          const closeMoment = nowTime.clone().set({
             hour: Number(interval.close.split(":")[0]),
             minute: Number(interval.close.split(":")[1]),
             second: 0,
@@ -607,8 +614,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             ? `ASAP - ${bufferTimeInMins} mins`
             : "ASAP";
         }
+      } else {
+        // If before all intervals or after closing, never show ASAP
+        resultSlots = resultSlots.map((slot) => ({
+          ...slot,
+          label: formatTimeDisplay(slot.openTime),
+          isClosing: false,
+        }));
       }
-      // If not within any interval, do NOT set ASAP label on first slot
     }
 
     return resultSlots;

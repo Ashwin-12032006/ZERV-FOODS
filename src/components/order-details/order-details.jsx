@@ -35,7 +35,49 @@ const OrderDetails = ({ selectedBranch }) => {
     if (selectedOrder.time.open === selectedOrder.time.closed) {
       const dateDisplay = isToday(date) ? "Today" : format(date, "MMMM do");
       const bufferTimeInMins = orderType === "delivery" ? Number(selectedBranch?.preparationTimeInMins) + 25 : Number(selectedBranch?.preparationTimeInMins) || 15;
-      return `${dateDisplay}, ASAP - ${bufferTimeInMins} mins`;
+
+      // Only show ASAP if branch is currently open (same logic as ASAP slot)
+      const timezone = selectedBranch?.timezone || 'UTC';
+      const now = moment().tz(timezone);
+      let isWithinAnyInterval = false;
+      const dayOfWeek = format(date, "EEEE").toLowerCase();
+      const todaySchedule = selectedBranch?.hours?.[orderType === "pickup" ? "pickupHours" : "deliveryHours"]?.find(
+        (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
+      if (todaySchedule && todaySchedule.activeHours) {
+        for (const slot of todaySchedule.activeHours) {
+          const [openHours, openMinutes] = slot.open.split(":").map(Number);
+          const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
+          const openTime = moment().tz(timezone).set({
+            hour: openHours,
+            minute: openMinutes,
+            second: 0,
+            millisecond: 0
+          });
+          const closeTime = moment().tz(timezone).set({
+            hour: closeHours,
+            minute: closeMinutes,
+            second: 0,
+            millisecond: 0
+          });
+          if (now.isBetween(openTime, closeTime, null, '[)')) {
+            isWithinAnyInterval = true;
+            break;
+          }
+        }
+      }
+      if (isWithinAnyInterval) {
+        return `${dateDisplay}, ASAP - ${bufferTimeInMins} mins`;
+      } else {
+        // If not within interval, just show the time as normal
+        const formatTimeString = (timeStr) => {
+          const [hours, minutes] = timeStr.split(":");
+          const timeDate = new Date();
+          timeDate.setHours(parseInt(hours), parseInt(minutes));
+          return format(timeDate, "h:mm a");
+        };
+        return `${dateDisplay}, ${formatTimeString(selectedOrder.time.open)}`;
+      }
     }
 
     const formatTimeString = (timeStr) => {
