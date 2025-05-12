@@ -3,6 +3,8 @@
 import QuantityControl from "@/components/quantity-control/quantity-control";
 import { useState } from "react";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
+import { useSelector } from "react-redux";
+import OrderNowModal from "@/components/modals/order-now-modal";
 
 interface MenuItemCardProps {
   item: any;
@@ -13,11 +15,25 @@ interface MenuItemCardProps {
 
 const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [orderNowModalOpen, setOrderNowModalOpen] = useState(false);
+  const orderType = useSelector((state: any) => state?.order?.orderType);
+
   // Handler for opening the modal
   const handleOpenModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsModalOpen(true);
   };
+
+  // Handler for plus button
+  const handleAddToCartClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!orderType) {
+      setOrderNowModalOpen(true);
+      return;
+    }
+    setIsModalOpen(true);
+  };
+
   return (
     <>
       <div
@@ -38,13 +54,15 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
             style={{ backgroundImage: `url(${item.imageUrl})` }}
           />
           <div className="absolute bottom-2 right-2 w-fit">
-            {(typeof userPoints === 'number' ? item?.pointsToRedeem <= userPoints : true) && <QuantityControl
-              branchId={branchId}
-              item={item}
-              isSmallButton={true}
-              isMenuCard={true}
-              onAddToCartClick={handleOpenModal}
-            />}
+            {(typeof userPoints === 'number' ? item?.pointsToRedeem <= userPoints : true) && (
+              <QuantityControl
+                branchId={branchId}
+                item={item}
+                isSmallButton={true}
+                isMenuCard={true}
+                onAddToCartClick={handleAddToCartClick}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -57,6 +75,7 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
         branchId={branchId}
         IsAddedFromRewards={item?.IsAddedFromRewards}
       />
+      <OrderNowModal open={orderNowModalOpen} onOpenChange={setOrderNowModalOpen} />
     </>
   );
 };
