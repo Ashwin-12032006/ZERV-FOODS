@@ -53,6 +53,9 @@ const Rewards = () => {
     (state: any) => state?.order?.selectedBranchData
   );
   
+  // Get orderType from Redux
+  const orderType = useSelector((state: any) => state?.order?.orderType);
+
   // Update the rewards query to include userId
   const { data: rewardsData, isLoading: isPointsLoading } = useQuery({
     queryKey: ["userRewards", userId],
@@ -173,6 +176,10 @@ const Rewards = () => {
                     branchId={selectedBranchData.branchId}
                     userPoints={userPoints}
                     onPressCard={() => {
+                      if (!orderType) {
+                        setOrderModalOpen(true);
+                        return;
+                      }
                       dispatch(
                         openItemDetailsModal({
                           productId: product.productId,

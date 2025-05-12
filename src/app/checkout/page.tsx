@@ -183,14 +183,62 @@ const CheckoutPage = () => {
   }, [cart]);
 
   const formatTimeDisplay = (timeStr: any) => {
-    if (selectedOrder?.time?.open === selectedOrder?.time?.closed) {
+    if (
+      selectedOrder?.time?.open === selectedOrder?.time?.closed &&
+      selectedOrder?.date &&
+      selectedBranch
+    ) {
+      // ASAP logic: Only show ASAP if branch is currently open for the selected order type and day
+      const timezone = selectedBranch?.timezone || "UTC";
+      const date = moment(selectedOrder.date).tz(timezone).toDate();
+      const orderTypeKey =
+        orderType === "pickup" ? "pickupHours" : "deliveryHours";
+      const dayOfWeek = format(date, "EEEE").toLowerCase();
+      let isWithinAnyInterval = false;
+      const todaySchedule =
+        selectedBranch?.hours?.[orderTypeKey]?.find(
+          (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
+        );
+      if (todaySchedule && todaySchedule.activeHours) {
+        const now = moment().tz(timezone);
+        for (const slot of todaySchedule.activeHours) {
+          const [openHours, openMinutes] = slot.open.split(":").map(Number);
+          const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
+          const openTime = moment().tz(timezone).set({
+            hour: openHours,
+            minute: openMinutes,
+            second: 0,
+            millisecond: 0,
+          });
+          const closeTime = moment().tz(timezone).set({
+            hour: closeHours,
+            minute: closeMinutes,
+            second: 0,
+            millisecond: 0,
+          });
+          if (now.isBetween(openTime, closeTime, null, "[)")) {
+            isWithinAnyInterval = true;
+            break;
+          }
+        }
+      }
       const bufferTimeInMins =
         orderType === "delivery"
           ? Number(selectedBranch?.preparationTimeInMins) + 25
           : Number(selectedBranch?.preparationTimeInMins) || 15;
-      return `ASAP - ${bufferTimeInMins} mins`;
+      if (isWithinAnyInterval) {
+        return `ASAP - ${bufferTimeInMins} mins`;
+      } else {
+        // If not within interval, just show the time as normal
+        if (!timeStr) return "";
+        const [hours, minutes] = timeStr.split(":");
+        const timeDate = new Date();
+        timeDate.setHours(parseInt(hours), parseInt(minutes));
+        return format(timeDate, "h:mm a");
+      }
     }
 
+    if (!timeStr) return "";
     const [hours, minutes] = timeStr.split(":");
     const timeDate = new Date();
     timeDate.setHours(parseInt(hours), parseInt(minutes));
