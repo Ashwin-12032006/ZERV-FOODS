@@ -165,13 +165,21 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     if (isToday) {
       const nowTime = moment().tz(timezone);
       let isWithinAnyInterval = false;
-      mergedIntervals.forEach((interval) => {
-        const intervalStart = moment(interval.start);
-        const intervalEnd = moment(interval.end);
-        if (nowTime.isSameOrAfter(intervalStart) && nowTime.isBefore(intervalEnd)) {
-          isWithinAnyInterval = true;
+      let isBeforeAllIntervals = false;
+      if (mergedIntervals.length > 0) {
+        // If now is before the first interval's start, it's before opening
+        if (nowTime.isBefore(moment(mergedIntervals[0].start))) {
+          isBeforeAllIntervals = true;
         }
-      });
+        // If now is within any interval, it's open
+        mergedIntervals.forEach((interval) => {
+          const intervalStart = moment(interval.start);
+          const intervalEnd = moment(interval.end);
+          if (nowTime.isSameOrAfter(intervalStart) && nowTime.isBefore(intervalEnd)) {
+            isWithinAnyInterval = true;
+          }
+        });
+      }
 
       const candidateThreshold = moment().tz(timezone).add(preparationTime, 'minutes');
       resultSlots = resultSlots.filter((slotObj) => {
@@ -220,8 +228,14 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
             ? `ASAP - ${displayBufferTime} mins`
             : "ASAP";
         }
+      } else {
+        // If before all intervals or after closing, never show ASAP
+        resultSlots = resultSlots.map((slot) => ({
+          ...slot,
+          label: formatTimeDisplay(slot.openTime),
+          isClosing: false,
+        }));
       }
-      // If not within any interval, do NOT set ASAP label on first slot
     }
 
     return resultSlots;
@@ -310,12 +324,14 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       (slot) => slot.value === selectedTime
     );
     if (selectedSlot) {
+      // Only show ASAP if the label is ASAP (which only happens if within interval)
       if (
         isToday &&
         availableSlots.length &&
-        selectedSlot.value === availableSlots[0].value
+        selectedSlot.value === availableSlots[0].value &&
+        availableSlots[0].label.startsWith("ASAP")
       ) {
-        return displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP";
+        return availableSlots[0].label;
       }
       return selectedSlot.label;
     }
