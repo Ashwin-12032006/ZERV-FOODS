@@ -71,20 +71,16 @@ const OrderDetails = ({ selectedBranch }) => {
       } else {
         // If not within interval, just show the time as normal
         const formatTimeString = (timeStr) => {
-          const [hours, minutes] = timeStr.split(":");
-          const timeDate = new Date();
-          timeDate.setHours(parseInt(hours), parseInt(minutes));
-          return format(timeDate, "h:mm a");
+          // Use moment for time formatting instead of Date
+          return moment(`1970-01-01T${timeStr}:00`).format("h:mm a");
         };
         return `${dateDisplay}, ${formatTimeString(selectedOrder.time.open)}`;
       }
     }
 
     const formatTimeString = (timeStr) => {
-      const [hours, minutes] = timeStr.split(":");
-      const timeDate = new Date();
-      timeDate.setHours(parseInt(hours), parseInt(minutes));
-      return format(timeDate, "h:mm a");
+      // Use moment for time formatting instead of Date
+      return moment(`1970-01-01T${timeStr}:00`).format("h:mm a");
     };
 
     const openTime = formatTimeString(selectedOrder.time.open);
