@@ -35,32 +35,17 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
   const cart = useSelector((state: RootState) => state?.order?.cart);
 
-  // Helper function to check if two items match exactly (including modifiers)
-  const areItemsExactMatch = (item1: any, item2: any): boolean => {
-    if (item1.productId !== item2.productId) return false;
-    const groups1 = item1.modifierGroups || [];
-    const groups2 = item2.modifierGroups || [];
-    if (groups1.length !== groups2.length) return false;
-    for (const group1 of groups1) {
-      const group2 = groups2.find(g => g.modifierGroupId === group1.modifierGroupId);
-      if (!group2) return false;
-      const options1 = group1.options || [];
-      const options2 = group2.options || [];
-      if (options1.length !== options2.length) return false;
-      for (const option1 of options1) {
-        const option2 = options2.find(o => o.optionId === option1.optionId);
-        if (!option2) return false;
-      }
-    }
-    return true;
-  };
 
-  // Find the quantity for the current item using areItemsExactMatch
+  // Use cartMap for menu card quantity display
   let quantity = 0;
   let matchedIndex = -1;
-  if (cart?.items && Array.isArray(cart.items)) {
+
+  if (isMenuCard) {
+    const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
+    quantity = cartMap?.[hashMapKey]?.quantity ?? 0;
+  } else if (cart?.items && Array.isArray(cart.items)) {
     for (let i = 0; i < cart.items.length; i++) {
-      if (areItemsExactMatch(cart.items[i], item)) {
+      if (cart.items[i].cartItemId === item.cartItemId) {
         quantity = cart.items[i].quantity || 0;
         matchedIndex = i;
         break;
