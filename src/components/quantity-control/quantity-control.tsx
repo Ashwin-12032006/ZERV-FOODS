@@ -32,27 +32,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 }) => {
 
   const dispatch = useDispatch();
-  const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
-  const cart = useSelector((state: RootState) => state?.order?.cart);
-
-
-  // Use cartMap for menu card quantity display
-  let quantity = 0;
-  let matchedIndex = -1;
-
-  if (isMenuCard) {
-    const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
-    quantity = cartMap?.[hashMapKey]?.quantity ?? 0;
-  } else if (cart?.items && Array.isArray(cart.items)) {
-    for (let i = 0; i < cart.items.length; i++) {
-      if (cart.items[i].cartItemId === item.cartItemId) {
-        quantity = cart.items[i].quantity || 0;
-        matchedIndex = i;
-        break;
-      }
-    }
-  }
-
+  const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap,);
+  const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
   // Add this function to validate required modifiers
   const validateRequiredModifiers = () => {
@@ -76,17 +58,19 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
     // If we're adding an item that's already in the cart, first update its details
     if (action === "add" && quantity > 0) {
+      // Update item details first
       dispatch({
         type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
         payload: {
           action,
           item,
           branchId,
-          existingItemIndex: matchedIndex,
+          existingItemIndex,
         },
       });
     }
 
+    // Then update quantity
     dispatch({
       type: ORDER_SAGA_ACTIONS.APPEND_CART,
       payload: {
@@ -94,12 +78,13 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         item,
         branchId,
         qty,
-        existingItemIndex: matchedIndex,
+        existingItemIndex,
       },
     });
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
+    
     if (stopPropagation) e.stopPropagation();
     if(isMenuCard) {
       if (onAddToCartClick) {

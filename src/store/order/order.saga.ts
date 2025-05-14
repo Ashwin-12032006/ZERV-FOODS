@@ -246,12 +246,14 @@ function* updateCartSaga({
                 quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
+                cartItemId: item?.cartItemId,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
                 quantity: item.quantity,
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
+                cartItemId: item?.cartItemId,
               })),
           deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
         };
