@@ -32,42 +32,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 }) => {
 
   const dispatch = useDispatch();
-  const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
-  const cart = useSelector((state: RootState) => state?.order?.cart);
-
-  // Helper function to check if two items match exactly (including modifiers)
-  const areItemsExactMatch = (item1: any, item2: any): boolean => {
-    if (item1.productId !== item2.productId) return false;
-    const groups1 = item1.modifierGroups || [];
-    const groups2 = item2.modifierGroups || [];
-    if (groups1.length !== groups2.length) return false;
-    for (const group1 of groups1) {
-      const group2 = groups2.find(g => g.modifierGroupId === group1.modifierGroupId);
-      if (!group2) return false;
-      const options1 = group1.options || [];
-      const options2 = group2.options || [];
-      if (options1.length !== options2.length) return false;
-      for (const option1 of options1) {
-        const option2 = options2.find(o => o.optionId === option1.optionId);
-        if (!option2) return false;
-      }
-    }
-    return true;
-  };
-
-  // Find the quantity for the current item using areItemsExactMatch
-  let quantity = 0;
-  let matchedIndex = -1;
-  if (cart?.items && Array.isArray(cart.items)) {
-    for (let i = 0; i < cart.items.length; i++) {
-      if (areItemsExactMatch(cart.items[i], item)) {
-        quantity = cart.items[i].quantity || 0;
-        matchedIndex = i;
-        break;
-      }
-    }
-  }
-
+  const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap,);
+  const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
   // Add this function to validate required modifiers
   const validateRequiredModifiers = () => {
@@ -91,17 +58,19 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
     // If we're adding an item that's already in the cart, first update its details
     if (action === "add" && quantity > 0) {
+      // Update item details first
       dispatch({
         type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
         payload: {
           action,
           item,
           branchId,
-          existingItemIndex: matchedIndex,
+          existingItemIndex,
         },
       });
     }
 
+    // Then update quantity
     dispatch({
       type: ORDER_SAGA_ACTIONS.APPEND_CART,
       payload: {
@@ -109,12 +78,13 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         item,
         branchId,
         qty,
-        existingItemIndex: matchedIndex,
+        existingItemIndex,
       },
     });
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
+    
     if (stopPropagation) e.stopPropagation();
     if(isMenuCard) {
       if (onAddToCartClick) {
