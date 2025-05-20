@@ -758,7 +758,7 @@ const CheckoutPage = () => {
 
               {cartItems.length > 0 && (
                 <>
-                 <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
+                  <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center space-x-2 cursor-pointer">
                         <Checkbox
@@ -900,15 +900,12 @@ const CheckoutPage = () => {
                             </button>
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm">
-                                <div className="flex justify-between font-medium">
-                                  <span>Tax:</span>
-                                  <span>${(taxes || 0)?.toFixed(2)}</span>
-                                </div>
-                                <div className="flex justify-between font-medium">
-                                  <span>Ordering Fee:</span>
-                                  <span>
-                                    ${(cart?.platformFee || 0)?.toFixed(2)}
-                                  </span>
+                                <div className="flex justify-between text-center font-medium">
+                                 <p> 
+                                    This includes taxes and a small ordering fee
+                                    charged by our online provider for
+                                    processing your order.
+                                 </p>
                                 </div>
                               </div>
                               <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
@@ -984,7 +981,29 @@ const CheckoutPage = () => {
 
                     <div>
                       <div className="text-xs text-zinc-500 leading-tight">
-                        By signing up, you agree to receive email and SMS notifications from {selectedBranch?.name} and our technology partner, Ohana, for order updates and account access. You can choose to receive promotional emails or texts (msg & data rates may apply) by selecting the corresponding options on this page. You can opt out of marketing messages at any time by clicking "unsubscribe" in emails or replying "STOP" to text messages. By continuing, you consent to our <Link href="/terms-of-use" className="underline hover:text-primary">Terms of Use</Link> and <Link href="/privacy-policy" className="underline hover:text-primary">Privacy Policy</Link>.
+                        By signing up, you agree to receive email and SMS
+                        notifications from {selectedBranch?.name} and our
+                        technology partner, Ohana, for order updates and account
+                        access. You can choose to receive promotional emails or
+                        texts (msg & data rates may apply) by selecting the
+                        corresponding options on this page. You can opt out of
+                        marketing messages at any time by clicking "unsubscribe"
+                        in emails or replying "STOP" to text messages. By
+                        continuing, you consent to our{" "}
+                        <Link
+                          href="/terms-of-use"
+                          className="underline hover:text-primary"
+                        >
+                          Terms of Use
+                        </Link>{" "}
+                        and{" "}
+                        <Link
+                          href="/privacy-policy"
+                          className="underline hover:text-primary"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
                       </div>
                     </div>
                   </div>

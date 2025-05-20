@@ -67,7 +67,7 @@ export class OrderService {
         ? `&filter=${encodeURIComponent(JSON.stringify({ userId }))}`
         : "";
       const response = await axios.get(
-        `${BASE_URL}/ohana-user-service/orders?skip=${skip}&limit=${limit}${filterParam}`
+        `${BASE_URL}/ohana-user-service/orders/user/history?skip=${skip}&limit=${limit}${filterParam}`
       );
       return response.data;
     } catch (error) {
