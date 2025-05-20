@@ -455,16 +455,9 @@ const Order = () => {
                 <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
               </button>
               <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between font-medium">
-                    <span>Tax:</span>
-                    <span>${(orderDetails?.taxes || 0).toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between font-medium">
-                    <span>Ordering Fee:</span>
-                    <span>${(orderDetails?.platformFee || 0).toFixed(2)}</span>
-                  </div>
-                </div>
+                <div className="space-y-2 text-sm text-center"><p>
+                  This includes taxes and a small ordering fee charged by our online provider for processing your order.
+                </p></div>
                 <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
               </div>
             </div>
