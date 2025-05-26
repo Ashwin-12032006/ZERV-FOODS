@@ -30,7 +30,8 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
   contactInfo: {
     phone: "",
     email: ""
-  }
+  },
+   isCateringEnabled: false,
 };
 
 const getStoredTheme = () => {
@@ -127,6 +128,7 @@ export function WebsiteConfigProvider({
       restaurantName: configData?.restaurantName || defaultConfig.restaurantName,
       legalEntityName: configData?.legalEntityName || defaultConfig.legalEntityName,
       contactInfo: configData?.contactInfo || defaultConfig.contactInfo,
+      isCateringEnabled: configData?.isCateringEnabled ?? defaultConfig.isCateringEnabled,
     },
     isConfigLoaded,
     isLoading,
