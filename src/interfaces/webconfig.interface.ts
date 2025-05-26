@@ -41,6 +41,7 @@ export interface IWebsiteConfig {
     email: string;
   };
   configId: string;
+  isCateringEnabled: boolean;
 }
 
 export interface IWebsiteConfigContextType {
@@ -56,6 +57,7 @@ export interface IWebsiteConfigContextType {
     socialProfiles: ISocialProfiles;
     restaurantName: string;
     legalEntityName: string;
+     isCateringEnabled: boolean;
     contactInfo: {
       phone: string;
       email: string;

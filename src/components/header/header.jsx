@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, User } from "lucide-react";
+import { ArrowRight, User, HandPlatter  } from "lucide-react";
 import { Icons } from "@/components/icons";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
@@ -64,6 +64,7 @@ const Header = () => {
         <div className="flex h-full items-center text-sm gap-1 md:gap-3 md:text-base text-gray-700 font-montserrat font-medium">
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center gap-2">
+            
             <button
               className="flex items-center gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 border border-gray-700 hover:bg-zinc-200 transition-all"
               onClick={handleAuthClick}
@@ -75,6 +76,15 @@ const Header = () => {
                 "Sign In"
               )}
             </button>
+            {config.isCateringEnabled && (
+              <button
+                className="flex items-center gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 border border-gray-700 hover:bg-zinc-200 transition-all"
+                onClick={() => router.push("/catering")}
+              >
+                <HandPlatter className="w-4 h-4 md:w-5 md:h-5" />
+                Catering
+              </button>
+            )}
             {!isCheckoutOrMenuPage && (
               <button
                 className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
