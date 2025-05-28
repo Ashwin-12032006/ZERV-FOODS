@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
 import { RootState } from "@/store/store";
 import Link from "next/link";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 const signUpFormSchema = z.object({
   email: z.string().email({
@@ -88,6 +89,8 @@ export function SignInModal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { config } = useWebsiteConfig();
+  const restaurantName = config.restaurantName;
   const [step, setStep] = useState("phone");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [otp, setOtp] = useState("");
@@ -328,7 +331,7 @@ export function SignInModal({
           <Link href="/privacy-policy" className="underline hover:text-primary">
             Privacy Policy
           </Link>
-          . You may receive account-related notififications via email or SMS.
+          . You may receive SMS messages or emails from {restaurantName} and our technology partner, Ohana, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
         </div>
       </div>
     </>
