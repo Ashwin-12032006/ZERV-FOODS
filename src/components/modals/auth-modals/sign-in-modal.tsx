@@ -44,6 +44,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "../../ui/input-otp";
 import { RootState } from "@/store/store";
 import Link from "next/link";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import moment from "moment";
 
 const signUpFormSchema = z.object({
   email: z.string().email({
@@ -60,17 +61,9 @@ const signUpFormSchema = z.object({
   }),
   birthDay: z.string().refine(
     (date) => {
-      const today = new Date();
-      const birthDate = new Date(date);
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-
-      if (
-        monthDiff < 0 ||
-        (monthDiff === 0 && today.getDate() < birthDate.getDate())
-      ) {
-        age--;
-      }
+      const today = moment();
+      const birthDate = moment(date, "YYYY-MM-DD");
+      const age = today.diff(birthDate, "years");
 
       return age >= 13;
     },
@@ -568,7 +561,7 @@ export function SignInModal({
                           onClick={() => setCalendarOpen(true)}
                         >
                           {field.value ? (
-                            format(new Date(field.value), "PPP")
+                            moment(field.value, "YYYY-MM-DD").format("LL")
                           ) : (
                             <span className="font-montserrat text-zinc-500">
                               Pick a date
@@ -582,29 +575,31 @@ export function SignInModal({
                       <Calendar
                         mode="single"
                         selected={
-                          field.value ? new Date(field.value) : undefined
+                          field.value
+                            ? moment(field.value, "YYYY-MM-DD").toDate()
+                            : undefined
                         }
                         defaultMonth={
-                          field.value ? new Date(field.value) : new Date()
+                          field.value
+                            ? moment(field.value, "YYYY-MM-DD").toDate()
+                            : new Date()
                         }
                         onSelect={(date) => {
                           field.onChange(
-                            date ? format(date, "yyyy-MM-dd") : ""
+                            date ? moment(date).format("YYYY-MM-DD") : ""
                           );
                           form.trigger("birthDay");
                           setCalendarOpen(false);
                         }}
                         disabled={(date) => {
-                          const today = new Date();
-                          const hundredYearsAgo = new Date();
-                          hundredYearsAgo.setFullYear(
-                            today.getFullYear() - 100
-                          );
-                          return date > today || date < hundredYearsAgo;
+                          const today = moment();
+                          const hundredYearsAgo = moment().subtract(100, "years");
+                          const mDate = moment(date);
+                          return mDate.isAfter(today, "day") || mDate.isBefore(hundredYearsAgo, "day");
                         }}
                         captionLayout="dropdown-buttons"
-                        fromYear={new Date().getFullYear() - 100}
-                        toYear={new Date().getFullYear()}
+                        fromYear={moment().year() - 100}
+                        toYear={moment().year()}
                         classNames={{
                           day_today: `bg-zinc-200`,
                           day_selected:
