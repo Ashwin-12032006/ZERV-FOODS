@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import moment from "moment";
 import { useQuery } from "@tanstack/react-query";
 import { MenuService } from "@/services/menu.service";
@@ -115,6 +115,17 @@ const CateringForm: React.FC = () => {
       setSubmitting(false);
     }
   };
+  
+  useEffect(() => {
+    if (
+      !branch &&
+      data?.data?.items &&
+      Array.isArray(data.data.items) &&
+      data.data.items.length === 1
+    ) {
+      setBranch(data.data.items[0].branchId);
+    }
+  }, [data, branch]);
 
   return (
     <div className="w-full md:max-w-xl md:w-[700px] mx-auto flex flex-col items-center">
