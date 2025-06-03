@@ -24,7 +24,7 @@ export const Card = React.memo(
       )}
     >
       <img
-        src={card.src}
+        src={card.imageUrl}
         alt={card.title}
         className="object-cover absolute inset-0"
       />
@@ -46,7 +46,7 @@ Card.displayName = "Card";
  
 type Card = {
   title: string;
-  src: string;
+  imageUrl: string;
 };
  
 export function FocusCards({ cards }: { cards: Card[] }) {
