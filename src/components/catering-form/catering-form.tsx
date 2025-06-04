@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 
 const CateringForm: React.FC = () => {
@@ -128,11 +128,11 @@ const CateringForm: React.FC = () => {
   }, [data, branch]);
 
   return (
-    <div className="w-full md:max-w-xl md:w-[700px] mx-auto flex flex-col items-center">
+    <div className="w-full md:max-w-xl md:w-[700px] mx-auto flex flex-col items-center font-montserrat">
       <h1 className="text-3xl font-bold mb-6 text-gray-800 text-center">
         Catering Booking Form
       </h1>
-      <div className="bg-white p-8 rounded-lg shadow-md mb-8 w-full md:min-w-[700px]">
+      <div className="bg-white p-8 rounded-lg mb-8 w-full md:min-w-[700px]">
         <h2 className="text-2xl font-bold mb-2 text-gray-800">
           Gathering Info
         </h2>
@@ -151,7 +151,7 @@ const CateringForm: React.FC = () => {
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="w-full border border-gray-300 rounded-md px-3 pr-8 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary flex items-center justify-between"
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary flex items-center justify-between"
                 aria-haspopup="listbox"
                 disabled={!!isLoading || !!error}
               >
@@ -164,21 +164,7 @@ const CateringForm: React.FC = () => {
                     ? "Error loading branches"
                     : "Select a branch"}
                 </span>
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  viewBox="0 0 20 20"
-                  className="ml-2 text-gray-400"
-                >
-                  <path
-                    d="M6 8l4 4 4-4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <ChevronDown className="w-4 h-4 text-gray-400" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -212,7 +198,7 @@ const CateringForm: React.FC = () => {
           )}
         </div>
       </div>
-      <div className="bg-white p-8 rounded-lg shadow-md w-full md:min-w-[700px]">
+      <div className="bg-white p-8 rounded-lg w-full md:min-w-[700px]">
         <h2 className="text-2xl font-bold mb-2 text-gray-800">
           Your Contact Info
         </h2>
@@ -363,30 +349,16 @@ const CateringForm: React.FC = () => {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="w-full border border-gray-300 rounded-md px-3 pr-8 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary flex items-center justify-between"
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary flex items-center justify-between"
                   aria-haspopup="listbox"
                 >
                   <span>
                     {deliveryType === "pickup" ? "Pickup" : "Delivery"}
                   </span>
-                  <svg
-                    width="20"
-                    height="20"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                    className="ml-2 text-gray-400"
-                  >
-                    <path
-                      d="M6 8l4 4 4-4"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ChevronDown className="w-4 h-4 text-gray-400" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0 font-montserrat">
                 <ul className="max-h-60 overflow-auto py-1">
                   {["pickup", "delivery"].map((type) => (
                     <li
@@ -461,7 +433,7 @@ const CateringForm: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-primary text-white font-semibold py-2 px-4 rounded-md hover:bg-primary transition"
+            className="w-full bg-primary text-white font-semibold py-2 px-4 rounded-md hover:bg-primary-hover transition-all"
             disabled={submitting}
           >
             {submitting ? "Submitting..." : "Submit"}

@@ -39,7 +39,7 @@ export default function CateringPage() {
               <p className="text-gray-700 font-inter text-lg">{content}</p>
               {showCtaButton && (
                 <button
-                  className="flex items-center border-2 w-fit border-transparent gap-0 md:gap-1 h-fit rounded-sm px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
+                  className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium w-fit"
                   onClick={() => {
                     if (ctaRedirectLink) {
                       window.open(
