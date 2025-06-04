@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { ArrowRight, User, HandPlatter } from "lucide-react";
 import { Icons } from "@/components/icons";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
@@ -67,10 +66,11 @@ const Header = () => {
               <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
             )}
           </Link>
-          <div className="hidden md:flex flex-row">
-            {/* Home and Catering buttons only visible on md+ screens */}
+          <div className="hidden md:flex flex-row items-center gap-2 font-montserrat font-medium text-gray-700 text-sm md:text-base">
             <button
-              className="flex items-center gap-0 md:gap-2 h-fit text-lg text-bold rounded-lg px-2 md:px-4 py-1 md:py-2  hover:bg-zinc-200 transition-all"
+              className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${
+                pathname === "/" ? "bg-neutral-100" : "hover:bg-zinc-100"
+              }`}
               onClick={() => router.push("/")}
             >
               Home
@@ -78,7 +78,11 @@ const Header = () => {
 
             {config.isCateringEnabled && (
               <button
-                className="flex items-center gap-0 md:gap-2 h-fit text-lg text-bold rounded-lg px-2 md:px-4 py-1 md:py-2  hover:bg-zinc-200 transition-all"
+                className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${
+                  pathname === "/catering"
+                    ? "bg-neutral-100"
+                    : "hover:bg-zinc-100"
+                }`}
                 onClick={() => router.push("/catering")}
               >
                 Catering
@@ -121,7 +125,11 @@ const Header = () => {
             firstName={customerInfo?.firstName}
             hideOrderNow={isCheckoutOrMenuPage}
             onHome={() => router.push("/")}
-            onCatering={config.isCateringEnabled ? () => router.push("/catering") : undefined}
+            onCatering={
+              config.isCateringEnabled
+                ? () => router.push("/catering")
+                : undefined
+            }
           />
 
           {pathname !== "/checkout" && (
