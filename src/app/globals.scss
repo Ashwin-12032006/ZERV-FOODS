@@ -9,6 +9,20 @@
   --background: #f4f4f4;
 }
 
+
+.swiper-pagination-bullet {
+  border-radius: 0% !important;
+  rotate: 45deg !important;
+}
+.swiper-pagination-bullet-inactive {
+  background-color: var(--primary) !important;
+  border-radius: 0% !important;
+}
+.swiper-pagination-bullet-active {
+  background-color: var(--primary) !important;
+  border-radius: 0% !important;
+}
+
 @layer base {
   html {
     color: var(--text);
