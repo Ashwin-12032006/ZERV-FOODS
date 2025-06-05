@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
 import { X } from "lucide-react";
+import CouponsMenuSlider from "@/components/coupons/coupons-menu-slider";
 
 // Add interface for category data
 interface ICategory {
@@ -79,6 +80,7 @@ const Menu = () => {
   const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
 
   const orderType = useSelector((state: any) => state?.order?.orderType);
+  const user = useSelector((state: any) => state?.system?.user);
 
   useEffect(() => {
     if (!hasModalBeenShown && (!branchId || !orderType)) {
@@ -415,6 +417,8 @@ const Menu = () => {
         ) : (
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
+        {/* Only show CouponsMenuSlider if user is authenticated */}
+        {user?.isAuthenticated && <CouponsMenuSlider branchId={branchId!} />}
         <div className="flex flex-col md:flex-row h-full w-full">
           <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto z-10 md:z-0">
             <div className="sticky top-0 pb-6 border-b bg-background">
