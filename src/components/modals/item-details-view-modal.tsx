@@ -441,6 +441,79 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     return !areModifiersDifferent();
   };
 
+  // Dietary config and helper
+  const DIETARY_OPTIONS = [
+    {
+      name: "Vegetarian",
+      initials: "V",
+      color: "text-[#1B9C28] border-[#1B9C28]",
+      Icon: require("lucide-react").Leaf,
+    },
+    {
+      name: "Gluten Free",
+      initials: "GF",
+      color: "text-[#E8A613] border-[#E8A613]",
+      Icon: require("lucide-react").WheatOff,
+    },
+    {
+      name: "Contains Nuts",
+      initials: "N",
+      color: "text-[#75633A] border-[#75633A]",
+      Icon: require("@tabler/icons-react").IconBrandPeanut,
+    },
+    {
+      name: "Vegan",
+      initials: "VG",
+      color: "text-[#8EC641] border-[#8EC641]",
+      Icon: require("lucide-react").Sprout,
+    },
+  ];
+
+  function getDietaryConfig(name: string) {
+    const found = DIETARY_OPTIONS.find(
+      (opt) => opt.name.toLowerCase() === name.toLowerCase()
+    );
+    if (found) return found;
+    // fallback for unknown
+    const words = name.split(" ");
+    let initials = "";
+    if (words.length === 1) {
+      initials = words[0][0];
+    } else if (words.length >= 2) {
+      initials = words[0][0] + words[1][0];
+    }
+    return {
+      name,
+      initials: initials.toUpperCase(),
+      color: "text-black border-black",
+      Icon: null,
+    };
+  }
+
+  // DietaryOptionsList component
+  const DietaryOptionsList = ({ dietaryOptions }: { dietaryOptions: string[] }) => {
+    if (!Array.isArray(dietaryOptions) || dietaryOptions.length === 0) return null;
+    return (
+      <div className="flex flex-wrap gap-2 mt-2">
+        {dietaryOptions.map((name: string, idx: number) => {
+          if (!name) return null;
+          const config = getDietaryConfig(name);
+          return (
+            <div
+              key={name + idx}
+              className={`flex items-center gap-2 px-1  rounded-md border-2 bg-white text-sm font-semibold select-none ${config.color}`}
+            >
+              {config.Icon && (
+                <config.Icon size={18} className={config.color.split(" ")[0]} />
+              )}
+              <span className="font-semibold">{config.name}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -526,6 +599,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 <p className="text-sm mb-2">
                   {productDetails.description}
                 </p>
+                <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
               </div>
 
               {productDetails.modifierGroups?.map((group) => (
@@ -717,6 +791,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             <p className="text-sm mb-2">
               {productDetails.description}
             </p>
+            <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
           </div>
 
           {/* Display modifier groups */}
