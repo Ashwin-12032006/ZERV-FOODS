@@ -10,7 +10,21 @@ export interface MenuResponse {
   };
   message: string;
 }
+interface DietaryOption {
+  _id: string;
+  dietaryOptionName: string;
+  dietaryOptionId: string;
+}
 
+interface DietaryOptionsResponse {
+  data: {
+    totalItems: number;
+    totalPages: number;
+    skip: number;
+    limit: number;
+    items: DietaryOption[];
+  };
+}
 export interface CategoryResponse {
   statusCode: number;
   timestamp: string;
@@ -37,21 +51,21 @@ export interface CategoryResponse {
 export interface Product {
   _id: string;
   restaurantId: string;
-  locations: { branchId: string; branchName: string }[];
-  categories: { categoryId: string; categoryName: string }[];
+  locations: { branchId: string; isAvailable: boolean }[]; 
+  categories: string[]; 
   productName: string;
   description: string;
   price: number;
   imageUrl: string;
-  modifierGroups: { modifierGroupId: string; modifierGroupName: string }[];
+  modifierGroups: string[]; 
   dietaryOptions: { dietaryOptionId: string; dietaryOptionName: string }[];
   isFeatured: boolean;
   isAvailable: boolean;
   isDeleted: boolean;
   productId: string;
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
+  pointsToAdd: number; 
+  pointsToRedeem: number; 
+  imageName?: string; 
 }
 
 export interface ProductResponse {
@@ -323,5 +337,11 @@ export class MenuService {
       console.error("Error fetching products availability by branch:", error);
       throw error;
     }
+  }
+  static async getAllDietaryOptions() {
+    const response = await axiosInstance.get<DietaryOptionsResponse>(
+      `/ohana-menu-service/dietary-options`
+    );
+    return response.data;
   }
 }

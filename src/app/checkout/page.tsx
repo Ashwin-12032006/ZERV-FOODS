@@ -24,7 +24,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
-import { setCustomerInfo, setAppliedCoupon, clearAppliedCoupon } from "@/store/system/system.slice";
+import {
+  setCustomerInfo,
+  setAppliedCoupon,
+  clearAppliedCoupon,
+} from "@/store/system/system.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
 import { LocateFixed, MapPin } from "lucide-react";
@@ -96,11 +100,17 @@ interface AddressData {
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
+  const appliedCouponCode = useSelector(
+    (state: RootState) => state.system.appliedCouponCode
+  );
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const orderType = useSelector((state: RootState) => state?.order?.orderType);
   const cartUpdateProcessing = useSelector(
     (state: RootState) => state?.order?.cartUpdateProcessing
+  );
+  // Add couponApplying selector
+  const couponApplying = useSelector(
+    (state: RootState) => state?.order?.couponApplying
   );
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
@@ -198,10 +208,9 @@ const CheckoutPage = () => {
         orderType === "pickup" ? "pickupHours" : "deliveryHours";
       const dayOfWeek = format(date, "EEEE").toLowerCase();
       let isWithinAnyInterval = false;
-      const todaySchedule =
-        selectedBranch?.hours?.[orderTypeKey]?.find(
-          (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
-        );
+      const todaySchedule = selectedBranch?.hours?.[orderTypeKey]?.find(
+        (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
       if (todaySchedule && todaySchedule.activeHours) {
         const now = moment().tz(timezone);
         for (const slot of todaySchedule.activeHours) {
@@ -368,6 +377,8 @@ const CheckoutPage = () => {
   // Coupon apply handler
   const handleApplyCoupon = () => {
     if (!couponInput.trim()) return;
+    // Set couponApplying to true
+    dispatch({ type: "order/setCouponApplying", payload: true });
     dispatch(setAppliedCoupon({ couponCode: couponInput.trim() }));
     if (cart && cart.items && cart.items.length > 0) {
       dispatch({
@@ -375,7 +386,7 @@ const CheckoutPage = () => {
         payload: {},
       });
     }
-    setCouponInput("");
+    // setCouponInput("");
   };
 
   // Coupon remove handler
@@ -387,6 +398,7 @@ const CheckoutPage = () => {
         payload: {},
       });
     }
+    setCouponInput("");
   };
 
   const subtotal = cart?.subtotal || 0;
@@ -403,7 +415,13 @@ const CheckoutPage = () => {
   const couponDiscountAmount = cart?.couponDiscountAmount || 0;
 
   const total =
-    subtotal + taxes + platformFee + tips + deliveryTipAmount + deliveryFee - couponDiscountAmount;
+    subtotal +
+    taxes +
+    platformFee +
+    tips +
+    deliveryTipAmount +
+    deliveryFee -
+    couponDiscountAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -768,7 +786,9 @@ const CheckoutPage = () => {
                     ) : (
                       cartItems.map((item, index) => (
                         <CartItemCard
-                          key={`${item.productId}-${item.branchId || ""}-${index}`}
+                          key={`${item.productId}-${
+                            item.branchId || ""
+                          }-${index}`}
                           onModify={() => console.log(`Modify ${item.id}`)}
                           onRemove={() => console.log(`Remove ${item.id}`)}
                           cart={cart}
@@ -889,27 +909,54 @@ const CheckoutPage = () => {
                       <div className="font-inter font-medium text-lg mb-2">
                         Coupons
                       </div>
-                      {!appliedCouponCode ? (
+                      {/* Always show input and button when no coupon is applied */}
+                      {(!appliedCouponCode || couponApplying) && (
                         <div className="flex gap-2">
                           <input
                             type="text"
                             className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-inter text-sm"
                             placeholder="Enter coupon code"
                             value={couponInput}
-                            onChange={e => setCouponInput(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === "Enter") handleApplyCoupon();
+                            onChange={(e) => setCouponInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !couponApplying)
+                                handleApplyCoupon();
                             }}
+                            disabled={couponApplying}
                           />
                           <button
-                            className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60"
+                            className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60 flex items-center justify-center"
                             onClick={handleApplyCoupon}
-                            disabled={!couponInput.trim()}
+                            disabled={!couponInput.trim() || couponApplying}
                           >
-                            Apply Coupon
+                            {couponApplying && (
+                              <svg
+                                className="animate-spin h-5 w-5 mr-2 text-white"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                ></circle>
+                                <path
+                                  className="opacity-75"
+                                  fill="currentColor"
+                                  d="M4 12a8 8 0 018-8v8z"
+                                ></path>
+                              </svg>
+                            )}
+                            {couponApplying ? "Applying..." : "Apply Coupon"}
                           </button>
                         </div>
-                      ) : (
+                      )}
+                      {/* Show coupon code with remove button when coupon is applied and not applying */}
+                      {appliedCouponCode && !couponApplying && (
                         <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
                           <span className="flex items-center gap-2 font-inter text-base text-[#333333]">
                             <Tag size={16} />
@@ -973,11 +1020,11 @@ const CheckoutPage = () => {
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm">
                                 <div className="flex justify-between text-center font-medium">
-                                 <p> 
+                                  <p>
                                     This includes taxes and a small ordering fee
                                     charged by our online provider for
                                     processing your order.
-                                 </p>
+                                  </p>
                                 </div>
                               </div>
                               <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>

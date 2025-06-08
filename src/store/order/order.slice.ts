@@ -16,6 +16,7 @@ interface OrderState {
     branchId: string | null;
     branchName: string | null;
   };
+  couponApplying: boolean;
 }
 
 const initialState: OrderState = {
@@ -33,6 +34,7 @@ const initialState: OrderState = {
     branchId: null,
     branchName: null,
   },
+  couponApplying: false,
 };
 
 const orderSlice = createSlice({
@@ -77,6 +79,9 @@ const orderSlice = createSlice({
       state.cartMap = {};
     },
     resetOrder: () => initialState,
+    setCouponApplying: (state, action: PayloadAction<boolean>) => {
+      state.couponApplying = action.payload;
+    },
   },
 });
 
@@ -87,5 +92,6 @@ export const {
   setSelectedBranchData,
   clearCart,
   resetOrder,
+  setCouponApplying,
 } = orderSlice.actions;
-export default orderSlice; 
+export default orderSlice;
