@@ -8,6 +8,7 @@ import { nanoid } from 'nanoid';
 import axios from 'axios';
 import { RootState } from "@/store/store";
 import { current } from "@reduxjs/toolkit";
+import { toast } from 'sonner';
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -27,6 +28,30 @@ export const getSelectedOrderType = (state: {
 export const getSelectedOrderData = (state: {
   order: { selectedOrder: any };
 }) => state.order.selectedOrder;
+
+function* handleCartErrorAndRefresh(error: any) {
+  // Check for error response and code
+  const code = error?.response?.data?.errorCode;
+  const message = error?.response?.data?.message;
+  if (["US400104", "US400103", "US400102"].includes(code)) {
+    // Show toast with error message
+    toast.error(message || "Cart error occurred");
+
+    // Clear coupon code in Redux
+    yield put(clearAppliedCoupon());
+
+    // Fetch the latest cart from backend
+    yield put({
+      type: ORDER_SAGA_ACTIONS.GET_CART,
+      payload: { loader: true },
+    });
+    // Set couponApplying to false on error
+    yield put(orderSlice.actions.setCouponApplying(false));
+    return true;
+  }
+  return false;
+}
+
 
 export const convertCartToMap = (cart: any) => {
   try {
@@ -507,6 +532,8 @@ function* updateCartSaga({
         cartUpdateProcessing: false,
       })
     );
+    const handled = yield* handleCartErrorAndRefresh(error);
+    if (handled) return false;
 
     // Fetch the latest cart state after error
     yield put({
@@ -600,12 +627,18 @@ function* updateCartCouponSaga() {
         cartUpdateProcessing: false,
       })
     );
+    // Set couponApplying to false on success
+    yield put(orderSlice.actions.setCouponApplying(false));
   } catch (error) {
+    const handled = yield* handleCartErrorAndRefresh(error);
+    if (handled) return false;
     yield put(
       orderSlice.actions.orderConfiguration({
         cartUpdateProcessing: false,
       })
     );
+    // Set couponApplying to false on error
+    yield put(orderSlice.actions.setCouponApplying(false));
   }
 }
 
