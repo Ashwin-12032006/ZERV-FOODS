@@ -21,12 +21,13 @@ export interface ICouponResponse {
 }
 
 export class CouponService {
-  static async getAllCoupons(branchId: string): Promise<ICouponResponse> {
+  static async getAllCoupons(branchId: string, userId: string): Promise<ICouponResponse> {
     try {
       const filter = { branchId };
       const params = {
         filter: JSON.stringify(filter),
         nonPaginated: true,
+        userId,
       };
       const response = await axiosInstance.get("/ohana-user-service/coupons", { params });
       return response.data;

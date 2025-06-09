@@ -134,13 +134,15 @@ const CouponCard = ({
 };
 
 const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
+  const userId = useSelector((state: any) => state.system.user?.user?.userId); 
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ["coupons", branchId],
+    queryKey: ["coupons", branchId, userId],
     queryFn: () =>
-      branchId
-        ? CouponService.getAllCoupons(branchId)
+      branchId && userId
+        ? CouponService.getAllCoupons(branchId, userId) 
         : Promise.resolve({ data: { items: [] } }),
-    enabled: !!branchId,
+    enabled: !!branchId && !!userId,
     refetchOnWindowFocus: false,
   });
 
@@ -152,6 +154,10 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
     (state: any) => state.system.appliedCouponCode
   );
   const cart = useSelector((state: any) => state.order.cart);
+
+  const appliedCouponIndex = coupons.findIndex(
+    (c) => c.couponCode === appliedCouponCode
+  );
 
   // Hide the slider if there are no coupons and not loading/error
   if (!isLoading && !error && coupons.length === 0) {
@@ -182,6 +188,7 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
                 modules={[Pagination]}
                 slidesPerView={1}
                 spaceBetween={12}
+                initialSlide={appliedCouponIndex >= 0 ? appliedCouponIndex : 0} // Scroll to applied coupon
                 breakpoints={{
                   400: {
                     slidesPerView: 1,

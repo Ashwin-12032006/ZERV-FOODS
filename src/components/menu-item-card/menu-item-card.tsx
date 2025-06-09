@@ -47,7 +47,7 @@ const DIETARY_OPTIONS = [
 
 function getDietaryConfig(name: string) {
   const found = DIETARY_OPTIONS.find(
-    (opt) => opt.name.toLowerCase() === name.toLowerCase()
+    (opt) => opt.name.toLowerCase() === String(name).toLowerCase()
   );
   if (found) return found;
   // fallback for unknown
@@ -107,50 +107,54 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
             item.dietaryOptions.length > 0 && (
               <div className="flex gap-2 mt-2">
                 <TooltipProvider>
-                  {item.dietaryOptions.map((name: string, idx: number) => {
-                    if (!name) return null;
-                    const config = getDietaryConfig(name);
-                    return (
-                      <Tooltip key={name + idx}>
-                        <TooltipTrigger asChild>
-                          <div
-                            className="w-7 h-7 flex items-center justify-center rounded-full bg-white border-2 text-xs font-semibold cursor-pointer"
+                  {item.dietaryOptions
+                    .map((option: any) =>
+                      typeof option === "string" ? option : option.dietaryOptionName
+                    )
+                    .map((name: string, idx: number) => {
+                      if (!name) return null;
+                      const config = getDietaryConfig(name);
+                      return (
+                        <Tooltip key={name + idx}>
+                          <TooltipTrigger asChild>
+                            <div
+                              className="w-7 h-7 flex items-center justify-center rounded-full bg-white border-2 text-xs font-semibold cursor-pointer"
+                              style={{
+                                userSelect: "none",
+                                borderColor: config.color,
+                                color: config.color,
+                              }}
+                            >
+                              {config.initials}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            className="bg-white border shadow-lg px-3 py-2 relative flex items-center gap-2"
                             style={{
-                              userSelect: "none",
                               borderColor: config.color,
                               color: config.color,
                             }}
                           >
-                            {config.initials}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          className="bg-white border shadow-lg px-3 py-2 relative flex items-center gap-2"
-                          style={{
-                            borderColor: config.color,
-                            color: config.color,
-                          }}
-                        >
-                          {/* Triangle caret */}
-                          <span
-                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3"
-                            aria-hidden="true"
-                          >
+                            {/* Triangle caret */}
                             <span
-                              className="block w-3 h-3 bg-white border-l border-t rotate-45"
-                              style={{
-                                borderColor: config.color,
-                              }}
-                            ></span>
-                          </span>
-                          {config.Icon && (
-                            <config.Icon size={18} color={config.color} />
-                          )}
-                          <span className="font-semibold">{config.name}</span>
-                        </TooltipContent>
-                      </Tooltip>
-                    );
-                  })}
+                              className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3"
+                              aria-hidden="true"
+                            >
+                              <span
+                                className="block w-3 h-3 bg-white border-l border-t rotate-45"
+                                style={{
+                                  borderColor: config.color,
+                                }}
+                              ></span>
+                            </span>
+                            {config.Icon && (
+                              <config.Icon size={18} color={config.color} />
+                            )}
+                            <span className="font-semibold">{config.name}</span>
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    })}
                 </TooltipProvider>
               </div>
             )}
