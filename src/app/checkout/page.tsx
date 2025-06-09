@@ -1057,7 +1057,7 @@ const CheckoutPage = () => {
                       {/* Coupon Discount Amount */}
                       {couponDiscountAmount > 0 && (
                         <div className="flex items-center justify-between text-green-600">
-                          <div>Coupon Discount</div>
+                          <div>Discount</div>
                           <div>-{couponDiscountAmount?.toFixed(2)}</div>
                         </div>
                       )}

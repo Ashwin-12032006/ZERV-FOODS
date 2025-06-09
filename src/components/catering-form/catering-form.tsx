@@ -130,15 +130,14 @@ const CateringForm: React.FC = () => {
   return (
     <div className="w-full md:max-w-xl md:w-[700px] mx-auto flex flex-col items-center font-montserrat">
       <h1 className="text-3xl font-bold mb-6 text-gray-800 text-center">
-        Catering Booking Form
+        Catering Request Form
       </h1>
       <div className="bg-white p-8 rounded-lg mb-8 w-full md:min-w-[700px]">
         <h2 className="text-2xl font-bold mb-2 text-gray-800">
-          Gathering Info
+          Pick A Location
         </h2>
         <p className="mb-6 text-gray-600">
-          Please select the branch you'd like to order from. This helps us
-          prepare and deliver your order smoothly.
+          Choose the location closest to you  so we can ensure a smooth pickup or delivery experience.
         </p>
         <div className="relative" ref={refs.branch}>
           <label
@@ -200,11 +199,10 @@ const CateringForm: React.FC = () => {
       </div>
       <div className="bg-white p-8 rounded-lg w-full md:min-w-[700px]">
         <h2 className="text-2xl font-bold mb-2 text-gray-800">
-          Your Contact Info
+          Tell Us About Your Event
         </h2>
         <p className="mb-6 text-gray-600">
-          Please provide the necessary details to ensure accurate and timely
-          catering service.
+          Please share a few details about your catering needs. A  member of our team will reach out shortly to discuss your request and next  steps.
         </p>
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
@@ -422,13 +420,9 @@ const CateringForm: React.FC = () => {
                 name="notes"
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary pr-16"
                 rows={3}
-                maxLength={100}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
-              <span className="absolute left-3 bottom-2 text-xs text-gray-500 pointer-events-none">
-                {notes.length}/100
-              </span>
             </div>
           </div>
           <button

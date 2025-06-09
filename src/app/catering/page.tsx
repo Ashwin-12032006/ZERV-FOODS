@@ -79,7 +79,7 @@ export default function CateringPage() {
         <div className="w-full px-4 my-10">
           <CateringForm />
         </div>
-        <div className="w-full px-4 my-10">
+        <div className="w-full my-10">
           <FocusCards cards={cards} />
         </div>
       </div>
