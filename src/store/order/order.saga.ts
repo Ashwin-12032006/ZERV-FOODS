@@ -172,6 +172,11 @@ function* getCartInformation(props: { payload: any }) {
         orderType: data?.orderType,
       })
     );
+    yield put(
+          data?.couponCode
+            ? setAppliedCoupon({ couponCode: data.couponCode })
+            : clearAppliedCoupon()
+        );
   } catch (error) {
     console.error("Error in getCartInformation:", error);
     yield put(

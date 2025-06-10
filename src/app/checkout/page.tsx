@@ -310,9 +310,10 @@ const CheckoutPage = () => {
           setClientSecret(response.data.clientSecret);
           return true;
         } else {
-          // If total is zero and no clientSecret, just go to order details and clear cart
+          // If total is zero and no clientSecret, just go to order details and clear cart and coupon
           if (total === 0) {
             toast.success("Order placed successfully!");
+            dispatch(clearAppliedCoupon());
             dispatch(clearCart());
             router.push(`/order?orderId=${response.data.order.orderId}`);
             return false;
@@ -335,6 +336,9 @@ const CheckoutPage = () => {
 
   const handlePaymentSuccess = () => {
     toast.success("Payment successful! Your order has been placed.");
+    // Clear applied coupon and cart after successful payment
+    dispatch(clearAppliedCoupon());
+    dispatch(clearCart());
     router.push("/orders");
   };
 
