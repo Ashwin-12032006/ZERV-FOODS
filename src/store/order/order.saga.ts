@@ -315,6 +315,11 @@ function* updateCartSaga({
           UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
         );
 
+        // Check for couponError in response and show as normal toast
+        if (data?.couponError) {
+          toast.error(data.couponError);
+        }
+
         // Always update coupon info in system slice from response (even if null)
         yield put(
           data?.couponCode
@@ -499,6 +504,11 @@ function* updateCartSaga({
         UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
       );
 
+      // Check for couponError in response and show as normal toast
+      if (data?.couponError) {
+        toast.error(data.couponError);
+      }
+
       // Always update coupon info in system slice from response (even if null)
       yield put(
         data?.couponCode
@@ -614,15 +624,23 @@ function* updateCartCouponSaga() {
       UserService.updateCart(user.userId, apiPayload)
     );
 
+    // Check for couponError in response and show as normal toast
+    if (data?.couponError) {
+      toast.error(data.couponError);
+    }
+
     // Always update coupon info in system slice from response (even if null)
     yield put(
       data?.couponCode
         ? setAppliedCoupon({ couponCode: data.couponCode })
         : clearAppliedCoupon()
     );
-    if (data?.couponCode != null) {
+    
+    // Only show success message if there's no couponError
+    if (data?.couponCode != null && !data?.couponError) {
       toast.success("Coupon Applied Successfully");
     }
+    
     yield put(
       orderSlice.actions.orderConfiguration({
         cart: data,

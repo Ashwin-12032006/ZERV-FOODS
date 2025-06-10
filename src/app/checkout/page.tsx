@@ -528,7 +528,7 @@ const CheckoutPage = () => {
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
         <CheckoutBreadcrumb branchId={selectedBranch?.branchId} />
         <section className="">
-          <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
+          <div className="flex flex-col md:flex-row gap-3 h-full ">
             {/* info section */}
             <div className="w-full md:w-[60%] py-6 space-y-3">
               <div className="flex flex-col gap-2">
@@ -1113,6 +1113,7 @@ const CheckoutPage = () => {
                         : "Proceed to Payment"}
                     </button>
 
+                    {!user?.isAuthenticated && (
                     <div>
                       <div className="text-xs text-zinc-500 leading-tight">
                         By signing up, you agree to receive email and SMS
@@ -1139,7 +1140,7 @@ const CheckoutPage = () => {
                         </Link>
                         .
                       </div>
-                    </div>
+                    </div>)}
                   </div>
                 </>
               )}
