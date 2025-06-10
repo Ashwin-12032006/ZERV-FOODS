@@ -5,12 +5,65 @@ import { useState } from "react";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import { useSelector } from "react-redux";
 import OrderNowModal from "@/components/modals/order-now-modal";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+// Lucide and Tabler icons
+import { Leaf, WheatOff, Sprout } from "lucide-react";
+import { IconBrandPeanut } from "@tabler/icons-react";
 
 interface MenuItemCardProps {
   item: any;
   branchId: string;
   onPressCard: () => void;
   userPoints?: number;
+}
+
+// Dietary config
+const DIETARY_OPTIONS = [
+  {
+    name: "Vegetarian",
+    initials: "V",
+    color: "#1B9C28",
+    Icon: Leaf,
+  },
+  {
+    name: "Gluten Free",
+    initials: "GF",
+    color: "#E8A613",
+    Icon: WheatOff,
+  },
+  {
+    name: "Contains Nuts",
+    initials: "N",
+    color: "#75633A",
+    Icon: IconBrandPeanut,
+  },
+  {
+    name: "Vegan",
+    initials: "VG",
+    color: "#8EC641",
+    Icon: Sprout,
+  },
+];
+
+function getDietaryConfig(name: string) {
+  const found = DIETARY_OPTIONS.find(
+    (opt) => opt.name.toLowerCase() === String(name).toLowerCase()
+  );
+  if (found) return found;
+  // fallback for unknown
+  const words = name.split(" ");
+  let initials = "";
+  if (words.length === 1) {
+    initials = words[0][0];
+  } else if (words.length >= 2) {
+    initials = words[0][0] + words[1][0];
+  }
+  return {
+    name,
+    initials: initials.toUpperCase(),
+    color: "#000000",
+    Icon: null,
+  };
 }
 
 const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardProps) => {
@@ -37,15 +90,74 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
   return (
     <>
       <div
-        className="bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[140px] cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
+        className="bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
         onClick={onPressCard}
       >
         <div className="flex flex-col gap-1 font-inter p-3 h-full">
-          <div className="text-lg font-medium line-clamp-1">{item?.name || item?.productName}</div>
+          <div className="text-lg font-medium line-clamp-1">
+            {item?.name || item?.productName}
+          </div>
           <div className="text-sm md:text-base">${item.price.toFixed(2)}</div>
           <div className="line-clamp-2 text-sm md:text-base flex-1">
             {item.description}
           </div>
+
+          {/* Dietary Options */}
+          {Array.isArray(item.dietaryOptions) &&
+            item.dietaryOptions.length > 0 && (
+              <div className="flex gap-2 mt-2">
+                <TooltipProvider>
+                  {item.dietaryOptions
+                    .map((option: any) =>
+                      typeof option === "string" ? option : option.dietaryOptionName
+                    )
+                    .map((name: string, idx: number) => {
+                      if (!name) return null;
+                      const config = getDietaryConfig(name);
+                      return (
+                        <Tooltip key={name + idx}>
+                          <TooltipTrigger asChild>
+                            <div
+                              className="w-7 h-7 flex items-center justify-center rounded-full bg-white border-2 text-xs font-semibold cursor-pointer"
+                              style={{
+                                userSelect: "none",
+                                borderColor: config.color,
+                                color: config.color,
+                              }}
+                            >
+                              {config.initials}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            className="bg-white border shadow-lg px-3 py-2 relative flex items-center gap-2"
+                            style={{
+                              borderColor: config.color,
+                              color: config.color,
+                            }}
+                          >
+                            {/* Triangle caret */}
+                            <span
+                              className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3"
+                              aria-hidden="true"
+                            >
+                              <span
+                                className="block w-3 h-3 bg-white border-l border-t rotate-45"
+                                style={{
+                                  borderColor: config.color,
+                                }}
+                              ></span>
+                            </span>
+                            {config.Icon && (
+                              <config.Icon size={18} color={config.color} />
+                            )}
+                            <span className="font-semibold">{config.name}</span>
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    })}
+                </TooltipProvider>
+              </div>
+            )}
         </div>
 
         <div className="relative h-full">
@@ -54,7 +166,9 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
             style={{ backgroundImage: `url(${item.imageUrl})` }}
           />
           <div className="absolute bottom-2 right-2 w-fit">
-            {(typeof userPoints === 'number' ? item?.pointsToRedeem <= userPoints : true) && (
+            {(typeof userPoints === "number"
+              ? item?.pointsToRedeem <= userPoints
+              : true) && (
               <QuantityControl
                 branchId={branchId}
                 item={item}
@@ -75,7 +189,10 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
         branchId={branchId}
         IsAddedFromRewards={item?.IsAddedFromRewards}
       />
-      <OrderNowModal open={orderNowModalOpen} onOpenChange={setOrderNowModalOpen} />
+      <OrderNowModal
+        open={orderNowModalOpen}
+        onOpenChange={setOrderNowModalOpen}
+      />
     </>
   );
 };

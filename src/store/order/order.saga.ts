@@ -3,11 +3,12 @@ import { ORDER_SAGA_ACTIONS } from "./order.sagaActions";
 import orderSlice from "./order.slice";
 import { Product } from "@/services/menu.service";
 import { UserService } from "@/services/user.service";
-import systemSlice from "../system/system.slice";
+import systemSlice, { setAppliedCoupon, clearAppliedCoupon } from "../system/system.slice";
 import { nanoid } from 'nanoid';
 import axios from 'axios';
 import { RootState } from "@/store/store";
 import { current } from "@reduxjs/toolkit";
+import { toast } from 'sonner';
 
 export const getUser = (state: { system: { user: { user: IUser } } }) =>
   state.system.user.user;
@@ -27,6 +28,30 @@ export const getSelectedOrderType = (state: {
 export const getSelectedOrderData = (state: {
   order: { selectedOrder: any };
 }) => state.order.selectedOrder;
+
+function* handleCartErrorAndRefresh(error: any) {
+  // Check for error response and code
+  const code = error?.response?.data?.errorCode;
+  const message = error?.response?.data?.message;
+  if (["US400104", "US400103", "US400102"].includes(code)) {
+    // Show toast with error message
+    toast.error(message || "Cart error occurred");
+
+    // Clear coupon code in Redux
+    yield put(clearAppliedCoupon());
+
+    // Fetch the latest cart from backend
+    yield put({
+      type: ORDER_SAGA_ACTIONS.GET_CART,
+      payload: { loader: true },
+    });
+    // Set couponApplying to false on error
+    yield put(orderSlice.actions.setCouponApplying(false));
+    return true;
+  }
+  return false;
+}
+
 
 export const convertCartToMap = (cart: any) => {
   try {
@@ -147,6 +172,11 @@ function* getCartInformation(props: { payload: any }) {
         orderType: data?.orderType,
       })
     );
+    yield put(
+          data?.couponCode
+            ? setAppliedCoupon({ couponCode: data.couponCode })
+            : clearAppliedCoupon()
+        );
   } catch (error) {
     console.error("Error in getCartInformation:", error);
     yield put(
@@ -192,6 +222,8 @@ function* updateCartSaga({
     } = yield select(getSelectedOrderData);
     // Get customer info from Redux state
     const customerInfo = yield select((state: RootState) => state.system.customerInfo);
+    // Get applied coupon from Redux state
+    const appliedCouponCode = yield select((state: RootState) => state.system.appliedCouponCode);
 
     // Format the orderTime object to change keys from open/closed to from/to
     const formattedOrderTime = selectedOrder?.time
@@ -256,6 +288,7 @@ function* updateCartSaga({
                 cartItemId: item?.cartItemId,
               })),
           deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
+          couponCode: appliedCouponCode === undefined ? null : appliedCouponCode,
         };
 
         // Only add date/time if they're not null
@@ -285,6 +318,18 @@ function* updateCartSaga({
         // Call API to update cart in backend using the UserService with cancel token
         const { data } = yield call(() =>
           UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
+        );
+
+        // Check for couponError in response and show as normal toast
+        if (data?.couponError) {
+          toast.error(data.couponError);
+        }
+
+        // Always update coupon info in system slice from response (even if null)
+        yield put(
+          data?.couponCode
+            ? setAppliedCoupon({ couponCode: data.couponCode })
+            : clearAppliedCoupon()
         );
 
         // Set processing back to false after operation is complete
@@ -424,7 +469,6 @@ function* updateCartSaga({
         })
       );
     } else {
-      // Items are already in array format, just use directly
       const apiPayload: any = {
         branchId: cartPayload.branchId,
         orderType: cartPayload.orderType || "delivery",
@@ -434,6 +478,7 @@ function* updateCartSaga({
           IsAddedFromRewards: item?.IsAddedFromRewards,
         })),
         deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
+        couponCode: appliedCouponCode === undefined ? null : appliedCouponCode,
       };
 
       // Only add date/time if they're not null
@@ -464,6 +509,18 @@ function* updateCartSaga({
         UserService.updateCart(user.userId, apiPayload, currentCancelToken.token)
       );
 
+      // Check for couponError in response and show as normal toast
+      if (data?.couponError) {
+        toast.error(data.couponError);
+      }
+
+      // Always update coupon info in system slice from response (even if null)
+      yield put(
+        data?.couponCode
+          ? setAppliedCoupon({ couponCode: data.couponCode })
+          : clearAppliedCoupon()
+      );
+
       // Set processing back to false after operation is complete
       yield put(
         orderSlice.actions.orderConfiguration({
@@ -490,6 +547,8 @@ function* updateCartSaga({
         cartUpdateProcessing: false,
       })
     );
+    const handled = yield* handleCartErrorAndRefresh(error);
+    if (handled) return false;
 
     // Fetch the latest cart state after error
     yield put({
@@ -501,10 +560,122 @@ function* updateCartSaga({
   }
 }
 
+function* updateCartCouponSaga() {
+  try {
+    const cart: any = yield select(getCartData);
+    const user: IUserObject = yield select(getUser);
+    const selectedOrderType: string = yield select(getSelectedOrderType);
+    const selectedOrder: {
+      date: string | null;
+      time: { open: string | null; closed: string | null } | null;
+    } = yield select(getSelectedOrderData);
+    const customerInfo = yield select((state: RootState) => state.system.customerInfo);
+    const appliedCouponCode = yield select((state: RootState) => state.system.appliedCouponCode);
+
+    let cartPayload = JSON.parse(
+      JSON.stringify(
+        cart ?? {
+          items: [],
+        }
+      )
+    );
+
+    cartPayload.orderType = selectedOrderType;
+
+    if (!Array.isArray(cartPayload.items)) {
+      if (cartPayload.items && typeof cartPayload.items === "object") {
+        cartPayload.items = Object.values(cartPayload.items);
+      } else {
+        cartPayload.items = [];
+      }
+    }
+
+    const apiPayload: any = {
+      branchId: cartPayload.branchId,
+      orderType: cartPayload.orderType || "delivery",
+      items: cartPayload.items.map((item: any) => ({
+        ...item,
+        modifierGroups: item.modifierGroups || [],
+        IsAddedFromRewards: item?.IsAddedFromRewards,
+      })),
+      deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
+      couponCode: appliedCouponCode === undefined ? null : appliedCouponCode,
+    };
+
+    if (selectedOrder?.date) {
+      apiPayload.orderDate = selectedOrder.date;
+    }
+    if (
+      selectedOrder?.time &&
+      selectedOrder.time.open &&
+      selectedOrder.time.closed
+    ) {
+      apiPayload.orderTime = {
+        from: selectedOrder.time.open,
+        to: selectedOrder.time.closed,
+      };
+    }
+    if (apiPayload.orderType === "delivery" && customerInfo?.address) {
+      apiPayload.address = {
+        apartment: customerInfo.address.apartment || "",
+        streetAddress: customerInfo.address.streetAddress || "",
+        city: customerInfo.address.city || "",
+        zipCode: customerInfo.address.zipCode || "",
+        location: customerInfo.location
+      };
+    }
+
+    const { data } = yield call(() =>
+      UserService.updateCart(user.userId, apiPayload)
+    );
+
+    // Check for couponError in response and show as normal toast
+    if (data?.couponError) {
+      toast.error(data.couponError);
+    }
+
+    // Always update coupon info in system slice from response (even if null)
+    yield put(
+      data?.couponCode
+        ? setAppliedCoupon({ couponCode: data.couponCode })
+        : clearAppliedCoupon()
+    );
+    
+    // Only show success message if there's no couponError
+    if (data?.couponCode != null && !data?.couponError) {
+      toast.success("Coupon Applied Successfully");
+    }
+    
+    yield put(
+      orderSlice.actions.orderConfiguration({
+        cart: data,
+        cartUpdateProcessing: false,
+      })
+    );
+    // Set couponApplying to false on success
+    yield put(orderSlice.actions.setCouponApplying(false));
+    // Set removingCoupon to false on success
+    yield put(orderSlice.actions.setRemovingCoupon(false)); 
+  } catch (error) {
+    const handled = yield* handleCartErrorAndRefresh(error);
+    if (handled) return false;
+    yield put(
+      orderSlice.actions.orderConfiguration({
+        cartUpdateProcessing: false,
+      })
+    );
+    // Set couponApplying to false on error
+    yield put(orderSlice.actions.setCouponApplying(false));
+    // Set removingCoupon to false on error
+    yield put(orderSlice.actions.setRemovingCoupon(false)); // Set removingCoupon to false on error
+  }
+}
+
 function* orderSaga() {
   yield takeLatest(ORDER_SAGA_ACTIONS.GET_CART, getCartInformation);
   yield takeLatest(ORDER_SAGA_ACTIONS.APPEND_CART, updateCartSaga);
   yield takeLatest(ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM, updateCartSaga);
+  yield takeLatest(ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON, updateCartCouponSaga);
 }
 
 export default orderSaga;

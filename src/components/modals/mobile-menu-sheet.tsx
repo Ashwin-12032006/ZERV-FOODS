@@ -16,6 +16,8 @@ interface MobileMenuSheetProps {
   isAuthenticated: boolean;
   firstName: string;
   hideOrderNow?: boolean;
+  onHome?: () => void;
+  onCatering?: (() => void) | undefined;
 }
 
 const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
@@ -24,6 +26,8 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
   isAuthenticated,
   firstName,
   hideOrderNow = false,
+  onHome,
+  onCatering,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -37,6 +41,16 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
     onOrderNow();
   };
 
+  const handleHomeClick = () => {
+    setOpen(false);
+    onHome && onHome();
+  };
+
+  const handleCateringClick = () => {
+    setOpen(false);
+    onCatering && onCatering();
+  };
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -48,6 +62,22 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
         <SheetHeader className="text-left flex flex-col gap-2 items-center justify-center h-full w-full">
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
           <div className="space-y-2 w-full">
+            {onHome && (
+              <button
+                onClick={handleHomeClick}
+                className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"
+              >
+                Home
+              </button>
+            )}
+            {onCatering && (
+              <button
+                onClick={handleCateringClick}
+                className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"
+              >
+                Catering
+              </button>
+            )}
             <button
               onClick={handleSignInClick}
               className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"

@@ -33,6 +33,7 @@ interface SystemState {
   };
   zone: any;
   customerInfo: CustomerInfo;
+  appliedCouponCode?: string | null;
 }
 
 // Get userId from localStorage or generate a new one
@@ -76,6 +77,7 @@ const initialState: SystemState = {
     deliveryTipAmount: 0,
     location: undefined,
   },
+  appliedCouponCode: null,
 };
 
 const systemSlice = createSlice({
@@ -146,6 +148,15 @@ const systemSlice = createSlice({
     updateDeliveryTipAmount: (state, action: PayloadAction<number>) => {
       state.customerInfo.deliveryTipAmount = action.payload;
     },
+    setAppliedCoupon: (
+      state,
+      action: PayloadAction<{ couponCode: string }>
+    ) => {
+      state.appliedCouponCode = action.payload.couponCode;
+    },
+    clearAppliedCoupon: (state) => {
+      state.appliedCouponCode = null;
+    },
   },
 });
 
@@ -162,5 +173,7 @@ export const {
   updateCustomerInfo,
   systemConfiguration,
   updateDeliveryTipAmount,
+  setAppliedCoupon,
+  clearAppliedCoupon,
 } = systemSlice.actions;
 export default systemSlice;

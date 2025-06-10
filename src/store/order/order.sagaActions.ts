@@ -2,4 +2,5 @@ export const ORDER_SAGA_ACTIONS = {
   GET_CART: 'GET_CART',
   APPEND_CART: 'APPEND_CART',
   UPDATE_CART_ITEM: 'UPDATE_CART_ITEM',
-}; 
+  UPDATE_CART_COUPON: 'UPDATE_CART_COUPON', // new action for coupon apply/remove
+};

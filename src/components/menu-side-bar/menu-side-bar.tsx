@@ -87,6 +87,7 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
       {categories.map((category) => {
         if (
           category.categoryId === "featured-items" ||
+          category.categoryId === "discount" ||
           (category.items && category.items.length > 0)
         ) {
           return (

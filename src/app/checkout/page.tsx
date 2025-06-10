@@ -5,7 +5,7 @@ import { UserService } from "@/services/user.service";
 import { loadStripe } from "@stripe/stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { format, isToday } from "date-fns";
-import { ChevronsUpDown, MapPinHouse } from "lucide-react";
+import { ChevronsUpDown, MapPinHouse, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -24,9 +24,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RootState } from "@/store/store";
-import { setCustomerInfo } from "@/store/system/system.slice";
-import { LocateFixed, MapPin } from "lucide-react";
+import {
+  setCustomerInfo,
+  setAppliedCoupon,
+  clearAppliedCoupon,
+} from "@/store/system/system.slice";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
+import { LocateFixed, MapPin } from "lucide-react";
 import { Info } from "lucide-react";
 import moment from "moment";
 import "moment-timezone";
@@ -95,10 +100,20 @@ interface AddressData {
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const appliedCouponCode = useSelector(
+    (state: RootState) => state.system.appliedCouponCode
+  );
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const orderType = useSelector((state: RootState) => state?.order?.orderType);
   const cartUpdateProcessing = useSelector(
     (state: RootState) => state?.order?.cartUpdateProcessing
+  );
+  // Add couponApplying selector
+  const couponApplying = useSelector(
+    (state: RootState) => state?.order?.couponApplying
+  );
+  const removingCoupon = useSelector(
+    (state: RootState) => state?.order?.removingCoupon
   );
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
@@ -134,6 +149,7 @@ const CheckoutPage = () => {
   const selectedOrder = useSelector(
     (state: RootState) => state?.order?.selectedOrder
   );
+  const [couponInput, setCouponInput] = useState<string>("");
 
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", cart?.branchId],
@@ -195,10 +211,9 @@ const CheckoutPage = () => {
         orderType === "pickup" ? "pickupHours" : "deliveryHours";
       const dayOfWeek = format(date, "EEEE").toLowerCase();
       let isWithinAnyInterval = false;
-      const todaySchedule =
-        selectedBranch?.hours?.[orderTypeKey]?.find(
-          (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
-        );
+      const todaySchedule = selectedBranch?.hours?.[orderTypeKey]?.find(
+        (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
       if (todaySchedule && todaySchedule.activeHours) {
         const now = moment().tz(timezone);
         for (const slot of todaySchedule.activeHours) {
@@ -295,9 +310,10 @@ const CheckoutPage = () => {
           setClientSecret(response.data.clientSecret);
           return true;
         } else {
-          // If total is zero and no clientSecret, just go to order details and clear cart
+          // If total is zero and no clientSecret, just go to order details and clear cart and coupon
           if (total === 0) {
             toast.success("Order placed successfully!");
+            dispatch(clearAppliedCoupon());
             dispatch(clearCart());
             router.push(`/order?orderId=${response.data.order.orderId}`);
             return false;
@@ -320,6 +336,9 @@ const CheckoutPage = () => {
 
   const handlePaymentSuccess = () => {
     toast.success("Payment successful! Your order has been placed.");
+    // Clear applied coupon and cart after successful payment
+    dispatch(clearAppliedCoupon());
+    dispatch(clearCart());
     router.push("/orders");
   };
 
@@ -362,6 +381,35 @@ const CheckoutPage = () => {
     }
   };
 
+  // Coupon apply handler
+  const handleApplyCoupon = () => {
+    if (!couponInput.trim()) return;
+    // Set couponApplying to true
+    dispatch({ type: "order/setCouponApplying", payload: true });
+    dispatch(setAppliedCoupon({ couponCode: couponInput.trim() }));
+    if (cart && cart.items && cart.items.length > 0) {
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+        payload: {},
+      });
+    }
+    // setCouponInput("");
+  };
+
+  // Coupon remove handler
+  const handleRemoveCoupon = () => {
+    dispatch({ type: "order/setRemovingCoupon", payload: true });
+    // dispatch(orderSlice.actions.setRemovingCoupon(true)); 
+    dispatch(clearAppliedCoupon());
+    if (cart && cart.items && cart.items.length > 0) {
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+        payload: {},
+      });
+    }
+    setCouponInput("");
+  };
+
   const subtotal = cart?.subtotal || 0;
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
@@ -373,9 +421,16 @@ const CheckoutPage = () => {
     : selectedTip
     ? (subtotal * selectedTip) / 100
     : 0;
+  const couponDiscountAmount = cart?.couponDiscountAmount || 0;
 
   const total =
-    subtotal + taxes + platformFee + tips + deliveryTipAmount + deliveryFee;
+    subtotal +
+    taxes +
+    platformFee +
+    tips +
+    deliveryTipAmount +
+    deliveryFee -
+    couponDiscountAmount;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -477,7 +532,7 @@ const CheckoutPage = () => {
       <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
         <CheckoutBreadcrumb branchId={selectedBranch?.branchId} />
         <section className="">
-          <div className="flex flex-col md:flex-row gap-3 h-full md:min-h-screen">
+          <div className="flex flex-col md:flex-row gap-3 h-full ">
             {/* info section */}
             <div className="w-full md:w-[60%] py-6 space-y-3">
               <div className="flex flex-col gap-2">
@@ -856,6 +911,79 @@ const CheckoutPage = () => {
                     </div>
                   </div>
 
+                  {/* Coupons Section */}
+                  {/* Only show coupon section if user is authenticated */}
+                  {user?.isAuthenticated && (
+                    <div className="bg-white rounded-lg p-3 space-y-2">
+                      <div className="font-inter font-medium text-lg mb-2">
+                        Coupons
+                      </div>
+                      {/* Always show input and button when no coupon is applied */}
+                      {(!appliedCouponCode || couponApplying) && (
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-inter text-sm"
+                            placeholder="Enter coupon code"
+                            value={couponInput}
+                            onChange={(e) => setCouponInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !couponApplying)
+                                handleApplyCoupon();
+                            }}
+                            disabled={couponApplying}
+                          />
+                          <button
+                            className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60 flex items-center justify-center"
+                            onClick={handleApplyCoupon}
+                            disabled={!couponInput.trim() || couponApplying}
+                          >
+                            {couponApplying && (
+                              <svg
+                                className="animate-spin h-5 w-5 mr-2 text-white"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                ></circle>
+                                <path
+                                  className="opacity-75"
+                                  fill="currentColor"
+                                  d="M4 12a8 8 0 018-8v8z"
+                                ></path>
+                              </svg>
+                            )}
+                            {couponApplying ? "Applying..." : "Apply Coupon"}
+                          </button>
+                        </div>
+                      )}
+                      {/* Show coupon code with remove button when coupon is applied and not applying */}
+                      {appliedCouponCode && !couponApplying && (
+                        <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
+                          <span className="flex items-center gap-2 font-inter text-base text-[#333333]">
+                            <Tag size={16} />
+                            {appliedCouponCode}
+                          </span>
+                          <button
+                            className="ml-2 text-zinc-500 hover:text-red-500 font-bold text-lg px-2"
+                            onClick={handleRemoveCoupon}
+                            aria-label="Remove coupon"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {/* End Coupons Section */}
+
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
                     <div className="font-medium text-lg">Order Summary</div>
                     <div className="flex flex-col gap-2">
@@ -901,11 +1029,11 @@ const CheckoutPage = () => {
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm">
                                 <div className="flex justify-between text-center font-medium">
-                                 <p> 
+                                  <p>
                                     This includes taxes and a small ordering fee
                                     charged by our online provider for
                                     processing your order.
-                                 </p>
+                                  </p>
                                 </div>
                               </div>
                               <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
@@ -935,7 +1063,17 @@ const CheckoutPage = () => {
                           <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
                         </div>
                       )}
-
+                      {/* Coupon Discount Amount */}
+                      {couponDiscountAmount > 0 && (
+                        <div className="flex items-center justify-between text-green-600">
+                          <div>Discount</div>
+                          {removingCoupon ? (
+                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
+                        ) : (
+                          <div>-${couponDiscountAmount?.toFixed(2)}</div>
+                        )}
+                        </div>
+                      )}
                       {cart?.pointsToBeRedeemed > 0 && (
                         <div className="flex items-center justify-between text-red-600">
                           <div>Redeemed Points</div>
@@ -951,7 +1089,7 @@ const CheckoutPage = () => {
 
                       <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                         <div>Total</div>
-                        {cartUpdateProcessing ? (
+                        {removingCoupon || cartUpdateProcessing ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
                           <div>${total?.toFixed(2)}</div>
@@ -979,6 +1117,7 @@ const CheckoutPage = () => {
                         : "Proceed to Payment"}
                     </button>
 
+                    {!user?.isAuthenticated && (
                     <div>
                       <div className="text-xs text-zinc-500 leading-tight">
                         By signing up, you agree to receive email and SMS
@@ -1005,7 +1144,7 @@ const CheckoutPage = () => {
                         </Link>
                         .
                       </div>
-                    </div>
+                    </div>)}
                   </div>
                 </>
               )}

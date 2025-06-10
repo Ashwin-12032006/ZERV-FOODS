@@ -41,6 +41,24 @@ export interface IWebsiteConfig {
     email: string;
   };
   configId: string;
+  isCateringEnabled: boolean;
+  cateringAbout: ICateringAbout;
+  cateringGallery: ICateringGalleryItem[];
+}
+
+export interface ICateringAbout {
+  heading: string;
+  content: string;
+  imageName: string;
+  cateringCtaButton: boolean;
+  cateringCtaButtonLabel: string;
+  cateringRedirectLink: string;
+  imageUrl: string;
+}
+
+export interface ICateringGalleryItem {
+  title: string;
+  imageUrl: string;
 }
 
 export interface IWebsiteConfigContextType {
@@ -56,10 +74,13 @@ export interface IWebsiteConfigContextType {
     socialProfiles: ISocialProfiles;
     restaurantName: string;
     legalEntityName: string;
+    isCateringEnabled: boolean;
     contactInfo: {
       phone: string;
       email: string;
     };
+    cateringAbout: ICateringAbout;
+    cateringGallery: ICateringGalleryItem[];
   };
   isConfigLoaded: boolean;
   isLoading: boolean;

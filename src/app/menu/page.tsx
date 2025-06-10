@@ -7,6 +7,7 @@ import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details"
 import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
+import { CouponService, ICoupon } from "@/services/coupon.service";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -14,6 +15,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
 import { X } from "lucide-react";
+import CouponsMenuSlider from "@/components/coupons/coupons-menu-slider";
+import DietaryFilter from "@/components/dietary-filter/dietary-filter";
+import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 
 // Add interface for category data
 interface ICategory {
@@ -74,9 +78,13 @@ const Menu = () => {
   const branchId = searchParams.get("branchId");
 
   const dispatch = useDispatch();
+  const user = useSelector((state: any) => state?.system?.user);
+  const userId = useSelector((state: any) => state.system.user?.user?.userId);
+  const isAuthenticated = useSelector((state: any) => state?.system?.user?.isAuthenticated);
 
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
 
   const orderType = useSelector((state: any) => state?.order?.orderType);
 
@@ -127,17 +135,55 @@ const Menu = () => {
   const [searchText, setSearchText] = useState("");
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
 
-  // Compute filtered categories based on search text
+  // Move dietary filter state here
+  const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<
+    { _id: string; dietaryOptionName: string; dietaryOptionId: string }[]
+  >([]);
+
+  // Compute filtered categories based on search text and dietary filter
   const filteredCategories = searchText
     ? categorizedProducts
         .map((category) => {
-          const filteredItems = category.items.filter((item) =>
+          // Always include Discount category regardless of search
+          if (category.categoryId === "discount") {
+            return category;
+          }
+          
+          // Filter items by search text and dietary filter for other categories
+          let filteredItems = category.items.filter((item) =>
             item.productName.toLowerCase().includes(searchText.toLowerCase())
           );
+          if (selectedDietaryOptions.length > 0) {
+            filteredItems = filteredItems.filter((item) =>
+              selectedDietaryOptions.every((opt) =>
+                // item.dietaryOptions is an array of dietaryOptionName (string)
+                Array.isArray(item.dietaryOptions) &&
+                item.dietaryOptions.includes(opt.dietaryOptionName)
+              )
+            );
+          }
           return { ...category, items: filteredItems };
         })
-        .filter((category) => category.items.length > 0)
-    : categorizedProducts;
+        .filter((category) => category.categoryId === "discount" || category.items.length > 0)
+    : categorizedProducts
+        .map((category) => {
+          // Always include Discount category regardless of dietary filter
+          if (category.categoryId === "discount") {
+            return category;
+          }
+          
+          let filteredItems = category.items;
+          if (selectedDietaryOptions.length > 0) {
+            filteredItems = filteredItems.filter((item) =>
+              selectedDietaryOptions.every((opt) =>
+                Array.isArray(item.dietaryOptions) &&
+                item.dietaryOptions.includes(opt.dietaryOptionName)
+              )
+            );
+          }
+          return { ...category, items: filteredItems };
+        })
+        .filter((category) => category.categoryId === "discount" || category.items.length > 0);
 
   // Query to fetch branch details
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -189,14 +235,14 @@ const Menu = () => {
         description: "Our special recommended items",
         categoryId: "featured-items",
         items: [],
-        sequence: -1 // This ensures it appears first
+        sequence: -1, // This ensures it appears first
       };
-      
+
       // Filter categories to only include those with items
-      const categoriesWithItems = categoriesData.data.items.filter(category => 
-        category?.items && category.items.length > 0
+      const categoriesWithItems = categoriesData.data.items.filter(
+        (category) => category?.items && category.items.length > 0
       );
-      
+
       setCategories([featuredCategory, ...categoriesWithItems]);
       setSelectedCategory("Featured Items"); // Make Featured Items the default selected category
       setSelectedCategoryId("featured-items");
@@ -212,6 +258,22 @@ const Menu = () => {
     refetchOnWindowFocus: false,
   });
 
+  // Add coupons query here - MOVED BEFORE useEffect
+  const { data: couponsData, isLoading: couponsLoading, error: couponsError } = useQuery({
+    queryKey: ["coupons", branchId, userId],
+    queryFn: () =>
+      branchId && userId
+        ? CouponService.getAllCoupons(branchId, userId)
+        : Promise.resolve({ data: { items: [] } }),
+    enabled: !!branchId && !!userId,
+    refetchOnWindowFocus: false,
+  });
+
+  const coupons: ICoupon[] = couponsData?.data?.items || [];
+
+  // Logic to determine if coupons should be shown - MOVED BEFORE useEffect
+  const shouldShowCoupons = !couponsLoading && !couponsError && coupons.length > 0;
+
   // Update the useEffect where we process the products and categories
   useEffect(() => {
     if (productsData?.data?.items && categoriesData?.data?.items) {
@@ -225,20 +287,37 @@ const Menu = () => {
       const categoriesMap = {};
       const categorizedData = [];
 
-      // Create Featured Items category first
-      const featuredItems = itemsArray.filter(item => item.isFeatured);
+      // Only create Discount category if there are coupons available
+      if (shouldShowCoupons) {
+        categorizedData.push({
+          categoryName: "Discount",
+          description: "Special offers and coupons",
+          categoryId: "discount",
+          items: [], // Empty items array for discount category
+        });
+      }
+
+      // Create Featured Items category
+      const featuredItems = itemsArray.filter((item) => item.isFeatured);
       if (featuredItems.length > 0) {
         categorizedData.push({
           categoryName: "Featured Items",
           description: "Our special recommended items",
           categoryId: "featured-items",
-          items: featuredItems.map(item => ({
+          items: featuredItems.map((item) => ({
             ...item,
             name: item.productName,
-            dietaryOptions: item.dietaryOptions?.length 
-              ? item.dietaryOptions.map(d => d?.dietaryOptionName).filter(Boolean)
-              : []
-          }))
+            // Use dietaryOptionName array for filtering
+            dietaryOptions: Array.isArray(item.dietaryOptions)
+              ? item.dietaryOptions
+                  .map((d) =>
+                    typeof d === "string"
+                      ? d
+                      : d?.dietaryOptionName // always use name
+                  )
+                  .filter(Boolean)
+              : [],
+          })),
         });
       }
 
@@ -259,9 +338,15 @@ const Menu = () => {
               categoriesMap[category?.categoryId].items.push({
                 ...item,
                 name: item.productName,
-                dietaryOptions: item.dietaryOptions?.length 
-                  ? item.dietaryOptions.map(d => d?.dietaryOptionName).filter(Boolean)
-                  : []
+                dietaryOptions: Array.isArray(item.dietaryOptions)
+                  ? item.dietaryOptions
+                      .map((d) =>
+                        typeof d === "string"
+                          ? d
+                          : d?.dietaryOptionName // always use name
+                      )
+                      .filter(Boolean)
+                  : [],
               });
             }
           });
@@ -273,25 +358,34 @@ const Menu = () => {
         }
       });
 
-      // Filter out categories with no items and update both states
-      const categoriesWithItems = categorizedData.filter(category => category.items.length > 0);
-      setCategorizedProducts(categoriesWithItems);
-      
+      // Update both states
+      setCategorizedProducts(categorizedData);
+
       // Update categories for the sidebar
-      const sidebarCategories = categoriesWithItems.map(category => ({
+      const sidebarCategories = categorizedData.map((category, index) => ({
         _id: category.categoryId,
         categoryName: category.categoryName,
         description: category.description,
         categoryId: category.categoryId,
         items: category.items,
-        sequence: category.categoryId === 'featured-items' ? -1 : 0
+        sequence: category.categoryId === "discount" ? -2 : category.categoryId === "featured-items" ? -1 : index,
       }));
-      
+
       setCategories(sidebarCategories);
-      setSelectedCategory("Featured Items");
-      setSelectedCategoryId("featured-items");
+      
+      // Set default selected category - prioritize Discount if available, then Featured Items
+      if (shouldShowCoupons) {
+        setSelectedCategory("Discount");
+        setSelectedCategoryId("discount");
+      } else if (featuredItems.length > 0) {
+        setSelectedCategory("Featured Items");
+        setSelectedCategoryId("featured-items");
+      } else if (categorizedData.length > 0) {
+        setSelectedCategory(categorizedData[0].categoryName);
+        setSelectedCategoryId(categorizedData[0].categoryId);
+      }
     }
-  }, [productsData, categoriesData]);
+  }, [productsData, categoriesData, shouldShowCoupons]) // Add shouldShowCoupons as dependency
 
   // Update scroll handler for scroll-spy behavior with debounce
   useEffect(() => {
@@ -415,6 +509,10 @@ const Menu = () => {
         ) : (
           selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
         )}
+        <DietaryFilter
+          selectedOptions={selectedDietaryOptions}
+          setSelectedOptions={setSelectedDietaryOptions}
+        />
         <div className="flex flex-col md:flex-row h-full w-full">
           <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto z-10 md:z-0">
             <div className="sticky top-0 pb-6 border-b bg-background">
@@ -476,40 +574,45 @@ const Menu = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                      {category.items && category.items.length > 0 ? (
-                        category.items.map((item) => (
-                          <MenuItemCard
-                            key={item._id}
-                            item={{
-                              ...item,
-                              name: (
-                                <div className="flex items-center gap-1">
-                                  {item.productName}
-                                </div>
-                              ),
-                              dietaryOptions:
-                                item.dietaryOptions?.map(
-                                  (d) => d.dietaryOptionName
-                                ) || [],
-                            }}
+                    {/* Special rendering for Discount category */}
+                    {category.categoryId === "discount" ? (
+                      <div className="w-full">
+                        {shouldShowCoupons && (
+                          <CouponsMenuSlider 
                             branchId={branchId!}
-                            onPressCard={() => {
-                              dispatch(
-                                openItemDetailsModal({
-                                  productId: item.productId,
-                                  branchId: branchId!,
-                                })
-                              );
-                            }}
+                            coupons={coupons}
+                            isLoading={couponsLoading}
+                            error={couponsError}
+                            isAuthenticated={isAuthenticated}
+                            onSignInRequired={() => setIsSignInOpen(true)}
                           />
-                        ))
-                      ) : (
-                        <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                          <NoData text="No items in this category" />
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        {category.items && category.items.length > 0 ? (
+                          category.items.map((item) => (
+                            <MenuItemCard
+                              key={item._id}
+                              item={item} 
+                              branchId={branchId!}
+                              onPressCard={() => {
+                                dispatch(
+                                  openItemDetailsModal({
+                                    productId: item.productId,
+                                    branchId: branchId!,
+                                  })
+                                );
+                              }}
+                            />
+                          ))
+                        ) : (
+                          <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                            <NoData text="No items in this category" />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </>
@@ -526,6 +629,11 @@ const Menu = () => {
         open={isOrderModalOpen}
         onOpenChange={handleModalOpenChange}
         onSelectBranch={handleBranchSelect}
+      />
+      
+      <SignInModal 
+        open={isSignInOpen} 
+        onOpenChange={setIsSignInOpen} 
       />
     </>
   );

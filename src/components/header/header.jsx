@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
-import { ArrowRight, User } from "lucide-react";
+import { ArrowRight, User, HandPlatter } from "lucide-react";
 import { Icons } from "@/components/icons";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
@@ -36,11 +35,14 @@ const Header = () => {
     }
   };
 
-  const isCheckoutOrMenuPage = pathname === "/checkout" || pathname === "/menu" || pathname.startsWith("/profile");
+  const isCheckoutOrMenuPage =
+    pathname === "/checkout" ||
+    pathname === "/menu" ||
+    pathname.startsWith("/profile");
 
   const getTotalQuantity = () => {
     if (!cart?.items) return 0;
-    
+
     return Object.values(cart.items).reduce((total, item) => {
       return total + (item.quantity || 0);
     }, 0);
@@ -49,17 +51,45 @@ const Header = () => {
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
       <section className="flex justify-between items-center h-full w-full py-1 px-4">
-        <Link href="/" className="hover:brightness-75 transition-all shrink-0">
-          {logo ? (
-            <img
-              src={logo}
-              alt="logo"
-              className="w-[70px] h-[50px] object-contain"
-            />
-          ) : (
-            <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
-          )}
-        </Link>
+        <div className="flex flex-row space-x-8 justify-center">
+          <Link
+            href="/"
+            className="hover:brightness-75 transition-all shrink-0"
+          >
+            {logo ? (
+              <img
+                src={logo}
+                alt="logo"
+                className="w-[70px] h-[50px] object-contain"
+              />
+            ) : (
+              <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
+            )}
+          </Link>
+          <div className="hidden md:flex flex-row items-center gap-2 font-montserrat font-medium text-gray-700 text-sm md:text-base">
+            <button
+              className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${
+                pathname === "/" ? "bg-neutral-100" : "hover:bg-zinc-100"
+              }`}
+              onClick={() => router.push("/")}
+            >
+              Home
+            </button>
+
+            {config.isCateringEnabled && (
+              <button
+                className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${
+                  pathname === "/catering"
+                    ? "bg-neutral-100"
+                    : "hover:bg-zinc-100"
+                }`}
+                onClick={() => router.push("/catering")}
+              >
+                Catering
+              </button>
+            )}
+          </div>
+        </div>
 
         <div className="flex h-full items-center text-sm gap-1 md:gap-3 md:text-base text-gray-700 font-montserrat font-medium">
           {/* Desktop Menu */}
@@ -75,6 +105,7 @@ const Header = () => {
                 "Sign In"
               )}
             </button>
+
             {!isCheckoutOrMenuPage && (
               <button
                 className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
@@ -93,6 +124,12 @@ const Header = () => {
             isAuthenticated={isAuthenticated}
             firstName={customerInfo?.firstName}
             hideOrderNow={isCheckoutOrMenuPage}
+            onHome={() => router.push("/")}
+            onCatering={
+              config.isCateringEnabled
+                ? () => router.push("/catering")
+                : undefined
+            }
           />
 
           {pathname !== "/checkout" && (
