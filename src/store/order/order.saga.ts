@@ -620,7 +620,9 @@ function* updateCartCouponSaga() {
         ? setAppliedCoupon({ couponCode: data.couponCode })
         : clearAppliedCoupon()
     );
-
+    if (data?.couponCode != null) {
+      toast.success("Coupon Applied Successfully");
+    }
     yield put(
       orderSlice.actions.orderConfiguration({
         cart: data,
@@ -629,6 +631,8 @@ function* updateCartCouponSaga() {
     );
     // Set couponApplying to false on success
     yield put(orderSlice.actions.setCouponApplying(false));
+    // Set removingCoupon to false on success
+    yield put(orderSlice.actions.setRemovingCoupon(false)); 
   } catch (error) {
     const handled = yield* handleCartErrorAndRefresh(error);
     if (handled) return false;
@@ -639,6 +643,8 @@ function* updateCartCouponSaga() {
     );
     // Set couponApplying to false on error
     yield put(orderSlice.actions.setCouponApplying(false));
+    // Set removingCoupon to false on error
+    yield put(orderSlice.actions.setRemovingCoupon(false)); // Set removingCoupon to false on error
   }
 }
 
