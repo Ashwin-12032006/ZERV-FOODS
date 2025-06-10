@@ -112,6 +112,9 @@ const CheckoutPage = () => {
   const couponApplying = useSelector(
     (state: RootState) => state?.order?.couponApplying
   );
+  const removingCoupon = useSelector(
+    (state: RootState) => state?.order?.removingCoupon
+  );
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
@@ -391,6 +394,8 @@ const CheckoutPage = () => {
 
   // Coupon remove handler
   const handleRemoveCoupon = () => {
+    dispatch({ type: "order/setRemovingCoupon", payload: true });
+    // dispatch(orderSlice.actions.setRemovingCoupon(true)); 
     dispatch(clearAppliedCoupon());
     if (cart && cart.items && cart.items.length > 0) {
       dispatch({
@@ -1058,7 +1063,11 @@ const CheckoutPage = () => {
                       {couponDiscountAmount > 0 && (
                         <div className="flex items-center justify-between text-green-600">
                           <div>Discount</div>
-                          <div>-{couponDiscountAmount?.toFixed(2)}</div>
+                          {removingCoupon ? (
+                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
+                        ) : (
+                          <div>-${couponDiscountAmount?.toFixed(2)}</div>
+                        )}
                         </div>
                       )}
                       {cart?.pointsToBeRedeemed > 0 && (
@@ -1076,7 +1085,7 @@ const CheckoutPage = () => {
 
                       <div className="flex items-center justify-between text-lg font-montserrat font-medium">
                         <div>Total</div>
-                        {cartUpdateProcessing ? (
+                        {removingCoupon || cartUpdateProcessing ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
                           <div>${total?.toFixed(2)}</div>
