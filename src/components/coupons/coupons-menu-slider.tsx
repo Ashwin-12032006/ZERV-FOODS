@@ -4,8 +4,7 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { IconRosetteDiscountFilled } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
-import { CouponService, ICoupon } from "@/services/coupon.service";
+import { ICoupon } from "@/services/coupon.service";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   setAppliedCoupon,
@@ -24,6 +23,8 @@ const CouponCard = ({
   onApply,
   onRemove,
   isApplied,
+  isAuthenticated,
+  onSignInRequired,
 }: {
   amount: number;
   title: string;
@@ -32,6 +33,8 @@ const CouponCard = ({
   onApply: () => void;
   onRemove?: () => void;
   isApplied?: boolean;
+  isAuthenticated?: boolean;
+  onSignInRequired?: () => void;
 }) => {
   const handleCopyCode = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -40,6 +43,11 @@ const CouponCard = ({
   };
 
   const handleApplyWithConfetti = (e: React.MouseEvent) => {
+    if (!isAuthenticated) {
+      onSignInRequired?.();
+      return;
+    }
+
     onApply();
     const rect = e.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
@@ -61,9 +69,7 @@ const CouponCard = ({
   return (
     <div
       className={`
-        flex items-center border rounded-2xl bg-white
-         w-full p-3
-        h-[150px] transition-all
+        flex items-center border rounded-2xl bg-white w-full max-w-[500px] p-3 h-[150px] transition-all
         ${
           isApplied
             ? "border-green-500 border-2"
@@ -133,21 +139,23 @@ const CouponCard = ({
   );
 };
 
-const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
-  const userId = useSelector((state: any) => state.system.user?.user?.userId); 
+interface CouponsMenuSliderProps {
+  branchId: string;
+  coupons: ICoupon[];
+  isLoading: boolean;
+  error: any;
+  isAuthenticated?: boolean;
+  onSignInRequired?: () => void;
+}
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["coupons", branchId, userId],
-    queryFn: () =>
-      branchId && userId
-        ? CouponService.getAllCoupons(branchId, userId) 
-        : Promise.resolve({ data: { items: [] } }),
-    enabled: !!branchId && !!userId,
-    refetchOnWindowFocus: false,
-  });
-
-  const coupons: ICoupon[] = data?.data?.items || [];
-
+const CouponsMenuSlider: React.FC<CouponsMenuSliderProps> = ({ 
+  branchId, 
+  coupons, 
+  isLoading, 
+  error,
+  isAuthenticated = false,
+  onSignInRequired
+}) => {
   const dispatch = useDispatch();
   const store = useStore();
   const appliedCouponCode = useSelector(
@@ -159,19 +167,9 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
     (c) => c.couponCode === appliedCouponCode
   );
 
-  // Hide the slider if there are no coupons and not loading/error
-  if (!isLoading && !error && coupons.length === 0) {
-    return null;
-  }
-
   return (
-    <div className="bg-white flex flex-col gap-6 p-4 rounded-lg">
+    <div className=" flex flex-col gap-6  rounded-lg">
       <div className="flex flex-col gap-4 font-inter w-full">
-        <div className="flex-col gap-2 ">
-          <h4 className="font-montserrat text-3xl font-semibold">
-            Coupons & Discounts
-          </h4>
-        </div>
         <div className="w-full">
           {isLoading ? (
             <div className="text-center py-8 text-zinc-400">
@@ -188,31 +186,30 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
                 modules={[Pagination]}
                 slidesPerView={1}
                 spaceBetween={12}
-                initialSlide={appliedCouponIndex >= 0 ? appliedCouponIndex : 0} // Scroll to applied coupon
+                initialSlide={appliedCouponIndex >= 0 ? appliedCouponIndex : 0}
                 breakpoints={{
                   400: {
                     slidesPerView: 1,
                     spaceBetween: 12,
                   },
                   600: {
-                    slidesPerView: 2,
-                    spaceBetween: 14,
+                    slidesPerView: 1,
+                    spaceBetween: 12,
                   },
                   900: {
-                    slidesPerView: 2,
+                    slidesPerView: 1,
                     spaceBetween: 12,
                   },
                   1024: {
-                    slidesPerView: 3,
+                    slidesPerView: 2,
                     spaceBetween: 12,
                   },
                   1200: {
-                    slidesPerView: 3,
+                    slidesPerView: 2,
                     spaceBetween: 12,
                   },
                 }}
                 watchOverflow={true}
-                style={{ paddingBottom: "8px", paddingTop: "8px" }}
               >
                 {coupons.map((c, i, arr) => {
                   const isApplied = c.couponCode === appliedCouponCode;
@@ -224,6 +221,8 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
                         code={c.couponCode}
                         couponType={c.discountType}
                         isApplied={isApplied}
+                        isAuthenticated={isAuthenticated}
+                        onSignInRequired={onSignInRequired}
                         onApply={() => {
                           dispatch(
                             setAppliedCoupon({ couponCode: c.couponCode })
@@ -236,7 +235,7 @@ const CouponsMenuSlider = ({ branchId }: { branchId: string }) => {
                           ) {
                             dispatch({
                               type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
-                              payload: {}, // no need for extra payload, saga will pick coupon code from state
+                              payload: {},
                             });
                           }
                         }}
