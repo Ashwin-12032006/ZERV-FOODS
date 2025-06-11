@@ -159,18 +159,15 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     if (isToday) {
       const nowTime = moment().tz(timezone);
       let isWithinAnyInterval = false;
-      let isBeforeAllIntervals = false;
-      if (mergedIntervals.length > 0) {
-        if (nowTime.isBefore(mergedIntervals[0].start)) {
-          isBeforeAllIntervals = true;
+      let currentInterval = null;
+      mergedIntervals.forEach((interval) => {
+        if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
+          isWithinAnyInterval = true;
+          currentInterval = interval;
         }
-        mergedIntervals.forEach((interval) => {
-          if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
-            isWithinAnyInterval = true;
-          }
-        });
-      }
+      });
 
+      // Remove slots before preparation time from now
       const candidateThreshold = nowTime.clone().add(preparationTime, 'minutes');
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
@@ -183,48 +180,17 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         return slotDate.isAfter(candidateThreshold);
       });
 
-      let closingAsapAdded = false;
       if (isWithinAnyInterval) {
-        mergedIntervals.forEach((interval) => {
-          const closeMoment = nowTime.clone().set({
-            hour: Number(interval.close.split(":")[0]),
-            minute: Number(interval.close.split(":")[1]),
-            second: 0,
-            millisecond: 0
-          });
-          const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
-          if (
-            nowTime.isBefore(closeMoment) &&
-            (nowTime.isSameOrAfter(bufferStart) || resultSlots.length === 0)
-          ) {
-            const closeValue = closeMoment.format("HH:mm");
-            if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
-              resultSlots.unshift({
-                value: `${closeValue}-${closeValue}`,
-                label: displayBufferTime
-                  ? `ASAP - ${displayBufferTime} mins`
-                  : "ASAP",
-                openTime: closeValue,
-                closeTime: closeValue,
-                isClosing: true,
-              });
-              closingAsapAdded = true;
-            }
-          }
-        });
-
-        if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
-          resultSlots[0].label = displayBufferTime
+        const nowHHmm = nowTime.format("HH:mm");
+        resultSlots.unshift({
+          value: `${nowHHmm}-${nowHHmm}`,
+          label: displayBufferTime
             ? `ASAP - ${displayBufferTime} mins`
-            : "ASAP";
-        }
-      } else {
-        // If before all intervals or after closing, never show ASAP
-        resultSlots = resultSlots.map((slot) => ({
-          ...slot,
-          label: formatTimeDisplay(slot.openTime),
-          isClosing: false,
-        }));
+            : "ASAP",
+          openTime: nowHHmm,
+          closeTime: nowHHmm,
+          isASAP: true,
+        });
       }
     }
 
@@ -266,33 +232,49 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       const now = moment().tz(timezone);
       const isToday = date.isSame(now, 'day');
       let isWithinAnyInterval = false;
-    if (isToday && branch?.hours) {
-      // Duplicate the logic from getAvailableHours
-      const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
-      const dayOfWeek = date.format("dddd").toLowerCase();
-      const daySchedule = branch.hours[hoursKey]?.find(
-        (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
-      );
-      
-      if (daySchedule?.activeHours) {
-        const nowTime = moment().tz(timezone);
-        daySchedule.activeHours.forEach((period) => {
-          const start = createDateTime(date, period.open, timezone);
-          const end = createDateTime(date, period.close, timezone);
-          if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
-            isWithinAnyInterval = true;
-          }
-        });
+      let isASAP = false;
+      let nowHHmm = now.format("HH:mm");
+      if (isToday && branch?.hours) {
+        const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
+        const dayOfWeek = date.format("dddd").toLowerCase();
+        const daySchedule = branch.hours[hoursKey]?.find(
+          (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+        );
+        if (daySchedule?.activeHours) {
+          const nowTime = moment().tz(timezone);
+          daySchedule.activeHours.forEach((period) => {
+            const start = createDateTime(date, period.open, timezone);
+            const end = createDateTime(date, period.close, timezone);
+            if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+              isWithinAnyInterval = true;
+            }
+          });
+        }
       }
-    }
-      const isASAP =
+      // Check if selectedTime is ASAP (open/close = now)
+      if (
         isToday &&
         isWithinAnyInterval &&
-        availableSlots?.length > 0 &&
-        selectedTime === availableSlots[0]?.value;
-      const openTime = selectedTime.split("-")[0];
-      let computedCloseTime = openTime;
-      if (!isASAP) {
+        selectedTime === `${nowHHmm}-${nowHHmm}`
+      ) {
+        isASAP = true;
+      } else if (
+        isToday &&
+        availableSlots.length > 0 &&
+        availableSlots[0].isASAP &&
+        selectedTime === availableSlots[0].value
+      ) {
+        // fallback for ASAP as first slot
+        isASAP = true;
+        nowHHmm = availableSlots[0].openTime;
+      }
+
+      let openTime, computedCloseTime;
+      if (isASAP) {
+        openTime = nowHHmm;
+        computedCloseTime = nowHHmm;
+      } else {
+        openTime = selectedTime.split("-")[0];
         const selectedDateTime = createDateTime(date, openTime, timezone);
         const afterBuffer = selectedDateTime.clone().add(bufferTimeInMins, 'minutes');
         computedCloseTime = afterBuffer.format("HH:mm");
