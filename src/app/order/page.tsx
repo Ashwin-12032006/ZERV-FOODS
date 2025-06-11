@@ -21,8 +21,9 @@ import confetti from "canvas-confetti";
 import { useQuery } from "@tanstack/react-query";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import moment from "moment";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store/store";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 
 const shouldShowProgress = (status: string): boolean => {
   const progressStatuses = [
@@ -55,6 +56,7 @@ const isPaymentFailedStatus = (paymentStatus?: string): boolean => {
 };
 
 const Order = () => {
+  const dispatch = useDispatch();
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
   const user = useSelector((state: RootState) => state?.system?.user);
@@ -99,6 +101,27 @@ const Order = () => {
       return 60000;
     },
   });
+
+
+  React.useEffect(() => {
+    const allowedStatuses = [
+      OrderStatus.PENDING,
+      OrderStatus.PLACED,
+      OrderStatus.ACCEPTED,
+      OrderStatus.PREPARING,
+    ];
+
+    if (
+      orderDetails &&
+      allowedStatuses.includes(orderDetails.orderStatus as OrderStatus)
+    ) {
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.GET_CART,
+        payload: { loader: false },
+      });
+    }
+
+  }, [orderDetails?.orderStatus, dispatch]);
 
   const showRefundStatus = orderDetails && isRefundStatus(orderDetails?.paymentStatus);
   const statusToShow = orderDetails && (showRefundStatus

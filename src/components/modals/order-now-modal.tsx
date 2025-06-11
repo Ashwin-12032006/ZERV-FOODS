@@ -481,22 +481,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   ) => {
     const date = moment().tz(branch?.timezone).startOf("day").toDate();
     const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
-    ? branch.preparationTimeInMins[0]
-    : branch?.preparationTimeInMins || 15;
+      ? branch.preparationTimeInMins[0]
+      : branch?.preparationTimeInMins || 15;
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
     const now = moment().tz(branch?.timezone);
     const isToday = moment(date).tz(branch?.timezone).isSame(now, "day");
     const preparationTime = Array.isArray(branch?.preparationTimeInMins)
-  ? branch.preparationTimeInMins[0]
-  : branch?.preparationTimeInMins || 5;
+      ? branch.preparationTimeInMins[0]
+      : branch?.preparationTimeInMins || 5;
 
     const daySchedule = branch.hours[hoursKey]?.find(
       (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
     );
-
-    if (!daySchedule) return [];
 
     if (!daySchedule || !daySchedule.activeHours) return [];
 
@@ -532,7 +530,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       label: string;
       openTime: string;
       closeTime: string;
-      isClosing?: boolean;
+      isASAP?: boolean;
     }[] = [];
     mergedIntervals.forEach((interval) => {
       let slot = moment(interval.start).add(bufferTimeInMins, "minutes");
@@ -550,23 +548,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
-      // Use the real current time in the branch's timezone
       const nowTime = moment().tz(branch?.timezone);
-
       let isWithinAnyInterval = false;
-      let isBeforeAllIntervals = false;
-      if (mergedIntervals.length > 0) {
-        // Compare with the real current time, not just start of day
-        if (nowTime.isBefore(mergedIntervals[0].start)) {
-          isBeforeAllIntervals = true;
+      let currentInterval = null;
+      mergedIntervals.forEach((interval) => {
+        if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
+          isWithinAnyInterval = true;
+          currentInterval = interval;
         }
-        mergedIntervals.forEach((interval) => {
-          if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
-            isWithinAnyInterval = true;
-          }
-        });
-      }
+      });
 
+      // Remove slots before preparation time from now
       const candidateThreshold = nowTime.clone().add(preparationTime, "minutes");
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
@@ -579,48 +571,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         return slotDate.isAfter(candidateThreshold);
       });
 
-      let closingAsapAdded = false;
       if (isWithinAnyInterval) {
-        mergedIntervals.forEach((interval) => {
-          const closeMoment = nowTime.clone().set({
-            hour: Number(interval.close.split(":")[0]),
-            minute: Number(interval.close.split(":")[1]),
-            second: 0,
-            millisecond: 0,
-          });
-          const bufferStart = closeMoment.clone().subtract(bufferTimeInMins, "minutes");
-          if (
-            nowTime.isBefore(closeMoment) &&
-            (nowTime.isSameOrAfter(bufferStart) || resultSlots.length === 0)
-          ) {
-            const closeValue = closeMoment.format("HH:mm");
-            if (!resultSlots.some(slot => slot.value === `${closeValue}-${closeValue}`)) {
-              resultSlots.unshift({
-                value: `${closeValue}-${closeValue}`,
-                label: bufferTimeInMins
-                  ? `ASAP - ${bufferTimeInMins} mins`
-                  : "ASAP",
-                openTime: closeValue,
-                closeTime: closeValue,
-                isClosing: true,
-              });
-              closingAsapAdded = true;
-            }
-          }
-        });
-
-        if (resultSlots.length > 0 && !resultSlots[0].isClosing && !closingAsapAdded) {
-          resultSlots[0].label = bufferTimeInMins
+        const nowHHmm = nowTime.format("HH:mm");
+        resultSlots.unshift({
+          value: `${nowHHmm}-${nowHHmm}`,
+          label: bufferTimeInMins
             ? `ASAP - ${bufferTimeInMins} mins`
-            : "ASAP";
-        }
-      } else {
-        // If before all intervals or after closing, never show ASAP
-        resultSlots = resultSlots.map((slot) => ({
-          ...slot,
-          label: formatTimeDisplay(slot.openTime),
-          isClosing: false,
-        }));
+            : "ASAP",
+          openTime: nowHHmm,
+          closeTime: nowHHmm,
+          isASAP: true,
+        });
       }
     }
 
@@ -809,21 +770,57 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       const isToday = moment(initdata)
         .tz(selectedBranch?.timezone)
         .isSame(now, "day");
-      console.log("isToday", availableSlots);
       const selectedTime = availableSlots?.[0]?.value;
+      let isWithinAnyInterval = false;
+      let isASAP = false;
+      let nowHHmm = now.format("HH:mm");
+      if (isToday && selectedBranch?.hours) {
+        const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
+        const dayOfWeek = format(initdata, "EEEE").toLowerCase();
+        const daySchedule = selectedBranch.hours[hoursKey]?.find(
+          (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+        );
+        if (daySchedule?.activeHours) {
+          const nowTime = moment().tz(selectedBranch?.timezone);
+          daySchedule.activeHours.forEach((period) => {
+            const start = createDateTime(initdata, period.open, selectedBranch?.timezone);
+            const end = createDateTime(initdata, period.close, selectedBranch?.timezone);
+            if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+              isWithinAnyInterval = true;
+            }
+          });
+        }
+      }
+      // Check if selectedTime is ASAP (open/close = now)
+      if (
+        isToday &&
+        isWithinAnyInterval &&
+        selectedTime === `${nowHHmm}-${nowHHmm}`
+      ) {
+        isASAP = true;
+      } else if (
+        isToday &&
+        availableSlots.length > 0 &&
+        availableSlots[0].isASAP &&
+        selectedTime === availableSlots[0].value
+      ) {
+        isASAP = true;
+        nowHHmm = availableSlots[0].openTime;
+      }
+
       if (selectedTime) {
         const bufferTimeInMins = Array.isArray(
           selectedBranch?.preparationTimeInMins
         )
           ? selectedBranch.preparationTimeInMins[0]
           : selectedBranch?.preparationTimeInMins || 15;
-        const isASAP =
-          isToday &&
-          availableSlots?.length > 0 &&
-          selectedTime === availableSlots[0]?.value;
-        const openTime = selectedTime.split("-")[0];
-        let computedCloseTime = openTime;
-        if (!isASAP) {
+
+        let openTime, computedCloseTime;
+        if (isASAP) {
+          openTime = nowHHmm;
+          computedCloseTime = nowHHmm;
+        } else {
+          openTime = selectedTime.split("-")[0];
           const selectedDateTime = createDateTime(
             initdata,
             openTime,
@@ -832,7 +829,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           const afterBuffer = moment(selectedDateTime)
             .tz(selectedBranch?.timezone)
             .add(bufferTimeInMins, "minutes");
-          computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
+          computedCloseTime = afterBuffer.format("HH:mm");
         }
         const formattedDate = moment(initdata)
           .startOf("day")
@@ -959,7 +956,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ? "bg-secondary text-white border-transparent"
                     : "border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
-                onClick={() => setSelected("pickup")}
+                onClick={() => {
+                  setSelected("pickup");
+                  setSelectedBranch(null);
+                }}
               >
                 <div className="flex flex-col gap-1 font-inter">
                   <span className="font-montserrat text-base sm:text-lg font-medium">
@@ -978,7 +978,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ? "bg-secondary text-white border-transparent"
                     : " border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
-                onClick={() => setSelected("delivery")}
+                onClick={() => {
+                  setSelected("delivery");
+                  setSelectedBranch(null);
+                }}
               >
                 <div className="flex flex-col gap-1 font-inter">
                   <span className="font-montserrat text-base sm:text-lg font-medium">
