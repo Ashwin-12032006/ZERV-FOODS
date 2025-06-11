@@ -265,8 +265,29 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       const availableSlots = getAvailableHours();
       const now = moment().tz(timezone);
       const isToday = date.isSame(now, 'day');
+      let isWithinAnyInterval = false;
+    if (isToday && branch?.hours) {
+      // Duplicate the logic from getAvailableHours
+      const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
+      const dayOfWeek = date.format("dddd").toLowerCase();
+      const daySchedule = branch.hours[hoursKey]?.find(
+        (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
+      
+      if (daySchedule?.activeHours) {
+        const nowTime = moment().tz(timezone);
+        daySchedule.activeHours.forEach((period) => {
+          const start = createDateTime(date, period.open, timezone);
+          const end = createDateTime(date, period.close, timezone);
+          if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+            isWithinAnyInterval = true;
+          }
+        });
+      }
+    }
       const isASAP =
         isToday &&
+        isWithinAnyInterval &&
         availableSlots?.length > 0 &&
         selectedTime === availableSlots[0]?.value;
       const openTime = selectedTime.split("-")[0];
