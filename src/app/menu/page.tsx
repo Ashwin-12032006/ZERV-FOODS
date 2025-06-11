@@ -155,8 +155,7 @@ const Menu = () => {
           );
           if (selectedDietaryOptions.length > 0) {
             filteredItems = filteredItems.filter((item) =>
-              selectedDietaryOptions.every((opt) =>
-                // item.dietaryOptions is an array of dietaryOptionName (string)
+              selectedDietaryOptions.some((opt) =>
                 Array.isArray(item.dietaryOptions) &&
                 item.dietaryOptions.includes(opt.dietaryOptionName)
               )
@@ -175,7 +174,7 @@ const Menu = () => {
           let filteredItems = category.items;
           if (selectedDietaryOptions.length > 0) {
             filteredItems = filteredItems.filter((item) =>
-              selectedDietaryOptions.every((opt) =>
+              selectedDietaryOptions.some((opt) =>
                 Array.isArray(item.dietaryOptions) &&
                 item.dietaryOptions.includes(opt.dietaryOptionName)
               )

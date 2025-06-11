@@ -817,8 +817,29 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         )
           ? selectedBranch.preparationTimeInMins[0]
           : selectedBranch?.preparationTimeInMins || 15;
+
+        let isWithinAnyInterval = false;
+      if (isToday && selectedBranch?.hours) {
+        const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
+        const dayOfWeek = format(initdata, "EEEE").toLowerCase();
+        const daySchedule = selectedBranch.hours[hoursKey]?.find(
+          (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+        );
+        
+        if (daySchedule?.activeHours) {
+          const nowTime = moment().tz(selectedBranch?.timezone);
+          daySchedule.activeHours.forEach((period) => {
+            const start = createDateTime(initdata, period.open, selectedBranch?.timezone);
+            const end = createDateTime(initdata, period.close, selectedBranch?.timezone);
+            if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+              isWithinAnyInterval = true;
+            }
+          });
+        }
+      }
         const isASAP =
           isToday &&
+          isWithinAnyInterval &&
           availableSlots?.length > 0 &&
           selectedTime === availableSlots[0]?.value;
         const openTime = selectedTime.split("-")[0];
@@ -832,7 +853,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           const afterBuffer = moment(selectedDateTime)
             .tz(selectedBranch?.timezone)
             .add(bufferTimeInMins, "minutes");
-          computedCloseTime = format(afterBuffer.toDate(), "HH:mm");
+          computedCloseTime = afterBuffer.format("HH:mm"); 
         }
         const formattedDate = moment(initdata)
           .startOf("day")
@@ -959,7 +980,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ? "bg-secondary text-white border-transparent"
                     : "border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
-                onClick={() => setSelected("pickup")}
+                onClick={() => {
+                  setSelected("pickup");
+                  setSelectedBranch(null);
+                }}
               >
                 <div className="flex flex-col gap-1 font-inter">
                   <span className="font-montserrat text-base sm:text-lg font-medium">
@@ -978,7 +1002,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                     ? "bg-secondary text-white border-transparent"
                     : " border-2 border-zinc-200 hover:border-primary transition-colors"
                 }`}
-                onClick={() => setSelected("delivery")}
+                onClick={() => {
+                  setSelected("delivery");
+                  setSelectedBranch(null);
+                }}
               >
                 <div className="flex flex-col gap-1 font-inter">
                   <span className="font-montserrat text-base sm:text-lg font-medium">
