@@ -102,7 +102,7 @@ const Order = () => {
     },
   });
 
-  // Poll GET_CART every 10s if order status is pending, placed, accepted, or preparing
+
   React.useEffect(() => {
     const allowedStatuses = [
       OrderStatus.PENDING,
@@ -110,23 +110,17 @@ const Order = () => {
       OrderStatus.ACCEPTED,
       OrderStatus.PREPARING,
     ];
-    let intervalId: NodeJS.Timeout | null = null;
 
     if (
       orderDetails &&
       allowedStatuses.includes(orderDetails.orderStatus as OrderStatus)
     ) {
-      intervalId = setInterval(() => {
-        dispatch({
-          type: ORDER_SAGA_ACTIONS.GET_CART,
-          payload: { loader: false },
-        });
-      }, 10000);
+      dispatch({
+        type: ORDER_SAGA_ACTIONS.GET_CART,
+        payload: { loader: false },
+      });
     }
 
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
   }, [orderDetails?.orderStatus, dispatch]);
 
   const showRefundStatus = orderDetails && isRefundStatus(orderDetails?.paymentStatus);
