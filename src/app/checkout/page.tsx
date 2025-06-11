@@ -30,6 +30,7 @@ import {
   clearAppliedCoupon,
 } from "@/store/system/system.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
+import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 
 import { LocateFixed, MapPin } from "lucide-react";
 import { Info } from "lucide-react";
@@ -150,6 +151,7 @@ const CheckoutPage = () => {
     (state: RootState) => state?.order?.selectedOrder
   );
   const [couponInput, setCouponInput] = useState<string>("");
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
 
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", cart?.branchId],
@@ -384,6 +386,11 @@ const CheckoutPage = () => {
   // Coupon apply handler
   const handleApplyCoupon = () => {
     if (!couponInput.trim()) return;
+    // If user is not authenticated, open sign-in modal and return
+    if (!user?.isAuthenticated) {
+      setIsSignInOpen(true);
+      return;
+    }
     // Set couponApplying to true
     dispatch({ type: "order/setCouponApplying", payload: true });
     dispatch(setAppliedCoupon({ couponCode: couponInput.trim() }));
@@ -913,8 +920,7 @@ const CheckoutPage = () => {
 
                   {/* Coupons Section */}
                   {/* Only show coupon section if user is authenticated */}
-                  {user?.isAuthenticated && (
-                    <div className="bg-white rounded-lg p-3 space-y-2">
+                  <div className="bg-white rounded-lg p-3 space-y-2">
                       <div className="font-inter font-medium text-lg mb-2">
                         Coupons
                       </div>
@@ -981,7 +987,6 @@ const CheckoutPage = () => {
                         </div>
                       )}
                     </div>
-                  )}
                   {/* End Coupons Section */}
 
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
@@ -1178,6 +1183,8 @@ const CheckoutPage = () => {
           onOpenChange={setIsPickupModalOpen}
           branch={selectedBranch}
         />
+        {/* Sign In Modal for coupon application */}
+        <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
       </main>
     </>
   );
