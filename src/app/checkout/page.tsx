@@ -152,6 +152,8 @@ const CheckoutPage = () => {
   );
   const [couponInput, setCouponInput] = useState<string>("");
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  // Add phone error state
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const { data: branchData, isLoading: branchLoading } = useQuery({
     queryKey: ["branch", cart?.branchId],
@@ -347,6 +349,8 @@ const CheckoutPage = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     dispatch(setCustomerInfo({ ...customerInfo, [name]: value }));
+    // Clear phone error if editing phone
+    if (name === "phoneNumber") setPhoneError(null);
   };
 
   const handleTipChange = (percentage: number) => {
@@ -465,6 +469,17 @@ const CheckoutPage = () => {
         throw new Error(
           "Please fill in all required user information (First Name, Last Name, Email, Phone Number)"
         );
+      }
+
+      // Phone validation for unauthenticated users
+      if (!user?.isAuthenticated) {
+        // Remove +1 and check for 10 digits
+        const phone = (customerInfo?.phoneNumber || "").replace(/^\+1/, "");
+        if (!/^\d{10}$/.test(phone)) {
+          setPhoneError("Phone number is not valid");
+          setIsProcessing(false);
+          return;
+        }
       }
 
       // Call handleOrder which will get the client secret
@@ -720,7 +735,10 @@ const CheckoutPage = () => {
                             Phone Number <span className="text-red-500">*</span>
                           </label>
                           <PhoneInput
-                            country={"us"}
+                            country={"us"} 
+                            onlyCountries={["us"]} 
+                            disableDropdown={true} 
+                            countryCodeEditable={false}
                             value={customerInfo?.phoneNumber || ""}
                             onChange={(phone) => {
                               dispatch(
@@ -729,22 +747,21 @@ const CheckoutPage = () => {
                                   phoneNumber: "+" + phone,
                                 })
                               );
+                              setPhoneError(null); 
                             }}
-                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700  !rounded-lg"
+                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
                             inputClass="!w-full !py-2 !h-[40px] !border-2 !rounded-lg !border-gray-300"
                             buttonClass="!border-2 !border-gray-300 !rounded-l-lg"
                             inputStyle={{
                               width: "100%",
                               fontSize: "16px",
                             }}
-                            dropdownStyle={{
-                              width: "300px",
-                              maxHeight: "300px",
-                              borderRadius: "8px",
-                            }}
-                            enableSearch={true}
-                            searchPlaceholder="Search for your country"
                           />
+                          {phoneError && (
+                            <span className="text-red-500 text-xs mt-1">
+                              {phoneError}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
