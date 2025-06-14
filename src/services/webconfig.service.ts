@@ -18,4 +18,34 @@ export const WebConfigService = {
 
     return response.json();
   },
+
+  async getWebsiteConfigServerSide(
+    host?: string
+  ): Promise<WebsiteConfigResponse | null> {
+    try {
+      const headers: HeadersInit = {};
+
+      if (host) {
+        headers["host"] = host;
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/ohana-menu-service/website-config`,
+        {
+          headers,
+          next: { revalidate: 3600 }, // Cache for 1 hour
+        }
+      );
+
+      if (!response.ok) {
+        console.warn(`Failed to fetch website config: ${response.status}`);
+        return null;
+      }
+
+      return response.json();
+    } catch (error) {
+      console.error("Error fetching website config server-side:", error);
+      return null;
+    }
+  },
 };
