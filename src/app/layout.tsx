@@ -6,7 +6,10 @@ import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
 import { Toaster } from "sonner";
 import GlobalModals from "@/components/modals/global-modals";
-import { DynamicTitle } from "@/components/dynamic-title";
+
+import { SEOService } from "@/services/seo.service";
+import { headers } from "next/headers";
+
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
@@ -23,9 +26,36 @@ const montserrat = Montserrat({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
-export const metadata: Metadata = {
-description: "Web App for Ohana Customer",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const headersList = await headers();
+    const host = headersList.get('host') || '';
+    const protocol = headersList.get('x-forwarded-proto') || 'https';
+    
+    const metaData = await SEOService.generateTitle(host, protocol);
+    
+    const metadata: Metadata = {
+      title: metaData.metaTitle,
+      description: metaData.metaDescription,
+    };
+
+    if (metaData.faviconUrl) {
+      metadata.icons = {
+        icon: metaData.faviconUrl,
+        shortcut: metaData.faviconUrl,
+        apple: metaData.faviconUrl,
+      };
+    }
+
+    return metadata;
+  } catch (error) {
+    console.error('Error generating metadata:', error);
+    return {
+      title: 'Restaurant Menu - Order Online',
+      description: "Web App for Ohana Customer",
+    };
+  }
+}
 
 export default function RootLayout({
   children,
@@ -55,8 +85,6 @@ export default function RootLayout({
           duration={2000}
         />
         <Providers>
-        <DynamicTitle />
-
           <Header />
           {children}
           <Footer />
