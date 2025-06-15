@@ -1,4 +1,5 @@
 import { getDatabase } from "@/lib/mongodb";
+import { SitemapService } from "@/services/sitemap.service";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,16 +22,20 @@ interface PageProps {
   };
 }
 
-async function getProduct(productId: string): Promise<Product | null> {
+async function getProduct(productIdOrSlug: string): Promise<Product | null> {
   try {
-    const db = await getDatabase();
-    const collection = db.collection("products");
+    const product = await SitemapService.getProductBySlug(productIdOrSlug);
 
-    const product = (await collection.findOne({
-      productId: productId,
-    })) as Product | null;
+    if (!product) {
+      const db = await getDatabase();
+      const collection = db.collection("products");
+      const fallbackProduct = (await collection.findOne({
+        productId: productIdOrSlug,
+      })) as Product | null;
+      return fallbackProduct;
+    }
 
-    return product;
+    return product as Product;
   } catch (error) {
     console.error("Error fetching product:", error);
     return null;
@@ -125,19 +130,17 @@ export default async function ProductPage({ params }: PageProps) {
                   )}
                   {product.price && (
                     <div className="prose max-w-none">
-                    <h2 className="text-xl font-semibold mb-1">
-                      Price
-                    </h2>
-                    <p
-                      className="text-gray-700 leading-relaxed"
-                      itemProp="description"
-                    >
-                      {product.price.toLocaleString("en-US", {
-                        style: "currency",
-                        currency: "USD",
-                      })}
-                    </p>
-                  </div>
+                      <h2 className="text-xl font-semibold mb-1">Price</h2>
+                      <p
+                        className="text-gray-700 leading-relaxed"
+                        itemProp="description"
+                      >
+                        {product.price.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -152,11 +155,13 @@ export default async function ProductPage({ params }: PageProps) {
                 delicious item.
               </p>
               <div className="">
-                <Link href={`/menu`} className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:bg-primary-hover">
+                <Link
+                  href={`/menu`}
+                  className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:bg-primary-hover"
+                >
                   View Menu
                 </Link>
               </div>
-              
             </div>
 
             <script

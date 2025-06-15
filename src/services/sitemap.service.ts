@@ -65,6 +65,77 @@ export class SitemapService {
     }
   }
 
+  static async getProductBySlug(
+    slug: string,
+    restaurantId?: string
+  ): Promise<any | null> {
+    try {
+      const db = await getDatabase();
+      const collection = db.collection("products");
+
+      let product = await collection.findOne({ productId: slug });
+
+      if (!product) {
+        const filter: any = {};
+        if (restaurantId) {
+          filter.restaurantId = restaurantId;
+        }
+
+        const products = await collection.find(filter).toArray();
+
+        product =
+          products.find(
+            (p) => p.productName && this.createSlug(p.productName) === slug
+          ) || null;
+      }
+
+      return product;
+    } catch (error) {
+      console.error("Error fetching product by slug:", error);
+      throw error;
+    }
+  }
+
+  static async getBranchBySlug(
+    slug: string,
+    restaurantId?: string
+  ): Promise<any | null> {
+    try {
+      const db = await getDatabase();
+      const collection = db.collection("branches");
+
+      let branch = await collection.findOne({ branchId: slug });
+
+      if (!branch) {
+        const filter: any = { isDeleted: { $in: [null, false] } };
+        if (restaurantId) {
+          filter.restaurantId = restaurantId;
+        }
+
+        const branches = await collection.find(filter).toArray();
+
+        branch =
+          branches.find(
+            (b) => b.name && this.createSlug(b.name) === slug
+          ) || null;
+      }
+
+      return branch;
+    } catch (error) {
+      console.error("Error fetching branch by slug:", error);
+      throw error;
+    }
+  }
+
+  static createSlug(text: string): string {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/[\s_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
   static async generateSitemapUrls(
     originUrl: string,
     protocol: string = "https"
@@ -92,9 +163,10 @@ export class SitemapService {
       );
 
       products.forEach((product) => {
-        if (product.productId) {
+        if (product.productId && product.productName) {
+          const productSlug = this.createSlug(product.productName);
           urls.push({
-            url: `${baseUrl}/items/${product.productId}`,
+            url: `${baseUrl}/items/${productSlug}`,
             lastModified: new Date(
               product.updatedAt || product.createdAt || new Date()
             ),
@@ -109,9 +181,10 @@ export class SitemapService {
       );
 
       branches.forEach((branch) => {
-        if (branch.branchId) {
+        if (branch.branchId && branch.name) {
+          const branchSlug = this.createSlug(branch.name);
           urls.push({
-            url: `${baseUrl}/locations/${branch.branchId}`,
+            url: `${baseUrl}/locations/${branchSlug}`,
             lastModified: new Date(
               branch.updatedAt || branch.createdAt || new Date()
             ),

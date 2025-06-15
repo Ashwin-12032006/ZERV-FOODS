@@ -1,4 +1,5 @@
 import { getDatabase } from "@/lib/mongodb";
+import { SitemapService } from "@/services/sitemap.service";
 import { SEOService } from "@/services/seo.service";
 import { headers } from "next/headers";
 import { Metadata } from "next";
@@ -62,17 +63,21 @@ export async function generateMetadata({
   }
 }
 
-async function getBranchById(branchId: string): Promise<Branch | null> {
+async function getBranchById(branchIdOrSlug: string): Promise<Branch | null> {
   try {
-    const db = await getDatabase();
-    const collection = db.collection("branches");
+    const branch = await SitemapService.getBranchBySlug(branchIdOrSlug);
 
-    const branch = (await collection.findOne({
-      branchId,
-      isDeleted: false,
-    })) as Branch | null;
+    if (!branch) {
+      const db = await getDatabase();
+      const collection = db.collection("branches");
+      const fallbackBranch = (await collection.findOne({
+        branchId: branchIdOrSlug,
+        isDeleted: false,
+      })) as Branch | null;
+      return fallbackBranch;
+    }
 
-    return branch;
+    return branch as Branch;
   } catch (error) {
     console.error("Error fetching branch:", error);
     return null;
