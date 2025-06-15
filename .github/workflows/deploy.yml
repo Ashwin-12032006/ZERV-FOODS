@@ -23,13 +23,14 @@ jobs:
       - name: Install Dependencies and Build
         run: |
           if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            npm install --legacy-peer-deps
             cp .env.production .env.local
-            npm install --legacy-peer-deps
+            npx next build
           elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
-            cp .env.development .env.local
             npm install --legacy-peer-deps
+            cp .env.development .env.local
+            npx next build
           fi
-          npx next build
 
       # Upload to S3 if main or develop
       - name: Configure AWS credentials
