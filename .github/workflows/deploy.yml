@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - develop
-      - develop-v2
 
 jobs:
   build:
@@ -22,19 +21,15 @@ jobs:
 
       - name: Install Dependencies and Build
         run: |
-          if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            npm install --legacy-peer-deps
-            cp .env.production .env.local
-            npx next build
-          elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
+          if [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
             npm install --legacy-peer-deps
             cp .env.development .env.local
             npx next build
           fi
 
-      # Upload to S3 if main or develop
+      # Upload to S3 if develop
       - name: Configure AWS credentials
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop'
         uses: aws-actions/configure-aws-credentials@v2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -42,28 +37,23 @@ jobs:
           aws-region: ap-south-1
 
       - name: Set Environment Variables for S3
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop'
         run: |
-          if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            echo "s3_bucket=prod-ohana-customer-dashboard" >> $GITHUB_ENV
-            echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}" >> $GITHUB_ENV
-          elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
-            echo "s3_bucket=dev-customerdashboard" >> $GITHUB_ENV
-            echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
-          fi
+          echo "s3_bucket=dev-customerdashboard" >> $GITHUB_ENV
+          echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
 
       - name: Upload to S3
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop'
         run: |
           aws s3 sync build/ s3://$s3_bucket/
 
       - name: Create CloudFront Invalidation
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop'
         run: |
           aws cloudfront create-invalidation --distribution-id $cf_dist_id --paths "/*"
 
   ec2-deploy:
-    if: github.ref == 'refs/heads/develop-v2'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: build
 
@@ -121,7 +111,7 @@ jobs:
             cd /home/ubuntu/app/
             unzip -o node_modules.zip
             unzip -o build.zip
-            git checkout develop-v2
+            git checkout main
             git pull
             npm i
             chmod -R 755 node_modules
