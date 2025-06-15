@@ -69,6 +69,7 @@ jobs:
       - name: Install and Build for EC2
         run: |
           npm install
+          cp .env.production .env.local
           npm run build
           zip -r build.zip .
           zip -r node_modules.zip node_modules/
