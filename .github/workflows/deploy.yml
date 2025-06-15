@@ -27,6 +27,8 @@ jobs:
             cp .env.production .env.local
           elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
             cp .env.development .env.local
+          elif [[ "${GITHUB_REF}" == "refs/heads/develop-v2" ]]; then
+            cp .env.development .env.local
           fi
           npx next build
 
@@ -48,19 +50,23 @@ jobs:
           elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
             echo "s3_bucket=dev-customerdashboard" >> $GITHUB_ENV
             echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+          elif [[ "${GITHUB_REF}" == "refs/heads/develop-v2" ]]; then
+            echo "s3_bucket=dev-customerdashboard" >> $GITHUB_ENV
+            echo "cf_dist_id=${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_ENV
           fi
 
       - name: Upload to S3
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/develop-v2'
         run: |
           aws s3 sync build/ s3://$s3_bucket/
 
       - name: Create CloudFront Invalidation
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/develop-v2'
         run: |
           aws cloudfront create-invalidation --distribution-id $cf_dist_id --paths "/*"
 
   ec2-deploy:
+    
     if: github.ref == 'refs/heads/develop-v2'
     runs-on: ubuntu-latest
     needs: build
@@ -79,6 +85,8 @@ jobs:
           npm install
           if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
             cp .env.production .env.local
+          elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
+            cp .env.development .env.local
           elif [[ "${GITHUB_REF}" == "refs/heads/develop-v2" ]]; then
             cp .env.development .env.local
           fi
