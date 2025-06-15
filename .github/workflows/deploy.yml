@@ -120,7 +120,7 @@ jobs:
             unzip -o node_modules.zip
             unzip -o build.zip
             chmod -R 755 node_modules
-            pm2 reload ohana-website-service --update-env || pm2 start dist/src/main.js --name "ohana-website-service" --force
+            pm2 reload ohana-website-service --update-env || pm2 start npm --name "ohana-website-service" --force
 
       - name: Remove GitHub Actions IP
         if: always()
