@@ -1,3 +1,5 @@
+"use client";
+
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 import { useQuery } from "@tanstack/react-query";
