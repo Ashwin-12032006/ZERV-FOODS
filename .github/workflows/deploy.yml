@@ -102,8 +102,8 @@ jobs:
           echo "${EC2_SSH_KEY}" > private_key.pem
           chmod 600 private_key.pem
           
-          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" build.zip $EC2_USER@$EC2_HOST:/home/ubuntu/app/
-          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" node_modules.zip $EC2_USER@$EC2_HOST:/home/ubuntu/app/
+          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" build.zip $EC2_USER@$EC2_HOST:/home/ubuntu/ohana-customer-dashboard
+          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" node_modules.zip $EC2_USER@$EC2_HOST:/home/ubuntu/ohana-customer-dashboard
 
           rm -f private_key.pem
 
