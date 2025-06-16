@@ -121,6 +121,9 @@ jobs:
             cd /home/ubuntu/app/
             unzip -o node_modules.zip
             unzip -o build.zip
+            git checkout develop-v2
+            git pull
+            npm i
             chmod -R 755 node_modules
             pm2 reload ohana-website-service --update-env || pm2 start npm --name "ohana-website-service" -- run start -- -p 3000 --force
             rm -rf node_modules.zip
