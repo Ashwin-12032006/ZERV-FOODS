@@ -28,10 +28,9 @@ export class SEOService {
         restaurantId: restaurant.restaurantId,
       });
 
-      console.log("WEBSITE CONFIG", websiteConfig);
       return {
-        metaTitle: restaurant?.restaurantName || "Restaurant Menu - Order Online",
-        metaDescription: websiteConfig?.section2?.content || "Web App for Ohana Customer",
+        metaTitle: websiteConfig?.meta?.metaTitle || "Restaurant Menu - Order Online",
+        metaDescription: websiteConfig?.meta?.metaDescription || websiteConfig?.section2?.content || "Order for great food and service.",
         faviconUrl: websiteConfig?.theme?.logoUrl,
       };
     } catch (error) {
