@@ -5,8 +5,12 @@ import { useState } from "react";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import { useSelector } from "react-redux";
 import OrderNowModal from "@/components/modals/order-now-modal";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-// Lucide and Tabler icons
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Leaf, WheatOff, Sprout } from "lucide-react";
 import { IconBrandPeanut } from "@tabler/icons-react";
 
@@ -17,7 +21,6 @@ interface MenuItemCardProps {
   userPoints?: number;
 }
 
-// Dietary config
 const DIETARY_OPTIONS = [
   {
     name: "Vegetarian",
@@ -50,7 +53,6 @@ function getDietaryConfig(name: string) {
     (opt) => opt.name.toLowerCase() === String(name).toLowerCase()
   );
   if (found) return found;
-  // fallback for unknown
   const words = name.split(" ");
   let initials = "";
   if (words.length === 1) {
@@ -66,18 +68,19 @@ function getDietaryConfig(name: string) {
   };
 }
 
-const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardProps) => {
+const MenuItemCard = ({
+  item,
+  branchId,
+  onPressCard,
+  userPoints,
+}: MenuItemCardProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [orderNowModalOpen, setOrderNowModalOpen] = useState(false);
   const orderType = useSelector((state: any) => state?.order?.orderType);
+  const branchName = useSelector(
+    (state: any) => state?.order?.selectedBranchData?.branchName
+  );
 
-  // Handler for opening the modal
-  const handleOpenModal = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsModalOpen(true);
-  };
-
-  // Handler for plus button
   const handleAddToCartClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!orderType) {
@@ -102,14 +105,15 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
             {item.description}
           </div>
 
-          {/* Dietary Options */}
           {Array.isArray(item.dietaryOptions) &&
             item.dietaryOptions.length > 0 && (
               <div className="flex gap-2 mt-2">
                 <TooltipProvider>
                   {item.dietaryOptions
                     .map((option: any) =>
-                      typeof option === "string" ? option : option.dietaryOptionName
+                      typeof option === "string"
+                        ? option
+                        : option.dietaryOptionName
                     )
                     .map((name: string, idx: number) => {
                       if (!name) return null;
@@ -135,7 +139,6 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
                               color: config.color,
                             }}
                           >
-                            {/* Triangle caret */}
                             <span
                               className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3"
                               aria-hidden="true"
@@ -161,10 +164,13 @@ const MenuItemCard = ({ item, branchId, onPressCard, userPoints }: MenuItemCardP
         </div>
 
         <div className="relative h-full">
-          <div
-            className="h-full w-[120px] md:w-[140px] rounded-r-lg overflow-hidden bg-cover bg-center"
-            style={{ backgroundImage: `url(${item.imageUrl})` }}
-          />
+          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden">
+            <img
+              src={item.imageUrl}
+              alt={`Best ${item.productName} in ${branchName}`}
+              className="h-full w-full object-cover"
+            />
+          </div>
           <div className="absolute bottom-2 right-2 w-fit">
             {(typeof userPoints === "number"
               ? item?.pointsToRedeem <= userPoints

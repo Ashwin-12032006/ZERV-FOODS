@@ -66,6 +66,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [cartItemId, setCartItemId] = useState<string>(existingCartItemId ?? nanoid());
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
+  const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
@@ -541,7 +542,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 <div className="w-full h-80">
                   <img
                     src={productDetails?.imageUrl}
-                    alt={productDetails?.productName || "Product Image"}
+                    alt={`Best ${productDetails?.productName} in ${branchName}`}
                     className="w-full h-full rounded-lg object-cover"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
@@ -772,7 +773,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             <div className="w-full h-80">
               <img
                 src={productDetails?.imageUrl}
-                alt={productDetails?.productName || "Product Image"}
+                alt={`Best ${productDetails?.productName} in ${branchName}`}
                 className="w-full h-full rounded-lg object-cover"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
