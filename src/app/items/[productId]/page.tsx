@@ -1,20 +1,23 @@
 import { getDatabase } from "@/lib/mongodb";
+import { SEOService } from "@/services/seo.service";
 import { SitemapService } from "@/services/sitemap.service";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 interface Product {
-  _id: string;
   productId: string;
   productName: string;
   description?: string;
   price?: number;
   imageUrl?: string;
   restaurantId?: string;
+  locations?: Array<{ branchId: string }>;
   updatedAt?: string;
   createdAt?: string;
+  branchNames?: string[];
 }
+
 
 interface PageProps {
   params: {
@@ -24,18 +27,37 @@ interface PageProps {
 
 async function getProduct(productIdOrSlug: string): Promise<Product | null> {
   try {
-    const product = await SitemapService.getProductBySlug(productIdOrSlug);
+    let product = await SitemapService.getProductBySlug(productIdOrSlug);
 
     if (!product) {
       const db = await getDatabase();
       const collection = db.collection("products");
-      const fallbackProduct = (await collection.findOne({
+      product = (await collection.findOne({
         productId: productIdOrSlug,
       })) as Product | null;
-      return fallbackProduct;
     }
 
-    return product as Product;
+    if (!product) {
+      return null;
+    }
+
+    let branchNames: string[] = [];
+    if (product.locations && product.locations.length > 0) {
+      const db = await getDatabase();
+      const branchCollection = db.collection("branches");
+      const branchIds = product.locations.map((loc: { branchId: string }) => loc.branchId);
+      
+      const branches = await branchCollection.find({
+        branchId: { $in: branchIds }
+      }).toArray();
+      
+      branchNames = branches.map(branch => branch.name).filter(Boolean);
+    }
+
+    return {
+      ...product,
+      branchNames
+    } as Product;
   } catch (error) {
     console.error("Error fetching product:", error);
     return null;
@@ -149,11 +171,18 @@ export default async function ProductPage({ params }: PageProps) {
             <div className="mt-8 p-6 bg-gray-50 rounded-lg flex flex-col gap-3">
               <h2 className="text-xl font-semibold">About This Item</h2>
               <p className="text-gray-600">
-                {product.productName} is available for order at our restaurant.
-                We prepare each dish with fresh ingredients and attention to
-                detail. Order online for pickup or delivery to enjoy this
-                delicious item.
-              </p>
+                Best {product.productName}
+                {product.branchNames && product.branchNames.length > 0 && (
+                  <> in {
+                    product.branchNames.length === 1 
+                      ? product.branchNames[0]
+                      : product.branchNames.length === 2
+                      ? product.branchNames.join(" and ")
+                      : product.branchNames.slice(0, -1).join(", ") + " and " + product.branchNames[product.branchNames.length - 1]
+                  }</>
+                )}.
+                Order online for pickup or delivery to enjoy this item.
+               </p>
               <div className="">
                 <Link
                   href={`/menu`}
