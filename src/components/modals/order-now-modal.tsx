@@ -910,7 +910,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       const isCheckoutPage = currentPath.includes("/checkout");
       const isProfilePage = currentPath.includes("/profile/rewards");
 
-      if (!isMenuPage && !isCheckoutPage && !isProfilePage) {
+      if (!isCheckoutPage && !isProfilePage) {
         router.push(`/menu?branchId=${selectedBranch.branchId}`);
       }
     }
