@@ -109,7 +109,7 @@ jobs:
           script_stop: true
           timeout: 120s
           script: |
-            cd /home/ubuntu/app/
+            cd /home/ubuntu/ohana-customer-dashboard
             unzip -o node_modules.zip
             unzip -o build.zip
             git checkout main
