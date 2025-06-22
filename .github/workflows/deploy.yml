@@ -7,51 +7,22 @@ on:
       - main
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout the repository code
       - name: Checkout Code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3
 
-      # Step 2: Set up Node.js version
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
-        with:
-          node-version: '20'
-
-      # Step 3: Install dependencies
-      - name: Install Dependencies
-        run: npm install
-
-      # Step 4: Build the application
-      - name: Build the Application
-        run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
-            npm run build:prod
-          elif [ "${{ github.ref }}" == "refs/heads/develop" ]; then
-            npm run build:dev
-          fi
-
-      # Step 5: Archive the build artifacts and node_modules using zip
-      - name: Archive Build Artifacts and node_modules
-        run: |
-          zip -r build.zip build/
-          zip -r node_modules.zip node_modules/
-        continue-on-error: true
-
-      # Step 6: Get GitHub Actions public IP address
-      - name: Get Github action IP
+      - name: Get Github Action Public IP
         id: ip
         uses: haythem/public-ip@v1.2
 
-      # Step 7: Add GitHub Actions IP to Security Group
-      - name: Add Github Actions IP to Security group
+      - name: Add Github Actions IP to Security Group
         run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+          if [ "${{ github.ref_name }}" == "main" ]; then
             aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG_ID }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          elif [ "${{ github.ref }}" == "refs/heads/develop" ]; then
+          else
             aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_DEV }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
           fi
         env:
@@ -59,99 +30,24 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
 
-      # Step 8: Deploy to EC2 using rsync
-      - name: Deploy to EC2 using rsync
-        env:
-          EC2_SSH_KEY: ${{ secrets.SSH_KEY_DEV }}
-          EC2_HOST: ${{ secrets.HOST_IP_DEV }}
-          EC2_USER: ubuntu
-          EC2_SSH_KEY_PROD: ${{ secrets.SSH_KEY }}
-          EC2_HOST_PROD: ${{ secrets.HOST_IP }}
-        run: |
-          # Create and secure private key file
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
-            echo "${EC2_SSH_KEY_PROD}" > private_key.pem
-            TARGET_HOST="${EC2_HOST_PROD}"
-          else
-            echo "${EC2_SSH_KEY}" > private_key.pem
-            TARGET_HOST="${EC2_HOST}"
-          fi
-          chmod 600 private_key.pem
-
-          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" build.zip $EC2_USER@$TARGET_HOST:/home/ubuntu/ohana-customer-dashboard
-          rsync -avz -e "ssh -i private_key.pem -o StrictHostKeyChecking=no" node_modules.zip $EC2_USER@$TARGET_HOST:/home/ubuntu/ohana-customer-dashboard
-
-          # Clean up private key
-          rm -f private_key.pem
-
-      # Step 9: SSH to EC2 and Restart PM2
-      - name: SSH to EC2 and Deploy
+      - name: Deploy via SSH and Run deployment.sh
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ github.ref == 'refs/heads/main' && secrets.HOST_IP || secrets.HOST_IP_DEV }}
+          host: ${{ github.ref_name == 'main' && secrets.HOST_IP || secrets.HOST_IP_DEV }}
           username: ubuntu
-          key: ${{ github.ref == 'refs/heads/main' && secrets.SSH_KEY || secrets.SSH_KEY_DEV }}
-          script_stop: true # Stop script execution on error
-          timeout: 120s # 2 minute timeout
+          key: ${{ github.ref_name == 'main' && secrets.SSH_KEY || secrets.SSH_KEY_DEV }}
+          script_stop: true
+          timeout: 120s
           script: |
+            echo "Running deployment script..."
+            bash /home/ubuntu/script/deployment.sh
 
-            cd /home/ubuntu/ohana-customer-dashboard/
-            
-            echo "Listing files in the directory:"
-            ls -lh
-
-            git pull
-            npm i
-
-            if [ ! -f "node_modules.zip" ]; then
-              echo "node_modules.zip not found!"
-              exit 1
-            fi
-
-            echo "Extracting node_modules..."
-            if ! unzip -o node_modules.zip; then
-              echo "Failed to extract node_modules.zip"
-              exit 1
-            fi
-
-            echo "Cleaning up zip file..."
-            rm -f node_modules.zip
-
-            echo "Setting permissions..."
-            chmod -R 755 /home/ubuntu/ohana-customer-dashboard/node_modules
-
-            echo "Restarting PM2 service..."
-            if pm2 reload ohana-customer-dashboard --update-env; then
-              echo "PM2 service reloaded successfully"
-            else
-              echo "PM2 reload failed, attempting to start..."
-              if pm2 start dist/src/main.js --name "ohana-customer-dashboard" --force; then
-                echo "PM2 service started successfully"
-              else
-                echo "Failed to start PM2 service"
-                exit 1
-              fi
-            fi
-
-            # Verify PM2 service is running
-            if ! pm2 show ohana-customer-dashboard | grep -q "online"; then
-              echo "PM2 service is not running!"
-              exit 1
-            else
-              echo "Deployment completed successfully"
-            fi
-
-            rm -rf node_modules.zip
-            rm -rf build.zip
-            
-
-      # Step 10: Remove GitHub Actions IP from Security Group
-      - name: Remove Github Actions IP from security group
-        if: always()  # This ensures the step runs even if previous steps fail
+      - name: Remove GitHub Actions IP from Security Group
+        if: always()
         run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+          if [ "${{ github.ref_name }}" == "main" ]; then
             aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG_ID }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          elif [ "${{ github.ref }}" == "refs/heads/develop" ]; then
+          else
             aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_DEV }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
           fi
         env:
