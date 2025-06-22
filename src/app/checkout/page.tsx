@@ -488,7 +488,7 @@ const CheckoutPage = () => {
       setCheckoutModalOpen(true);
     } catch (error) {
       toast.error(
-        error?.message || error?.response?.data?.message || "An error occurred"
+        error?.response?.data?.message || error?.message || "An error occurred"
       );
     } finally {
       setIsProcessing(false);
