@@ -37,7 +37,7 @@ jobs:
       # Step 5: Archive the build artifacts and node_modules using zip
       - name: Archive Build Artifacts and node_modules
         run: |
-          zip -r build.zip .
+          zip -r build.zip build/
           zip -r node_modules.zip node_modules/
         continue-on-error: true
 
