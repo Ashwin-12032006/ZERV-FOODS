@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Leaf, WheatOff, Sprout } from "lucide-react";
 import { IconBrandPeanut } from "@tabler/icons-react";
+import { placeHolder } from "@/assets/pngs";
 
 interface MenuItemCardProps {
   item: any;
@@ -165,8 +166,9 @@ const MenuItemCard = ({
 
         <div className="relative h-full">
           <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden">
+
             <img
-              src={item.imageUrl}
+              src={item.imageUrl || placeHolder.src}
               alt={`Best ${item.productName} in ${branchName}`}
               className="h-full w-full object-cover"
             />
