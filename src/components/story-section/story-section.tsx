@@ -27,26 +27,74 @@ const StorySection = () => {
   if (!storySection?.heading || !storySection?.content) return null;
 
   return (
-    <section className="flex justify-center">
-      <div className="flex flex-col md:flex-row items-center justify-center px-4 md:px-14 gap-8">
-        <div className="max-w-[500px] rounded-lg">
+    <section className="bg-transparent px-2 md:px-6">
+      <div className="flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[120px] xl:gap-[140px] flex-col justify-start md:flex-row">
+        
+        {/* Desktop Image */}
+        <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] hidden md:flex">
           {storySection?.imageUrl ? (
             <img
               src={storySection.imageUrl}
-              alt="story-image"
-              className="w-full h-auto object-cover rounded-lg"
+              alt={storySection.heading}
+              loading="lazy"
+              decoding="async"
+              className="object-cover"
+              style={{
+                position: "absolute",
+                height: "100%",
+                width: "100%",
+                inset: "0px",
+                color: "transparent",
+                maxWidth: "100%"
+              }}
             />
           ) : (
-            <div className="h-[300px] w-[400px] bg-zinc-300 rounded-lg flex items-center justify-center"></div>
+            <div className="w-full h-full bg-zinc-300 rounded-lg flex items-center justify-center">
+              <span className="text-zinc-500">No image available</span>
+            </div>
           )}
         </div>
-        <div className="flex flex-col gap-2 p-0 md:p-4">
-          <h3 className="text-2xl md:text-4xl font-montserrat font-semibold">
-            {storySection?.heading}
-          </h3>
-          <p className="font-inter text-sm md:text-base">
-            {storySection?.content}
-          </p>
+
+        {/* Content Section */}
+        <div className="flex w-full flex-col gap-8">
+          {/* Mobile Image */}
+          <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] md:hidden">
+            {storySection?.imageUrl ? (
+              <img
+                src={storySection.imageUrl}
+                alt={storySection.heading}
+                loading="lazy"
+                decoding="async"
+                className="object-cover"
+                style={{
+                  position: "absolute",
+                  height: "100%",
+                  width: "100%",
+                  inset: "0px",
+                  color: "transparent",
+                  maxWidth: "100%"
+                }}
+              />
+            ) : (
+              <div className="w-full h-full bg-zinc-300 rounded-lg flex items-center justify-center">
+                <span className="text-zinc-500">No image available</span>
+              </div>
+            )}
+          </div>
+
+          {/* Heading */}
+          <div className="flex w-full justify-center px-6 md:justify-start md:px-0">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-montserrat font-semibold text-balance text-center md:text-left">
+              {storySection?.heading}
+            </h2>
+          </div>
+
+          {/* Content */}
+          <div className="flex w-full flex-col gap-8 px-6 md:px-0">
+            <div className="text-base text-gray-700 font-inter flex flex-col gap-1 whitespace-pre-wrap">
+              {storySection?.content}
+            </div>
+          </div>
         </div>
       </div>
     </section>
