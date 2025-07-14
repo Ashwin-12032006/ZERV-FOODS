@@ -230,8 +230,8 @@ const Menu = () => {
     if (categoriesData?.data?.items && categoriesData.data.items.length > 0) {
       const featuredCategory = {
         _id: "featured-items",
-        categoryName: "Featured Items",
-        description: "Our special recommended items",
+        categoryName: "Most Ordered",
+        description: "A selection of dishes our customers love the most.",
         categoryId: "featured-items",
         items: [],
         sequence: -1, // This ensures it appears first
@@ -300,8 +300,8 @@ const Menu = () => {
       const featuredItems = itemsArray.filter((item) => item.isFeatured);
       if (featuredItems.length > 0) {
         categorizedData.push({
-          categoryName: "Featured Items",
-          description: "Our special recommended items",
+          categoryName: "Most Ordered",
+          description: "A selection of dishes our customers love the most.",
           categoryId: "featured-items",
           items: featuredItems.map((item) => ({
             ...item,
