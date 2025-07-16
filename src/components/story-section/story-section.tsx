@@ -8,11 +8,6 @@ const StorySection = () => {
   const { config, isLoading } = useWebsiteConfig();
   const storySections = config.storySections;
 
-  // Debug logging to understand the data structure
-  console.log('StorySection - storySections:', storySections);
-  console.log('StorySection - typeof storySections:', typeof storySections);
-  console.log('StorySection - Array.isArray(storySections):', Array.isArray(storySections));
-
   if (isLoading) return <SkeletonStory />;
   
   // Handle both old format (single object) and new format (array)
@@ -28,10 +23,10 @@ const StorySection = () => {
       {sectionsArray.map((storySection, index) => {
         // Skip sections that don't have required content
         if (!storySection?.heading || !storySection?.content) return null;
-        
+        const isEven = index % 2 === 0;
         return (
           <section key={index} className="bg-transparent px-2 md:px-6">
-            <div className="flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[120px] xl:gap-[140px] flex-col justify-start md:flex-row">
+            <div className={`flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[120px] xl:gap-[140px] flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               
               {/* Desktop Image */}
               <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] hidden md:flex">
