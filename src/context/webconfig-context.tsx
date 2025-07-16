@@ -8,11 +8,7 @@ import ErrorPopUp from "@/app/error-popup/ErrorPopUp";
 
 const defaultConfig: IWebsiteConfigContextType["config"] = {
   heroSections: [],
-  storySection: {
-    imageUrl: "",
-    heading: "",
-    content: "",
-  },
+  storySections: [],
   theme: {
     primary: "#2a635c",
     secondary: "#b13515",
@@ -126,7 +122,7 @@ export function WebsiteConfigProvider({
   const value = {
     config: {
       heroSections: configData?.section1 || defaultConfig.heroSections,
-      storySection: configData?.section2 || defaultConfig.storySection,
+      storySections: configData?.section2 || defaultConfig.storySections,
       theme: {
         primary: configData?.theme?.primaryColor || defaultConfig.theme.primary,
         secondary:
