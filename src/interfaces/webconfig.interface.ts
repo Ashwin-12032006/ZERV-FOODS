@@ -31,7 +31,7 @@ export interface ISocialProfiles {
 export interface IWebsiteConfig {
   restaurantId: string;
   section1: IHeroSection[];
-  section2: IStorySection;
+  section2: IStorySection[];
   theme: IThemeColors;
   socialProfiles: ISocialProfiles;
   restaurantName: string;
@@ -64,7 +64,7 @@ export interface ICateringGalleryItem {
 export interface IWebsiteConfigContextType {
   config: {
     heroSections: IHeroSection[];
-    storySection: IStorySection;
+    storySections: IStorySection[];
     theme: {
       primary: string;
       secondary: string;
