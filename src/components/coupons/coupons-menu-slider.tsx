@@ -4,7 +4,7 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { IconRosetteDiscountFilled } from "@tabler/icons-react";
-import { ICoupon } from "@/services/coupon.service";
+import { ICoupon, DiscountType } from "@/services/coupon.service";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   setAppliedCoupon,
@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { ConfettiButton } from "../magicui/confetti";
 import confetti from "canvas-confetti";
 
-const CouponCard = ({
+export const CouponCard = ({
   amount,
   title,
   code,
@@ -29,7 +29,7 @@ const CouponCard = ({
   amount: number;
   title: string;
   code: string;
-  couponType: any;
+  couponType: DiscountType;
   onApply: () => void;
   onRemove?: () => void;
   isApplied?: boolean;
@@ -84,12 +84,14 @@ const CouponCard = ({
 
       <div className="flex flex-col justify-center flex-1 gap-1 font-montserrat border-l-2 border-dashed border-neutral-200 h-full pl-4">
         <div className="font-semibold text-lg sm:text-xl">
-          {couponType === "fixed"
+          {couponType === "bogo"
+            ? "Buy 1, Get 1 Free"
+            : couponType === "fixed"
             ? `$${amount}`
             : couponType === "percentage"
             ? `${amount}%`
             : amount}{" "}
-          OFF
+          {couponType !== "bogo" && "OFF"}
         </div>
         <div className="font-medium text-sm sm:text-base text-gray-700">
           {title}
