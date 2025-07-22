@@ -52,9 +52,16 @@ type Card = {
 export function FocusCards({ cards }: { cards: Card[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
 
+  // Only show cards with a real imageUrl
+  const filteredCards = cards.filter(card => !!card.imageUrl);
+
+  if (filteredCards.length === 0) {
+    return null; // Show nothing if there are no images
+  }
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-full mx-auto md:px-2 w-full">
-      {cards.map((card, index) => (
+      {filteredCards.map((card, index) => (
         <Card
           key={card.title}
           card={card}
