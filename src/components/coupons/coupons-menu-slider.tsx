@@ -4,7 +4,7 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { IconRosetteDiscountFilled } from "@tabler/icons-react";
-import { ICoupon, DiscountType } from "@/services/coupon.service";
+import { ICoupon } from "@/services/coupon.service";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   setAppliedCoupon,
@@ -29,7 +29,7 @@ export const CouponCard = ({
   amount: number;
   title: string;
   code: string;
-  couponType: DiscountType;
+  couponType: string;
   onApply: () => void;
   onRemove?: () => void;
   isApplied?: boolean;
