@@ -32,6 +32,8 @@ interface CartItemProps {
   onRemove: () => void;
   item: Product & {
     modifierGroups?: IModifierGroup[];
+    specialInstructions?: string;
+    name?: string;
   };
   cart: ICart;
 }
@@ -120,6 +122,12 @@ const CartItemCard: React.FC<CartItemProps> = ({
           <div className="font-inter font-semibold text-lg">
             {item?.name || item?.productName}
           </div>
+          {/* Special Instructions display */}
+          {item.specialInstructions && (
+            <div className="text-xs text-gray-500 mt-1 italic">
+              {item.specialInstructions}
+            </div>
+          )}
           <div className="text-base font-medium">
             ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
           </div>

@@ -64,6 +64,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [modifiersChanged, setModifiersChanged] = useState(false);
   const [localQuantity, setLocalQuantity] = useState(1);
   const [cartItemId, setCartItemId] = useState<string>(existingCartItemId ?? nanoid());
+  const [itemSpecialInstructions, setItemSpecialInstructions] = useState("");
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
@@ -132,12 +133,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           setSelectedModifiers(initialModifiers);
           // Set local quantity based on cart if item exists in cart
           setLocalQuantity(cartItem.quantity || 1);
+          // Set special instructions from cart if item exists in cart
+          setItemSpecialInstructions(cartItem.specialInstructions || "");
         } else {
           // Reset local quantity to 1 for new items
           setLocalQuantity(1);
           
           // Initialize with empty selections (removed auto-selection of required modifiers)
           setSelectedModifiers({});
+          // Reset special instructions for new items
+          setItemSpecialInstructions("");
         }
       }
     }
@@ -259,6 +264,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         modifierGroups: Object.entries(selectedModifiers)
           .filter(([, options]) => options.length > 0)
           .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
+        specialInstructions: itemSpecialInstructions,
       };
 
       // Use the localQuantity directly as the quantity value
@@ -289,6 +295,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       modifierGroups: Object.entries(selectedModifiers)
         .filter(([, options]) => options.length > 0)
         .map(([modifierGroupId, options]) => ({ modifierGroupId, options })),
+      specialInstructions: itemSpecialInstructions,
     };
 
     dispatch({
@@ -861,6 +868,32 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               </div>
             </div>
           ))}
+          {productDetails.modifierGroups && productDetails.modifierGroups.length > 0 && (
+            <div className="mt-4" />
+          )}
+          <div className="flex flex-col gap-1 relative mt-4">
+            <label
+              htmlFor="itemSpecialInstructions"
+              className="font-inter text-sm md:text-base"
+            >
+              Special Requests
+            </label>
+            <textarea
+              id="itemSpecialInstructions"
+              value={itemSpecialInstructions}
+              onChange={(e) => {
+                if (e.target.value.length <= 100) {
+                  setItemSpecialInstructions(e.target.value);
+                }
+              }}
+              maxLength={100}
+              placeholder="Add any special instructions for this item..."
+              className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+            />
+            <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
+              {100 - itemSpecialInstructions.length}/100
+            </div>
+          </div>
         </div>
         <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 w-full">
