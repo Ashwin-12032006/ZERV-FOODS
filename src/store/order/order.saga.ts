@@ -91,6 +91,13 @@ const areItemsExactMatch = (item1: any, item2: any): boolean => {
     return false;
   }
 
+  // Check special instructions - normalize undefined, null, and empty string
+  const instructions1 = item1.specialInstructions || "";
+  const instructions2 = item2.specialInstructions || "";
+  if (instructions1 !== instructions2) {
+    return false;
+  }
+
   // Get modifier groups from both items
   const groups1 = item1.modifierGroups || [];
   const groups2 = item2.modifierGroups || [];
@@ -279,6 +286,7 @@ function* updateCartSaga({
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
                 cartItemId: item?.cartItemId,
+                specialInstructions: item?.specialInstructions || null,
               }))
             : Object.values(cartPayload.items).map((item: any) => ({
                 productId: item.productId,
@@ -286,6 +294,7 @@ function* updateCartSaga({
                 modifierGroups: item.modifierGroups || [],
                 IsAddedFromRewards: item?.IsAddedFromRewards,
                 cartItemId: item?.cartItemId,
+                specialInstructions: item?.specialInstructions || null,
               })),
           deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
           couponCode: appliedCouponCode === undefined ? null : appliedCouponCode,
@@ -476,6 +485,7 @@ function* updateCartSaga({
           ...item,
           modifierGroups: item.modifierGroups || [],
           IsAddedFromRewards: item?.IsAddedFromRewards,
+          specialInstructions: item?.specialInstructions || null,
         })),
         deliveryTipAmount: cartPayload.deliveryTipAmount || 0,
         couponCode: appliedCouponCode === undefined ? null : appliedCouponCode,
