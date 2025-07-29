@@ -165,6 +165,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     // If item is not in cart, modifiers aren't different
     if (!cartItem) return false;
 
+    // Check if special instructions are different
+    const currentSpecialInstructions = itemSpecialInstructions || "";
+    const cartSpecialInstructions = cartItem.specialInstructions || "";
+    if (currentSpecialInstructions !== cartSpecialInstructions) {
+      return true;
+    }
+
     // Create current modifiers array from selected modifiers
     const currentModifiers = Object.entries(selectedModifiers)
       .filter(([, options]) => options.length > 0)
@@ -214,7 +221,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Replace the existing modifiersChanged effect with this simpler approach
   useEffect(() => {
     setModifiersChanged(areModifiersDifferent());
-  }, [selectedModifiers, cartMap, branchId, productDetails]);
+  }, [selectedModifiers, cartMap, branchId, productDetails, itemSpecialInstructions]);
 
   // Function to update item details without changing quantity
   const updateItemDetails = () => {
