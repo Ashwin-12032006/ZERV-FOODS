@@ -388,13 +388,13 @@ const Order = () => {
         )}
       </section>
 
-      {orderDetails?.specialInstructions && (
+      {orderDetails?.specialInstruction && (
         <section className="flex flex-col gap-2 font-inter bg-white rounded-lg p-4">
           <div className="font-medium text-sm md:text-base">
-            Special Instructions
+            Order Notes
           </div>
-          <div className="font-semibold text-sm md:text-base">
-            {orderDetails?.specialInstructions}
+          <div className="text-sm md:text-base">
+            {orderDetails?.specialInstruction}
           </div>
         </section>
       )}
@@ -438,6 +438,11 @@ const Order = () => {
                       .join(", ")
                   : ""}
               </div>
+              {item.specialInstructions && (
+                <div className="text-xs text-gray-500 italic mt-1">
+                  Note: {item.specialInstructions}
+                </div>
+              )}
             </div>
           </div>
         ))}

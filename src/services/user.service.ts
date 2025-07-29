@@ -79,6 +79,7 @@ export interface OrderDetailsResponse {
             pointsToRedeem: number;
       imageUrl: string;
       quantity: number;
+      specialInstructions?: string; // Item-level special instructions
       modifierGroups?: Array<{
         modifierGroupId: string;
         modifierGroupName: string;
@@ -97,7 +98,7 @@ export interface OrderDetailsResponse {
       city: string;
       zipCode: string;
     };
-    specialInstructions?: string;
+    specialInstruction?: string; // Order-level special instructions
     includeUtensils?: boolean;
     subtotal: number;
     taxes: number;
