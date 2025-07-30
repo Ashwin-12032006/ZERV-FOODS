@@ -26,7 +26,7 @@ const StorySection = () => {
         const isEven = index % 2 === 0;
         return (
           <section key={index} className="bg-transparent px-2 md:px-6">
-            <div className={`flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[120px] xl:gap-[140px] flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
+            <div className={`flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[64px] xl:gap-[140px] flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               
               {/* Desktop Image */}
               <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] hidden md:flex">
@@ -55,6 +55,13 @@ const StorySection = () => {
 
               {/* Content Section */}
               <div className="flex w-full flex-col gap-8">
+                {/* Mobile Title */}
+                <div className="flex w-full justify-center px-6 md:hidden">
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-montserrat font-semibold text-balance text-center">
+                    {storySection?.heading}
+                  </h2>
+                </div>
+
                 {/* Mobile Image */}
                 <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] md:hidden">
                   {storySection?.imageUrl ? (
@@ -80,8 +87,8 @@ const StorySection = () => {
                   )}
                 </div>
 
-                {/* Heading */}
-                <div className="flex w-full justify-center px-6 md:justify-start md:px-0">
+                {/* Desktop Heading */}
+                <div className="flex w-full justify-center px-6 md:justify-start md:px-0 hidden md:flex">
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-montserrat font-semibold text-balance text-center md:text-left">
                     {storySection?.heading}
                   </h2>
