@@ -96,7 +96,7 @@ const StorySection = () => {
 
                 {/* Content */}
                 <div className="flex w-full flex-col gap-6 px-6 md:px-0">
-                  <div className="text-base text-gray-700 font-inter flex flex-col gap-4 whitespace-pre-wrap leading-relaxed">
+                  <div className="text-base text-gray-700 font-inter flex flex-col gap-4 whitespace-pre-wrap leading-relaxed max-w-[500px] md:max-w-[600px]">
                     {storySection?.content}
                   </div>
                 </div>
