@@ -149,15 +149,15 @@ const HeroSection = () => {
                   )}
                 </div>
 
-                <div className="block md:hidden max-w-[750px] max-h-[500px] aspect-auto rounded-lg">
+                <div className="block md:hidden w-full h-[300px] rounded-lg overflow-hidden">
                   {section.imageUrl ? (
                     <img
                       src={section.imageUrl}
                       alt={section.primaryHeading}
-                      className="w-full h-auto object-cover rounded-lg"
+                      className="w-full h-full object-cover rounded-lg"
                     />
                   ) : (
-                    <div className="w-[750px] h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
+                    <div className="w-full h-full bg-zinc-300 rounded-lg flex items-center justify-center">
                       <span className="text-zinc-500">No image available</span>
                     </div>
                   )}

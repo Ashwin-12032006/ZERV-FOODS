@@ -25,11 +25,11 @@ const StorySection = () => {
         if (!storySection?.heading || !storySection?.content) return null;
         const isEven = index % 2 === 0;
         return (
-          <section key={index} className="bg-transparent px-2 md:px-6">
-            <div className={`flex mx-auto w-full max-w-screen-2xl items-center gap-10 py-18 md:gap-20 md:py-[120px] xl:gap-[140px] flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
+          <section key={index} className="bg-transparent px-4 md:px-8">
+            <div className={`flex mx-auto w-full max-w-8xl items-center gap-8 py-4 md:gap-32 md:py-16 xl:gap-40 flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               
               {/* Desktop Image */}
-              <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] hidden md:flex">
+              <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[450px] md:max-w-[450px] xl:max-h-[450px] xl:max-w-[450px] hidden md:flex">
                 {storySection?.imageUrl ? (
                   <img
                     src={storySection.imageUrl}
@@ -54,9 +54,16 @@ const StorySection = () => {
               </div>
 
               {/* Content Section */}
-              <div className="flex w-full flex-col gap-8">
+              <div className="flex w-full flex-col gap-6">
+                {/* Mobile Title */}
+                <div className="flex w-full justify-center px-6 md:hidden">
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-montserrat font-semibold text-balance text-center">
+                    {storySection?.heading}
+                  </h2>
+                </div>
+
                 {/* Mobile Image */}
-                <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[300px] md:max-w-[300px] xl:max-h-[520px] xl:max-w-[520px] md:hidden">
+                <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:hidden">
                   {storySection?.imageUrl ? (
                     <img
                       src={storySection.imageUrl}
@@ -80,16 +87,16 @@ const StorySection = () => {
                   )}
                 </div>
 
-                {/* Heading */}
-                <div className="flex w-full justify-center px-6 md:justify-start md:px-0">
+                {/* Desktop Heading */}
+                <div className="flex w-full justify-center px-6 md:justify-start md:px-0 hidden md:flex">
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-montserrat font-semibold text-balance text-center md:text-left">
                     {storySection?.heading}
                   </h2>
                 </div>
 
                 {/* Content */}
-                <div className="flex w-full flex-col gap-8 px-6 md:px-0">
-                  <div className="text-base text-gray-700 font-inter flex flex-col gap-1 whitespace-pre-wrap">
+                <div className="flex w-full flex-col gap-6 px-6 md:px-0">
+                  <div className="text-base text-gray-700 font-inter flex flex-col gap-4 whitespace-pre-wrap leading-relaxed max-w-[500px] md:max-w-[600px]">
                     {storySection?.content}
                   </div>
                 </div>
