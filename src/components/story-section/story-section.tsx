@@ -29,7 +29,7 @@ const StorySection = () => {
             <div className={`flex mx-auto w-full max-w-8xl items-center gap-8 py-4 md:gap-32 md:py-16 xl:gap-40 flex-col justify-start ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               
               {/* Desktop Image */}
-              <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[450px] md:max-w-[450px] xl:max-h-[450px] xl:max-w-[450px] hidden md:flex">
+              <div className="bg-transparent overflow-clip rounded-lg relative aspect-square w-full shrink-0 overflow-hidden md:max-h-[450px] md:max-w-[450px] xl:max-h-[520px] xl:max-w-[520px] hidden md:flex">
                 {storySection?.imageUrl ? (
                   <img
                     src={storySection.imageUrl}
