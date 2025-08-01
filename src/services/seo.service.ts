@@ -330,21 +330,21 @@ export class SEOService {
     }
 
     if (parts.length >= 2) {
-      // Handle "Nashville TN" format - split by space to separate city and state
-      const cityStatePart = parts[1];
-      const cityStateMatch = cityStatePart.match(/^(.+?)\s+([A-Z]{2})$/);
-      
-      if (cityStateMatch) {
-        addressLocality = cityStateMatch[1].trim();
-        addressRegion = cityStateMatch[2].trim();
-      } else {
-        // Fallback: treat the whole part as locality
-        addressLocality = cityStatePart;
-      }
+      addressLocality = parts[1];
     }
 
     if (parts.length >= 3) {
-      postalCode = parts[2];
+      // Handle "TN 37211" format - split by space to separate state and zip
+      const stateZipPart = parts[2];
+      const stateZipMatch = stateZipPart.match(/^([A-Z]{2})\s+(\d{5})$/);
+      
+      if (stateZipMatch) {
+        addressRegion = stateZipMatch[1].trim();
+        postalCode = stateZipMatch[2].trim();
+      } else {
+        // Fallback: treat the whole part as postal code
+        postalCode = stateZipPart;
+      }
     }
 
     return {
