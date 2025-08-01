@@ -205,9 +205,9 @@ export class SEOService {
 
       // Determine if single or multi-location
       if (branches.length === 1) {
-        return JSON.stringify(this.generateSingleLocationSchema(branches[0], websiteConfig, fullUrl, keywords));
+        return JSON.stringify(this.generateSingleLocationSchema(branches[0], websiteConfig, restaurant, fullUrl, keywords));
       } else {
-        return JSON.stringify(this.generateMultiLocationSchema(branches, websiteConfig, fullUrl, keywords));
+        return JSON.stringify(this.generateMultiLocationSchema(branches, websiteConfig, restaurant, fullUrl, keywords));
       }
 
     } catch (error) {
@@ -246,13 +246,13 @@ export class SEOService {
     return keywords;
   }
 
-  private static generateSingleLocationSchema(branch: any, websiteConfig: any, baseUrl: string, keywords: string[]): RestaurantSchema {
+  private static generateSingleLocationSchema(branch: any, websiteConfig: any, restaurant: any, baseUrl: string, keywords: string[]): RestaurantSchema {
     const address = this.parseAddress(branch.address);
     
     return {
       "@context": "https://schema.org",
       "@type": "Restaurant",
-      name: branch.name,
+      name: restaurant?.restaurantName || websiteConfig?.restaurantName || branch.name,
       priceRange: "$$", // Default, could be made configurable
       logo: websiteConfig?.theme?.logoUrl,
       sameAs: this.getSocialProfiles(websiteConfig),
@@ -277,11 +277,11 @@ export class SEOService {
     };
   }
 
-  private static generateMultiLocationSchema(branches: any[], websiteConfig: any, baseUrl: string, keywords: string[]): OrganizationSchema {
+  private static generateMultiLocationSchema(branches: any[], websiteConfig: any, restaurant: any, baseUrl: string, keywords: string[]): OrganizationSchema {
     return {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: websiteConfig?.restaurantName || branches[0]?.name,
+      name: restaurant?.restaurantName || websiteConfig?.restaurantName || branches[0]?.name,
       logo: websiteConfig?.theme?.logoUrl,
       url: baseUrl,
       keywords: keywords,
