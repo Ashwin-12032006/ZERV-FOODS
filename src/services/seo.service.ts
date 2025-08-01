@@ -42,6 +42,17 @@ interface RestaurantSchema {
   url: string;
 }
 
+interface SubOrganizationRestaurant {
+  "@context": "https://schema.org";
+  "@type": "Restaurant";
+  name: string;
+  telephone: string;
+  hasMenu: string;
+  address: PostalAddress;
+  geo?: GeoCoordinates;
+  url: string;
+}
+
 interface OrganizationSchema {
   "@context": "https://schema.org";
   "@type": "Organization";
@@ -49,7 +60,7 @@ interface OrganizationSchema {
   logo?: string;
   url: string;
   keywords: string[];
-  subOrganization: RestaurantSchema[];
+  subOrganization: SubOrganizationRestaurant[];
 }
 
 export class SEOService {
@@ -247,7 +258,7 @@ export class SEOService {
       sameAs: this.getSocialProfiles(websiteConfig),
       hasMenu: `${baseUrl}/menu`,
       address: address,
-      telephone: branch.phone,
+      telephone: this.formatPhoneNumber(branch.phone),
       openingHoursSpecification: this.generateOpeningHours(branch.hours?.storeHours),
       servesCuisine: this.extractCuisineTypes(branch.cuisineType),
       paymentAccepted: [
@@ -280,7 +291,7 @@ export class SEOService {
           "@context": "https://schema.org",
           "@type": "Restaurant",
           name: branch.name,
-          telephone: branch.phone,
+          telephone: this.formatPhoneNumber(branch.phone),
           hasMenu: `${baseUrl}/menu`,
           address: address,
           geo: branch.location ? {
@@ -295,15 +306,53 @@ export class SEOService {
   }
 
   private static parseAddress(addressString: string): PostalAddress {
-    // Simple address parsing - you might want to enhance this
+    if (!addressString) {
+      return {
+        "@type": "PostalAddress",
+        streetAddress: "",
+        addressLocality: "",
+        addressRegion: "",
+        postalCode: "",
+        addressCountry: "US"
+      };
+    }
+
+    // Split by comma and trim each part
     const parts = addressString.split(',').map(part => part.trim());
     
+    let streetAddress = "";
+    let addressLocality = "";
+    let addressRegion = "";
+    let postalCode = "";
+
+    if (parts.length >= 1) {
+      streetAddress = parts[0];
+    }
+
+    if (parts.length >= 2) {
+      // Handle "Nashville TN" format - split by space to separate city and state
+      const cityStatePart = parts[1];
+      const cityStateMatch = cityStatePart.match(/^(.+?)\s+([A-Z]{2})$/);
+      
+      if (cityStateMatch) {
+        addressLocality = cityStateMatch[1].trim();
+        addressRegion = cityStateMatch[2].trim();
+      } else {
+        // Fallback: treat the whole part as locality
+        addressLocality = cityStatePart;
+      }
+    }
+
+    if (parts.length >= 3) {
+      postalCode = parts[2];
+    }
+
     return {
       "@type": "PostalAddress",
-      streetAddress: parts[0] || "",
-      addressLocality: parts[1] || "",
-      addressRegion: parts[2] || "",
-      postalCode: parts[3] || "",
+      streetAddress: streetAddress,
+      addressLocality: addressLocality,
+      addressRegion: addressRegion,
+      postalCode: postalCode,
       addressCountry: "US"
     };
   }
@@ -337,6 +386,31 @@ export class SEOService {
     }
     
     return cuisineType.map(cuisine => cuisine.cuisineName).filter(Boolean);
+  }
+
+  private static formatPhoneNumber(phone: string): string {
+    if (!phone) return "";
+    
+    // Remove all non-digit characters
+    const digits = phone.replace(/\D/g, '');
+    
+    // Handle different formats
+    if (digits.length === 11 && digits.startsWith('1')) {
+      // +1-555-123-9826 -> (555) 123-9826
+      return `(${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+    } else if (digits.length === 11 && !digits.startsWith('1')) {
+      // 43773488899 -> (437) 734-8889
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    } else if (digits.length === 10) {
+      // 5551239826 -> (555) 123-9826
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    } else if (digits.length === 7) {
+      // 1234567 -> (123) 456-7
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    } else {
+      // Fallback: return as-is if format is unrecognized
+      return phone;
+    }
   }
 
   private static getSocialProfiles(websiteConfig: any): string[] {

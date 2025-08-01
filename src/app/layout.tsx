@@ -85,37 +85,37 @@ export default async function RootLayout({
             __html: `window.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}";`,
           }}
         />
-        {schemaScript && (
-          <script
-            id="structured-location-data"
-            type="application/ld+json"
-            data-nscript="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: schemaScript,
-            }}
-          />
-        )}
       </head>
-      <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            classNames: {
-              error: "!bg-red-500 !text-white !border-transparent",
-              success: "!text-emerald-600 !border-transparent",
-              warning: "!text-yellow-500 !border-transparent",
-              info: "!text-sky-500 !border-transparent",
-            },
-          }}
-          duration={2000}
-        />
-        <Providers>
-          <Header />
-          {children}
-          <Footer />
-          <GlobalModals />
-        </Providers>
-      </body>
+              <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
+          {schemaScript && (
+            <script
+              id="structured-location-data"
+              type="application/ld+json"
+              data-nscript="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: schemaScript,
+              }}
+            />
+          )}
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              classNames: {
+                error: "!bg-red-500 !text-white !border-transparent",
+                success: "!text-emerald-600 !border-transparent",
+                warning: "!text-yellow-500 !border-transparent",
+                info: "!text-sky-500 !border-transparent",
+              },
+            }}
+            duration={2000}
+          />
+          <Providers>
+            <Header />
+            {children}
+            <Footer />
+            <GlobalModals />
+          </Providers>
+        </body>
     </html>
   );
 }
