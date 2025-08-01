@@ -57,11 +57,26 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({
+async function generateSchemaScript(): Promise<string | null> {
+  try {
+    const headersList = await headers();
+    const host = headersList.get('host') || '';
+    const protocol = headersList.get('x-forwarded-proto') || 'https';
+    
+    return await SEOService.generateSchema(host, protocol);
+  } catch (error) {
+    console.error('Error generating schema:', error);
+    return null;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const schemaScript = await generateSchemaScript();
+  
   return (
     <html lang="en">
       <head>
@@ -71,26 +86,36 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            classNames: {
-              error: "!bg-red-500 !text-white !border-transparent",
-              success: "!text-emerald-600 !border-transparent",
-              warning: "!text-yellow-500 !border-transparent",
-              info: "!text-sky-500 !border-transparent",
-            },
-          }}
-          duration={2000}
-        />
-        <Providers>
-          <Header />
-          {children}
-          <Footer />
-          <GlobalModals />
-        </Providers>
-      </body>
+              <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
+          {schemaScript && (
+            <script
+              id="structured-location-data"
+              type="application/ld+json"
+              data-nscript="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: schemaScript,
+              }}
+            />
+          )}
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              classNames: {
+                error: "!bg-red-500 !text-white !border-transparent",
+                success: "!text-emerald-600 !border-transparent",
+                warning: "!text-yellow-500 !border-transparent",
+                info: "!text-sky-500 !border-transparent",
+              },
+            }}
+            duration={2000}
+          />
+          <Providers>
+            <Header />
+            {children}
+            <Footer />
+            <GlobalModals />
+          </Providers>
+        </body>
     </html>
   );
 }
