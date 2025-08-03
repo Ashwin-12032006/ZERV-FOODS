@@ -63,7 +63,7 @@ export function FocusCards({ cards }: { cards: Card[] }) {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-full mx-auto md:px-2 w-full">
       {filteredCards.map((card, index) => (
         <Card
-          key={card.title}
+          key={card.title || `card-${index}`}
           card={card}
           index={index}
           hovered={hovered}
