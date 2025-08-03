@@ -35,7 +35,7 @@ interface RestaurantSchema {
   address: PostalAddress;
   telephone: string;
   openingHoursSpecification: OpeningHoursSpecification[];
-  servesCuisine: string[];
+  servesCuisine?: string[];
   paymentAccepted: string[];
   areaServed: string[];
   geo?: GeoCoordinates;
@@ -59,7 +59,7 @@ interface OrganizationSchema {
   name: string;
   logo?: string;
   url: string;
-  keywords: string[];
+  keywords?: string[];
   subOrganization: SubOrganizationRestaurant[];
 }
 
@@ -254,13 +254,19 @@ export class SEOService {
       "@type": "Restaurant",
       name: restaurant?.restaurantName || websiteConfig?.restaurantName || branch.name,
       priceRange: "$$", // Default, could be made configurable
+      ...(restaurant?.keywords && Array.isArray(restaurant.keywords) ? { servesCuisine: restaurant.keywords } : {}),
       logo: websiteConfig?.theme?.logoUrl,
       sameAs: this.getSocialProfiles(websiteConfig),
       hasMenu: `${baseUrl}/menu`,
       address: address,
       telephone: this.formatPhoneNumber(branch.phone),
       openingHoursSpecification: this.generateOpeningHours(branch.hours?.storeHours),
-      servesCuisine: this.extractCuisineTypes(branch.cuisineType),
+      ...(restaurant?.itemListElement && Array.isArray(restaurant.itemListElement) ? {
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          "itemListElement": restaurant.itemListElement
+        }
+      } : {}),
       paymentAccepted: [
         "Credit Card",
         "Debit Card", 
@@ -284,7 +290,7 @@ export class SEOService {
       name: restaurant?.restaurantName || websiteConfig?.restaurantName || branches[0]?.name,
       logo: websiteConfig?.theme?.logoUrl,
       url: baseUrl,
-      keywords: keywords,
+      ...(restaurant?.keywords && Array.isArray(restaurant.keywords) ? { keywords: restaurant.keywords } : {}),
       subOrganization: branches.map(branch => {
         const address = this.parseAddress(branch.address);
         return {
