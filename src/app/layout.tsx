@@ -6,6 +6,7 @@ import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
 import { Toaster } from "sonner";
 import GlobalModals from "@/components/modals/global-modals";
+import { DynamicCanonical } from "@/components/dynamic-canonical";
 
 import { SEOService } from "@/services/seo.service";
 import { headers } from "next/headers";
@@ -86,36 +87,37 @@ export default async function RootLayout({
           }}
         />
       </head>
-              <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
-          {schemaScript && (
-            <script
-              id="structured-location-data"
-              type="application/ld+json"
-              data-nscript="afterInteractive"
-              dangerouslySetInnerHTML={{
-                __html: schemaScript,
-              }}
-            />
-          )}
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              classNames: {
-                error: "!bg-red-500 !text-white !border-transparent",
-                success: "!text-emerald-600 !border-transparent",
-                warning: "!text-yellow-500 !border-transparent",
-                info: "!text-sky-500 !border-transparent",
-              },
+      <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
+        <DynamicCanonical />
+        {schemaScript && (
+          <script
+            id="structured-location-data"
+            type="application/ld+json"
+            data-nscript="afterInteractive"
+            dangerouslySetInnerHTML={{
+              __html: schemaScript,
             }}
-            duration={2000}
           />
-          <Providers>
-            <Header />
-            {children}
-            <Footer />
-            <GlobalModals />
-          </Providers>
-        </body>
+        )}
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            classNames: {
+              error: "!bg-red-500 !text-white !border-transparent",
+              success: "!text-emerald-600 !border-transparent",
+              warning: "!text-yellow-500 !border-transparent",
+              info: "!text-sky-500 !border-transparent",
+            },
+          }}
+          duration={2000}
+        />
+        <Providers>
+          <Header />
+          {children}
+          <Footer />
+          <GlobalModals />
+        </Providers>
+      </body>
     </html>
   );
 }
