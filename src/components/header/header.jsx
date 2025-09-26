@@ -7,6 +7,7 @@ import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
 import CartModal from "@/components/modals/cart-modal";
 import Link from "next/link";
+import AnnouncementBar from "@/components/announcement-bar";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { useSelector } from "react-redux";
@@ -50,6 +51,7 @@ const Header = () => {
 
   return (
     <header className="sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
+      <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
       <section className="flex justify-between items-center h-full w-full py-1 px-4">
         <div className="flex flex-row space-x-8 justify-center">
           <Link
