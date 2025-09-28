@@ -44,7 +44,6 @@ export interface IWebsiteConfig {
   isCateringEnabled: boolean;
   cateringAbout: ICateringAbout;
   cateringGallery: ICateringGalleryItem[];
-  entranceModal?: IEntranceModal;
 }
 
 export interface ICateringAbout {
@@ -82,21 +81,8 @@ export interface IWebsiteConfigContextType {
     };
     cateringAbout: ICateringAbout;
     cateringGallery: ICateringGalleryItem[];
-    entranceModal?: IEntranceModal;
   };
   isConfigLoaded: boolean;
   isLoading: boolean;
   error: Error | null;
-}
-
-export interface IEntranceModal {
-  enabled: boolean;
-  version: string;
-  title?: string;
-  body?: string;
-  imageUrl?: string;
-  ctaLabel?: string;
-  ctaLink?: string;
-  startAt?: string | null;
-  endAt?: string | null;
 }

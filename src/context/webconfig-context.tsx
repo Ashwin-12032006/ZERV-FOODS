@@ -38,7 +38,6 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     imageUrl: "",
   },
   cateringGallery: [],
-  entranceModal: undefined,
 };
 
 const getStoredTheme = () => {
@@ -138,7 +137,6 @@ export function WebsiteConfigProvider({
       isCateringEnabled: configData?.isCateringEnabled ?? defaultConfig.isCateringEnabled,
       cateringAbout: configData?.cateringAbout || defaultConfig.cateringAbout,
       cateringGallery: configData?.cateringGallery || defaultConfig.cateringGallery,
-      entranceModal: configData?.entranceModal || defaultConfig.entranceModal,
     },
     isConfigLoaded,
     isLoading,

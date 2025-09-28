@@ -6,7 +6,6 @@ import Footer from "@/components/footer/footer";
 import Providers from "@/lib/providers";
 import { Toaster } from "sonner";
 import GlobalModals from "@/components/modals/global-modals";
-import GlobalEntranceModal from "@/components/modals/global-entrance-modal";
 import { DynamicCanonical } from "@/components/dynamic-canonical";
 
 import { SEOService } from "@/services/seo.service";
@@ -117,7 +116,6 @@ export default async function RootLayout({
           {children}
           <Footer />
           <GlobalModals />
-          <GlobalEntranceModal />
         </Providers>
       </body>
     </html>
