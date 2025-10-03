@@ -160,15 +160,19 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       }
     });
 
+    // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
       const nowTime = moment().tz(timezone);
       let isWithinAnyInterval = false;
+      let currentInterval = null;
       mergedIntervals.forEach((interval) => {
         if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
           isWithinAnyInterval = true;
+          currentInterval = interval;
         }
       });
 
+      // Remove slots before preparation time from now
       const candidateThreshold = nowTime.clone().add(preparationTime, 'minutes');
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
@@ -185,7 +189,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
         const nowHHmm = nowTime.format("HH:mm");
         resultSlots.unshift({
           value: `${nowHHmm}-${nowHHmm}`,
-          label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
+          label: displayBufferTime
+            ? `ASAP - ${displayBufferTime} mins`
+            : "ASAP",
           openTime: nowHHmm,
           closeTime: nowHHmm,
           isASAP: true,
