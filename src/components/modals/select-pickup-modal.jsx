@@ -140,6 +140,11 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
       }
     });
 
+    /*
+    Scheduling temporarily disabled.
+    To restore scheduled time slots, uncomment the block below and
+    remove the ASAP-only return that follows.
+
     let resultSlots = [];
     mergedIntervals.forEach((interval) => {
       let slot = interval.start.clone().add(bufferTimeInMins, 'minutes');
@@ -195,6 +200,26 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     }
 
     return resultSlots;
+    */
+
+    // ===== ASAP-ONLY MODE START -  DELETE WHEN ENABLING SCHEDULED ORDERS =====
+    // If currently open, return only an ASAP slot; otherwise none.
+    const nowTime = moment().tz(timezone);
+    const isOpenNow = mergedIntervals.some(
+      (interval) => nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)
+    );
+    if (!isOpenNow) return [];
+    const nowHHmm = nowTime.format("HH:mm");
+    return [
+      {
+        value: `${nowHHmm}-${nowHHmm}`,
+        label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
+        openTime: nowHHmm,
+        closeTime: nowHHmm,
+        isASAP: true,
+      },
+    ];
+    // ===== ASAP-ONLY MODE END =====
   };
 
   useEffect(() => {
