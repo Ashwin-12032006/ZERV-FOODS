@@ -141,60 +141,60 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     });
 
     /*
-     * Scheduling temporarily disabled.
-     * To restore scheduled time slots, uncomment the block below and
-     * remove the ASAP-only return that follows.
-     *
-     * let resultSlots = [];
-     * mergedIntervals.forEach((interval) => {
-     *   let slot = interval.start.clone().add(bufferTimeInMins, 'minutes');
-     *   while (slot.isBefore(interval.end)) {
-     *     const slotValue = slot.format("HH:mm");
-     *     resultSlots.push({
-     *       value: `${slotValue}-${slotValue}`,
-     *       label: formatTimeDisplay(slotValue),
-     *       openTime: slotValue,
-     *       closeTime: slotValue,
-     *     });
-     *     slot = slot.add(bufferTimeInMins, 'minutes');
-     *   }
-     * });
-     *
-     * if (isToday) {
-     *   const nowTime = moment().tz(timezone);
-     *   let isWithinAnyInterval = false;
-     *   mergedIntervals.forEach((interval) => {
-     *     if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
-     *       isWithinAnyInterval = true;
-     *     }
-     *   });
-     *
-     *   const candidateThreshold = nowTime.clone().add(preparationTime, 'minutes');
-     *   resultSlots = resultSlots.filter((slotObj) => {
-     *     const [hours, minutes] = slotObj.openTime.split(":").map(Number);
-     *     const slotDate = nowTime.clone().set({
-     *       hour: hours,
-     *       minute: minutes,
-     *       second: 0,
-     *       millisecond: 0
-     *     });
-     *     return slotDate.isAfter(candidateThreshold);
-     *   });
-     *
-     *   if (isWithinAnyInterval) {
-     *     const nowHHmm = nowTime.format("HH:mm");
-     *     resultSlots.unshift({
-     *       value: `${nowHHmm}-${nowHHmm}`,
-     *       label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
-     *       openTime: nowHHmm,
-     *       closeTime: nowHHmm,
-     *       isASAP: true,
-     *     });
-     *   }
-     * }
-     *
-     * return resultSlots;
-     */
+    Scheduling temporarily disabled.
+    To restore scheduled time slots, uncomment the block below and
+    remove the ASAP-only return that follows.
+
+    let resultSlots = [];
+    mergedIntervals.forEach((interval) => {
+      let slot = interval.start.clone().add(bufferTimeInMins, 'minutes');
+      while (slot.isBefore(interval.end)) {
+        const slotValue = slot.format("HH:mm");
+        resultSlots.push({
+          value: `${slotValue}-${slotValue}`,
+          label: formatTimeDisplay(slotValue),
+          openTime: slotValue,
+          closeTime: slotValue,
+        });
+        slot = slot.add(bufferTimeInMins, 'minutes');
+      }
+    });
+
+    if (isToday) {
+      const nowTime = moment().tz(timezone);
+      let isWithinAnyInterval = false;
+      mergedIntervals.forEach((interval) => {
+        if (nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)) {
+          isWithinAnyInterval = true;
+        }
+      });
+
+      const candidateThreshold = nowTime.clone().add(preparationTime, 'minutes');
+      resultSlots = resultSlots.filter((slotObj) => {
+        const [hours, minutes] = slotObj.openTime.split(":").map(Number);
+        const slotDate = nowTime.clone().set({
+          hour: hours,
+          minute: minutes,
+          second: 0,
+          millisecond: 0
+        });
+        return slotDate.isAfter(candidateThreshold);
+      });
+
+      if (isWithinAnyInterval) {
+        const nowHHmm = nowTime.format("HH:mm");
+        resultSlots.unshift({
+          value: `${nowHHmm}-${nowHHmm}`,
+          label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
+          openTime: nowHHmm,
+          closeTime: nowHHmm,
+          isASAP: true,
+        });
+      }
+    }
+
+    return resultSlots;
+    */
 
     // ===== ASAP-ONLY MODE START -  DELETE WHEN ENABLING SCHEDULED ORDERS =====
     // If currently open, return only an ASAP slot; otherwise none.
