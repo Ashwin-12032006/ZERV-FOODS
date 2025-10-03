@@ -532,6 +532,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       closeTime: string;
       isASAP?: boolean;
     }[] = [];
+    /* Scheduling disabled: comment out non-ASAP slot generation
     mergedIntervals.forEach((interval) => {
       let slot = moment(interval.start).add(bufferTimeInMins, "minutes");
       while (slot.isBefore(interval.end)) {
@@ -545,6 +546,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         slot = slot.add(bufferTimeInMins, "minutes");
       }
     });
+    */
 
     // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
@@ -559,6 +561,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       });
 
       // Remove slots before preparation time from now
+      /* Scheduling disabled: comment out filtering of non-ASAP slots
       const candidateThreshold = nowTime.clone().add(preparationTime, "minutes");
       resultSlots = resultSlots.filter((slotObj) => {
         const [hours, minutes] = slotObj.openTime.split(":").map(Number);
@@ -570,6 +573,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         });
         return slotDate.isAfter(candidateThreshold);
       });
+      */
 
       if (isWithinAnyInterval) {
         const nowHHmm = nowTime.format("HH:mm");
