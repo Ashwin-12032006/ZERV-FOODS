@@ -208,16 +208,19 @@ export class MenuService {
     branchId: string
   ): Promise<CategoryResponse> {
     try {
+      // Do NOT include branchId at the top level (not in schema and would filter out all docs)
+      // Include availability via $elemMatch to keep categories for the branch
+      const filter = {
+        locations: {
+          $elemMatch: {
+            branchId: branchId,
+            isAvailable: true,
+          },
+        },
+      } as const;
+
       const response = await axiosInstance.get(
-        `/ohana-menu-service/category?filter=${encodeURIComponent(JSON.stringify({
-          isDeleted: false,
-          locations: {
-            $elemMatch: {
-              branchId: branchId,
-              isAvailable: true
-            }
-          }
-        }))}&nonPaginated=true`
+        `/ohana-menu-service/category?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {

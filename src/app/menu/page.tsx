@@ -238,9 +238,21 @@ const Menu = () => {
       };
 
       // Filter categories to only include those with items
-      const categoriesWithItems = categoriesData.data.items.filter(
-        (category) => category?.items && category.items.length > 0
-      );
+      const categoriesWithItems = categoriesData.data.items
+        .filter((category) => category?.items && category.items.length > 0)
+        // Client-side ordering by per-branch sequence -> category.sequence -> name
+        .sort((a, b) => {
+          const findSeq = (c: any) => {
+            const loc = (c?.locations || []).find((l: any) => l?.branchId === branchId);
+            const locSeq = typeof loc?.sequence === "number" ? loc.sequence : undefined;
+            const catSeq = typeof c?.sequence === "number" ? c.sequence : undefined;
+            return (locSeq ?? catSeq ?? Number.MAX_SAFE_INTEGER) as number;
+          };
+          const aSeq = findSeq(a);
+          const bSeq = findSeq(b);
+          if (aSeq !== bSeq) return aSeq - bSeq;
+          return (a?.categoryName || "").localeCompare(b?.categoryName || "");
+        });
 
       setCategories([featuredCategory, ...categoriesWithItems]);
       setSelectedCategory("Featured Items"); // Make Featured Items the default selected category
@@ -320,8 +332,22 @@ const Menu = () => {
         });
       }
 
-      // Process regular categories
-      categoriesData.data.items.forEach((category) => {
+      // Process regular categories in branch-aware sorted order
+      const sortedSourceCategories = [...(categoriesData.data.items || [])]
+        .sort((a: any, b: any) => {
+          const findSeq = (c: any) => {
+            const loc = (c?.locations || []).find((l: any) => l?.branchId === branchId);
+            const locSeq = typeof loc?.sequence === "number" ? loc.sequence : undefined;
+            const catSeq = typeof c?.sequence === "number" ? c.sequence : undefined;
+            return (locSeq ?? catSeq ?? Number.MAX_SAFE_INTEGER) as number;
+          };
+          const aSeq = findSeq(a);
+          const bSeq = findSeq(b);
+          if (aSeq !== bSeq) return aSeq - bSeq;
+          return (a?.categoryName || "").localeCompare(b?.categoryName || "");
+        });
+
+      sortedSourceCategories.forEach((category) => {
         if (category?.items.length > 0) {
           if (!categoriesMap[category?.categoryId]) {
             categoriesMap[category?.categoryId] = {
@@ -360,7 +386,7 @@ const Menu = () => {
       // Update both states
       setCategorizedProducts(categorizedData);
 
-      // Update categories for the sidebar
+      // Update categories for the sidebar (preserve computed order)
       const sidebarCategories = categorizedData.map((category, index) => ({
         _id: category.categoryId,
         categoryName: category.categoryName,
