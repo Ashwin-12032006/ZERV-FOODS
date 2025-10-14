@@ -1,8 +1,5 @@
 import React from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/pagination";
+// Removed Swiper in favor of a simple responsive grid that shows all coupons
 import { IconRosetteDiscountFilled } from "@tabler/icons-react";
 import { ICoupon } from "@/services/coupon.service";
 import { useDispatch, useSelector, useStore } from "react-redux";
@@ -165,9 +162,7 @@ const CouponsMenuSlider: React.FC<CouponsMenuSliderProps> = ({
   );
   const cart = useSelector((state: any) => state.order.cart);
 
-  const appliedCouponIndex = coupons.findIndex(
-    (c) => c.couponCode === appliedCouponCode
-  );
+  // Grid view shows all coupons at once, no need for an index
 
   return (
     <div className=" flex flex-col gap-6  rounded-lg">
@@ -182,95 +177,54 @@ const CouponsMenuSlider: React.FC<CouponsMenuSliderProps> = ({
               Failed to load coupons.
             </div>
           ) : (
-            <div className="relative">
-              <Swiper
-                pagination={{ clickable: true }}
-                modules={[Pagination]}
-                slidesPerView={1}
-                spaceBetween={12}
-                initialSlide={appliedCouponIndex >= 0 ? appliedCouponIndex : 0}
-                breakpoints={{
-                  400: {
-                    slidesPerView: 1,
-                    spaceBetween: 12,
-                  },
-                  600: {
-                    slidesPerView: 1,
-                    spaceBetween: 12,
-                  },
-                  900: {
-                    slidesPerView: 1,
-                    spaceBetween: 12,
-                  },
-                  1024: {
-                    slidesPerView: 2,
-                    spaceBetween: 12,
-                  },
-                  1200: {
-                    slidesPerView: 2,
-                    spaceBetween: 12,
-                  },
-                }}
-                watchOverflow={true}
-              >
-                {coupons.map((c, i, arr) => {
-                  const isApplied = c.couponCode === appliedCouponCode;
-                  return (
-                    <SwiperSlide key={c.couponCode || i}>
-                      <CouponCard
-                        amount={c.discountValue}
-                        title={c.title}
-                        code={c.couponCode}
-                        couponType={c.discountType}
-                        isApplied={isApplied}
-                        isAuthenticated={isAuthenticated}
-                        onSignInRequired={onSignInRequired}
-                        onApply={() => {
-                          dispatch(
-                            setAppliedCoupon({ couponCode: c.couponCode })
-                          );
-                          const latestCart = store.getState().order.cart;
-                          if (
-                            latestCart &&
-                            latestCart.items &&
-                            latestCart.items.length > 0
-                          ) {
-                            dispatch({
-                              type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
-                              payload: {},
-                            });
-                          }
-                        }}
-                        onRemove={() => {
-                          dispatch(clearAppliedCoupon());
-                          const latestCart = store.getState().order.cart;
-                          if (
-                            latestCart &&
-                            latestCart.items &&
-                            latestCart.items.length > 0
-                          ) {
-                            dispatch({
-                              type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
-                              payload: {},
-                            });
-                          }
-                        }}
-                      />
-                    </SwiperSlide>
-                  );
-                })}
-              </Swiper>
-              <div className="absolute bottom-0 left-0 w-full">
-                <div className="swiper-pagination"></div>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {coupons.map((c, i) => {
+                const isApplied = c.couponCode === appliedCouponCode;
+                return (
+                  <CouponCard
+                    key={c.couponCode || i}
+                    amount={c.discountValue}
+                    title={c.title}
+                    code={c.couponCode}
+                    couponType={c.discountType}
+                    isApplied={isApplied}
+                    isAuthenticated={isAuthenticated}
+                    onSignInRequired={onSignInRequired}
+                    onApply={() => {
+                      dispatch(
+                        setAppliedCoupon({ couponCode: c.couponCode })
+                      );
+                      const latestCart = store.getState().order.cart;
+                      if (
+                        latestCart &&
+                        latestCart.items &&
+                        latestCart.items.length > 0
+                      ) {
+                        dispatch({
+                          type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+                          payload: {},
+                        });
+                      }
+                    }}
+                    onRemove={() => {
+                      dispatch(clearAppliedCoupon());
+                      const latestCart = store.getState().order.cart;
+                      if (
+                        latestCart &&
+                        latestCart.items &&
+                        latestCart.items.length > 0
+                      ) {
+                        dispatch({
+                          type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+                          payload: {},
+                        });
+                      }
+                    }}
+                  />
+                );
+              })}
             </div>
           )}
-          <style>{`
-            .swiper-pagination {
-              margin-top: 10px;
-              position: static;
-            }
-          `}</style>
         </div>
       </div>
     </div>
