@@ -7,7 +7,7 @@ import SkeletonOrderDetails from "@/components/skeletons/skeleton-order-details"
 import SkeletonMenuItem from "@/components/skeletons/skeleton-menu-item";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
-import { CouponService, ICoupon } from "@/services/coupon.service";
+import { CouponService, ICoupon, ProductWithBOGO } from "@/services/coupon.service";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -63,6 +63,7 @@ interface IMenuItem {
   dietaryOptions: string[];
   productId: string;
   isFeatured: boolean;
+  bogoOffer?: ProductWithBOGO['bogoOffer'];
 }
 
 // Add new interface for combined category and items
@@ -282,7 +283,7 @@ const Menu = () => {
 
   const coupons: ICoupon[] = couponsData?.data?.items || [];
 
-  // Logic to determine if coupons should be shown - MOVED BEFORE useEffect
+  // Logic to determine if coupons should be shown
   const shouldShowCoupons = !couponsLoading && !couponsError && coupons.length > 0;
 
   // Update the useEffect where we process the products and categories
@@ -291,8 +292,14 @@ const Menu = () => {
       const itemsArray = productsData.data.items;
       const itemsMap = new Map();
 
+      // Merge BOGO offer data into products
       itemsArray.forEach((item) => {
-        itemsMap.set(item?.productId, item);
+        const bogoOffer = CouponService.getProductBOGOOffer(item.productId, coupons);
+        const itemWithBogo = {
+          ...item,
+          bogoOffer,
+        };
+        itemsMap.set(item?.productId, itemWithBogo);
       });
 
       const categoriesMap = {};
@@ -304,7 +311,7 @@ const Menu = () => {
           categoryName: "Discount",
           description: "Special offers and coupons",
           categoryId: "discount",
-          items: [], // Empty items array for discount category
+          items: [], // Will be populated with BOGO items below
         });
       }
 
@@ -315,20 +322,24 @@ const Menu = () => {
           categoryName: "Most Ordered",
           description: "A selection of dishes our customers love the most.",
           categoryId: "featured-items",
-          items: featuredItems.map((item) => ({
-            ...item,
-            name: item.productName,
-            // Use dietaryOptionName array for filtering
-            dietaryOptions: Array.isArray(item.dietaryOptions)
-              ? item.dietaryOptions
-                  .map((d) =>
-                    typeof d === "string"
-                      ? d
-                      : d?.dietaryOptionName // always use name
-                  )
-                  .filter(Boolean)
-              : [],
-          })),
+          items: featuredItems.map((item) => {
+            const bogoOffer = CouponService.getProductBOGOOffer(item.productId, coupons);
+            return {
+              ...item,
+              name: item.productName,
+              bogoOffer,
+              // Use dietaryOptionName array for filtering
+              dietaryOptions: Array.isArray(item.dietaryOptions)
+                ? item.dietaryOptions
+                    .map((d) =>
+                      typeof d === "string"
+                        ? d
+                        : d?.dietaryOptionName // always use name
+                    )
+                    .filter(Boolean)
+                : [],
+            };
+          }),
         });
       }
 
@@ -363,6 +374,7 @@ const Menu = () => {
               categoriesMap[category?.categoryId].items.push({
                 ...item,
                 name: item.productName,
+                bogoOffer: item.bogoOffer, // Include BOGO offer data
                 dietaryOptions: Array.isArray(item.dietaryOptions)
                   ? item.dietaryOptions
                       .map((d) =>
@@ -382,6 +394,31 @@ const Menu = () => {
           }
         }
       });
+
+      // Populate Discount category with BOGO items
+      const discountCategoryIndex = categorizedData.findIndex(
+        (cat) => cat.categoryId === "discount"
+      );
+      
+      if (discountCategoryIndex !== -1) {
+        // Collect all BOGO items from all categories using a Map to prevent duplicates
+        const bogoItemsMap = new Map<string, IMenuItem>();
+        categorizedData.forEach((category) => {
+          if (category.categoryId !== "discount") {
+            category.items.forEach((item) => {
+              if (item.bogoOffer && !bogoItemsMap.has(item.productId)) {
+                bogoItemsMap.set(item.productId, item);
+              }
+            });
+          }
+        });
+        
+        // Convert Map to array
+        const bogoItems = Array.from(bogoItemsMap.values());
+        
+        // Update the discount category with BOGO items
+        categorizedData[discountCategoryIndex].items = bogoItems;
+      }
 
       // Update both states
       setCategorizedProducts(categorizedData);
@@ -601,16 +638,49 @@ const Menu = () => {
 
                     {/* Special rendering for Discount category */}
                     {category.categoryId === "discount" ? (
-                      <div className="w-full">
-                        {shouldShowCoupons && (
-                          <CouponsMenuSlider 
-                            branchId={branchId!}
-                            coupons={coupons}
-                            isLoading={couponsLoading}
-                            error={couponsError}
-                            isAuthenticated={isAuthenticated}
-                            onSignInRequired={() => setIsSignInOpen(true)}
-                          />
+                      <div className="w-full space-y-8">
+                        {/* BOGO Items Section */}
+                        {category.items && category.items.length > 0 && (
+                          <div>
+                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
+                              Buy 1 Get 1 Free Offers
+                            </h3>
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                              {category.items.map((item) => (
+                                <MenuItemCard
+                                  key={`discount-${item.productId}`}
+                                  item={item}
+                                  branchId={branchId!}
+                                  onPressCard={() => {
+                                    dispatch(
+                                      openItemDetailsModal({
+                                        productId: item.productId,
+                                        branchId: branchId!,
+                                      })
+                                    );
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Other Coupons Section */}
+                        {shouldShowCoupons && 
+                          CouponService.filterCouponsByType(coupons).otherCoupons.length > 0 && (
+                          <div>
+                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
+                              Other Special Offers
+                            </h3>
+                            <CouponsMenuSlider 
+                              branchId={branchId!}
+                              coupons={CouponService.filterCouponsByType(coupons).otherCoupons}
+                              isLoading={couponsLoading}
+                              error={couponsError}
+                              isAuthenticated={isAuthenticated}
+                              onSignInRequired={() => setIsSignInOpen(true)}
+                            />
+                          </div>
                         )}
                       </div>
                     ) : (
@@ -618,7 +688,7 @@ const Menu = () => {
                         {category.items && category.items.length > 0 ? (
                           category.items.map((item) => (
                             <MenuItemCard
-                              key={item._id}
+                              key={`${category.categoryId}-${item.productId}`}
                               item={item} 
                               branchId={branchId!}
                               onPressCard={() => {

@@ -8,8 +8,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MenuService, Product } from "@/services/menu.service";
+import { CouponService, ProductWithBOGO } from "@/services/coupon.service";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { RootState } from "@/store/store";
+import { setAppliedCoupon } from "@/store/system/system.slice";
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -26,7 +28,9 @@ interface ItemDetailsModalProps {
   onOpenChange: (open: boolean) => void;
   productId: string | null; // Changed from product to productId
   branchId: string;
-  IsAddedFromRewards: boolean;
+  IsAddedFromRewards?: boolean;
+  existingCartItemId?: string;
+  existingItemIndex?: number;
 }
 
 // Add new interfaces for modifier groups and options
@@ -35,6 +39,7 @@ interface ModifierOption {
   optionName: string;
   description: string;
   price: number;
+  locations?: { branchId: string; isAvailable: boolean }[];
 }
 
 interface ModifierGroup {
@@ -45,6 +50,23 @@ interface ModifierGroup {
   maxLimit: number;
   isRequired: boolean;
   options: ModifierOption[];
+  locations?: { branchId: string; isAvailable: boolean }[];
+}
+
+// Extended Product interface with detailed modifier groups
+interface DetailedProduct extends Omit<Product, 'modifierGroups' | 'dietaryOptions'> {
+  modifierGroups?: ModifierGroup[];
+  dietaryOptions?: string[] | { dietaryOptionId: string; dietaryOptionName: string }[];
+}
+
+// Cart item interface that includes Product properties plus cart-specific ones
+interface CartItem extends Omit<Product, 'modifierGroups'> {
+  quantity?: number;
+  specialInstructions?: string;
+  modifierGroups?: {
+    modifierGroupId: string;
+    options: ModifierOption[];
+  }[];
 }
 
 const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
@@ -60,14 +82,26 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [selectedModifiers, setSelectedModifiers] = useState<{
     [modifierGroupId: string]: ModifierOption[];
   }>({});
-  const [productDetails, setProductDetails] = useState<Product | null>(null);
+  const [productDetails, setProductDetails] = useState<DetailedProduct | null>(null);
+  const [bogoOffer, setBogoOffer] = useState<ProductWithBOGO['bogoOffer'] | undefined>(undefined);
   const [modifiersChanged, setModifiersChanged] = useState(false);
   const [localQuantity, setLocalQuantity] = useState(1);
   const [cartItemId, setCartItemId] = useState<string>(existingCartItemId ?? nanoid());
   const [itemSpecialInstructions, setItemSpecialInstructions] = useState("");
+  const [bogoInitialized, setBogoInitialized] = useState(false); // Track if BOGO quantity was set
   // Get cart data from Redux
-  const cartMap = useSelector((state: RootState) => state?.order?.cartMap);
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as unknown as Record<string, CartItem>;
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
+  const userId = useSelector((state: any) => state.system.user?.user?.userId);
+  const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
+
+  // Reset BOGO initialization when modal opens or product changes
+  useEffect(() => {
+    if (!open) {
+      setBogoInitialized(false);
+      setLocalQuantity(1);
+    }
+  }, [open, productId]);
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
@@ -77,16 +111,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     enabled: open && !!productId && !!branchId, 
   });
 
+  // Fetch coupons to check for BOGO offers
+  const { data: couponsData } = useQuery({
+    queryKey: ["coupons", branchId, userId],
+    queryFn: () =>
+      branchId && userId
+        ? CouponService.getAllCoupons(branchId, userId)
+        : Promise.resolve({ data: { items: [] } }),
+    enabled: open && !!branchId && !!userId,
+    refetchOnWindowFocus: false,
+  });
+
   // Effect to set product details from the API response
   useEffect(() => {
     if (data) {
       // Filter product availability for the selected branch
       const isProductAvailable = data.data.locations?.some(
-        (location) => location.branchId === branchId && location.isAvailable
+        (location: any) => location.branchId === branchId && location.isAvailable
       );
 
       if (!isProductAvailable) {
         setProductDetails(null); // Set to null if the product is not available
+        setBogoOffer(undefined);
         return;
       }
 
@@ -95,23 +141,34 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         ...data.data,
         modifierGroups:
           data.data.modifierGroups
-            ?.filter((group) =>
+            ?.filter((group: any) =>
               group.locations?.some(
-                (location) => location.branchId === branchId && location.isAvailable
+                (location: any) => location.branchId === branchId && location.isAvailable
               )
             )
-            .map((group) => ({
+            .map((group: any) => ({
               ...group,
               options:
-                group.options?.filter((option) =>
+                group.options?.filter((option: any) =>
                   option.locations?.some(
-                    (location) => location.branchId === branchId && location.isAvailable
+                    (location: any) => location.branchId === branchId && location.isAvailable
                   )
                 ) || [],
             })) || [],
       };
 
       setProductDetails(filteredData); // Set the filtered product details
+      
+      // Check for BOGO offer
+      const coupons = couponsData?.data?.items || [];
+      const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
+      setBogoOffer(productBogo);
+
+      // Set initial quantity to 2 for BOGO items (only if not already in cart)
+      if (productBogo && !existingCartItemId && !bogoInitialized) {
+        setLocalQuantity(2);
+        setBogoInitialized(true);
+      }
 
       // Initialize selected modifiers from cart if the item exists in cart
       if (productId) {
@@ -136,8 +193,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           // Set special instructions from cart if item exists in cart
           setItemSpecialInstructions(cartItem.specialInstructions || "");
         } else {
-          // Reset local quantity to 1 for new items
-          setLocalQuantity(1);
+          // Set initial quantity to 2 for BOGO items, 1 for regular items
+          const coupons = couponsData?.data?.items || [];
+          const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
+          setLocalQuantity(productBogo ? 2 : 1);
           
           // Initialize with empty selections (removed auto-selection of required modifiers)
           setSelectedModifiers({});
@@ -146,7 +205,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         }
       }
     }
-  }, [data, productId, branchId, cartMap]);
+  }, [data, productId, branchId, cartMap, couponsData]);
 
   // Effect to generate new cartItemId when modal opens
   useEffect(() => {
@@ -264,6 +323,15 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     try {
       validateRequiredModifiers();
 
+      // Auto-apply BOGO coupon if item has BOGO offer
+      if (bogoOffer && localQuantity >= 2) {
+        // Check if a different coupon is currently applied
+        if (appliedCouponCode && appliedCouponCode !== bogoOffer.couponCode) {
+          toast.info(`Previous coupon replaced with ${bogoOffer.title}`);
+        }
+        dispatch(setAppliedCoupon({ couponCode: bogoOffer.couponCode }));
+      }
+
       const itemToAdd = {
         ...productDetails,
         cartItemId,
@@ -286,14 +354,23 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         },
       });
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error?.message);
+    } catch (error: any) {
+      toast.error(error?.message || "An error occurred");
     }
   };
 
   // Function to update item details with exact quantity
   const updateItemDetailsWithQuantity = () => {
     if (!productDetails) return;
+
+    // Auto-apply BOGO coupon if item has BOGO offer
+    if (bogoOffer && localQuantity >= 2) {
+      // Check if a different coupon is currently applied
+      if (appliedCouponCode && appliedCouponCode !== bogoOffer.couponCode) {
+        toast.info(`Previous coupon replaced with ${bogoOffer.title}`);
+      }
+      dispatch(setAppliedCoupon({ couponCode: bogoOffer.couponCode }));
+    }
 
     const itemToUpdate = {
       ...productDetails,
@@ -427,6 +504,15 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     }
   };
 
+  // Calculate BOGO pricing
+  const calculateBOGOPrice = (qty: number, pricePerItem: number) => {
+    const paidItems = Math.ceil(qty / 2); // Pay for half, rounded up
+    const freeItems = Math.floor(qty / 2); // Get half free
+    const discountedTotal = paidItems * pricePerItem;
+    const originalTotal = qty * pricePerItem;
+    return { discountedTotal, originalTotal, freeItems, hasBogo: qty >= 2 };
+  };
+
   const calculateTotalPrice = () => {
     if (!productDetails) return 0;
 
@@ -435,8 +521,39 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
 
-    // Use localQuantity instead of cart quantity
-    return (basePrice + modifiersPrice) * localQuantity;
+    const pricePerItem = basePrice + modifiersPrice;
+
+    // If BOGO offer exists and quantity >= 2, return discounted price
+    if (bogoOffer && localQuantity >= 2) {
+      return calculateBOGOPrice(localQuantity, pricePerItem).discountedTotal;
+    }
+
+    // Otherwise, return regular price
+    return pricePerItem * localQuantity;
+  };
+
+  const getPriceDisplay = () => {
+    if (!productDetails) return { total: 0, original: 0, showStrikethrough: false };
+
+    const basePrice = productDetails.price || 0;
+    const modifiersPrice = Object.values(selectedModifiers)
+      .flat()
+      .reduce((sum, option) => sum + option.price, 0);
+
+    const pricePerItem = basePrice + modifiersPrice;
+
+    // Check if BOGO applies: must have bogoOffer AND quantity >= 2
+    if (bogoOffer && localQuantity >= 2) {
+      const bogoCalc = calculateBOGOPrice(localQuantity, pricePerItem);
+      return {
+        total: bogoCalc.discountedTotal,
+        original: bogoCalc.originalTotal,
+        showStrikethrough: true,
+      };
+    }
+
+    const total = pricePerItem * localQuantity;
+    return { total, original: total, showStrikethrough: false };
   };
 
   // Add this new function to check if item already exists with same quantity and modifiers
@@ -506,11 +623,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   }
 
   // DietaryOptionsList component
-  const DietaryOptionsList = ({ dietaryOptions }: { dietaryOptions: string[] }) => {
+  const DietaryOptionsList = ({ dietaryOptions }: { dietaryOptions?: string[] | { dietaryOptionId: string; dietaryOptionName: string }[] }) => {
     if (!Array.isArray(dietaryOptions) || dietaryOptions.length === 0) return null;
     return (
       <div className="flex flex-wrap gap-2 mt-2">
-        {dietaryOptions.map((name: string, idx: number) => {
+        {dietaryOptions.map((option, idx: number) => {
+          const name = typeof option === 'string' ? option : option.dietaryOptionName;
           if (!name) return null;
           const config = getDietaryConfig(name);
           return (
@@ -731,20 +849,44 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                       onClick={updateItemDetailsWithQuantity}
                       className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
                     >
-                      Update Cart
+                      {(() => {
+                        const priceDisplay = getPriceDisplay();
+                        return (
+                          <>
+                            Update Cart ({localQuantity}) | ${priceDisplay.total.toFixed(2)}
+                            {priceDisplay.showStrikethrough && (
+                              <span className="line-through ml-2 text-white/70">
+                                ${priceDisplay.original.toFixed(2)}
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </Button>
                   ) : (
-                    <Button
-                      onClick={addToCartWithQuantity}
-                      className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${
-                        isItemAlreadyInCart()
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-primary hover:bg-primary-hover text-white"
-                      }`}
-                      disabled={isItemAlreadyInCart()}
-                    >
-                      Add to Cart | ${calculateTotalPrice().toFixed(2)}
-                    </Button>
+                <Button
+                  onClick={addToCartWithQuantity}
+                  className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${
+                    isItemAlreadyInCart()
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-primary hover:bg-primary-hover text-white"
+                  }`}
+                  disabled={isItemAlreadyInCart()}
+                >
+                  {(() => {
+                    const priceDisplay = getPriceDisplay();
+                    return (
+                      <>
+                        Add {localQuantity} to order | ${priceDisplay.total.toFixed(2)}
+                        {priceDisplay.showStrikethrough && (
+                          <span className="line-through ml-2 text-white/70">
+                            ${priceDisplay.original.toFixed(2)}
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
+                </Button>
                   )}
                 </div>
               </div>
@@ -800,6 +942,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         </DialogHeader>
         <div className="container  mx-auto px-4 py-6 pt-0">
           <div className="sticky top-0 bg-white pb-2">
+            {/* BOGO Badge in Modal */}
+            {bogoOffer && (
+              <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
+                Buy 1, Get 1 Free
+              </div>
+            )}
+            
             <p className="text-2xl font-semibold font-montserrat">
               {productDetails.productName}
             </p>
@@ -933,7 +1082,19 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                   onClick={updateItemDetailsWithQuantity}
                   className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
                 >
-                  Update Cart
+                  {(() => {
+                    const priceDisplay = getPriceDisplay();
+                    return (
+                      <>
+                        Update Cart ({localQuantity}) | ${priceDisplay.total.toFixed(2)}
+                        {priceDisplay.showStrikethrough && (
+                          <span className="line-through ml-2 text-white/70">
+                            ${priceDisplay.original.toFixed(2)}
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Button>
               ) : (
                 <Button
@@ -944,7 +1105,19 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     }`}
                   disabled={isItemAlreadyInCart()}
                 >
-                  Add to Cart | ${calculateTotalPrice().toFixed(2)}
+                  {(() => {
+                    const priceDisplay = getPriceDisplay();
+                    return (
+                      <>
+                        Add {localQuantity} to order | ${priceDisplay.total.toFixed(2)}
+                        {priceDisplay.showStrikethrough && (
+                          <span className="line-through ml-2 text-white/70">
+                            ${priceDisplay.original.toFixed(2)}
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Button>
               )}
             </div>

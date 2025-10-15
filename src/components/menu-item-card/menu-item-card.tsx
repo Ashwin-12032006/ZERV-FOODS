@@ -165,7 +165,13 @@ const MenuItemCard = ({
         </div>
 
         <div className="relative h-full">
-          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden">
+          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden relative">
+            {/* BOGO Badge */}
+            {item.bogoOffer && (
+              <div className="absolute top-2 left-2 bg-red-600 text-white px-2 py-1 rounded text-xs font-semibold z-[1]">
+                Buy 1, Get 1 Free
+              </div>
+            )}
 
             <img
               src={item.imageUrl || placeHolder.src}
