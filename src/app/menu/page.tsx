@@ -309,7 +309,7 @@ const Menu = () => {
       if (shouldShowCoupons) {
         categorizedData.push({
           categoryName: "Discount",
-          description: "Special offers and coupons",
+          description: "Special offers and coupons. Please note: only one offer can be applied per order.",
           categoryId: "discount",
           items: [], // Will be populated with BOGO items below
         });
@@ -639,6 +639,24 @@ const Menu = () => {
                     {/* Special rendering for Discount category */}
                     {category.categoryId === "discount" ? (
                       <div className="w-full space-y-8">
+                        {/* Other Coupons Section */}
+                        {shouldShowCoupons && 
+                          CouponService.filterCouponsByType(coupons).otherCoupons.length > 0 && (
+                          <div>
+                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
+                              Other Special Offers
+                            </h3>
+                            <CouponsMenuSlider 
+                              branchId={branchId!}
+                              coupons={CouponService.filterCouponsByType(coupons).otherCoupons}
+                              isLoading={couponsLoading}
+                              error={couponsError}
+                              isAuthenticated={isAuthenticated}
+                              onSignInRequired={() => setIsSignInOpen(true)}
+                            />
+                          </div>
+                        )}
+                        
                         {/* BOGO Items Section */}
                         {category.items && category.items.length > 0 && (
                           <div>
@@ -662,24 +680,6 @@ const Menu = () => {
                                 />
                               ))}
                             </div>
-                          </div>
-                        )}
-                        
-                        {/* Other Coupons Section */}
-                        {shouldShowCoupons && 
-                          CouponService.filterCouponsByType(coupons).otherCoupons.length > 0 && (
-                          <div>
-                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
-                              Other Special Offers
-                            </h3>
-                            <CouponsMenuSlider 
-                              branchId={branchId!}
-                              coupons={CouponService.filterCouponsByType(coupons).otherCoupons}
-                              isLoading={couponsLoading}
-                              error={couponsError}
-                              isAuthenticated={isAuthenticated}
-                              onSignInRequired={() => setIsSignInOpen(true)}
-                            />
                           </div>
                         )}
                       </div>
