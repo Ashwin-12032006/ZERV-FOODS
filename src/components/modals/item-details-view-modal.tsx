@@ -504,13 +504,21 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     }
   };
 
-  // Calculate BOGO pricing
-  const calculateBOGOPrice = (qty: number, pricePerItem: number) => {
-    const paidItems = Math.ceil(qty / 2); // Pay for half, rounded up
-    const freeItems = Math.floor(qty / 2); // Get half free
-    const discountedTotal = paidItems * pricePerItem;
-    const originalTotal = qty * pricePerItem;
-    return { discountedTotal, originalTotal, freeItems, hasBogo: qty >= 2 };
+  // Calculate BOGO pricing - BOGO applies only to base price, modifiers always paid in full
+  const calculateBOGOPrice = (qty: number, basePrice: number, modifiersPrice: number) => {
+    const paidBaseItems = Math.ceil(qty / 2); // Pay for half of base items, rounded up
+    const freeBaseItems = Math.floor(qty / 2); // Get half of base items free
+    
+    // BOGO discount only applies to base price
+    const discountedBaseTotal = paidBaseItems * basePrice;
+    
+    // Modifiers are ALWAYS paid in full for ALL quantities (no BOGO on modifiers)
+    const totalModifiersPrice = modifiersPrice * qty;
+    
+    const discountedTotal = discountedBaseTotal + totalModifiersPrice;
+    const originalTotal = qty * (basePrice + modifiersPrice);
+    
+    return { discountedTotal, originalTotal, freeBaseItems, hasBogo: qty >= 2 };
   };
 
   const calculateTotalPrice = () => {
@@ -521,14 +529,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
 
-    const pricePerItem = basePrice + modifiersPrice;
-
     // If BOGO offer exists and quantity >= 2, return discounted price
     if (bogoOffer && localQuantity >= 2) {
-      return calculateBOGOPrice(localQuantity, pricePerItem).discountedTotal;
+      return calculateBOGOPrice(localQuantity, basePrice, modifiersPrice).discountedTotal;
     }
 
     // Otherwise, return regular price
+    const pricePerItem = basePrice + modifiersPrice;
     return pricePerItem * localQuantity;
   };
 
@@ -540,11 +547,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
 
-    const pricePerItem = basePrice + modifiersPrice;
-
     // Check if BOGO applies: must have bogoOffer AND quantity >= 2
     if (bogoOffer && localQuantity >= 2) {
-      const bogoCalc = calculateBOGOPrice(localQuantity, pricePerItem);
+      const bogoCalc = calculateBOGOPrice(localQuantity, basePrice, modifiersPrice);
       return {
         total: bogoCalc.discountedTotal,
         original: bogoCalc.originalTotal,
@@ -552,6 +557,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       };
     }
 
+    const pricePerItem = basePrice + modifiersPrice;
     const total = pricePerItem * localQuantity;
     return { total, original: total, showStrikethrough: false };
   };
