@@ -106,9 +106,18 @@ const MenuItemCard = ({
             {item.description}
           </div>
 
-          {Array.isArray(item.dietaryOptions) &&
-            item.dietaryOptions.length > 0 && (
-              <div className="flex gap-2 mt-2">
+          {/* BOGO Badge and Dietary Options Row */}
+          {(item.bogoOffer || (Array.isArray(item.dietaryOptions) && item.dietaryOptions.length > 0)) && (
+            <div className="flex gap-2 mt-2 items-center">
+              {/* BOGO Badge */}
+              {item.bogoOffer && (
+                <div className="bg-red-600 text-white px-2 py-1 rounded text-xs font-semibold whitespace-nowrap">
+                  Buy 1, Get 1 Free
+                </div>
+              )}
+              
+              {/* Dietary Options */}
+              {Array.isArray(item.dietaryOptions) && item.dietaryOptions.length > 0 && (
                 <TooltipProvider>
                   {item.dietaryOptions
                     .map((option: any) =>
@@ -160,13 +169,13 @@ const MenuItemCard = ({
                       );
                     })}
                 </TooltipProvider>
-              </div>
-            )}
+              )}
+            </div>
+          )}
         </div>
 
         <div className="relative h-full">
-          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden">
-
+          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden relative">
             <img
               src={item.imageUrl || placeHolder.src}
               alt={`Best ${item.productName} in ${branchName}`}
