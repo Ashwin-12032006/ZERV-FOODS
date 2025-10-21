@@ -13,7 +13,7 @@ import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { RootState } from "@/store/store";
 import { setAppliedCoupon } from "@/store/system/system.slice";
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Minus, Plus } from "lucide-react";
 import { X } from "lucide-react";
 import { nanoid } from "nanoid";
+import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 
 interface ItemDetailsModalProps {
   open: boolean;
@@ -89,10 +90,17 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [cartItemId, setCartItemId] = useState<string>(existingCartItemId ?? nanoid());
   const [itemSpecialInstructions, setItemSpecialInstructions] = useState("");
   const [bogoInitialized, setBogoInitialized] = useState(false); // Track if BOGO quantity was set
+  const [isSignInOpen, setIsSignInOpen] = useState(false); // Track sign-in modal for BOGO
+  const [pendingBogoAdd, setPendingBogoAdd] = useState(false); // Track if we're waiting for sign-in to add BOGO
+  
+  // Use ref for synchronous tracking of guest continue (to prevent double-add)
+  const guestContinueHandledRef = useRef(false);
+  
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as unknown as Record<string, CartItem>;
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
   const userId = useSelector((state: any) => state.system.user?.user?.userId);
+  const isAuthenticated = useSelector((state: RootState) => state?.system?.user?.isAuthenticated);
   const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
 
   // Reset BOGO initialization when modal opens or product changes
@@ -100,8 +108,31 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     if (!open) {
       setBogoInitialized(false);
       setLocalQuantity(1);
+      setPendingBogoAdd(false);
+      guestContinueHandledRef.current = false; // Reset ref
     }
   }, [open, productId]);
+
+  // Handle sign-in success: proceed with BOGO add
+  useEffect(() => {
+    if (pendingBogoAdd && isAuthenticated && !isSignInOpen) {
+      // User successfully signed in, proceed with adding to cart with BOGO discount
+      setPendingBogoAdd(false);
+      proceedWithAddToCart();
+    }
+  }, [isAuthenticated, pendingBogoAdd, isSignInOpen]);
+
+  // Handle sign-in modal close: if user dismissed without action, just clean up
+  const handleSignInModalClose = (open: boolean) => {
+    setIsSignInOpen(open);
+    
+    // If modal closed and no action was taken, just clean up (don't add to cart)
+    if (!open && pendingBogoAdd && !guestContinueHandledRef.current) {
+      // User dismissed modal without signing in or continuing as guest
+      // Just clean up, don't add to cart
+      setPendingBogoAdd(false);
+    }
+  };
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
@@ -323,8 +354,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     try {
       validateRequiredModifiers();
 
-      // Auto-apply BOGO coupon if item has BOGO offer
-      if (bogoOffer && localQuantity >= 2) {
+      // Check if BOGO item with qty >= 2 and user NOT authenticated
+      if (bogoOffer && localQuantity >= 2 && !isAuthenticated) {
+        // Show sign-in modal
+        setPendingBogoAdd(true);
+        setIsSignInOpen(true);
+        return; // Wait for sign-in or modal close
+      }
+
+      // Proceed with adding to cart
+      proceedWithAddToCart();
+    } catch (error: any) {
+      toast.error(error?.message || "An error occurred");
+    }
+  };
+
+  // Actual add to cart logic (called after auth check or directly if authenticated)
+  const proceedWithAddToCart = () => {
+    try {
+      validateRequiredModifiers();
+
+      // Auto-apply BOGO coupon if item has BOGO offer AND user is authenticated
+      if (bogoOffer && localQuantity >= 2 && isAuthenticated) {
         // Check if a different coupon is currently applied
         if (appliedCouponCode && appliedCouponCode !== bogoOffer.couponCode) {
           toast.info(`Previous coupon replaced with ${bogoOffer.title}`);
@@ -354,6 +405,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         },
       });
       onOpenChange(false);
+      toast.success(`Added ${localQuantity} to cart`);
     } catch (error: any) {
       toast.error(error?.message || "An error occurred");
     }
@@ -529,8 +581,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
 
-    // If BOGO offer exists and quantity >= 2, return discounted price
-    if (bogoOffer && localQuantity >= 2) {
+    // If BOGO offer exists and quantity >= 2 AND user is authenticated, return discounted price
+    if (bogoOffer && localQuantity >= 2 && isAuthenticated) {
       return calculateBOGOPrice(localQuantity, basePrice, modifiersPrice).discountedTotal;
     }
 
@@ -547,7 +599,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
 
-    // Check if BOGO applies: must have bogoOffer AND quantity >= 2
+    // Show BOGO pricing to EVERYONE (authenticated or not) for FOMO
     if (bogoOffer && localQuantity >= 2) {
       const bogoCalc = calculateBOGOPrice(localQuantity, basePrice, modifiersPrice);
       return {
@@ -557,6 +609,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       };
     }
 
+    // Not BOGO: show full price
     const pricePerItem = basePrice + modifiersPrice;
     const total = pricePerItem * localQuantity;
     return { total, original: total, showStrikethrough: false };
@@ -917,6 +970,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   }
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
@@ -950,8 +1004,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           <div className="sticky top-0 bg-white pb-2">
             {/* BOGO Badge in Modal */}
             {bogoOffer && (
-              <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
-                Buy 1, Get 1 Free
+              <div className="mb-3 flex items-center gap-2 flex-wrap">
+                <div className="inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
+                  Buy 1, Get 1 Free
+                </div>
+                {/* Hint for non-authenticated users */}
+                {!isAuthenticated && (
+                  <div className="inline-flex items-center gap-1 text-sm text-orange-700 bg-orange-100 px-2.5 py-1.5 rounded-md font-medium">
+                    🔑 Sign in required
+                  </div>
+                )}
               </div>
             )}
             
@@ -1131,6 +1193,36 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Sign-In Modal for BOGO items */}
+    <SignInModal 
+      open={isSignInOpen} 
+      onOpenChange={handleSignInModalClose}
+      promoInfo={
+        bogoOffer && pendingBogoAdd && productDetails
+          ? {
+              itemName: productDetails.productName,
+              quantity: localQuantity,
+              memberPrice: getPriceDisplay().total,
+              guestPrice: getPriceDisplay().original,
+              savings: getPriceDisplay().original - getPriceDisplay().total,
+            }
+          : undefined
+      }
+      onGuestContinue={() => {
+        // User chose to continue as guest, add at full price
+        // Set ref FIRST (synchronous) so close handler doesn't fire
+        guestContinueHandledRef.current = true;
+        
+        // Add to cart (will add at full price since not authenticated)
+        proceedWithAddToCart();
+        
+        // Clean up and close
+        setPendingBogoAdd(false);
+        setIsSignInOpen(false);
+      }}
+    />
+    </>
   );
 };
 
