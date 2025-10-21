@@ -96,6 +96,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Use ref for synchronous tracking of guest continue (to prevent double-add)
   const guestContinueHandledRef = useRef(false);
   
+  // Use ref to track if modifiers have been initialized for current product
+  const modifiersInitializedRef = useRef(false);
+  
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as unknown as Record<string, CartItem>;
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
@@ -110,6 +113,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       setLocalQuantity(1);
       setPendingBogoAdd(false);
       guestContinueHandledRef.current = false; // Reset ref
+      modifiersInitializedRef.current = false; // Reset modifiers initialization tracking
     }
   }, [open, productId]);
 
@@ -202,7 +206,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       }
 
       // Initialize selected modifiers from cart if the item exists in cart
-      if (productId) {
+      // Only do this once per product/modal open to avoid resetting user selections
+      if (productId && !modifiersInitializedRef.current) {
         const hashMapKey = cartItemId;
         const cartItem = cartMap[hashMapKey];
 
@@ -234,6 +239,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           // Reset special instructions for new items
           setItemSpecialInstructions("");
         }
+        
+        // Mark as initialized so we don't reset user selections
+        modifiersInitializedRef.current = true;
       }
     }
   }, [data, productId, branchId, cartMap, couponsData]);
