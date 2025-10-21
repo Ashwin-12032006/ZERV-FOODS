@@ -20,7 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ArrowLeft, Star, Gift, Tag } from "lucide-react";
+import { CalendarIcon, ArrowLeft, Star, Trophy, Tag } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
@@ -290,6 +290,9 @@ export function SignInModal({
           <SheetTitle className="font-montserrat font-bold text-xl md:text-2xl">
             {promoInfo ? "Sign in to use this promotion" : "Sign in to continue"}
           </SheetTitle>
+          <SheetDescription className="font-inter text-base">
+            If your email is registered, you'll be logged in. Otherwise, you'll set up a new account.
+          </SheetDescription>
         </SheetHeader>
 
         {/* Promo Savings Banner */}
@@ -381,13 +384,13 @@ export function SignInModal({
             <div className="flex flex-col items-center text-center gap-2">
               <Star className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-                Earn points with every order
+                Get rewarded for every order
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">
-              <Gift className="h-5 w-5 text-gray-700" />
+              <Trophy className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-                Redeem points for free food
+                Turn points into free meals
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">
