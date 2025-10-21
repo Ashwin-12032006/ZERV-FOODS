@@ -763,7 +763,9 @@ export function SignInModal({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent 
         side={isMobile ? "bottom" : "right"} 
-        className="flex flex-col h-full sm:max-w-md overflow-y-auto"
+        className={`flex flex-col overflow-y-auto ${
+          isMobile ? "h-[85vh] max-h-[85vh]" : "h-full sm:max-w-md"
+        }`}
       >
         {step === "phone" && renderPhoneStep()}
         {step === "otp" && renderOTPStep()}
