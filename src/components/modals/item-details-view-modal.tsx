@@ -126,16 +126,27 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     }
   }, [isAuthenticated, pendingBogoAdd, isSignInOpen]);
 
-  // Handle sign-in modal close: if user dismissed without action, just clean up
+  // Delayed cleanup: If modal closed but user didn't authenticate, clean up after delay
+  useEffect(() => {
+    if (!isSignInOpen && pendingBogoAdd && !guestContinueHandledRef.current && !isAuthenticated) {
+      // Modal closed, still not authenticated, and user didn't click "Skip Offer"
+      // Wait 500ms to allow auth state to update before cleaning up
+      const cleanupTimer = setTimeout(() => {
+        // Use callback form to check current state at cleanup time
+        setPendingBogoAdd(currentPending => {
+          // Only clean up if still pending (auth didn't succeed)
+          return currentPending ? false : currentPending;
+        });
+      }, 500);
+      
+      return () => clearTimeout(cleanupTimer);
+    }
+  }, [isSignInOpen, pendingBogoAdd, isAuthenticated]);
+
+  // Handle sign-in modal close: just update state, let useEffect handle cleanup
   const handleSignInModalClose = (open: boolean) => {
     setIsSignInOpen(open);
-    
-    // If modal closed and no action was taken, just clean up (don't add to cart)
-    if (!open && pendingBogoAdd && !guestContinueHandledRef.current) {
-      // User dismissed modal without signing in or continuing as guest
-      // Just clean up, don't add to cart
-      setPendingBogoAdd(false);
-    }
+    // Don't clean up here - let the useEffect above handle it with proper delay
   };
 
   // Use the productId directly to fetch detailed data
