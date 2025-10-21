@@ -1030,7 +1030,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 {/* Hint for non-authenticated users */}
                 {!isAuthenticated && (
                   <div className="inline-flex items-center gap-1 text-sm text-orange-700 bg-orange-100 px-2.5 py-1.5 rounded-md font-medium">
-                    🔑 Sign in required
+                    Sign in required
                   </div>
                 )}
               </div>
