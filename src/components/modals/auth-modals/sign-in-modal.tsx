@@ -75,12 +75,24 @@ const signUpFormSchema = z.object({
 
 type SignUpFormValues = z.infer<typeof signUpFormSchema>;
 
+interface PromoInfo {
+  itemName: string;
+  quantity: number;
+  memberPrice: number;
+  guestPrice: number;
+  savings: number;
+}
+
 export function SignInModal({
   open,
   onOpenChange,
+  promoInfo,
+  onGuestContinue,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  promoInfo?: PromoInfo;
+  onGuestContinue?: () => void;
 }) {
   const { config } = useWebsiteConfig();
   const restaurantName = config.restaurantName;
@@ -272,6 +284,7 @@ export function SignInModal({
           set up a new account.
         </DialogDescription>
       </DialogHeader>
+
       <div className="flex flex-col gap-2">
         <label
           htmlFor="email-input"
@@ -315,6 +328,17 @@ export function SignInModal({
             "Get OTP"
           )}
         </button>
+
+        {/* Continue as Guest button */}
+        {promoInfo && onGuestContinue && (
+          <button
+            onClick={onGuestContinue}
+            className="mt-2 w-full py-2 rounded-lg border-2 border-gray-300 text-gray-700 font-montserrat hover:bg-gray-50 text-sm font-medium"
+          >
+            Skip Offer - Pay Full Price ${promoInfo.guestPrice.toFixed(2)}
+          </button>
+        )}
+
         <div className="text-zinc-500 text-xs font-inter leading-tight">
           By continuing you agree to our{" "}
           <Link href="/terms-of-use" className="underline hover:text-primary">
