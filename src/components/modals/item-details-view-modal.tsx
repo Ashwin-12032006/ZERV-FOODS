@@ -96,6 +96,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Use ref for synchronous tracking of guest continue (to prevent double-add)
   const guestContinueHandledRef = useRef(false);
   
+  // Use ref to track if modifiers have been initialized for current product
+  const modifiersInitializedRef = useRef(false);
+  
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as unknown as Record<string, CartItem>;
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
@@ -110,6 +113,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       setLocalQuantity(1);
       setPendingBogoAdd(false);
       guestContinueHandledRef.current = false; // Reset ref
+      modifiersInitializedRef.current = false; // Reset modifiers initialization tracking
     }
   }, [open, productId]);
 
@@ -122,16 +126,27 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     }
   }, [isAuthenticated, pendingBogoAdd, isSignInOpen]);
 
-  // Handle sign-in modal close: if user dismissed without action, just clean up
+  // Delayed cleanup: If modal closed but user didn't authenticate, clean up after delay
+  useEffect(() => {
+    if (!isSignInOpen && pendingBogoAdd && !guestContinueHandledRef.current && !isAuthenticated) {
+      // Modal closed, still not authenticated, and user didn't click "Skip Offer"
+      // Wait 500ms to allow auth state to update before cleaning up
+      const cleanupTimer = setTimeout(() => {
+        // Use callback form to check current state at cleanup time
+        setPendingBogoAdd(currentPending => {
+          // Only clean up if still pending (auth didn't succeed)
+          return currentPending ? false : currentPending;
+        });
+      }, 500);
+      
+      return () => clearTimeout(cleanupTimer);
+    }
+  }, [isSignInOpen, pendingBogoAdd, isAuthenticated]);
+
+  // Handle sign-in modal close: just update state, let useEffect handle cleanup
   const handleSignInModalClose = (open: boolean) => {
     setIsSignInOpen(open);
-    
-    // If modal closed and no action was taken, just clean up (don't add to cart)
-    if (!open && pendingBogoAdd && !guestContinueHandledRef.current) {
-      // User dismissed modal without signing in or continuing as guest
-      // Just clean up, don't add to cart
-      setPendingBogoAdd(false);
-    }
+    // Don't clean up here - let the useEffect above handle it with proper delay
   };
 
   // Use the productId directly to fetch detailed data
@@ -202,7 +217,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       }
 
       // Initialize selected modifiers from cart if the item exists in cart
-      if (productId) {
+      // Only do this once per product/modal open to avoid resetting user selections
+      if (productId && !modifiersInitializedRef.current) {
         const hashMapKey = cartItemId;
         const cartItem = cartMap[hashMapKey];
 
@@ -234,6 +250,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           // Reset special instructions for new items
           setItemSpecialInstructions("");
         }
+        
+        // Mark as initialized so we don't reset user selections
+        modifiersInitializedRef.current = true;
       }
     }
   }, [data, productId, branchId, cartMap, couponsData]);
@@ -1011,7 +1030,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 {/* Hint for non-authenticated users */}
                 {!isAuthenticated && (
                   <div className="inline-flex items-center gap-1 text-sm text-orange-700 bg-orange-100 px-2.5 py-1.5 rounded-md font-medium">
-                    🔑 Sign in required
+                    Sign in required
                   </div>
                 )}
               </div>

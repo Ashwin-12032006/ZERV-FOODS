@@ -1,10 +1,10 @@
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   Form,
   FormControl,
@@ -20,7 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ArrowLeft } from "lucide-react";
+import { CalendarIcon, ArrowLeft, Star, Gift, Tag } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
@@ -103,7 +103,16 @@ export function SignInModal({
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const dispatch = useDispatch();
+
+  // Detect screen size for Sheet side prop
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
@@ -274,100 +283,152 @@ export function SignInModal({
   };
 
   const renderPhoneStep = () => (
-    <>
-      <DialogHeader>
-        <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
-          Continue with Email
-        </DialogTitle>
-        <DialogDescription className="font-inter text-base">
-          If your email is registered, you'll be logged in. Otherwise, you'll
-          set up a new account.
-        </DialogDescription>
-      </DialogHeader>
+    <div className="flex flex-col h-full">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col gap-6">
+        <SheetHeader>
+          <SheetTitle className="font-montserrat font-bold text-xl md:text-2xl">
+            {promoInfo ? "Sign in to use this promotion" : "Sign in to continue"}
+          </SheetTitle>
+        </SheetHeader>
 
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="email-input"
-          className="font-medium font-inter text-base"
-        >
-          Email
-          <span className="text-red-600"> *</span>
-        </label>
-        <Input
-          id="email-input"
-          type="email"
-          value={email}
-          onChange={handleEmailChange}
-          onBlur={() => {
-            if (email !== "") {
-              setEmailTouched(true);
-              setEmailError(validateEmail(email));
-            }
-          }}
-          placeholder="e.g., johndoe@gmail.com"
-          className={`text-base font-montserrat border-2 ${
-            emailError && emailTouched ? "border-red-500" : "border-zinc-200"
-          } rounded-lg shadow-none h-[50px]`}
-        />
-        {emailError && emailTouched && (
-          <div className="text-red-500 text-xs font-inter">{emailError}</div>
-        )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <button
-          onClick={handleGetOTP}
-          disabled={sendOTPMutation.isPending || !email}
-          className="mt-4 w-full py-2 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
-        >
-          {sendOTPMutation.isPending ? (
-            <div className="flex items-center justify-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Sending...
+        {/* Promo Savings Banner */}
+        {promoInfo && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-900">
+                  {promoInfo.itemName} ({promoInfo.quantity})
+                </p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Member price: ${promoInfo.memberPrice.toFixed(2)}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-lg font-bold text-green-600">
+                  Save ${promoInfo.savings.toFixed(2)}
+                </p>
+                <p className="text-xs text-gray-500 line-through">
+                  ${promoInfo.guestPrice.toFixed(2)}
+                </p>
+              </div>
             </div>
-          ) : (
-            "Get OTP"
-          )}
-        </button>
-
-        {/* Continue as Guest button */}
-        {promoInfo && onGuestContinue && (
-          <button
-            onClick={onGuestContinue}
-            className="mt-2 w-full py-2 rounded-lg border-2 border-gray-300 text-gray-700 font-montserrat hover:bg-gray-50 text-sm font-medium"
-          >
-            Skip Offer - Pay Full Price ${promoInfo.guestPrice.toFixed(2)}
-          </button>
+          </div>
         )}
 
-        <div className="text-zinc-500 text-xs font-inter leading-tight">
-          By continuing you agree to our{" "}
-          <Link href="/terms-of-use" className="underline hover:text-primary">
-            Terms of Use
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy-policy" className="underline hover:text-primary">
-            Privacy Policy
-          </Link>
-          . You may receive SMS messages or emails from {restaurantName} and our technology partner, Ohana, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
+        <hr className="border-gray-200" />
+
+        {/* Email Input */}
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="email-input"
+            className="font-medium font-inter text-sm text-gray-700"
+          >
+            Email<span className="text-red-600"> *</span>
+          </label>
+          <Input
+            id="email-input"
+            type="email"
+            value={email}
+            onChange={handleEmailChange}
+            onBlur={() => {
+              if (email !== "") {
+                setEmailTouched(true);
+                setEmailError(validateEmail(email));
+              }
+            }}
+            placeholder="Email address"
+            className={`text-base font-montserrat border-2 ${
+              emailError && emailTouched ? "border-red-500" : "border-zinc-200"
+            } rounded-lg shadow-none h-12`}
+          />
+          {emailError && emailTouched && (
+            <div className="text-red-500 text-xs font-inter">{emailError}</div>
+          )}
         </div>
       </div>
-    </>
+
+      {/* Footer with Buttons and Benefits */}
+      <div className="flex-none border-t border-gray-200 pt-4 mt-auto">
+        <div className="flex flex-col gap-4">
+          <button
+            onClick={handleGetOTP}
+            disabled={sendOTPMutation.isPending || !email}
+            className="w-full py-3 rounded-lg bg-primary text-white font-montserrat hover:bg-primary-hover text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+          >
+            {sendOTPMutation.isPending ? (
+              <div className="flex items-center justify-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Sending...
+              </div>
+            ) : (
+              "Continue with Email"
+            )}
+          </button>
+
+          {/* Skip Offer button */}
+          {promoInfo && onGuestContinue && (
+            <button
+              onClick={onGuestContinue}
+              className="w-full py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-montserrat hover:bg-gray-50 text-sm font-semibold"
+            >
+              Skip Offer - Pay Full Price ${promoInfo.guestPrice.toFixed(2)}
+            </button>
+          )}
+
+          {/* Benefits Section */}
+          <div className="grid grid-cols-3 gap-4 py-4 border-t border-gray-200">
+            <div className="flex flex-col items-center text-center gap-2">
+              <Star className="h-5 w-5 text-gray-700" />
+              <p className="text-xs text-gray-600 leading-tight">
+                Earn points with every order
+              </p>
+            </div>
+            <div className="flex flex-col items-center text-center gap-2">
+              <Gift className="h-5 w-5 text-gray-700" />
+              <p className="text-xs text-gray-600 leading-tight">
+                Redeem points for free food
+              </p>
+            </div>
+            <div className="flex flex-col items-center text-center gap-2">
+              <Tag className="h-5 w-5 text-gray-700" />
+              <p className="text-xs text-gray-600 leading-tight">
+                Receive exclusive discounts
+              </p>
+            </div>
+          </div>
+
+          {/* Terms of Service */}
+          <div className="text-zinc-500 text-xs font-inter leading-tight">
+            By continuing you agree to our{" "}
+            <Link href="/terms-of-use" className="underline hover:text-primary">
+              Terms of Use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy-policy" className="underline hover:text-primary">
+              Privacy Policy
+            </Link>
+            . You may receive SMS messages or emails from {restaurantName} and our technology partner, Ohana, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
+          </div>
+        </div>
+      </div>
+    </div>
   );
 
   const renderOTPStep = () => (
     <>
-      <DialogHeader>
-        <DialogTitle className="font-montserrat gap-1 flex items-center font-bold text-xl md:text-2xl">
+      <SheetHeader>
+        <SheetTitle className="font-montserrat gap-1 flex items-center font-bold text-xl md:text-2xl">
           Welcome Back!{" "}
           <span className="text-3xl animate-wave-animation origin-[70%_70%] inline-block">
             👋
           </span>
-        </DialogTitle>
-        <DialogDescription className="text-zinc-600 font-inter text-base">
+        </SheetTitle>
+        <SheetDescription className="text-zinc-600 font-inter text-base">
           We've sent a 4-digit code to your email {email}. Please enter it
           below.
-        </DialogDescription>
-      </DialogHeader>
+        </SheetDescription>
+      </SheetHeader>
       <div className="flex flex-col items-center gap-4">
         <div className="flex flex-col gap-1 w-full">
           <label
@@ -436,8 +497,8 @@ export function SignInModal({
 
   const renderCreateAccountStep = () => (
     <>
-      <DialogHeader>
-        <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl flex items-center gap-2">
+      <SheetHeader>
+        <SheetTitle className="font-montserrat font-bold text-xl md:text-2xl flex items-center gap-2">
           <button
             onClick={() => setStep("phone")}
             className="p-2 hover:bg-gray-100 rounded-full"
@@ -446,12 +507,12 @@ export function SignInModal({
             <ArrowLeft className="w-6 h-6" />
           </button>
           Create an Account! ✨
-        </DialogTitle>
-        <DialogDescription className="text-zinc-600 font-inter text-base">
+        </SheetTitle>
+        <SheetDescription className="text-zinc-600 font-inter text-base">
           Let's get started! Provide your personal details to create your
           account.
-        </DialogDescription>
-      </DialogHeader>
+        </SheetDescription>
+      </SheetHeader>
 
       <Form {...form}>
         <form
@@ -469,7 +530,7 @@ export function SignInModal({
                 <FormControl>
                   <Input
                     type="email"
-                    placeholder="e.g., johndoe@gmail.com"
+                    placeholder="Email address"
                     className="text-base font-medium font-montserrat border-2 border-zinc-200 rounded-lg shadow-none"
                     {...field}
                   />
@@ -699,13 +760,18 @@ export function SignInModal({
   }, [step, email, form]);
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+    <Sheet open={open} onOpenChange={handleOpenChange}>
+      <SheetContent 
+        side={isMobile ? "bottom" : "right"} 
+        className={`flex flex-col overflow-y-auto ${
+          isMobile ? "h-[85vh] max-h-[85vh]" : "h-full sm:max-w-md"
+        }`}
+      >
         {step === "phone" && renderPhoneStep()}
         {step === "otp" && renderOTPStep()}
         {step === "create-account" && renderCreateAccountStep()}
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
