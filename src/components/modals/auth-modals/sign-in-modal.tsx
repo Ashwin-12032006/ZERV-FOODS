@@ -290,6 +290,9 @@ export function SignInModal({
           <SheetTitle className="font-montserrat font-bold text-xl md:text-2xl">
             {promoInfo ? "Sign in to use this promotion" : "Sign in to continue"}
           </SheetTitle>
+          <SheetDescription className="font-inter text-base">
+            If your email is registered, you'll be logged in. Otherwise, you'll set up a new account.
+          </SheetDescription>
         </SheetHeader>
 
         {/* Promo Savings Banner */}

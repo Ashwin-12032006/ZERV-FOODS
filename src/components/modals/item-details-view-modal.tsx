@@ -1023,16 +1023,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           <div className="sticky top-0 bg-white pb-2">
             {/* BOGO Badge in Modal */}
             {bogoOffer && (
-              <div className="mb-3 flex items-center gap-2 flex-wrap">
-                <div className="inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
-                  Buy 1, Get 1 Free
-                </div>
-                {/* Hint for non-authenticated users */}
-                {!isAuthenticated && (
-                  <div className="inline-flex items-center gap-1 text-sm text-orange-700 bg-orange-100 px-2.5 py-1.5 rounded-md font-medium">
-                    Sign in required
-                  </div>
-                )}
+              <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
+                Buy 1, Get 1 Free
               </div>
             )}
             
