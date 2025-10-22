@@ -2,15 +2,15 @@
 
 import { RootState } from "@/store";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
 import { Leaf, ShoppingCart } from "lucide-react";
 
@@ -24,6 +24,15 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect screen size for Sheet side prop
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const calculateItemPrice = (item: any) => {
     // Base item price
@@ -59,17 +68,21 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const handleRemoveItem = (itemId: string) => {};
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[580px] max-h-[600px] flex flex-col bg-gray-100">
-        <div className=" pb-2">
-          <DialogHeader>
-            <DialogTitle className="font-montserrat font-semibold text-3xl">
-              My Cart
-            </DialogTitle>
-          </DialogHeader>
-        </div>
+    <Sheet open={isOpen} onOpenChange={onClose}>
+      <SheetContent 
+        side={isMobile ? "bottom" : "right"} 
+        className={`flex flex-col bg-gray-100 ${
+          isMobile ? "h-[85vh] max-h-[85vh]" : "h-full sm:max-w-md"
+        }`}
+      >
+        <SheetHeader className="pb-2">
+          <SheetTitle className="font-montserrat font-semibold text-3xl">
+            My Cart
+          </SheetTitle>
+        </SheetHeader>
+
         <div
-          className="overflow-y-auto space-y-2 flex-1 max-h-[600px]"
+          className="overflow-y-auto space-y-2 flex-1"
           style={{ scrollbarWidth: "none" }}
         >
           {cartItems.length === 0 ? (
@@ -97,7 +110,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="">
+        <div className="pt-4 border-t border-gray-200">
           <button
             onClick={handleCheckout}
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
@@ -106,8 +119,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             Checkout | ${totalPrice.toFixed(2)}
           </button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 };
 
