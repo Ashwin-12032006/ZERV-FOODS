@@ -428,9 +428,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       });
       onOpenChange(false);
       
-      // Show combined message if coupon was replaced
+      // Show combined message if coupon was replaced (with longer duration to read)
       if (couponReplaced) {
-        toast.success(`Added ${localQuantity} to cart • Previous coupon replaced with ${bogoOffer?.title}`);
+        toast.success(`Added ${localQuantity} to cart • Previous coupon replaced with ${bogoOffer?.title}`, { 
+          duration: 4000 
+        });
       } else {
         toast.success(`Added ${localQuantity} to cart`);
       }
