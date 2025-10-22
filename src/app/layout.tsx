@@ -109,7 +109,7 @@ export default async function RootLayout({
               info: "!text-sky-500 !border-transparent",
             },
           }}
-          duration={2000}
+          duration={4000}
         />
         <Providers>
           <Header />
