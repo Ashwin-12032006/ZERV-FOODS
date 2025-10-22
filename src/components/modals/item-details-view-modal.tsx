@@ -393,11 +393,14 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     try {
       validateRequiredModifiers();
 
+      // Track if coupon was replaced for toast message
+      let couponReplaced = false;
+
       // Auto-apply BOGO coupon if item has BOGO offer AND user is authenticated
       if (bogoOffer && localQuantity >= 2 && isAuthenticated) {
         // Check if a different coupon is currently applied
         if (appliedCouponCode && appliedCouponCode !== bogoOffer.couponCode) {
-          toast.info(`Previous coupon replaced with ${bogoOffer.title}`);
+          couponReplaced = true;
         }
         dispatch(setAppliedCoupon({ couponCode: bogoOffer.couponCode }));
       }
@@ -424,7 +427,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         },
       });
       onOpenChange(false);
-      toast.success(`Added ${localQuantity} to cart`);
+      
+      // Show combined message if coupon was replaced
+      if (couponReplaced) {
+        toast.success(`Added ${localQuantity} to cart • Previous coupon replaced with ${bogoOffer?.title}`);
+      } else {
+        toast.success(`Added ${localQuantity} to cart`);
+      }
     } catch (error: any) {
       toast.error(error?.message || "An error occurred");
     }
