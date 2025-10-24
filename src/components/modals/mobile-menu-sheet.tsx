@@ -15,6 +15,7 @@ interface MobileMenuSheetProps {
   onOrderNow: () => void;
   isAuthenticated: boolean;
   firstName: string;
+  userPoints?: number;
   hideOrderNow?: boolean;
   onHome?: () => void;
   onCatering?: (() => void) | undefined;
@@ -25,6 +26,7 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
   onOrderNow,
   isAuthenticated,
   firstName,
+  userPoints = 0,
   hideOrderNow = false,
   onHome,
   onCatering,
@@ -82,7 +84,21 @@ const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({
               onClick={handleSignInClick}
               className="w-full rounded-lg py-2 border-2 border-gray-700 font-montserrat hover:bg-zinc-100 text-base font-medium"
             >
-              {isAuthenticated ? `Hi, ${firstName}` : "Sign In"}
+              {isAuthenticated ? (
+                <span className="flex items-center justify-center gap-1">
+                  <span>Hi, {firstName}</span>
+                  {userPoints > 0 && (
+                    <>
+                      <span className="text-gray-400">|</span>
+                      <span className="text-primary font-semibold">
+                        {Math.round(userPoints)} pts
+                      </span>
+                    </>
+                  )}
+                </span>
+              ) : (
+                "Sign In"
+              )}
             </button>
             {!hideOrderNow && (
               <button
