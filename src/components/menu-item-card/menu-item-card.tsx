@@ -11,7 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Leaf, WheatOff, Sprout } from "lucide-react";
+import { Leaf, WheatOff, Sprout, Lock } from "lucide-react";
 import { IconBrandPeanut } from "@tabler/icons-react";
 import { placeHolder } from "@/assets/pngs";
 
@@ -94,14 +94,25 @@ const MenuItemCard = ({
   return (
     <>
       <div
-        className="bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] cursor-pointer border-2 border-transparent hover:border-zinc-200 transition-all duration-200"
+        className={`bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] border-2 border-transparent transition-all duration-200 ${
+          item?.isLocked 
+            ? 'opacity-70 cursor-not-allowed' 
+            : 'cursor-pointer hover:border-zinc-200'
+        }`}
         onClick={onPressCard}
       >
         <div className="flex flex-col gap-1 font-inter p-3 h-full">
           <div className="text-lg font-medium line-clamp-1">
             {item?.name || item?.productName}
           </div>
-          <div className="text-sm md:text-base">${item.price.toFixed(2)}</div>
+          {item?.isLocked ? (
+            <div className="flex items-center gap-2 text-sm md:text-base text-zinc-600 font-medium">
+              <Lock className="w-4 h-4" />
+              <span>Need {item.pointsNeeded} more points</span>
+            </div>
+          ) : (
+            <div className="text-sm md:text-base">${item.price.toFixed(2)}</div>
+          )}
           <div className="line-clamp-2 text-sm md:text-base flex-1">
             {item.description}
           </div>
@@ -183,7 +194,7 @@ const MenuItemCard = ({
             />
           </div>
           <div className="absolute bottom-2 right-2 w-fit">
-            {(typeof userPoints === "number"
+            {!item?.isLocked && (typeof userPoints === "number"
               ? item?.pointsToRedeem <= userPoints
               : true) && (
               <QuantityControl
