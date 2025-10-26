@@ -122,7 +122,7 @@ const Rewards = () => {
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
       <div className="font-montserrat text-3xl font-semibold">Rewards</div>
-      <div className="bg-primary-light flex flex-col justify-center gap-4 p-4 rounded-lg">
+      <div className="bg-primary-light flex flex-col justify-center gap-3 p-6 rounded-lg">
         <div className="flex justify-between items-center font-inter text-sm md:text-base">
           <div className="font-medium">Points Available</div>
           <button
@@ -132,16 +132,82 @@ const Rewards = () => {
             History
           </button>
         </div>
-        <div className="flex items-center justify-between gap-2 text-2xl md:text-4xl font-bold font-montserrat">
-          {isPointsLoading ? (
-            <div className="flex items-center">
-              <Loader2 className="h-7 w-7 animate-spin text-primary" />
-            </div>
-          ) : (
-            <div className="text-primary">{Math.round(userPoints)}</div>
-          )}
-          <Icons.reward className="w-10 h-10 text-primary" />
+        
+        <div className="flex items-baseline gap-2">
+          <div className="text-4xl md:text-5xl font-bold font-montserrat">
+            {isPointsLoading ? (
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            ) : (
+              <span className="text-zinc-900">{Math.round(userPoints)}</span>
+            )}
+          </div>
+          <div className="text-xl md:text-2xl font-semibold text-primary">Points</div>
         </div>
+
+        {/* Progress Tracker */}
+        {!isPointsLoading && availablePointTiers.length > 0 && (() => {
+          const nextTier = availablePointTiers.find(tier => (tier || 0) > userPoints);
+          const maxTier = Math.max(...availablePointTiers.filter((t): t is number => t !== undefined));
+          
+          if (nextTier) {
+            const pointsToNext = nextTier - userPoints;
+            const progressPercentage = (userPoints / maxTier) * 100;
+            
+            return (
+              <div className="space-y-3 pt-2">
+                <div className="text-sm text-zinc-700 font-inter">
+                  {pointsToNext.toLocaleString()}pts until your next reward
+                </div>
+                
+                {/* Progress Bar with Gift Icon */}
+                <div className="relative">
+                  {/* Background bar */}
+                  <div className="w-full h-2 bg-white rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-primary to-primary-hover transition-all duration-500"
+                      style={{ width: `${Math.min(progressPercentage, 100)}%` }}
+                    />
+                  </div>
+                  
+                  {/* Gift Icon on progress */}
+                  <div
+                    className="absolute -top-2 transform -translate-x-1/2 transition-all duration-500"
+                    style={{ left: `${Math.min(progressPercentage, 100)}%` }}
+                  >
+                    <div className="bg-primary rounded-full p-1.5 shadow-lg">
+                      <Icons.reward className="w-5 h-5 text-white" />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Milestone markers */}
+                <div className="flex justify-between items-center text-xs text-zinc-600 font-inter px-1">
+                  {availablePointTiers.map((tier) => (
+                    <div 
+                      key={tier} 
+                      className={`${
+                        (tier || 0) <= userPoints ? 'font-semibold text-primary' : ''
+                      }`}
+                    >
+                      {(tier || 0).toLocaleString()}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          } else if (userPoints > 0) {
+            // User has reached the highest tier
+            return (
+              <div className="pt-2">
+                <div className="flex items-center gap-2 text-sm font-inter text-primary font-semibold">
+                  <Icons.reward className="w-5 h-5" />
+                  <span>🎉 You've unlocked all reward tiers!</span>
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })()}
       </div>
       <div className="flex justify-between items-center">
         <div className="text-sm md:text-xl font-medium font-montserrat">Redeem Points</div>
