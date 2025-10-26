@@ -110,6 +110,10 @@ const MenuItemCard = ({
               <Lock className="w-4 h-4" />
               <span>Need {item.pointsNeeded} more points</span>
             </div>
+          ) : item?.IsAddedFromRewards ? (
+            <div className="text-sm md:text-base">
+              {item?.pointsToRedeem || 500} points
+            </div>
           ) : (
             <div className="text-sm md:text-base">${item.price.toFixed(2)}</div>
           )}

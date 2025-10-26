@@ -94,12 +94,12 @@ const Rewards = () => {
 
   // Filter point options to only show tiers with available items
   const pointOptions = [
-    { value: 500, label: "500" },
-    { value: 1000, label: "1K" },
-    { value: 1500, label: "1.5K" },
-    { value: 2000, label: "2K" },
-    { value: 2500, label: "2.5K" },
-    { value: 3000, label: "3K" },
+    { value: 500, label: "500 Points" },
+    { value: 1000, label: "1,000 Points" },
+    { value: 1500, label: "1,500 Points" },
+    { value: 2000, label: "2,000 Points" },
+    { value: 2500, label: "2,500 Points" },
+    { value: 3000, label: "3,000 Points" },
   ].filter(option => availablePointTiers.includes(option.value));
 
   // Filter products for the selected point tier (show all, not just affordable)

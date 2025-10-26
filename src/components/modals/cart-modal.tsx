@@ -4,6 +4,8 @@ import { RootState } from "@/store";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { UserService } from "@/services/user.service";
 
 import {
   Sheet,
@@ -25,6 +27,18 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   const cart = useSelector((state: RootState) => state?.order?.cart);
   const cartItems = Array.isArray(cart?.items) ? cart.items : [];
   const [isMobile, setIsMobile] = useState(false);
+  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+  const isAuthenticated = useSelector((state: RootState) => state?.system?.user?.isAuthenticated);
+
+  // Fetch user rewards to calculate redeemable quantities
+  const { data: rewardsData } = useQuery({
+    queryKey: ["userRewards", userId],
+    queryFn: () => UserService.getUserRewards(userId),
+    retry: false,
+    enabled: !!userId && isAuthenticated && isOpen,
+  });
+
+  const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
   // Detect screen size for Sheet side prop
   useEffect(() => {
@@ -56,7 +70,31 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
   };
 
   const totalPrice = cartItems.reduce(
-    (sum, item) => sum + calculateItemPrice(item),
+    (sum: number, item: any) => {
+      // For reward items, only charge for items beyond what can be redeemed
+      if (item?.IsAddedFromRewards) {
+        const pointsToRedeem = item?.pointsToRedeem || 500;
+        const redeemableQuantity = Math.floor(userPoints / pointsToRedeem);
+        const paidQuantity = Math.max(0, (item?.quantity || 1) - redeemableQuantity);
+        
+        // Calculate price per item (base + modifiers)
+        let itemPrice = typeof item.price === "number" ? item.price : 0;
+        if (item.modifierGroups && Array.isArray(item.modifierGroups)) {
+          item.modifierGroups.forEach((group: any) => {
+            if (group.options && Array.isArray(group.options)) {
+              group.options.forEach((option: any) => {
+                if (typeof option.price === "number") {
+                  itemPrice += option.price;
+                }
+              });
+            }
+          });
+        }
+        
+        return sum + (itemPrice * paidQuantity);
+      }
+      return sum + calculateItemPrice(item);
+    },
     0
   );
 
@@ -93,18 +131,19 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
               </div>
             </div>
           ) : (
-            cartItems.map((item, index) => (
+            cartItems.map((item: any, index: number) => (
               <CartItemCard
                 key={`${item.productId}-${item.branchId || ""}-${index}`}
                 name={item?.name}
+                productName={item?.productName}
                 price={item?.price}
                 image={item?.image}
-                quantity={item?.quantity}
                 onModify={() => console.log(`Modify ${item.id}`)}
                 onRemove={() => handleRemoveItem(item.id)}
                 cart={cart}
                 item={item}
                 existingItemIndex={index}
+                userPoints={userPoints}
               />
             ))
           )}

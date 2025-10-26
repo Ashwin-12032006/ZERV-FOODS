@@ -1,6 +1,6 @@
 import QuantityControl from "@/components/quantity-control/quantity-control";
 import { Product } from "@/services/menu.service";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Gift } from "lucide-react";
 import React from "react";
 import { useDispatch } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
@@ -34,8 +34,15 @@ interface CartItemProps {
     modifierGroups?: IModifierGroup[];
     specialInstructions?: string;
     name?: string;
+    IsAddedFromRewards?: boolean;
+    pointsToRedeem?: number;
+    quantity?: number;
+    cartItemId?: string;
   };
   cart: ICart;
+  existingItemIndex?: number;
+  userPoints?: number;
+  isSmallButton?: boolean;
 }
 
 const CartItemCard: React.FC<CartItemProps> = ({
@@ -44,6 +51,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
   name,
   cart,
   existingItemIndex,
+  userPoints = 0,
 }) => {
   const dispatch = useDispatch();
 
@@ -128,9 +136,47 @@ const CartItemCard: React.FC<CartItemProps> = ({
               {item.specialInstructions}
             </div>
           )}
-          <div className="text-base font-medium">
-            ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
-          </div>
+          {item?.IsAddedFromRewards ? (
+            (() => {
+              const pointsToRedeem = item?.pointsToRedeem || 500;
+              const totalQuantity = item?.quantity || 1;
+              const maxRedeemable = Math.floor(userPoints / pointsToRedeem);
+              const actualRedeemed = Math.min(maxRedeemable, totalQuantity);
+              const paidQuantity = Math.max(0, totalQuantity - actualRedeemed);
+              const pricePerItem = calculateItemPrice();
+              const paidTotal = pricePerItem * paidQuantity;
+
+              return (
+                <div className="flex flex-col gap-0.5">
+                  {/* Price line: strikethrough + actual price */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-base line-through text-gray-400">
+                      ${(pricePerItem * totalQuantity).toFixed(2)}
+                    </span>
+                    <span className="text-base font-medium">
+                      ${paidTotal.toFixed(2)}
+                    </span>
+                  </div>
+                  
+                  {/* Gift icon and text at bottom */}
+                  {actualRedeemed > 0 && (
+                    <div className="flex items-center gap-1 text-sm text-red-500">
+                      <Gift className="w-4 h-4" />
+                      <span>
+                        {actualRedeemed === totalQuantity 
+                          ? 'Paid with points' 
+                          : `${actualRedeemed} Paid with points`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          ) : (
+            <div className="text-base font-medium">
+              ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
+            </div>
+          )}
           {item?.productId && (
             <div className="flex gap-3 w-full font-inter">
               <button

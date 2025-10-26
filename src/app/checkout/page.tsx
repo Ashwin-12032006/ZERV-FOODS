@@ -120,6 +120,18 @@ const CheckoutPage = () => {
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
   );
+  const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+  const isAuthenticated = useSelector((state: RootState) => state?.system?.user?.isAuthenticated);
+
+  // Fetch user rewards to calculate redeemable quantities
+  const { data: rewardsData } = useQuery({
+    queryKey: ["userRewards", userId],
+    queryFn: () => UserService.getUserRewards(userId),
+    retry: false,
+    enabled: !!userId && isAuthenticated,
+  });
+
+  const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
   const [selectedBranch, setSelectedBranch] = React.useState<
     IBranchResponse["data"] | null
   >(null);
@@ -817,17 +829,22 @@ const CheckoutPage = () => {
                         <NoData icon="cart" text="Your cart is empty" />
                       </div>
                     ) : (
-                      cartItems.map((item, index) => (
+                      cartItems.map((item: any, index: number) => (
                         <CartItemCard
                           key={`${item.productId}-${
                             item.branchId || ""
                           }-${index}`}
+                          name={item?.name}
+                          productName={item?.productName}
+                          price={item?.price}
+                          image={item?.image}
                           onModify={() => console.log(`Modify ${item.id}`)}
                           onRemove={() => console.log(`Remove ${item.id}`)}
                           cart={cart}
                           item={item}
                           isSmallButton={true}
                           existingItemIndex={index}
+                          userPoints={userPoints}
                         />
                       ))
                     )}
