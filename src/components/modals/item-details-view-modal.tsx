@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { MenuService, Product } from "@/services/menu.service";
 import { CouponService, ProductWithBOGO } from "@/services/coupon.service";
+import { UserService } from "@/services/user.service";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { RootState } from "@/store/store";
 import { setAppliedCoupon } from "@/store/system/system.slice";
@@ -105,6 +106,17 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const userId = useSelector((state: any) => state.system.user?.user?.userId);
   const isAuthenticated = useSelector((state: RootState) => state?.system?.user?.isAuthenticated);
   const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
+
+  // Fetch user rewards to get available points
+  const { data: rewardsData } = useQuery({
+    queryKey: ["userRewards", userId],
+    queryFn: () => UserService.getUserRewards(userId),
+    retry: false,
+    enabled: !!userId && isAuthenticated && IsAddedFromRewards,
+  });
+
+  // Get the user's reward points
+  const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
   // Reset BOGO initialization when modal opens or product changes
   useEffect(() => {
@@ -628,6 +640,19 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     const modifiersPrice = Object.values(selectedModifiers)
       .flat()
       .reduce((sum, option) => sum + option.price, 0);
+
+    // If it's a reward item, calculate how many can be redeemed with available points
+    if (IsAddedFromRewards) {
+      const pointsToRedeem = (productDetails as any).pointsToRedeem || 500;
+      const redeemableQuantity = Math.floor(userPoints / pointsToRedeem);
+      const paidQuantity = Math.max(0, localQuantity - redeemableQuantity);
+      
+      // Price for paid items only
+      const pricePerItem = basePrice + modifiersPrice;
+      const total = pricePerItem * paidQuantity;
+      
+      return { total, original: total, showStrikethrough: false };
+    }
 
     // Show BOGO pricing to EVERYONE (authenticated or not) for FOMO
     if (bogoOffer && localQuantity >= 2) {

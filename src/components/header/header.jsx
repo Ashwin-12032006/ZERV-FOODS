@@ -12,6 +12,8 @@ import MobileMenuSheet from "../modals/mobile-menu-sheet";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { useSelector } from "react-redux";
 import { useRouter, usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { UserService } from "@/services/user.service";
 
 const Header = () => {
   const router = useRouter();
@@ -27,6 +29,18 @@ const Header = () => {
     (state) => state?.system?.user?.isAuthenticated
   );
   const customerInfo = useSelector((state) => state?.system?.customerInfo);
+  const userId = useSelector((state) => state?.system?.user?.user?.userId);
+
+  // Fetch user rewards
+  const { data: rewardsData } = useQuery({
+    queryKey: ["userRewards", userId],
+    queryFn: () => UserService.getUserRewards(userId),
+    retry: false,
+    enabled: !!userId && isAuthenticated,
+  });
+
+  // Get the user's reward points
+  const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
   const handleAuthClick = () => {
     if (isAuthenticated) {
@@ -102,7 +116,17 @@ const Header = () => {
             >
               <User className="w-4 h-4 md:w-5 md:h-5" />
               {isAuthenticated ? (
-                <span>Hi, {customerInfo?.firstName}</span>
+                <span className="flex items-center gap-1">
+                  <span>Hi, {customerInfo?.firstName}</span>
+                  {userPoints > 0 && (
+                    <>
+                      <span className="text-gray-400">|</span>
+                      <span className="text-primary font-semibold">
+                        {Math.round(userPoints)} pts
+                      </span>
+                    </>
+                  )}
+                </span>
               ) : (
                 "Sign In"
               )}
@@ -119,12 +143,26 @@ const Header = () => {
             )}
           </div>
 
+          {/* Mobile Points Display */}
+          {isAuthenticated && userPoints > 0 && (
+            <button
+              onClick={handleAuthClick}
+              className="flex md:hidden items-center gap-1 px-3 py-1.5 rounded-lg border border-primary bg-primary-light hover:bg-primary/10 transition-all"
+            >
+              <Icons.reward className="w-4 h-4 text-primary" />
+              <span className="text-primary font-bold text-sm">
+                {Math.round(userPoints)} pts
+              </span>
+            </button>
+          )}
+
           {/* Mobile Menu */}
           <MobileMenuSheet
             onSignIn={handleAuthClick}
             onOrderNow={() => setIsOrderNowOpen(true)}
             isAuthenticated={isAuthenticated}
             firstName={customerInfo?.firstName}
+            userPoints={userPoints}
             hideOrderNow={isCheckoutOrMenuPage}
             onHome={() => router.push("/")}
             onCatering={

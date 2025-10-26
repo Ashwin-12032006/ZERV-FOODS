@@ -18,7 +18,7 @@ import { Loader, Loader2, MapPin } from "lucide-react";
 interface Product {
   _id: string;
   restaurantId: string;
-  locations: { branchId: string; branchName: string }[];
+  locations: { branchId: string; branchName?: string; isAvailable?: boolean }[];
   productName: string;
   description: string;
   price: number;
@@ -27,6 +27,7 @@ interface Product {
   isFeatured: boolean;
   isAvailable: boolean;
   productId: string;
+  pointsToRedeem?: number;
 }
 
 interface IMenuItem {
@@ -67,9 +68,9 @@ const Rewards = () => {
   // Get the user's reward points
   const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
 
-  // Products query with selected branch from Redux
+  // Products query with selected branch from Redux - fetch ALL products
   const { data: products, isLoading } = useQuery({
-    queryKey: ["rewardProducts", selectedBranchData?.branchId, selectedPoints],
+    queryKey: ["rewardProducts", selectedBranchData?.branchId],
     queryFn: async () => {
       const response = await MenuService.getProductsByBranchAndCategory(
         selectedBranchData?.branchId,
@@ -85,8 +86,24 @@ const Rewards = () => {
     enabled: Boolean(selectedBranchData?.branchId),
   });
 
-  // Filter products to show only items the user has enough points for
-  const affordableProducts = products?.filter(
+  // Calculate available point tiers from products
+  const availablePointTiers = products
+    ? Array.from(new Set(products.map((product: Product) => product?.pointsToRedeem).filter(Boolean)))
+        .sort((a, b) => (a || 0) - (b || 0))
+    : [];
+
+  // Filter point options to only show tiers with available items
+  const pointOptions = [
+    { value: 500, label: "500 Points" },
+    { value: 1000, label: "1,000 Points" },
+    { value: 1500, label: "1,500 Points" },
+    { value: 2000, label: "2,000 Points" },
+    { value: 2500, label: "2,500 Points" },
+    { value: 3000, label: "3,000 Points" },
+  ].filter(option => availablePointTiers.includes(option.value));
+
+  // Filter products for the selected point tier (show all, not just affordable)
+  const productsInTier = products?.filter(
     (product: Product) => product?.pointsToRedeem === selectedPoints
   );
 
@@ -95,10 +112,17 @@ const Rewards = () => {
     setOrderModalOpen(false);
   };
 
+  // Auto-select the first available tier when products load
+  useEffect(() => {
+    if (pointOptions.length > 0 && !pointOptions.find(opt => opt.value === selectedPoints)) {
+      setSelectedPoints(pointOptions[0].value);
+    }
+  }, [pointOptions, selectedPoints]);
+
   return (
     <main className="space-y-4 max-w-2xl mx-auto">
       <div className="font-montserrat text-3xl font-semibold">Rewards</div>
-      <div className="bg-primary-light flex flex-col justify-center gap-4 p-4 rounded-lg">
+      <div className="bg-primary-light flex flex-col justify-center gap-3 p-6 rounded-lg">
         <div className="flex justify-between items-center font-inter text-sm md:text-base">
           <div className="font-medium">Points Available</div>
           <button
@@ -108,16 +132,82 @@ const Rewards = () => {
             History
           </button>
         </div>
-        <div className="flex items-center justify-between gap-2 text-2xl md:text-4xl font-bold font-montserrat">
-          {isPointsLoading ? (
-            <div className="flex items-center">
-              <Loader2 className="h-7 w-7 animate-spin text-primary" />
-            </div>
-          ) : (
-            <div className="text-primary">{Math.round(userPoints)}</div>
-          )}
-          <Icons.reward className="w-10 h-10 text-primary" />
+        
+        <div className="flex items-baseline gap-2">
+          <div className="text-4xl md:text-5xl font-bold font-montserrat">
+            {isPointsLoading ? (
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            ) : (
+              <span className="text-zinc-900">{Math.round(userPoints)}</span>
+            )}
+          </div>
+          <div className="text-xl md:text-2xl font-semibold text-primary">Points</div>
         </div>
+
+        {/* Progress Tracker */}
+        {!isPointsLoading && availablePointTiers.length > 0 && (() => {
+          const nextTier = availablePointTiers.find(tier => (tier || 0) > userPoints);
+          const maxTier = Math.max(...availablePointTiers.filter((t): t is number => t !== undefined));
+          
+          if (nextTier) {
+            const pointsToNext = nextTier - userPoints;
+            const progressPercentage = (userPoints / maxTier) * 100;
+            
+            return (
+              <div className="space-y-3 pt-2">
+                <div className="text-sm text-zinc-700 font-inter">
+                  {pointsToNext.toLocaleString()}pts until your next reward
+                </div>
+                
+                {/* Progress Bar with Gift Icon */}
+                <div className="relative">
+                  {/* Background bar */}
+                  <div className="w-full h-2 bg-white rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-primary to-primary-hover transition-all duration-500"
+                      style={{ width: `${Math.min(progressPercentage, 100)}%` }}
+                    />
+                  </div>
+                  
+                  {/* Gift Icon on progress */}
+                  <div
+                    className="absolute -top-2 transform -translate-x-1/2 transition-all duration-500"
+                    style={{ left: `${Math.min(progressPercentage, 100)}%` }}
+                  >
+                    <div className="bg-primary rounded-full p-1.5 shadow-lg">
+                      <Icons.reward className="w-5 h-5 text-white" />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Milestone markers */}
+                <div className="flex justify-between items-center text-xs text-zinc-600 font-inter px-1">
+                  {availablePointTiers.map((tier) => (
+                    <div 
+                      key={tier} 
+                      className={`${
+                        (tier || 0) <= userPoints ? 'font-semibold text-primary' : ''
+                      }`}
+                    >
+                      {(tier || 0).toLocaleString()}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          } else if (userPoints > 0) {
+            // User has reached the highest tier
+            return (
+              <div className="pt-2">
+                <div className="flex items-center gap-2 text-sm font-inter text-primary font-semibold">
+                  <Icons.reward className="w-5 h-5" />
+                  <span>🎉 You've unlocked all reward tiers!</span>
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })()}
       </div>
       <div className="flex justify-between items-center">
         <div className="text-sm md:text-xl font-medium font-montserrat">Redeem Points</div>
@@ -132,26 +222,25 @@ const Rewards = () => {
         </button>
       </div>
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-zinc-400 scrollbar-h-1 text-sm md:text-base">
-        {[
-          { value: 500, label: "500" },
-          { value: 1000, label: "1K" },
-          { value: 1500, label: "1.5K" },
-          { value: 2000, label: "2K" },
-          { value: 2500, label: "2.5K" },
-          { value: 3000, label: "3K" },
-        ].map((option) => (
-          <button
-            key={option.value}
-            onClick={() => setSelectedPoints(option.value)}
-            className={`border-2 px-4 py-1 rounded-xl transition-colors ${
-              selectedPoints === option.value
-                ? "bg-primary text-white border-transparent"
-                : "border-zinc-300 hover:bg-zinc-200 hover:border-primary"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
+        {pointOptions.length > 0 ? (
+          pointOptions.map((option) => (
+            <button
+              key={option.value}
+              onClick={() => setSelectedPoints(option.value)}
+              className={`border-2 px-4 py-1 rounded-xl transition-colors ${
+                selectedPoints === option.value
+                  ? "bg-primary text-white border-transparent"
+                  : "border-zinc-300 hover:bg-zinc-200 hover:border-primary"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))
+        ) : (
+          !isLoading && selectedBranchData?.branchId && (
+            <div className="text-zinc-400 text-sm">No reward items available</div>
+          )
+        )}
       </div>
 
       {!selectedBranchData?.branchId ? (
@@ -166,16 +255,26 @@ const Rewards = () => {
                 <SkeletonMenuItem key={index} />
               ))}
             </div>
-          ) : affordableProducts ? (
+          ) : productsInTier && productsInTier.length > 0 ? (
             <div className="grid grid-cols-1 gap-8">
-              {affordableProducts.map((product: Product) => {
+              {productsInTier.map((product: Product) => {
+                const isLocked = userPoints < (product.pointsToRedeem || 0);
+                const pointsNeeded = (product.pointsToRedeem || 0) - userPoints;
+                
                 return (
                   <MenuItemCard
                     key={product._id}
-                    item={{ ...product, IsAddedFromRewards: true }}
+                    item={{ 
+                      ...product, 
+                      IsAddedFromRewards: true,
+                      isLocked,
+                      pointsNeeded 
+                    }}
                     branchId={selectedBranchData.branchId}
                     userPoints={userPoints}
                     onPressCard={() => {
+                      if (isLocked) return; // Prevent clicking on locked items
+                      
                       if (!orderType) {
                         setOrderModalOpen(true);
                         return;
@@ -184,9 +283,8 @@ const Rewards = () => {
                         openItemDetailsModal({
                           productId: product.productId,
                           branchId: selectedBranchData.branchId,
-                          pointsToRedeem: selectedPoints,
                           IsAddedFromRewards: true,
-                        })
+                        } as any)
                       );
                     }}
                   />
@@ -195,13 +293,7 @@ const Rewards = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-              <NoData
-                text={
-                  userPoints < selectedPoints
-                    ? `You need ${selectedPoints} points to redeem these items. You currently have ${userPoints} points.`
-                    : `No items available for ${selectedPoints} points!`
-                }
-              />
+              <NoData text={`No items available for ${selectedPoints} points!`} />
             </div>
           )}
         </div>
