@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
 import { Leaf, ShoppingCart } from "lucide-react";
+import MealDonationBanner from "@/components/meal-donation-banner";
 
 interface CartModalProps {
   isOpen: boolean;
@@ -149,7 +150,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="pt-4 border-t border-gray-200">
+        <div className="pt-4 border-t border-gray-200 space-y-3">
+          {cartItems.length > 0 && <MealDonationBanner />}
           <button
             onClick={handleCheckout}
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
