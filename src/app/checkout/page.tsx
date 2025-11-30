@@ -39,6 +39,7 @@ import "moment-timezone";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { clearCart } from "@/store/order/order.slice";
+import MealDonationBanner from "@/components/meal-donation-banner";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -1025,6 +1026,7 @@ const CheckoutPage = () => {
 
                   <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
                     <div className="font-medium text-lg">Order Summary</div>
+                    <MealDonationBanner />
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <div>Subtotal</div>
