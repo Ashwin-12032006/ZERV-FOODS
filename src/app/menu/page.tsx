@@ -84,23 +84,20 @@ const Menu = () => {
   const isAuthenticated = useSelector((state: any) => state?.system?.user?.isAuthenticated);
 
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
-  const [hasModalBeenShown, setHasModalBeenShown] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
 
   const orderType = useSelector((state: any) => state?.order?.orderType);
+  const selectedBranchId = useSelector((state: any) => state?.order?.selectedBranchData?.branchId);
 
+  // Only show modal if there's no branchId in URL AND no branch selected in Redux
   useEffect(() => {
-    if (!hasModalBeenShown && (!branchId || !orderType)) {
+    if (!branchId && !selectedBranchId) {
       setIsOrderModalOpen(true);
-      setHasModalBeenShown(true);
     }
-  }, [branchId, orderType, hasModalBeenShown]);
+  }, [branchId, selectedBranchId]);
 
   const handleModalOpenChange = (open: boolean) => {
     setIsOrderModalOpen(open);
-    if (!open) {
-      setHasModalBeenShown(true);
-    }
   };
 
   // Update to use dynamic categories
