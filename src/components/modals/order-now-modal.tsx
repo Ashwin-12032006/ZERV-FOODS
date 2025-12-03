@@ -143,18 +143,50 @@ const isBranchOpen = (branch: IBranch, orderType: "pickup" | "delivery") => {
     (schedule) => schedule.day === currentDay && !schedule.isClosed
   );
   
-  if (!daySchedule || !daySchedule.activeHours) return false;
+  // Check current day's schedule
+  if (daySchedule?.activeHours) {
+    const isOpenToday = daySchedule.activeHours.some((period) => {
+      const [openHours, openMins] = period.open.split(":").map(Number);
+      const [closeHours, closeMins] = period.close.split(":").map(Number);
+      
+      const openTime = now.clone().set({ hour: openHours, minute: openMins, second: 0 });
+      let closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+      
+      // Handle overnight hours (e.g., 22:00-02:00)
+      if (closeTime.isSameOrBefore(openTime)) {
+        closeTime = closeTime.add(1, 'day');
+      }
+      
+      return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
+    });
+    
+    if (isOpenToday) return true;
+  }
   
-  // Check if current time falls within any active hours period
-  return daySchedule.activeHours.some((period) => {
-    const [openHours, openMins] = period.open.split(":").map(Number);
-    const [closeHours, closeMins] = period.close.split(":").map(Number);
-    
-    const openTime = now.clone().set({ hour: openHours, minute: openMins, second: 0 });
-    const closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
-    
-    return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
-  });
+  // Check if previous day's overnight hours extend into today (e.g., it's 1 AM Tuesday, check Monday's overnight hours)
+  const previousDay = now.clone().subtract(1, 'day').format("dddd").toLowerCase();
+  const previousDaySchedule = branch.hours[hoursKey]?.find(
+    (schedule) => schedule.day === previousDay && !schedule.isClosed
+  );
+  
+  if (previousDaySchedule?.activeHours) {
+    return previousDaySchedule.activeHours.some((period) => {
+      const [openHours, openMins] = period.open.split(":").map(Number);
+      const [closeHours, closeMins] = period.close.split(":").map(Number);
+      
+      // Only check if this is an overnight period (close time < open time)
+      if (closeHours < openHours || (closeHours === openHours && closeMins < openMins)) {
+        const yesterday = now.clone().subtract(1, 'day');
+        const openTime = yesterday.clone().set({ hour: openHours, minute: openMins, second: 0 });
+        const closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+        
+        return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
+      }
+      return false;
+    });
+  }
+  
+  return false;
 };
 
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
