@@ -7,6 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetClose,
+} from "@/components/ui/sheet";
 import { MenuService, Product } from "@/services/menu.service";
 import { CouponService, ProductWithBOGO } from "@/services/coupon.service";
 import { UserService } from "@/services/user.service";
@@ -93,6 +100,15 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const [bogoInitialized, setBogoInitialized] = useState(false); // Track if BOGO quantity was set
   const [isSignInOpen, setIsSignInOpen] = useState(false); // Track sign-in modal for BOGO
   const [pendingBogoAdd, setPendingBogoAdd] = useState(false); // Track if we're waiting for sign-in to add BOGO
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+
+  // Detect screen size for mobile slide-up behavior
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
   
   // Use ref for synchronous tracking of guest continue (to prevent double-add)
   const guestContinueHandledRef = useRef(false);
@@ -761,6 +777,52 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     );
   };
 
+  // Don't render anything until we know if it's mobile or not (prevents flash)
+  if (isMobile === null) {
+    return null;
+  }
+
+  // Loading state - mobile
+  if (isLoading && isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent 
+          side="bottom" 
+          className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Loading...</SheetTitle>
+          </SheetHeader>
+          <div className="absolute top-4 right-4 z-10">
+            <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md">
+              <X className="h-5 w-5 text-gray-700" />
+            </SheetClose>
+          </div>
+          <div className="flex-1 overflow-y-auto p-5">
+            <Skeleton className="w-full h-72 rounded-lg" />
+            <Skeleton className="h-8 w-3/4 mt-4" />
+            <Skeleton className="h-4 w-full mt-3" />
+            <Skeleton className="h-4 w-3/4 mt-1" />
+            <div className="space-y-6 mt-6">
+              {[1, 2].map((index) => (
+                <div key={index} className="space-y-3">
+                  <Skeleton className="h-6 w-1/2" />
+                  {[1, 2, 3].map((optionIndex) => (
+                    <Skeleton key={optionIndex} className="h-12 w-full" />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t border-gray-100 p-4">
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Loading state - desktop
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -768,249 +830,73 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
           style={{ scrollbarWidth: "none" }}
         >
-          <DialogTitle className="sr-only">
-            {isLoading ? "Loading..." : productDetails?.productName}
-          </DialogTitle>
-          
+          <DialogTitle className="sr-only">Loading...</DialogTitle>
           <DialogHeader className="-mt-12">
             <div className="sticky top-2 mr-2 flex justify-end">
               <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
                 <X className="h-6 w-6 text-gray-700" />
               </DialogClose>
             </div>
-
-            {isLoading ? (
-              <Skeleton className="w-full h-48 rounded-lg" />
-            ) : isError || !productDetails ? (
-              <div className="w-full h-12 rounded-lg" />
-            ) : (
-              productDetails?.imageUrl ? (
-                <div className="w-full h-80">
-                  <img
-                    src={productDetails?.imageUrl}
-                    alt={`Best ${productDetails?.productName} in ${branchName}`}
-                    className="w-full h-full rounded-lg object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                </div>
-              ) : (
-                <div className="w-full h-12 rounded-lg" />
-              )
-            )}
+            <Skeleton className="w-full h-48 rounded-lg" />
           </DialogHeader>
-
-          {isLoading ? (
-            <div className="container mx-auto px-4 py-6 pt-0">
-              <Skeleton className="h-10 w-3/4 mt-2" />
-              <Skeleton className="h-4 w-full mt-4" />
-              <Skeleton className="h-4 w-3/4 mt-1" />
-
-              <div className="space-y-6 mt-6">
-                {[1, 2, 3].map((index) => (
-                  <div key={index} className="space-y-4">
-                    <Skeleton className="h-6 w-1/2" />
-                    <div className="space-y-2">
-                      {[1, 2, 3].map((optionIndex) => (
-                        <div
-                          key={optionIndex}
-                          className="flex items-center justify-between"
-                        >
-                          <div className="flex items-center gap-3">
-                            <Skeleton className="h-3 w-3 rounded-full" />
-                            <div className="space-y-1">
-                              <Skeleton className="h-4 w-32" />
-                              <Skeleton className="h-3 w-24" />
-                            </div>
+          <div className="container mx-auto px-4 py-6 pt-0">
+            <Skeleton className="h-10 w-3/4 mt-2" />
+            <Skeleton className="h-4 w-full mt-4" />
+            <Skeleton className="h-4 w-3/4 mt-1" />
+            <div className="space-y-6 mt-6">
+              {[1, 2, 3].map((index) => (
+                <div key={index} className="space-y-4">
+                  <Skeleton className="h-6 w-1/2" />
+                  <div className="space-y-2">
+                    {[1, 2, 3].map((optionIndex) => (
+                      <div key={optionIndex} className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="h-3 w-3 rounded-full" />
+                          <div className="space-y-1">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-24" />
                           </div>
-                          <Skeleton className="h-4 w-12" />
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : isError || !productDetails ? (
-            <div className="container mx-auto px-4 py-6">
-              <div className="text-xl text-red-500 font-semibold">Error</div>
-              <p>Failed to load product details. Please try again later.</p>
-            </div>
-          ) : (
-            <div className="container mx-auto px-4 py-6 pt-0">
-              <div className="sticky top-0 bg-white pb-2">
-                <p className="text-2xl font-semibold font-montserrat">
-                  {productDetails.productName}
-                </p>
-                <p className="text-sm mb-2">
-                  {productDetails.description}
-                </p>
-                <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
-              </div>
-
-              {productDetails.modifierGroups?.map((group) => (
-                <div key={group.modifierGroupId} className="mb-6">
-                  <label className="text-lg font-semibold font-montserrat">
-                    {group.modifierGroupName}
-                  </label>
-                  <div className="flex flex-row items-center gap-1">
-                    {group.isRequired && (
-                      <p className="text-red-500 text-sm font-medium">Required</p>
-                    )}
-                    <p className="text-gray-600 text-sm">
-                      {group.limitType === "maxLimit" &&
-                        `Choose up to ${group.maxLimit}`}
-                    </p>
-                  </div>
-                  <p className="text-sm text-gray-500 mb-2">{group.description}</p>
-
-                  <div className="space-y-2 mt-2">
-                    {Array.isArray(group.options) &&
-                      group.options.map((option) => (
-                        <div
-                          key={option.optionId}
-                          className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
-                          onClick={() => handleModifierChange(group, option)}
-                        >
-                          <div className="flex items-center">
-                            <div
-                              className={`w-3 h-3 border ${
-                                group.maxLimit === 1 ? "rounded-full" : "rounded"
-                              } flex items-center justify-center transition-all mr-3 ${
-                                selectedModifiers[group.modifierGroupId]?.some(
-                                  (selected) =>
-                                    selected.optionId === option.optionId
-                                )
-                                  ? "bg-primary border-2 border-transparent"
-                                  : "border-gray-400 border-2"
-                              }`}
-                            >
-                              {selectedModifiers[group.modifierGroupId]?.some(
-                                (selected) => selected.optionId === option.optionId
-                              ) && (
-                                <div
-                                  className={`${
-                                    group.maxLimit === 1
-                                      ? "w-1.5 h-1.5 rounded-full"
-                                      : "w-2 h-2 rounded"
-                                  } border-transparent`}
-                                />
-                              )}
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="font-medium">
-                                {option.optionName}
-                              </span>
-                              <span className="text-sm text-gray-500">
-                                {option.description}
-                              </span>
-                            </div>
-                          </div>
-                          {option.price > 0 && (
-                            <span className="text-sm font-medium">
-                              +${option.price.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-                      ))}
+                        <Skeleton className="h-4 w-12" />
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
             </div>
-          )}
-
-          <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
-            {isLoading ? (
-              <div className="flex-1 mx-4">
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : isError || !productDetails ? (
-              <Button
-                onClick={() => onOpenChange(false)}
-                className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
-              >
-                Close
-              </Button>
-            ) : (
-              <div className="flex items-center gap-2 w-full">
-                {/* Local quantity controls */}
-                <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
-                  <div className="flex items-center gap-2 p-2">
-                    <button
-                      onClick={() =>
-                        setLocalQuantity((prev) => Math.max(1, prev - 1))
-                      }
-                      className="hover:bg-white/10 rounded-full text-lg"
-                      disabled={localQuantity <= 1}
-                    >
-                      <Minus className="h-5 w-5 text-gray-950" />
-                    </button>
-                    <span className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base">
-                      {localQuantity}
-                    </span>
-                    <button
-                      onClick={() => setLocalQuantity((prev) => prev + 1)}
-                      className="hover:bg-white/10 rounded-full"
-                    >
-                      <Plus className="h-5 w-5 text-gray-950" />
-                    </button>
-                  </div>
-                </div>
-                <div className="w-full">
-                  {modifiersChanged ? (
-                    <Button
-                      onClick={updateItemDetailsWithQuantity}
-                      className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
-                    >
-                      {(() => {
-                        const priceDisplay = getPriceDisplay();
-                        return (
-                          <>
-                            Update Cart ({localQuantity}) | ${priceDisplay.total.toFixed(2)}
-                            {priceDisplay.showStrikethrough && (
-                              <span className="line-through ml-2 text-white/70">
-                                ${priceDisplay.original.toFixed(2)}
-                              </span>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </Button>
-                  ) : (
-                <Button
-                  onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${
-                    isItemAlreadyInCart()
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-primary hover:bg-primary-hover text-white"
-                  }`}
-                  disabled={isItemAlreadyInCart()}
-                >
-                  {(() => {
-                    const priceDisplay = getPriceDisplay();
-                    return (
-                      <>
-                        Add {localQuantity} to order | ${priceDisplay.total.toFixed(2)}
-                        {priceDisplay.showStrikethrough && (
-                          <span className="line-through ml-2 text-white/70">
-                            ${priceDisplay.original.toFixed(2)}
-                          </span>
-                        )}
-                      </>
-                    );
-                  })()}
-                </Button>
-                  )}
-                </div>
-              </div>
-            )}
+          </div>
+          <div className="sticky p-4 bottom-0 bg-background">
+            <Skeleton className="h-10 w-full" />
           </div>
         </DialogContent>
       </Dialog>
     );
   }
 
+  // Error state - mobile
+  if ((isError || !productDetails) && isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent 
+          side="bottom" 
+          className="h-auto rounded-t-3xl p-6"
+        >
+          <SheetHeader>
+            <SheetTitle className="text-xl text-red-500">Error</SheetTitle>
+          </SheetHeader>
+          <p className="mt-2">Failed to load product details. Please try again later.</p>
+          <Button
+            onClick={() => onOpenChange(false)}
+            className="bg-primary hover:bg-primary-hover text-white w-full mt-4"
+          >
+            Close
+          </Button>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Error state - desktop
   if (isError || !productDetails) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1024,6 +910,241 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     );
   }
 
+  // Sign-In Modal component (shared between mobile and desktop)
+  const signInModalComponent = (
+    <SignInModal 
+      open={isSignInOpen} 
+      onOpenChange={handleSignInModalClose}
+      promoInfo={
+        bogoOffer && pendingBogoAdd && productDetails
+          ? {
+              itemName: productDetails.productName,
+              quantity: localQuantity,
+              memberPrice: getPriceDisplay().total,
+              guestPrice: getPriceDisplay().original,
+              savings: getPriceDisplay().original - getPriceDisplay().total,
+            }
+          : undefined
+      }
+      onGuestContinue={() => {
+        guestContinueHandledRef.current = true;
+        proceedWithAddToCart();
+        setPendingBogoAdd(false);
+        setIsSignInOpen(false);
+      }}
+    />
+  );
+
+  // Mobile: Sheet sliding up from bottom
+  if (isMobile) {
+    return (
+      <>
+        <Sheet open={open} onOpenChange={onOpenChange}>
+          <SheetContent 
+            side="bottom" 
+            className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden"
+          >
+            <SheetHeader className="sr-only">
+              <SheetTitle>{productDetails?.productName}</SheetTitle>
+            </SheetHeader>
+            
+            {/* Close button */}
+            <div className="absolute top-4 right-4 z-10">
+              <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
+                <X className="h-5 w-5 text-gray-700" />
+              </SheetClose>
+            </div>
+            
+            {/* Scrollable content */}
+            <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+              {/* Product Image */}
+              {productDetails?.imageUrl ? (
+                <div className="w-full h-72 flex-shrink-0">
+                  <img
+                    src={productDetails?.imageUrl}
+                    alt={`Best ${productDetails?.productName} in ${branchName}`}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="w-full h-8" />
+              )}
+              
+              {/* Product Details */}
+              <div className="px-5 py-5">
+                {/* BOGO Badge */}
+                {bogoOffer && (
+                  <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
+                    Buy 1, Get 1 Free
+                  </div>
+                )}
+                
+                <h2 className="text-2xl font-bold font-montserrat text-gray-900">
+                  {productDetails.productName}
+                </h2>
+                
+                <p className="text-base text-gray-600 mt-2 leading-relaxed">
+                  {productDetails.description}
+                </p>
+                
+                <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
+
+                {/* Modifier Groups */}
+                {productDetails.modifierGroups?.map((group) => (
+                  <div key={group.modifierGroupId} className="mt-6 pt-6 border-t border-gray-100">
+                    <label className="text-lg font-bold font-montserrat text-gray-900">
+                      {group.modifierGroupName}
+                    </label>
+                    <div className="flex flex-row items-center gap-1 mt-1">
+                      {group.isRequired && (
+                        <p className="text-red-500 text-sm font-medium">Required</p>
+                      )}
+                      <p className="text-gray-500 text-sm">
+                        {group.limitType === "maxLimit" &&
+                          `Choose up to ${group.maxLimit}`}
+                      </p>
+                    </div>
+                    {group.description && (
+                      <p className="text-sm text-gray-500 mt-1">{group.description}</p>
+                    )}
+
+                    <div className="space-y-1 mt-3">
+                      {Array.isArray(group.options) &&
+                        group.options.map((option) => (
+                          <div
+                            key={option.optionId}
+                            className="flex items-center justify-between cursor-pointer py-3 px-2 hover:bg-gray-50 rounded-lg -mx-2"
+                            onClick={() => handleModifierChange(group, option)}
+                          >
+                            <div className="flex items-center">
+                              <div
+                                className={`w-5 h-5 border-2 ${group.maxLimit === 1 ? "rounded-full" : "rounded"
+                                  } flex items-center justify-center transition-all mr-3 ${selectedModifiers[group.modifierGroupId]?.some(
+                                    (selected) =>
+                                      selected.optionId === option.optionId
+                                  )
+                                    ? "bg-primary border-primary"
+                                    : "border-gray-300"
+                                  }`}
+                              >
+                                {selectedModifiers[group.modifierGroupId]?.some(
+                                  (selected) => selected.optionId === option.optionId
+                                ) && (
+                                    <div
+                                      className={`${group.maxLimit === 1
+                                          ? "w-2 h-2 rounded-full bg-white"
+                                          : "w-2.5 h-2.5 rounded-sm bg-white"
+                                        }`}
+                                    />
+                                  )}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-medium text-gray-900">
+                                  {option.optionName}
+                                </span>
+                                {option.description && (
+                                  <span className="text-sm text-gray-500">
+                                    {option.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {option.price > 0 && (
+                              <span className="text-sm font-medium text-gray-600">
+                                +${option.price.toFixed(2)}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+                
+                {/* Special Requests */}
+                <div className="mt-6 pt-6 border-t border-gray-100">
+                  <label
+                    htmlFor="itemSpecialInstructionsMobile"
+                    className="text-lg font-bold font-montserrat text-gray-900"
+                  >
+                    Special Requests
+                  </label>
+                  <p className="text-sm text-gray-500 mt-1">
+                    We&apos;ll try our best to accommodate requests, but can&apos;t make changes that affect pricing.
+                  </p>
+                  <textarea
+                    id="itemSpecialInstructionsMobile"
+                    value={itemSpecialInstructions}
+                    onChange={(e) => {
+                      if (e.target.value.length <= 100) {
+                        setItemSpecialInstructions(e.target.value);
+                      }
+                    }}
+                    maxLength={100}
+                    placeholder="Add special request"
+                    className="w-full mt-3 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent min-h-[100px] resize-none font-inter text-base"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="border-t border-gray-100 p-4 bg-white">
+              <div className="flex items-center gap-3">
+                {/* Quantity Controls */}
+                <div className="flex items-center border border-gray-200 rounded-full">
+                  <button
+                    onClick={() => setLocalQuantity((prev) => Math.max(1, prev - 1))}
+                    className="p-3 hover:bg-gray-50 rounded-l-full transition-colors"
+                    disabled={localQuantity <= 1}
+                  >
+                    <Minus className={`h-5 w-5 ${localQuantity <= 1 ? 'text-gray-300' : 'text-gray-700'}`} />
+                  </button>
+                  <span className="min-w-[40px] text-center font-medium text-lg text-gray-900">
+                    {localQuantity}
+                  </span>
+                  <button
+                    onClick={() => setLocalQuantity((prev) => prev + 1)}
+                    className="p-3 hover:bg-gray-50 rounded-r-full transition-colors"
+                  >
+                    <Plus className="h-5 w-5 text-gray-700" />
+                  </button>
+                </div>
+                
+                {/* Add to Cart Button */}
+                <Button
+                  onClick={modifiersChanged ? updateItemDetailsWithQuantity : addToCartWithQuantity}
+                  className={`flex-1 h-12 rounded-xl text-base font-semibold ${
+                    isItemAlreadyInCart()
+                      ? "bg-gray-300 cursor-not-allowed text-gray-500"
+                      : "bg-primary hover:bg-primary-hover text-white"
+                  }`}
+                  disabled={isItemAlreadyInCart()}
+                >
+                  <span className="flex items-center justify-between w-full px-2">
+                    <span>{modifiersChanged ? 'Update item' : 'Add item'}</span>
+                    <span className="flex items-center gap-1">
+                      ${getPriceDisplay().total.toFixed(2)}
+                      {getPriceDisplay().showStrikethrough && (
+                        <span className="line-through text-white/60 text-sm">
+                          ${getPriceDisplay().original.toFixed(2)}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+        {signInModalComponent}
+      </>
+    );
+  }
+
+  // Desktop: Centered Dialog
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1240,35 +1361,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         </div>
       </DialogContent>
     </Dialog>
-
-    {/* Sign-In Modal for BOGO items */}
-    <SignInModal 
-      open={isSignInOpen} 
-      onOpenChange={handleSignInModalClose}
-      promoInfo={
-        bogoOffer && pendingBogoAdd && productDetails
-          ? {
-              itemName: productDetails.productName,
-              quantity: localQuantity,
-              memberPrice: getPriceDisplay().total,
-              guestPrice: getPriceDisplay().original,
-              savings: getPriceDisplay().original - getPriceDisplay().total,
-            }
-          : undefined
-      }
-      onGuestContinue={() => {
-        // User chose to continue as guest, add at full price
-        // Set ref FIRST (synchronous) so close handler doesn't fire
-        guestContinueHandledRef.current = true;
-        
-        // Add to cart (will add at full price since not authenticated)
-        proceedWithAddToCart();
-        
-        // Clean up and close
-        setPendingBogoAdd(false);
-        setIsSignInOpen(false);
-      }}
-    />
+    {signInModalComponent}
     </>
   );
 };
