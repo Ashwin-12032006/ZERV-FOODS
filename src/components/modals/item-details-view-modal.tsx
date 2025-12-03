@@ -788,7 +788,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent 
           side="bottom" 
-          className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden"
+          className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Loading...</SheetTitle>
@@ -879,7 +879,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent 
           side="bottom" 
-          className="h-auto rounded-t-3xl p-6"
+          className="h-auto rounded-t-3xl p-6 [&>button]:hidden"
         >
           <SheetHeader>
             <SheetTitle className="text-xl text-red-500">Error</SheetTitle>
@@ -942,7 +942,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         <Sheet open={open} onOpenChange={onOpenChange}>
           <SheetContent 
             side="bottom" 
-            className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden"
+            className="h-[95vh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
           >
             <SheetHeader className="sr-only">
               <SheetTitle>{productDetails?.productName}</SheetTitle>

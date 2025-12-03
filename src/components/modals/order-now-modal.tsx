@@ -1242,14 +1242,26 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent 
           side="bottom" 
-          className="h-[85vh] rounded-t-2xl flex flex-col"
+          className="h-[85vh] rounded-t-2xl flex flex-col p-0 [&>button]:hidden"
         >
-          <SheetHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-            <SheetTitle className="font-montserrat font-bold text-xl">
-              Order details
-            </SheetTitle>
-          </SheetHeader>
-          <div className="flex-1 overflow-y-auto pb-6">
+          {/* Close button */}
+          <div className="absolute top-4 right-4 z-10">
+            <button
+              onClick={() => onOpenChange(false)}
+              className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200"
+            >
+              <X className="h-5 w-5 text-gray-700" />
+            </button>
+          </div>
+          
+          <div className="px-6 pt-6">
+            <SheetHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+              <SheetTitle className="font-montserrat font-bold text-xl">
+                Order details
+              </SheetTitle>
+            </SheetHeader>
+          </div>
+          <div className="flex-1 overflow-y-auto pb-6 px-6">
             {modalContent}
           </div>
         </SheetContent>

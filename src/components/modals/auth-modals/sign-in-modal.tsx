@@ -20,7 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ArrowLeft, Star, Trophy, Tag } from "lucide-react";
+import { CalendarIcon, ArrowLeft, Star, Trophy, Tag, X } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
@@ -766,13 +766,25 @@ export function SignInModal({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent 
         side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col overflow-y-auto ${
-          isMobile ? "h-[85vh] max-h-[85vh]" : "h-full sm:max-w-md"
+        className={`flex flex-col overflow-y-auto [&>button]:hidden ${
+          isMobile ? "h-[85vh] max-h-[85vh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
         }`}
       >
-        {step === "phone" && renderPhoneStep()}
-        {step === "otp" && renderOTPStep()}
-        {step === "create-account" && renderCreateAccountStep()}
+        {/* Close button */}
+        <div className="absolute top-4 right-4 z-10">
+          <button
+            onClick={() => handleOpenChange(false)}
+            className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200"
+          >
+            <X className="h-5 w-5 text-gray-700" />
+          </button>
+        </div>
+        
+        <div className={isMobile ? "px-6 pt-6 pb-6 flex flex-col h-full" : "flex flex-col h-full"}>
+          {step === "phone" && renderPhoneStep()}
+          {step === "otp" && renderOTPStep()}
+          {step === "create-account" && renderCreateAccountStep()}
+        </div>
       </SheetContent>
     </Sheet>
   );
