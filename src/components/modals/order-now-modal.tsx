@@ -6,6 +6,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
@@ -197,6 +203,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [inputValue, setInputValue] = useState<string>("");
 
   const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect screen size for mobile slide-up behavior
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Create a debounced function for API calls
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -936,23 +951,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }, 0);
   };
 
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto py-6 px-4 md:p-6">
-        <AlertDialogHeader className="flex flex-row items-center justify-between space-y-0">
-          <AlertDialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
-            Order details
-          </AlertDialogTitle>
-          <button
-            onClick={() => onOpenChange(false)}
-            className="rounded-full hover:bg-zinc-100 transition-colors p-1"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5 md:h-6 md:w-6" />
-          </button>
-        </AlertDialogHeader>
-
-        <div className="flex flex-col gap-5">
+  // Shared content for both mobile and desktop
+  const modalContent = (
+    <>
+      <div className="flex flex-col gap-5">
           {/* Pill-style toggle for Pickup/Delivery */}
           <div className="bg-zinc-100 p-1 rounded-full flex">
             <button
@@ -1068,7 +1070,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {/* Branch list - shown when address data is available */}
             {addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
-                <div className="max-h-[320px] overflow-y-auto">
+                <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
                   {(isLoading || isCheckingDelivery) &&
                   selected === "delivery" &&
                   addressData ? (
@@ -1145,7 +1147,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {/* For case where no address is entered yet - show all branches */}
             {!addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
-                <div className="max-h-[320px] overflow-y-auto">
+                <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
                   {isLoading ||
                   (isCheckingDelivery && selected === "delivery") ? (
                     <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
@@ -1226,6 +1228,47 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           </div>
 
         </div>
+    </>
+  );
+
+  // Mobile: Sheet sliding up from bottom
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent 
+          side="bottom" 
+          className="h-[85vh] rounded-t-2xl flex flex-col"
+        >
+          <SheetHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+            <SheetTitle className="font-montserrat font-bold text-xl">
+              Order details
+            </SheetTitle>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto pb-6">
+            {modalContent}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Desktop: Centered AlertDialog
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto py-6 px-4 md:p-6">
+        <AlertDialogHeader className="flex flex-row items-center justify-between space-y-0">
+          <AlertDialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
+            Order details
+          </AlertDialogTitle>
+          <button
+            onClick={() => onOpenChange(false)}
+            className="rounded-full hover:bg-zinc-100 transition-colors p-1"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5 md:h-6 md:w-6" />
+          </button>
+        </AlertDialogHeader>
+        {modalContent}
       </AlertDialogContent>
     </AlertDialog>
   );
