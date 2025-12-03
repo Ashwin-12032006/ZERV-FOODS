@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Sheet,
   SheetContent,
@@ -203,7 +203,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [inputValue, setInputValue] = useState<string>("");
 
   const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   // Detect screen size for mobile slide-up behavior
   useEffect(() => {
@@ -951,6 +951,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }, 0);
   };
 
+  // Don't render anything until we know if it's mobile or not (prevents flash)
+  if (isMobile === null) {
+    return null;
+  }
+
   // Shared content for both mobile and desktop
   const modalContent = (
     <>
@@ -1252,14 +1257,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     );
   }
 
-  // Desktop: Centered AlertDialog
+  // Desktop: Centered Dialog (allows clicking outside to close)
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto py-6 px-4 md:p-6">
-        <AlertDialogHeader className="flex flex-row items-center justify-between space-y-0">
-          <AlertDialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto py-6 px-4 md:p-6 [&>button]:hidden">
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0">
+          <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
             Order details
-          </AlertDialogTitle>
+          </DialogTitle>
           <button
             onClick={() => onOpenChange(false)}
             className="rounded-full hover:bg-zinc-100 transition-colors p-1"
@@ -1267,10 +1272,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           >
             <X className="h-5 w-5 md:h-6 md:w-6" />
           </button>
-        </AlertDialogHeader>
+        </DialogHeader>
         {modalContent}
-      </AlertDialogContent>
-    </AlertDialog>
+      </DialogContent>
+    </Dialog>
   );
 };
 
