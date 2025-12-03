@@ -830,8 +830,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
           style={{ scrollbarWidth: "none" }}
         >
-          <DialogTitle className="sr-only">Loading...</DialogTitle>
           <DialogHeader className="-mt-12">
+            <DialogTitle className="sr-only">Loading...</DialogTitle>
             <div className="sticky top-2 mr-2 flex justify-end">
               <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
                 <X className="h-6 w-6 text-gray-700" />
@@ -1152,10 +1152,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
         style={{ scrollbarWidth: "none" }}
       >
-        <DialogTitle className="sr-only">
-          {productDetails?.productName}
-        </DialogTitle>
         <DialogHeader className="-mt-12">
+          <DialogTitle className="sr-only">
+            {productDetails?.productName}
+          </DialogTitle>
           <div className="sticky top-2 mr-2 flex justify-end">
             <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
               <X className="h-6 w-6 text-gray-700" />
