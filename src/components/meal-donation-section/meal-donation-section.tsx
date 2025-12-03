@@ -23,7 +23,7 @@ const MealDonationSection: React.FC = () => {
               <h2 className="font-montserrat text-xl md:text-2xl font-bold text-emerald-900">
                 1 Order = 1 Meal Donated
               </h2>
-              <p className="font-inter text-sm md:text-base text-emerald-700 leading-relaxed">
+              <div className="font-inter text-sm md:text-base text-emerald-700 leading-relaxed">
                 Every meal ordered on our platform results in a meal donation to combat food insecurity in your local community.{" "}
                 <span className="relative inline-block group">
                   <button
@@ -34,7 +34,7 @@ const MealDonationSection: React.FC = () => {
                     <Info className="h-4 w-4 text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer" />
                   </button>
                   <div className="absolute z-50 hidden group-hover:block bg-white p-3 shadow-lg rounded-md border border-gray-200 w-64 left-0 top-6">
-                    <p className="text-sm text-gray-700 leading-relaxed">
+                    <span className="text-sm text-gray-700 leading-relaxed block">
                       Our technology partner, Ohana, makes a donation for every order placed directly on our website. Learn more at{" "}
                       <a
                         href="https://pickohana.com"
@@ -44,11 +44,11 @@ const MealDonationSection: React.FC = () => {
                       >
                         pickohana.com
                       </a>
-                    </p>
-                    <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-4 border-t border-l border-gray-200"></div>
+                    </span>
+                    <span className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-4 border-t border-l border-gray-200"></span>
                   </div>
                 </span>
-              </p>
+              </div>
             </div>
           </div>
         </div>

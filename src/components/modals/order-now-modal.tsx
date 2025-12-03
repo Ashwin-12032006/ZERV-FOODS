@@ -1,13 +1,18 @@
 "use client";
 
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
-import MapWrapper from "@/components/map-wrapper";
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
 
@@ -21,14 +26,14 @@ import {
 } from "@/store/order/order.slice";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Clock,
   Frown,
   Loader,
-  LocateFixed,
   MapPinHouse,
   MapPinOff,
   MapPinX,
-  Package,
-  Store,
+  Moon,
+  Search,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -38,7 +43,7 @@ import moment from "moment";
 import "moment-timezone";
 import { AddressService } from "@/services/address.service";
 import debounce from "lodash.debounce";
-import { Loader2, Search } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   updateCustomerInfo,
   updateDeliveryTipAmount,
@@ -126,6 +131,64 @@ const formatTimeDisplay = (timeStr: string) => {
   return format(new Date(`1970-01-01T${timeStr}:00`), "h:mm a");
 };
 
+// Helper to check if a branch is currently open
+const isBranchOpen = (branch: IBranch, orderType: "pickup" | "delivery") => {
+  if (!branch?.hours || !branch?.timezone) return false;
+  
+  const now = moment().tz(branch.timezone);
+  const currentDay = now.format("dddd").toLowerCase();
+  const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
+  
+  const daySchedule = branch.hours[hoursKey]?.find(
+    (schedule) => schedule.day === currentDay && !schedule.isClosed
+  );
+  
+  // Check current day's schedule
+  if (daySchedule?.activeHours) {
+    const isOpenToday = daySchedule.activeHours.some((period) => {
+      const [openHours, openMins] = period.open.split(":").map(Number);
+      const [closeHours, closeMins] = period.close.split(":").map(Number);
+      
+      const openTime = now.clone().set({ hour: openHours, minute: openMins, second: 0 });
+      let closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+      
+      // Handle overnight hours (e.g., 22:00-02:00)
+      if (closeTime.isSameOrBefore(openTime)) {
+        closeTime = closeTime.add(1, 'day');
+      }
+      
+      return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
+    });
+    
+    if (isOpenToday) return true;
+  }
+  
+  // Check if previous day's overnight hours extend into today (e.g., it's 1 AM Tuesday, check Monday's overnight hours)
+  const previousDay = now.clone().subtract(1, 'day').format("dddd").toLowerCase();
+  const previousDaySchedule = branch.hours[hoursKey]?.find(
+    (schedule) => schedule.day === previousDay && !schedule.isClosed
+  );
+  
+  if (previousDaySchedule?.activeHours) {
+    return previousDaySchedule.activeHours.some((period) => {
+      const [openHours, openMins] = period.open.split(":").map(Number);
+      const [closeHours, closeMins] = period.close.split(":").map(Number);
+      
+      // Only check if this is an overnight period (close time < open time)
+      if (closeHours < openHours || (closeHours === openHours && closeMins < openMins)) {
+        const yesterday = now.clone().subtract(1, 'day');
+        const openTime = yesterday.clone().set({ hour: openHours, minute: openMins, second: 0 });
+        const closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+        
+        return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
+      }
+      return false;
+    });
+  }
+  
+  return false;
+};
+
 const OrderNowModal: React.FC<OrderNowModalProps> = ({
   open,
   onOpenChange,
@@ -172,6 +235,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const [inputValue, setInputValue] = useState<string>("");
 
   const [isOutOfDeliveryRange, setIsOutOfDeliveryRange] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+
+  // Detect screen size for mobile slide-up behavior
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Create a debounced function for API calls
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -317,27 +389,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       // This is equivalent to what you might have been trying to do with onSuccess
     }
   }, [data]);
-
-  const handleNearbySearch = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          toast.error(
-            "Unable to get your location. Please enable location services."
-          );
-        }
-      );
-    } else {
-      toast.error("Geolocation is not supported by your browser.");
-    }
-  };
 
   // Helper function to calculate distance using Haversine formula
   const calculateDistance = (
@@ -766,160 +817,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   };
 
-  const handleConfirmLocation = () => {
-    if (selectedBranch) {
-      const availableSlots = getAvailableHours(selectedBranch, selected);
-      const initdata = moment().tz(selectedBranch?.timezone).toDate();
-      const now = moment().tz(selectedBranch?.timezone);
-      const isToday = moment(initdata)
-        .tz(selectedBranch?.timezone)
-        .isSame(now, "day");
-      const selectedTime = availableSlots?.[0]?.value;
-      let isWithinAnyInterval = false;
-      let isASAP = false;
-      let nowHHmm = now.format("HH:mm");
-      if (isToday && selectedBranch?.hours) {
-        const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
-        const dayOfWeek = format(initdata, "EEEE").toLowerCase();
-        const daySchedule = selectedBranch.hours[hoursKey]?.find(
-          (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
-        );
-        if (daySchedule?.activeHours) {
-          const nowTime = moment().tz(selectedBranch?.timezone);
-          daySchedule.activeHours.forEach((period) => {
-            const start = createDateTime(initdata, period.open, selectedBranch?.timezone);
-            const end = createDateTime(initdata, period.close, selectedBranch?.timezone);
-            if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
-              isWithinAnyInterval = true;
-            }
-          });
-        }
-      }
-      // Check if selectedTime is ASAP (open/close = now)
-      if (
-        isToday &&
-        isWithinAnyInterval &&
-        selectedTime === `${nowHHmm}-${nowHHmm}`
-      ) {
-        isASAP = true;
-      } else if (
-        isToday &&
-        availableSlots.length > 0 &&
-        availableSlots[0].isASAP &&
-        selectedTime === availableSlots[0].value
-      ) {
-        isASAP = true;
-        nowHHmm = availableSlots[0].openTime;
-      }
-
-      if (selectedTime) {
-        const bufferTimeInMins = Array.isArray(
-          selectedBranch?.preparationTimeInMins
-        )
-          ? selectedBranch.preparationTimeInMins[0]
-          : selectedBranch?.preparationTimeInMins || 15;
-
-        let openTime, computedCloseTime;
-        if (isASAP) {
-          openTime = nowHHmm;
-          computedCloseTime = nowHHmm;
-        } else {
-          openTime = selectedTime.split("-")[0];
-          const selectedDateTime = createDateTime(
-            initdata,
-            openTime,
-            selectedBranch?.timezone
-          );
-          const afterBuffer = moment(selectedDateTime)
-            .tz(selectedBranch?.timezone)
-            .add(bufferTimeInMins, "minutes");
-          computedCloseTime = afterBuffer.format("HH:mm");
-        }
-        const formattedDate = moment(initdata)
-          .startOf("day")
-          .format("YYYY-MM-DD");
-        dispatch(
-          setSelectedOrder({
-            date: formattedDate,
-            time: {
-              open: openTime,
-              closed: computedCloseTime,
-            },
-          })
-        );
-      } else {
-        dispatch(
-          setSelectedOrder({
-            date: null,
-            time: {
-              open: null,
-              closed: null,
-            },
-          })
-        );
-      }
-      console.log("availableSlots", availableSlots);
-      if (currentBranchId && currentBranchId !== selectedBranch.branchId) {
-        dispatch(clearCart());
-        if (userId) {
-          UserService.clearCart(userId);
-        }
-        toast.info("Your cart has been cleared because you changed locations.");
-      }
-      if (onSelectBranch) {
-        onSelectBranch(selectedBranch);
-      }
-
-      dispatch(setOrderType(selected));
-      dispatch(updateDeliveryTipAmount(0));
-
-      dispatch(
-        setSelectedBranchData({
-          branchId: selectedBranch.branchId,
-          branchName: selectedBranch.name,
-        })
-      );
-
-      // Always update customer info, with or without apartment info
-      dispatch(
-        updateCustomerInfo({
-          address: {
-            // Include apartment only if it has a value
-            ...(apartmentUnit.trim() && { apartment: apartmentUnit.trim() }),
-            streetAddress: addressData?.address || "",
-            city: addressData?.locality || "",
-            zipCode: addressData?.pincode || "",
-          },
-          location: {
-            type: "Point",
-            coordinates: [userLocation?.lng, userLocation?.lat],
-          },
-        })
-      );
-
-      // Then update the cart in the backend with the new order type
-      dispatch({
-        type: ORDER_SAGA_ACTIONS.APPEND_CART,
-        payload: {
-          action: "updateOrderType",
-          orderType: selected,
-          branchId: selectedBranch.branchId,
-        },
-      });
-
-      onOpenChange(false);
-
-      const currentPath = window.location.pathname;
-      const isMenuPage = currentPath.includes("/menu");
-      const isCheckoutPage = currentPath.includes("/checkout");
-      const isProfilePage = currentPath.includes("/profile/rewards");
-
-      if (!isCheckoutPage && !isProfilePage) {
-        router.push(`/menu?branchId=${selectedBranch.branchId}`);
-      }
-    }
-  };
-
   // Also update the apartment/unit input to update state only, not Redux
   const handleApartmentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -934,112 +831,220 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   }, [open, preSelectedOrderType]);
 
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-[745px] max-h-[700px] overflow-y-auto py-8 px-2 md:p-6">
-        <AlertDialogHeader className="flex flex-row items-center justify-between space-y-0">
-          <AlertDialogTitle className="font-montserrat font-bold text-2xl">
-            Order Now
-          </AlertDialogTitle>
-          <button
-            onClick={() => onOpenChange(false)}
-            className="rounded-full hover:bg-zinc-100 transition-colors p-1"
-            aria-label="Close"
-          >
-            <X className="h-6 w-6" />
-          </button>
-        </AlertDialogHeader>
+  // Handler for clicking Order button on a branch
+  const handleOrderClick = (branch: IBranch) => {
+    handleSelectBranch(branch);
 
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-1">
-            <div className="font-inter font-medium">Select Order Type</div>
-            <div className="flex flex-col md:flex-row justify-between gap-1 md:gap-3 w-full overflow-x-auto">
-              <div
-                className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
-                  selected === "pickup"
-                    ? "bg-secondary text-white border-transparent"
-                    : "border-2 border-zinc-200 hover:border-primary transition-colors"
-                }`}
-                onClick={() => {
-                  setSelected("pickup");
-                  setSelectedBranch(null);
-                }}
-              >
-                <div className="flex flex-col gap-1 font-inter">
-                  <span className="font-montserrat text-base sm:text-lg font-medium">
-                    Pickup
-                  </span>
-                  <span className="text-xs sm:text-sm line-clamp-2">
-                    Get it faster and save on fees
-                  </span>
-                </div>
+    // Trigger confirmation logic
+    const availableSlots = getAvailableHours(branch, selected);
+    const initdata = moment().tz(branch?.timezone).toDate();
+    const now = moment().tz(branch?.timezone);
+    const isToday = moment(initdata)
+      .tz(branch?.timezone)
+      .isSame(now, "day");
+    const selectedTime = availableSlots?.[0]?.value;
+    let isWithinAnyInterval = false;
+    let isASAP = false;
+    let nowHHmm = now.format("HH:mm");
+    if (isToday && branch?.hours) {
+      const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
+      const dayOfWeek = format(initdata, "EEEE").toLowerCase();
+      const daySchedule = branch.hours[hoursKey]?.find(
+        (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
+      if (daySchedule?.activeHours) {
+        const nowTime = moment().tz(branch?.timezone);
+        daySchedule.activeHours.forEach((period) => {
+          const start = createDateTime(initdata, period.open, branch?.timezone);
+          const end = createDateTime(initdata, period.close, branch?.timezone);
+          if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+            isWithinAnyInterval = true;
+          }
+        });
+      }
+    }
+    if (
+      isToday &&
+      isWithinAnyInterval &&
+      selectedTime === `${nowHHmm}-${nowHHmm}`
+    ) {
+      isASAP = true;
+    } else if (
+      isToday &&
+      availableSlots.length > 0 &&
+      availableSlots[0].isASAP &&
+      selectedTime === availableSlots[0].value
+    ) {
+      isASAP = true;
+      nowHHmm = availableSlots[0].openTime;
+    }
 
-                <Store className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 ml-2" />
-              </div>
-              <div
-                className={`flex items-center border-2 justify-between flex-1 p-3 sm:p-4 rounded-lg cursor-pointer ${
-                  selected === "delivery"
-                    ? "bg-secondary text-white border-transparent"
-                    : " border-2 border-zinc-200 hover:border-primary transition-colors"
-                }`}
-                onClick={() => {
-                  setSelected("delivery");
-                  setSelectedBranch(null);
-                }}
-              >
-                <div className="flex flex-col gap-1 font-inter">
-                  <span className="font-montserrat text-base sm:text-lg font-medium">
-                    Delivery
-                  </span>
-                  <span className="text-xs sm:text-sm line-clamp-2">
-                    Fast, fresh, and at your door
-                  </span>
-                </div>
+    if (selectedTime) {
+      const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
+        ? branch.preparationTimeInMins[0]
+        : branch?.preparationTimeInMins || 15;
 
-                <Package className="w-5 h-5 sm:w-8 sm:h-8 flex-shrink-0 ml-2" />
-              </div>
-            </div>
+      let openTime, computedCloseTime;
+      if (isASAP) {
+        openTime = nowHHmm;
+        computedCloseTime = nowHHmm;
+      } else {
+        openTime = selectedTime.split("-")[0];
+        const selectedDateTime = createDateTime(
+          initdata,
+          openTime,
+          branch?.timezone
+        );
+        const afterBuffer = moment(selectedDateTime)
+          .tz(branch?.timezone)
+          .add(bufferTimeInMins, "minutes");
+        computedCloseTime = afterBuffer.format("HH:mm");
+      }
+      const formattedDate = moment(initdata)
+        .startOf("day")
+        .format("YYYY-MM-DD");
+      dispatch(
+        setSelectedOrder({
+          date: formattedDate,
+          time: {
+            open: openTime,
+            closed: computedCloseTime,
+          },
+        })
+      );
+    } else {
+      dispatch(
+        setSelectedOrder({
+          date: "",
+          time: {
+            open: "",
+            closed: "",
+          },
+        })
+      );
+    }
+
+    if (currentBranchId && currentBranchId !== branch.branchId) {
+      dispatch(clearCart());
+      if (userId) {
+        UserService.clearCart(userId);
+      }
+      toast.info("Your cart has been cleared because you changed locations.");
+    }
+    if (onSelectBranch) {
+      onSelectBranch(branch);
+    }
+
+    dispatch(setOrderType(selected));
+    dispatch(updateDeliveryTipAmount(0));
+
+    dispatch(
+      setSelectedBranchData({
+        branchId: branch.branchId,
+        branchName: branch.name,
+      })
+    );
+
+    dispatch(
+      updateCustomerInfo({
+        address: {
+          ...(apartmentUnit.trim() && { apartment: apartmentUnit.trim() }),
+          streetAddress: addressData?.address || "",
+          city: addressData?.locality || "",
+          zipCode: addressData?.pincode || "",
+        },
+        location: {
+          type: "Point",
+          coordinates: [userLocation?.lng, userLocation?.lat],
+        },
+      })
+    );
+
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action: "updateOrderType",
+        orderType: selected,
+        branchId: branch.branchId,
+      },
+    });
+
+    onOpenChange(false);
+
+    const currentPath = window.location.pathname;
+    const isMenuPage = currentPath.includes("/menu");
+    const isCheckoutPage = currentPath.includes("/checkout");
+    const isProfilePage = currentPath.includes("/profile/rewards");
+
+    if (!isCheckoutPage && !isProfilePage) {
+      router.push(`/menu?branchId=${branch.branchId}`);
+    }
+  };
+
+  // Don't render anything until we know if it's mobile or not (prevents flash)
+  if (isMobile === null) {
+    return null;
+  }
+
+  // Shared content for both mobile and desktop
+  const modalContent = (
+    <>
+      <div className="flex flex-col gap-5">
+          {/* Pill-style toggle for Pickup/Delivery */}
+          <div className="bg-zinc-100 p-1 rounded-full flex">
+            <button
+              className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${
+                selected === "pickup"
+                  ? "bg-white shadow-sm text-black"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+              onClick={() => {
+                setSelected("pickup");
+                setSelectedBranch(null);
+              }}
+            >
+              Pickup
+            </button>
+            <button
+              className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${
+                selected === "delivery"
+                  ? "bg-white shadow-sm text-black"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+              onClick={() => {
+                setSelected("delivery");
+                setSelectedBranch(null);
+              }}
+            >
+              Delivery
+            </button>
           </div>
 
-          <div className="flex flex-col gap-2 font-inter">
-            {/* Search bar with current location button */}
-            <div className="relative mb-2" ref={searchInputRef}>
-              <div className="flex items-center gap-2">
-                {/* Search input with matching styling */}
-                <div className="flex-1 overflow-hidden flex rounded-lg">
-                  <input
-                    type="text"
-                    placeholder="Search for an address"
-                    className="w-full outline-none py-2 px-4 rounded-l-lg text-sm border-2 border-r-0 border-zinc-300 focus:ring-2 focus:ring-primary focus:border-primary"
-                    onChange={handleSearchChange}
-                    value={inputValue}
-                    onFocus={() =>
-                      inputValue.length >= 3 && setShowPredictions(true)
-                    }
-                  />
-                  <div className="bg-primary p-2 text-white rounded-r-lg">
-                    {isPredictionsLoading ? (
-                      <Loader className="h-5 w-5 animate-spin" />
-                    ) : (
-                      <Search size={20} />
-                    )}
-                  </div>
-                </div>
-
-                {/* <button
-                  className="border-2 border-zinc-300 rounded-lg p-2 flex items-center justify-center hover:bg-gray-50"
-                  onClick={handleNearbySearch}
-                  title="Use my current location"
-                >
-                  <LocateFixed className="text-primary" size={20} />
-                </button> */}
+          <div className="flex flex-col gap-3 font-inter">
+            {/* Search bar */}
+            <div className="relative" ref={searchInputRef}>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
+                <input
+                  type="text"
+                  placeholder="Enter your address..."
+                  className="w-full py-3 pl-10 pr-4 rounded-full text-sm border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  onChange={handleSearchChange}
+                  value={inputValue}
+                  onFocus={() =>
+                    inputValue.length >= 3 && setShowPredictions(true)
+                  }
+                />
+                {isPredictionsLoading && (
+                  <Loader className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-zinc-400" />
+                )}
               </div>
 
               {/* Predictions dropdown */}
               {showPredictions && predictions?.data?.predictions && (
-                <div className="absolute z-10 bg-white w-[calc(100%-50px)] mt-1 rounded-lg shadow-lg border border-gray-200">
+                <div className="absolute z-10 bg-white w-full mt-1 rounded-xl shadow-lg border border-zinc-200 overflow-hidden">
                   {isPredictionsLoading ? (
-                    <div className="p-3 text-center text-sm text-gray-500">
+                    <div className="p-3 text-center text-sm text-zinc-500">
                       <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1" />
                       Loading suggestions...
                     </div>
@@ -1050,7 +1055,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                         .map((prediction: Prediction) => (
                           <li
                             key={prediction.place_id}
-                            className="p-2 hover:bg-gray-100 cursor-pointer text-sm truncate line-clamp-1"
+                            className="px-4 py-3 hover:bg-zinc-50 cursor-pointer text-sm border-b border-zinc-100 last:border-b-0"
                             onClick={() => {
                               setInputValue(prediction.description);
                               setShowPredictions(false);
@@ -1070,27 +1075,17 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               )}
             </div>
 
-            {/* Apartment/Unit input - only for delivery, now explicitly marked as optional */}
+            {/* Apartment/Unit input - only for delivery */}
             {selected === "delivery" && (
-              <div className="mb-2">
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor="apartmentUnit"
-                    className="font-inter text-zinc-600"
-                  >
-                    Unit Number/Apartment
-                  </label>
-                  <div className="flex-1 rounded-lg overflow-hidden flex">
-                    <input
-                      id="apartmentUnit"
-                      type="text"
-                      placeholder="Unit Number / Apartment (Optional)"
-                      className="w-full py-2 px-4 outline-none text-sm border-2 border-zinc-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
-                      value={apartmentUnit}
-                      onChange={handleApartmentChange}
-                    />
-                  </div>
-                </div>
+              <div>
+                <input
+                  id="apartmentUnit"
+                  type="text"
+                  placeholder="Unit Number / Apartment (Optional)"
+                  className="w-full py-3 px-4 rounded-full text-sm border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  value={apartmentUnit}
+                  onChange={handleApartmentChange}
+                />
               </div>
             )}
 
@@ -1098,8 +1093,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {selected === "delivery" &&
               isOutOfDeliveryRange &&
               userLocation && (
-                <div className="h-[200px] mb-4 p-4 text-center text-sm md:text-base border-2 border-zinc-300 rounded-lg text-zinc-400 flex flex-col items-center justify-center gap-2">
-                  <MapPinOff className="w-10 h-10" />
+                <div className="py-8 px-4 text-center text-sm border border-zinc-200 rounded-xl text-zinc-500 flex flex-col items-center justify-center gap-2">
+                  <MapPinOff className="w-8 h-8" />
                   <p>
                     Currently, we&apos;re not available in your location. Please
                     choose a closer address or switch to pickup
@@ -1107,99 +1102,79 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 </div>
               )}
 
-            {/* Branch list heading - now shown immediately when address data is available */}
+            {/* Branch list - shown when address data is available */}
             {addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
-                <div className="font-inter font-medium mb-1">
-                  Branches Near Your Location
-                </div>
-              )}
-
-            {/* Branch list - now shown immediately when address data is available */}
-            {addressData &&
-              !(selected === "delivery" && isOutOfDeliveryRange) && (
-                <div className="h-[200px] overflow-y-auto">
+                <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
                   {(isLoading || isCheckingDelivery) &&
                   selected === "delivery" &&
                   addressData ? (
-                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
-                      <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
-                      <div className="">Checking Delivery Availability</div>
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <Loader className="h-6 w-6 animate-spin mx-auto mb-2" />
+                      <div>Checking Delivery Availability</div>
                     </div>
                   ) : isLoading ? (
-                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
-                      <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
-                      <div className="">Loading branches</div>
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <Loader className="h-6 w-6 animate-spin mx-auto mb-2" />
+                      <div>Loading branches</div>
                     </div>
                   ) : error ? (
-                    <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
-                      <Frown className="w-10 h-10" />
-                      <div className="">Error loading branches</div>
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <Frown className="w-8 h-8 mb-2" />
+                      <div>Error loading branches</div>
                     </div>
                   ) : !sortedBranches || sortedBranches.length === 0 ? (
-                    <div className="flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
-                      <MapPinX className="w-10 h-10" />
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <MapPinX className="w-8 h-8 mb-2" />
                       <div className="text-center">
-                        <span>
-                          {selected === "delivery"
-                            ? "No branches available within delivery range"
-                            : "No branches available"}
-                        </span>
+                        {selected === "delivery"
+                          ? "No branches available within delivery range"
+                          : "No branches available"}
                       </div>
                     </div>
                   ) : (
-                    sortedBranches.map(
-                      (branch: IBranch & { distance?: number }) => (
-                        <div
-                          key={branch.branchId}
-                          className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                            selectedBranch?.branchId === branch.branchId
-                              ? "border-primary bg-primary/10"
-                              : "border-zinc-300 hover:bg-zinc-100"
-                          }`}
-                          onClick={() => handleSelectBranch(branch)}
-                        >
-                          <div className="flex flex-col">
-                            <span className="font-montserrat font-semibold text-lg underline">
-                              {branch.name}
-                            </span>
-                            <div className="text-sm">{branch.address}</div>
-                            {/* Display distance if available */}
-                            {typeof branch.distance === "number" && (
-                              <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} miles away
-                                {selected === "delivery" && (
-                                  <span className="ml-1 text-green-600">
-                                    (Available for delivery)
-                                  </span>
-                                )}
+                    <div className="divide-y divide-zinc-100">
+                      {sortedBranches.map(
+                        (branch: IBranch & { distance?: number }) => {
+                          const isOpen = isBranchOpen(branch, selected);
+                          return (
+                            <div
+                              key={branch.branchId}
+                              className="py-4 first:pt-0 last:pb-0 flex items-center justify-between"
+                            >
+                              <div className="flex flex-col gap-0.5">
+                                <span className="font-semibold text-base">
+                                  {branch.name}
+                                </span>
+                                <div className="flex items-center gap-1.5 text-sm">
+                                  {isOpen ? (
+                                    <>
+                                      <Clock className="w-4 h-4 text-green-600" />
+                                      <span className="text-green-600 font-medium">Open now</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Moon className="w-4 h-4 text-zinc-500" />
+                                      <span className="text-zinc-500">Closed</span>
+                                    </>
+                                  )}
+                                </div>
+                                <div className="text-sm text-zinc-500">
+                                  {branch.address}
+                                </div>
                               </div>
-                            )}
-                          </div>
 
-                          <div>
-                            <div className="w-[100px] h-[100px] overflow-hidden rounded-md">
-                              <MapWrapper
-                                center={{
-                                  lat: branch?.location?.coordinates[1],
-                                  lng: branch?.location?.coordinates[0],
-                                }}
-                                zoom={10}
-                                markers={[
-                                  {
-                                    position: {
-                                      lat: branch?.location?.coordinates[1],
-                                      lng: branch?.location?.coordinates[0],
-                                    },
-                                    title: branch?.name,
-                                  },
-                                ]}
-                              />
+                              <button
+                                onClick={() => handleOrderClick(branch)}
+                                className="px-5 py-2 text-sm font-medium border border-zinc-300 rounded-full hover:bg-zinc-50 transition-colors"
+                              >
+                                Order
+                              </button>
                             </div>
-                          </div>
-                        </div>
-                      )
-                    )
+                          );
+                        }
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -1207,131 +1182,142 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             {/* For case where no address is entered yet - show all branches */}
             {!addressData &&
               !(selected === "delivery" && isOutOfDeliveryRange) && (
-                <>
-                  <div className="font-inter font-medium mb-1">
-                    {selected === "delivery"
-                      ? "Enter Your Address to Check Delivery"
-                      : "All Branches"}
-                  </div>
-                  <div
-                    className="h-[200px] overflow-y-auto scrollbar
-        scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
-        scrollbar-thumb-zinc-400 scrollbar-w-1"
-                  >
-                    {isLoading ||
-                    (isCheckingDelivery && selected === "delivery") ? (
-                      <div className="h-full flex flex-col items-center justify-center border-2 border-zinc-300 rounded-lg p-4 text-sm md:text-base text-zinc-400">
-                        <Loader className="h-8 w-8 animate-spin mx-auto mb-1" />
-                        <div className="">
-                          {selected === "delivery" && isCheckingDelivery
-                            ? "Checking Delivery Availability"
-                            : "Loading branches..."}
-                        </div>
+                <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
+                  {isLoading ||
+                  (isCheckingDelivery && selected === "delivery") ? (
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <Loader className="h-6 w-6 animate-spin mx-auto mb-2" />
+                      <div>
+                        {selected === "delivery" && isCheckingDelivery
+                          ? "Checking Delivery Availability"
+                          : "Loading branches..."}
                       </div>
-                    ) : error ? (
-                      <div className="text-center py-4 text-red-500">
-                        Error loading branches
+                    </div>
+                  ) : error ? (
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      <Frown className="w-8 h-8 mb-2" />
+                      <div>Error loading branches</div>
+                    </div>
+                  ) : !data?.data?.items ||
+                    (selected === "delivery" &&
+                      sortedBranches?.length === 0) ? (
+                    <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
+                      {selected === "delivery" ? (
+                        <MapPinHouse className="w-8 h-8 mb-2" />
+                      ) : (
+                        <MapPinX className="w-8 h-8 mb-2" />
+                      )}
+                      <div className="text-center">
+                        {selected === "delivery"
+                          ? "Please enter your address to find branches that can deliver to you"
+                          : "No branches available"}
                       </div>
-                    ) : !data?.data?.items ||
-                      (selected === "delivery" &&
-                        sortedBranches?.length === 0) ? (
-                      <div className="w-full flex flex-col gap-2 items-center justify-center h-full text-zinc-400 border-2 border-zinc-300 rounded-lg p-4">
-                        {selected === "delivery" ? (
-                          <MapPinHouse className="w-10 h-10" />
-                        ) : (
-                          <MapPinX className="w-10 h-10" />
-                        )}
-                        <div className="text-center">
-                          {selected === "delivery"
-                            ? "Please enter your address to find branches that can deliver to you"
-                            : "No branches available"}
-                        </div>
-                      </div>
-                    ) : (
-                      // If in delivery mode, use filtered branches. Otherwise, show all branches
-                      (selected === "delivery"
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-zinc-100">
+                      {(selected === "delivery"
                         ? sortedBranches
                         : data.data.items
-                      ).map((branch: IBranch & { distance?: number }) => (
-                        <div
-                          key={branch.branchId}
-                          className={`border-2 w-full rounded-lg p-3 flex items-center justify-between mb-3 cursor-pointer ${
-                            selectedBranch?.branchId === branch.branchId
-                              ? "border-primary bg-primary/10"
-                              : "border-zinc-300 hover:bg-zinc-100"
-                          }`}
-                          onClick={() => handleSelectBranch(branch)}
-                        >
-                          <div className="flex flex-col">
-                            <span className="font-montserrat font-semibold text-base md:text-lg underline">
-                              {branch.name}
-                            </span>
-                            <div className="text-xs md:text-sm">
-                              {branch.address}
-                            </div>
-                            {/* Display distance if available */}
-                            {typeof branch.distance === "number" && (
-                              <div className="text-xs text-primary font-medium mt-1">
-                                {branch.distance.toFixed(1)} miles away
-                                {selected === "delivery" && (
-                                  <span className="ml-1 text-green-600">
-                                    (Available for delivery)
-                                  </span>
+                      ).map((branch: IBranch & { distance?: number }) => {
+                        const isOpen = isBranchOpen(branch, selected);
+                        return (
+                          <div
+                            key={branch.branchId}
+                            className="py-4 first:pt-0 last:pb-0 flex items-center justify-between"
+                          >
+                            <div className="flex flex-col gap-0.5">
+                              <span className="font-semibold text-base">
+                                {branch.name}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-sm">
+                                {isOpen ? (
+                                  <>
+                                    <Clock className="w-4 h-4 text-green-600" />
+                                    <span className="text-green-600 font-medium">Open now</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Moon className="w-4 h-4 text-zinc-500" />
+                                    <span className="text-zinc-500">Closed</span>
+                                  </>
                                 )}
                               </div>
-                            )}
-                          </div>
-
-                          <div>
-                            <div className="w-[100px] h-[100px] hidden md:block overflow-hidden rounded-md">
-                              <MapWrapper
-                                center={{
-                                  lat: branch?.location?.coordinates[1],
-                                  lng: branch?.location?.coordinates[0],
-                                }}
-                                zoom={10}
-                                markers={[
-                                  {
-                                    position: {
-                                      lat: branch?.location?.coordinates[1],
-                                      lng: branch?.location?.coordinates[0],
-                                    },
-                                    title: branch?.name,
-                                  },
-                                ]}
-                              />
+                              <div className="text-sm text-zinc-500">
+                                {branch.address}
+                              </div>
                             </div>
+
+                            <button
+                              onClick={() => handleOrderClick(branch)}
+                              className="px-5 py-2 text-sm font-medium border border-zinc-300 rounded-full hover:bg-zinc-50 transition-colors"
+                            >
+                              Order
+                            </button>
                           </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               )}
           </div>
 
-          <button
-            className={`font-montserrat font-semibold text-base md:text-lg rounded-lg p-3 ${
-              selectedBranch &&
-              !(selected === "delivery" && isOutOfDeliveryRange)
-                ? "bg-primary hover:bg-primary-hover text-white"
-                : "bg-gray-300 text-gray-500 cursor-not-allowed"
-            }`}
-            onClick={handleConfirmLocation}
-            disabled={
-              !selectedBranch ||
-              (selected === "delivery" && isOutOfDeliveryRange)
-            }
-          >
-            {selected === "delivery" && isOutOfDeliveryRange
-              ? "Location Out of Delivery Range"
-              : selectedBranch
-              ? "Confirm Location"
-              : "Please Select a Location"}
-          </button>
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+    </>
+  );
+
+  // Mobile: Sheet sliding up from bottom
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent 
+          side="bottom" 
+          className="h-[85vh] rounded-t-2xl flex flex-col p-0 [&>button]:hidden"
+        >
+          {/* Close button */}
+          <div className="absolute top-4 right-4 z-10">
+            <button
+              onClick={() => onOpenChange(false)}
+              className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200"
+            >
+              <X className="h-5 w-5 text-gray-700" />
+            </button>
+          </div>
+          
+          <div className="px-6 pt-6">
+            <SheetHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+              <SheetTitle className="font-montserrat font-bold text-xl">
+                Order details
+              </SheetTitle>
+            </SheetHeader>
+          </div>
+          <div className="flex-1 overflow-y-auto pb-6 px-6">
+            {modalContent}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Desktop: Centered Dialog (allows clicking outside to close)
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto py-6 px-4 md:p-6 [&>button]:hidden">
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0">
+          <DialogTitle className="font-montserrat font-bold text-xl md:text-2xl">
+            Order details
+          </DialogTitle>
+          <button
+            onClick={() => onOpenChange(false)}
+            className="rounded-full hover:bg-zinc-100 transition-colors p-1"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5 md:h-6 md:w-6" />
+          </button>
+        </DialogHeader>
+        {modalContent}
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -14,7 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
-import { Leaf, ShoppingCart } from "lucide-react";
+import { ShoppingCart, X } from "lucide-react";
 import MealDonationBanner from "@/components/meal-donation-banner";
 
 interface CartModalProps {
@@ -110,18 +110,30 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent 
         side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col bg-gray-100 ${
-          isMobile ? "h-[85vh] max-h-[85vh]" : "h-full sm:max-w-md"
+        className={`flex flex-col bg-gray-100 [&>button]:hidden ${
+          isMobile ? "h-[85vh] max-h-[85vh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
         }`}
       >
-        <SheetHeader className="pb-2">
-          <SheetTitle className="font-montserrat font-semibold text-3xl">
-            My Cart
-          </SheetTitle>
-        </SheetHeader>
+        {/* Close button */}
+        <div className="absolute top-4 right-4 z-10">
+          <button
+            onClick={onClose}
+            className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200"
+          >
+            <X className="h-5 w-5 text-gray-700" />
+          </button>
+        </div>
+        
+        <div className={isMobile ? "px-6 pt-6" : ""}>
+          <SheetHeader className="pb-2">
+            <SheetTitle className="font-montserrat font-semibold text-3xl">
+              My Cart
+            </SheetTitle>
+          </SheetHeader>
+        </div>
 
         <div
-          className="overflow-y-auto space-y-2 flex-1"
+          className={`overflow-y-auto space-y-2 flex-1 ${isMobile ? "px-6" : ""}`}
           style={{ scrollbarWidth: "none" }}
         >
           {cartItems.length === 0 ? (
@@ -150,7 +162,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        <div className="pt-4 border-t border-gray-200 space-y-3">
+        <div className={`pt-4 border-t border-gray-200 space-y-3 ${isMobile ? "px-6 pb-6" : ""}`}>
           {cartItems.length > 0 && <MealDonationBanner />}
           <button
             onClick={handleCheckout}
