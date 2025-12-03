@@ -801,154 +801,152 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   // Handler for clicking Order button on a branch
   const handleOrderClick = (branch: IBranch) => {
-    setSelectedBranch(branch);
     handleSelectBranch(branch);
-    // Small delay to ensure state is set, then confirm
-    setTimeout(() => {
-      // Trigger confirmation logic
-      const availableSlots = getAvailableHours(branch, selected);
-      const initdata = moment().tz(branch?.timezone).toDate();
-      const now = moment().tz(branch?.timezone);
-      const isToday = moment(initdata)
-        .tz(branch?.timezone)
-        .isSame(now, "day");
-      const selectedTime = availableSlots?.[0]?.value;
-      let isWithinAnyInterval = false;
-      let isASAP = false;
-      let nowHHmm = now.format("HH:mm");
-      if (isToday && branch?.hours) {
-        const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
-        const dayOfWeek = format(initdata, "EEEE").toLowerCase();
-        const daySchedule = branch.hours[hoursKey]?.find(
-          (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
-        );
-        if (daySchedule?.activeHours) {
-          const nowTime = moment().tz(branch?.timezone);
-          daySchedule.activeHours.forEach((period) => {
-            const start = createDateTime(initdata, period.open, branch?.timezone);
-            const end = createDateTime(initdata, period.close, branch?.timezone);
-            if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
-              isWithinAnyInterval = true;
-            }
-          });
-        }
-      }
-      if (
-        isToday &&
-        isWithinAnyInterval &&
-        selectedTime === `${nowHHmm}-${nowHHmm}`
-      ) {
-        isASAP = true;
-      } else if (
-        isToday &&
-        availableSlots.length > 0 &&
-        availableSlots[0].isASAP &&
-        selectedTime === availableSlots[0].value
-      ) {
-        isASAP = true;
-        nowHHmm = availableSlots[0].openTime;
-      }
 
-      if (selectedTime) {
-        const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
-          ? branch.preparationTimeInMins[0]
-          : branch?.preparationTimeInMins || 15;
+    // Trigger confirmation logic
+    const availableSlots = getAvailableHours(branch, selected);
+    const initdata = moment().tz(branch?.timezone).toDate();
+    const now = moment().tz(branch?.timezone);
+    const isToday = moment(initdata)
+      .tz(branch?.timezone)
+      .isSame(now, "day");
+    const selectedTime = availableSlots?.[0]?.value;
+    let isWithinAnyInterval = false;
+    let isASAP = false;
+    let nowHHmm = now.format("HH:mm");
+    if (isToday && branch?.hours) {
+      const hoursKey = selected === "pickup" ? "pickupHours" : "deliveryHours";
+      const dayOfWeek = format(initdata, "EEEE").toLowerCase();
+      const daySchedule = branch.hours[hoursKey]?.find(
+        (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
+      );
+      if (daySchedule?.activeHours) {
+        const nowTime = moment().tz(branch?.timezone);
+        daySchedule.activeHours.forEach((period) => {
+          const start = createDateTime(initdata, period.open, branch?.timezone);
+          const end = createDateTime(initdata, period.close, branch?.timezone);
+          if (nowTime.isSameOrAfter(start) && nowTime.isBefore(end)) {
+            isWithinAnyInterval = true;
+          }
+        });
+      }
+    }
+    if (
+      isToday &&
+      isWithinAnyInterval &&
+      selectedTime === `${nowHHmm}-${nowHHmm}`
+    ) {
+      isASAP = true;
+    } else if (
+      isToday &&
+      availableSlots.length > 0 &&
+      availableSlots[0].isASAP &&
+      selectedTime === availableSlots[0].value
+    ) {
+      isASAP = true;
+      nowHHmm = availableSlots[0].openTime;
+    }
 
-        let openTime, computedCloseTime;
-        if (isASAP) {
-          openTime = nowHHmm;
-          computedCloseTime = nowHHmm;
-        } else {
-          openTime = selectedTime.split("-")[0];
-          const selectedDateTime = createDateTime(
-            initdata,
-            openTime,
-            branch?.timezone
-          );
-          const afterBuffer = moment(selectedDateTime)
-            .tz(branch?.timezone)
-            .add(bufferTimeInMins, "minutes");
-          computedCloseTime = afterBuffer.format("HH:mm");
-        }
-        const formattedDate = moment(initdata)
-          .startOf("day")
-          .format("YYYY-MM-DD");
-        dispatch(
-          setSelectedOrder({
-            date: formattedDate,
-            time: {
-              open: openTime,
-              closed: computedCloseTime,
-            },
-          })
-        );
+    if (selectedTime) {
+      const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
+        ? branch.preparationTimeInMins[0]
+        : branch?.preparationTimeInMins || 15;
+
+      let openTime, computedCloseTime;
+      if (isASAP) {
+        openTime = nowHHmm;
+        computedCloseTime = nowHHmm;
       } else {
-        dispatch(
-          setSelectedOrder({
-            date: "",
-            time: {
-              open: "",
-              closed: "",
-            },
-          })
+        openTime = selectedTime.split("-")[0];
+        const selectedDateTime = createDateTime(
+          initdata,
+          openTime,
+          branch?.timezone
         );
+        const afterBuffer = moment(selectedDateTime)
+          .tz(branch?.timezone)
+          .add(bufferTimeInMins, "minutes");
+        computedCloseTime = afterBuffer.format("HH:mm");
       }
-
-      if (currentBranchId && currentBranchId !== branch.branchId) {
-        dispatch(clearCart());
-        if (userId) {
-          UserService.clearCart(userId);
-        }
-        toast.info("Your cart has been cleared because you changed locations.");
-      }
-      if (onSelectBranch) {
-        onSelectBranch(branch);
-      }
-
-      dispatch(setOrderType(selected));
-      dispatch(updateDeliveryTipAmount(0));
-
+      const formattedDate = moment(initdata)
+        .startOf("day")
+        .format("YYYY-MM-DD");
       dispatch(
-        setSelectedBranchData({
-          branchId: branch.branchId,
-          branchName: branch.name,
-        })
-      );
-
-      dispatch(
-        updateCustomerInfo({
-          address: {
-            ...(apartmentUnit.trim() && { apartment: apartmentUnit.trim() }),
-            streetAddress: addressData?.address || "",
-            city: addressData?.locality || "",
-            zipCode: addressData?.pincode || "",
-          },
-          location: {
-            type: "Point",
-            coordinates: [userLocation?.lng, userLocation?.lat],
+        setSelectedOrder({
+          date: formattedDate,
+          time: {
+            open: openTime,
+            closed: computedCloseTime,
           },
         })
       );
+    } else {
+      dispatch(
+        setSelectedOrder({
+          date: "",
+          time: {
+            open: "",
+            closed: "",
+          },
+        })
+      );
+    }
 
-      dispatch({
-        type: ORDER_SAGA_ACTIONS.APPEND_CART,
-        payload: {
-          action: "updateOrderType",
-          orderType: selected,
-          branchId: branch.branchId,
+    if (currentBranchId && currentBranchId !== branch.branchId) {
+      dispatch(clearCart());
+      if (userId) {
+        UserService.clearCart(userId);
+      }
+      toast.info("Your cart has been cleared because you changed locations.");
+    }
+    if (onSelectBranch) {
+      onSelectBranch(branch);
+    }
+
+    dispatch(setOrderType(selected));
+    dispatch(updateDeliveryTipAmount(0));
+
+    dispatch(
+      setSelectedBranchData({
+        branchId: branch.branchId,
+        branchName: branch.name,
+      })
+    );
+
+    dispatch(
+      updateCustomerInfo({
+        address: {
+          ...(apartmentUnit.trim() && { apartment: apartmentUnit.trim() }),
+          streetAddress: addressData?.address || "",
+          city: addressData?.locality || "",
+          zipCode: addressData?.pincode || "",
         },
-      });
+        location: {
+          type: "Point",
+          coordinates: [userLocation?.lng, userLocation?.lat],
+        },
+      })
+    );
 
-      onOpenChange(false);
+    dispatch({
+      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      payload: {
+        action: "updateOrderType",
+        orderType: selected,
+        branchId: branch.branchId,
+      },
+    });
 
-      const currentPath = window.location.pathname;
-      const isCheckoutPage = currentPath.includes("/checkout");
-      const isProfilePage = currentPath.includes("/profile/rewards");
+    onOpenChange(false);
 
-      if (!isCheckoutPage && !isProfilePage) {
-        router.push(`/menu?branchId=${branch.branchId}`);
-      }
-    }, 0);
+    const currentPath = window.location.pathname;
+    const isMenuPage = currentPath.includes("/menu");
+    const isCheckoutPage = currentPath.includes("/checkout");
+    const isProfilePage = currentPath.includes("/profile/rewards");
+
+    if (!isCheckoutPage && !isProfilePage) {
+      router.push(`/menu?branchId=${branch.branchId}`);
+    }
   };
 
   // Don't render anything until we know if it's mobile or not (prevents flash)

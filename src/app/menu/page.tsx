@@ -86,7 +86,6 @@ const Menu = () => {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
 
-  const orderType = useSelector((state: any) => state?.order?.orderType);
   const selectedBranchId = useSelector((state: any) => state?.order?.selectedBranchData?.branchId);
 
   // Only show modal if there's no branchId in URL AND no branch selected in Redux
