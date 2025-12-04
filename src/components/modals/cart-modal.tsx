@@ -12,6 +12,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
 import { ShoppingCart, X } from "lucide-react";
@@ -110,66 +111,77 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent 
         side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col bg-gray-100 [&>button]:hidden ${
-          isMobile ? "h-[85vh] max-h-[85vh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
+        className={`flex flex-col [&>button]:hidden ${
+          isMobile 
+            ? "h-[95vh] rounded-t-3xl p-0 overflow-hidden" 
+            : "h-full sm:max-w-md bg-gray-50"
         }`}
       >
+        <SheetHeader className="sr-only">
+          <SheetTitle>My Cart</SheetTitle>
+        </SheetHeader>
+        
         {/* Close button */}
         <div className="absolute top-4 right-4 z-10">
-          <button
-            onClick={onClose}
-            className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200"
-          >
+          <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
             <X className="h-5 w-5 text-gray-700" />
-          </button>
+          </SheetClose>
         </div>
         
-        <div className={isMobile ? "px-6 pt-6" : ""}>
-          <SheetHeader className="pb-2">
-            <SheetTitle className="font-montserrat font-semibold text-3xl">
-              My Cart
-            </SheetTitle>
-          </SheetHeader>
+        {/* Header */}
+        <div className={isMobile ? "px-5 pt-6 pb-4" : "px-4 pt-4 pb-2"}>
+          <h2 className="font-montserrat font-bold text-2xl text-gray-900">
+            My Cart
+          </h2>
         </div>
 
+        {/* Scrollable content */}
         <div
-          className={`overflow-y-auto space-y-2 flex-1 ${isMobile ? "px-6" : ""}`}
+          className={`overflow-y-auto flex-1 bg-gray-50 ${isMobile ? "px-4 py-2" : "px-4 py-2"}`}
           style={{ scrollbarWidth: "none" }}
         >
           {cartItems.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 text-center py-8 text-gray-500">
-              <div className="flex flex-col items-center gap-2 text-center py-8 text-zinc-400">
-                <ShoppingCart className="w-12 h-12 " />
-                <p className="font-montserrat text-lg">Your cart is empty.</p>
+            <div className="flex flex-col items-center justify-center gap-3 text-center py-16">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                <ShoppingCart className="w-8 h-8 text-gray-400" />
               </div>
+              <p className="font-montserrat text-lg text-gray-500">Your cart is empty</p>
+              <p className="text-sm text-gray-400">Add items to get started</p>
             </div>
           ) : (
-            cartItems.map((item: any, index: number) => (
-              <CartItemCard
-                key={`${item.productId}-${item.branchId || ""}-${index}`}
-                name={item?.name}
-                productName={item?.productName}
-                price={item?.price}
-                image={item?.image}
-                onModify={() => console.log(`Modify ${item.id}`)}
-                onRemove={() => handleRemoveItem(item.id)}
-                cart={cart}
-                item={item}
-                existingItemIndex={index}
-                userPoints={userPoints}
-              />
-            ))
+            <div className="space-y-3">
+              {cartItems.map((item: any, index: number) => (
+                <CartItemCard
+                  key={`${item.productId}-${item.branchId || ""}-${index}`}
+                  name={item?.name}
+                  productName={item?.productName}
+                  price={item?.price}
+                  image={item?.image}
+                  onModify={() => console.log(`Modify ${item.id}`)}
+                  onRemove={() => handleRemoveItem(item.id)}
+                  cart={cart}
+                  item={item}
+                  existingItemIndex={index}
+                  userPoints={userPoints}
+                />
+              ))}
+            </div>
           )}
         </div>
 
-        <div className={`pt-4 border-t border-gray-200 space-y-3 ${isMobile ? "px-6 pb-6" : ""}`}>
-          {cartItems.length > 0 && <MealDonationBanner />}
+        {/* Footer */}
+        <div className={`border-t border-gray-100 bg-white ${isMobile ? "p-4" : "p-4"}`}>
+          {cartItems.length > 0 && (
+            <div className="mb-3">
+              <MealDonationBanner />
+            </div>
+          )}
           <button
             onClick={handleCheckout}
-            className="w-full bg-primary hover:bg-primary-hover font-montserrat font-medium text-lg text-white py-3 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary"
+            className="w-full bg-primary hover:bg-primary-hover font-montserrat font-semibold text-base text-white py-3.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary transition-colors"
             disabled={cartItems.length === 0}
           >
-            Checkout | ${totalPrice.toFixed(2)}
+            Checkout · ${totalPrice.toFixed(2)}
           </button>
         </div>
       </SheetContent>

@@ -14,10 +14,11 @@ import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
-import { X } from "lucide-react";
+import { X, Search, ShoppingBag } from "lucide-react";
 import CouponsMenuSlider from "@/components/coupons/coupons-menu-slider";
 import DietaryFilter from "@/components/dietary-filter/dietary-filter";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
+import CartModal from "@/components/modals/cart-modal";
 
 // Add interface for category data
 interface ICategory {
@@ -85,8 +86,20 @@ const Menu = () => {
 
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const selectedBranchId = useSelector((state: any) => state?.order?.selectedBranchData?.branchId);
+  const cart = useSelector((state: any) => state?.order?.cart);
+
+  // Calculate total cart quantity
+  const getCartQuantity = () => {
+    if (!cart?.items) return 0;
+    return Object.values(cart.items).reduce((total: number, item: any) => {
+      return total + (item.quantity || 0);
+    }, 0);
+  };
+  
+  const cartQuantity = getCartQuantity();
 
   // Only show modal if there's no branchId in URL AND no branch selected in Redux
   useEffect(() => {
@@ -131,11 +144,49 @@ const Menu = () => {
   // Add new states for search text and search expansion
   const [searchText, setSearchText] = useState("");
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  
+  // Mobile search state
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+  const mobileCategoryContainerRef = useRef<HTMLDivElement>(null);
+  const mobileCategoryRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
 
   // Move dietary filter state here
   const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<
     { _id: string; dietaryOptionName: string; dietaryOptionId: string }[]
   >([]);
+
+  // Focus mobile search input when expanded
+  useEffect(() => {
+    if (showMobileSearch && mobileSearchInputRef.current) {
+      mobileSearchInputRef.current.focus();
+    }
+  }, [showMobileSearch]);
+
+  // Auto-scroll mobile category tabs when selected category changes
+  useEffect(() => {
+    const container = mobileCategoryContainerRef.current;
+    const selectedButton = mobileCategoryRefs.current[selectedCategory];
+    
+    if (container && selectedButton) {
+      const containerRect = container.getBoundingClientRect();
+      const buttonRect = selectedButton.getBoundingClientRect();
+      
+      // Calculate if button is fully visible
+      const isFullyVisible = 
+        buttonRect.left >= containerRect.left && 
+        buttonRect.right <= containerRect.right;
+      
+      if (!isFullyVisible) {
+        // Scroll to center the button in the container
+        const scrollLeft = selectedButton.offsetLeft - (container.clientWidth / 2) + (selectedButton.clientWidth / 2);
+        container.scrollTo({
+          left: scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }, [selectedCategory]);
 
   // Compute filtered categories based on search text and dietary filter
   const filteredCategories = searchText
@@ -572,7 +623,85 @@ const Menu = () => {
           setSelectedOptions={setSelectedDietaryOptions}
         />
         <div className="flex flex-col md:flex-row h-full w-full">
-          <aside className="flex-0 w-full md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start px-4 pb-0 md:p-4 border-transparent md:border-r-2 md:border-zinc-200 overflow-y-auto z-10 md:z-0">
+          {/* Mobile: Sticky search + category tabs that stick to top when scrolled */}
+          {/* Desktop: Traditional sidebar */}
+          
+          {/* Mobile sticky header - sticks to top when scrolled past */}
+          <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm">
+            <div className="flex items-center gap-3 px-3 py-2.5">
+              {/* Search Icon / Expandable Search */}
+              {showMobileSearch ? (
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    ref={mobileSearchInputRef}
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search Menu"
+                    className="w-full border border-gray-200 rounded-full py-2 pl-9 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                    onBlur={() => {
+                      if (!searchText) setShowMobileSearch(false);
+                    }}
+                  />
+                  <button
+                    onClick={() => {
+                      setSearchText("");
+                      setShowMobileSearch(false);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowMobileSearch(true)}
+                  className="shrink-0 p-2.5 rounded-full border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-95"
+                  aria-label="Search menu"
+                >
+                  <Search className="w-4 h-4 text-gray-600" />
+                </button>
+              )}
+              
+              {/* Horizontal Category Tabs */}
+              {!showMobileSearch && (
+                <div 
+                  ref={mobileCategoryContainerRef}
+                  className="flex-1 overflow-x-auto hide-scrollbar"
+                >
+                  <div className="flex gap-2">
+                    {categories.map((category) => {
+                      if (
+                        category.categoryId === "featured-items" ||
+                        category.categoryId === "discount" ||
+                        (category.items && category.items.length > 0)
+                      ) {
+                        return (
+                          <button
+                            key={category._id}
+                            ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
+                            onClick={() => handleCategorySelect(category.categoryName)}
+                            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${
+                              selectedCategory === category.categoryName
+                                ? "bg-secondary text-white shadow-sm"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            }`}
+                          >
+                            {category.categoryName}
+                          </button>
+                        );
+                      }
+                      return null;
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop sidebar - hidden on mobile */}
+          <aside className="hidden md:block flex-0 md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start p-4 border-r-2 border-zinc-200 overflow-y-auto">
             <div className="sticky top-0 pb-6 border-b bg-background">
               <div className="relative">
                 <input
@@ -580,7 +709,7 @@ const Menu = () => {
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="Search Menu"
-                  className="w-full border-2 border-zinc-200  p-2 rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                  className="w-full border-2 border-zinc-200 p-2 rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
                 />
                 {searchText && (
                   <button
@@ -716,6 +845,19 @@ const Menu = () => {
         </div>
       </main>
 
+      {/* Floating Cart Bar - Mobile Only */}
+      {cartQuantity > 0 && (
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 p-4 pb-6 bg-gradient-to-t from-white via-white to-transparent">
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-3.5 px-6 rounded-full shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            <ShoppingBag className="w-5 h-5" />
+            <span>View cart · {cartQuantity} {cartQuantity === 1 ? 'Item' : 'Items'}</span>
+          </button>
+        </div>
+      )}
+
       <OrderNowModal
         open={isOrderModalOpen}
         onOpenChange={handleModalOpenChange}
@@ -725,6 +867,11 @@ const Menu = () => {
       <SignInModal 
         open={isSignInOpen} 
         onOpenChange={setIsSignInOpen} 
+      />
+
+      <CartModal 
+        isOpen={isCartOpen} 
+        onClose={() => setIsCartOpen(false)} 
       />
     </>
   );
