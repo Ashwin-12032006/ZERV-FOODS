@@ -148,6 +148,8 @@ const Menu = () => {
   // Mobile search state
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+  const mobileCategoryContainerRef = useRef<HTMLDivElement>(null);
+  const mobileCategoryRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
 
   // Move dietary filter state here
   const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<
@@ -160,6 +162,31 @@ const Menu = () => {
       mobileSearchInputRef.current.focus();
     }
   }, [showMobileSearch]);
+
+  // Auto-scroll mobile category tabs when selected category changes
+  useEffect(() => {
+    const container = mobileCategoryContainerRef.current;
+    const selectedButton = mobileCategoryRefs.current[selectedCategory];
+    
+    if (container && selectedButton) {
+      const containerRect = container.getBoundingClientRect();
+      const buttonRect = selectedButton.getBoundingClientRect();
+      
+      // Calculate if button is fully visible
+      const isFullyVisible = 
+        buttonRect.left >= containerRect.left && 
+        buttonRect.right <= containerRect.right;
+      
+      if (!isFullyVisible) {
+        // Scroll to center the button in the container
+        const scrollLeft = selectedButton.offsetLeft - (container.clientWidth / 2) + (selectedButton.clientWidth / 2);
+        container.scrollTo({
+          left: scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }, [selectedCategory]);
 
   // Compute filtered categories based on search text and dietary filter
   const filteredCategories = searchText
@@ -639,7 +666,10 @@ const Menu = () => {
               
               {/* Horizontal Category Tabs */}
               {!showMobileSearch && (
-                <div className="flex-1 overflow-x-auto hide-scrollbar">
+                <div 
+                  ref={mobileCategoryContainerRef}
+                  className="flex-1 overflow-x-auto hide-scrollbar"
+                >
                   <div className="flex gap-2">
                     {categories.map((category) => {
                       if (
@@ -650,6 +680,7 @@ const Menu = () => {
                         return (
                           <button
                             key={category._id}
+                            ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
                             onClick={() => handleCategorySelect(category.categoryName)}
                             className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${
                               selectedCategory === category.categoryName
