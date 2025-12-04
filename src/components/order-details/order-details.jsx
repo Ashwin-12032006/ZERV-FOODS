@@ -237,11 +237,13 @@ const OrderDetails = ({ selectedBranch }) => {
     <>
       <div className="bg-white flex flex-col gap-6 md:gap-0 md:flex-row justify-between items-center p-4 rounded-lg">
         <div className="flex flex-col gap-4 font-inter w-full md:w-fit">
-          <div className="flex-col gap-2 ">
-            <h4 className="font-montserrat text-3xl font-semibold">
+          <div className="flex-col gap-1">
+            <p className="text-sm font-medium text-gray-500">
               Ordering From
-            </h4>
-            <h6 className="text-lg">{selectedBranch.name}</h6>
+            </p>
+            <h2 className="font-montserrat text-2xl font-bold text-gray-900">
+              {selectedBranch.name}
+            </h2>
           </div>
           <div className="text-base">
             <div>{selectedBranch.address}</div>
@@ -255,19 +257,24 @@ const OrderDetails = ({ selectedBranch }) => {
             </div>
           </div>
           <div className="flex flex-col gap-3 text-base">
-            <div
-              className={
-                branchStatus.isOpen ? "text-green-500" : "text-red-500"
-              }
-            >
-              {branchStatus?.text}
-            </div>
-            <div
-              className="flex text-sm md:text-base items-center gap-1 hover:underline cursor-pointer w-fit"
-              onClick={() => setIsMoreInfoModalOpen(true)}
-            >
-              <Info className="w-4 h-4" />
-              More Info
+            <div className="flex items-center gap-3 flex-wrap">
+              <span
+                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  branchStatus.isOpen 
+                    ? "bg-green-50 text-green-600" 
+                    : "bg-red-50 text-red-600"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${branchStatus.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
+                {branchStatus?.text}
+              </span>
+              <button
+                className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+                onClick={() => setIsMoreInfoModalOpen(true)}
+              >
+                <Info className="w-4 h-4" />
+                More Info
+              </button>
             </div>
             <div className="flex flex-col gap-2">
               <button
