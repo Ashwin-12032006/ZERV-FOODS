@@ -113,7 +113,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         side={isMobile ? "bottom" : "right"} 
         className={`flex flex-col [&>button]:hidden ${
           isMobile 
-            ? "h-[95vh] rounded-t-3xl p-0 overflow-hidden" 
+            ? "h-[85vh] rounded-t-3xl p-0 overflow-hidden" 
             : "h-full sm:max-w-md bg-gray-50"
         }`}
       >
