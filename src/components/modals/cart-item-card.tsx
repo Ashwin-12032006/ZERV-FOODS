@@ -123,11 +123,13 @@ const CartItemCard: React.FC<CartItemProps> = ({
     );
   };
 
+  const hasModifiers = item?.modifierGroups?.length > 0;
+
   return (
-    <div className="flex flex-col gap-3 w-full bg-white rounded-lg px-4 pt-4">
-      <div className="flex items-center w-full pb-2">
+    <div className={`flex flex-col gap-3 w-full bg-white rounded-xl border border-gray-200 shadow-sm p-4 ${!hasModifiers ? 'pb-8' : ''}`}>
+      <div className="flex items-center w-full">
         <div className="flex flex-col w-full">
-          <div className="font-inter font-semibold text-lg">
+          <div className="font-inter font-semibold text-lg text-gray-900">
             {item?.name || item?.productName}
           </div>
           {/* Special Instructions display */}
@@ -180,7 +182,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
           {item?.productId && (
             <div className="flex gap-3 w-full font-inter">
               <button
-                className="text-primary text-sm font-medium underline hover:text-primary-hover"
+                className="text-sm font-medium underline hover:opacity-70"
                 onClick={handleModifyClick}
                 aria-label="Modify this item"
                 tabIndex={0}
@@ -202,12 +204,14 @@ const CartItemCard: React.FC<CartItemProps> = ({
           </div>
         </div>
       </div>
-      {item?.modifierGroups?.length > 0 && (
-        <hr className="border-t-[2px] mt-6  w-full" />
+      {hasModifiers && (
+        <>
+          <hr className="border-t border-gray-100 mt-4" />
+          <div className="flex flex-col gap-2 w-full">
+            {renderModifications()}
+          </div>
+        </>
       )}
-      <div className="flex flex-col pb-2 gap-2 w-full">
-        {renderModifications()}
-      </div>
     </div>
   );
 };
