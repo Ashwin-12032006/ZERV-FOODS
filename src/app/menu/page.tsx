@@ -14,10 +14,11 @@ import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import NoData from "@/components/empty-states/no-data";
-import { X, Search } from "lucide-react";
+import { X, Search, ShoppingBag } from "lucide-react";
 import CouponsMenuSlider from "@/components/coupons/coupons-menu-slider";
 import DietaryFilter from "@/components/dietary-filter/dietary-filter";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
+import CartModal from "@/components/modals/cart-modal";
 
 // Add interface for category data
 interface ICategory {
@@ -85,8 +86,20 @@ const Menu = () => {
 
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const selectedBranchId = useSelector((state: any) => state?.order?.selectedBranchData?.branchId);
+  const cart = useSelector((state: any) => state?.order?.cart);
+
+  // Calculate total cart quantity
+  const getCartQuantity = () => {
+    if (!cart?.items) return 0;
+    return Object.values(cart.items).reduce((total: number, item: any) => {
+      return total + (item.quantity || 0);
+    }, 0);
+  };
+  
+  const cartQuantity = getCartQuantity();
 
   // Only show modal if there's no branchId in URL AND no branch selected in Redux
   useEffect(() => {
@@ -801,6 +814,19 @@ const Menu = () => {
         </div>
       </main>
 
+      {/* Floating Cart Bar - Mobile Only */}
+      {cartQuantity > 0 && (
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 p-4 pb-6 bg-gradient-to-t from-white via-white to-transparent">
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-3.5 px-6 rounded-full shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            <ShoppingBag className="w-5 h-5" />
+            <span>View cart · {cartQuantity} {cartQuantity === 1 ? 'Item' : 'Items'}</span>
+          </button>
+        </div>
+      )}
+
       <OrderNowModal
         open={isOrderModalOpen}
         onOpenChange={handleModalOpenChange}
@@ -810,6 +836,11 @@ const Menu = () => {
       <SignInModal 
         open={isSignInOpen} 
         onOpenChange={setIsSignInOpen} 
+      />
+
+      <CartModal 
+        isOpen={isCartOpen} 
+        onClose={() => setIsCartOpen(false)} 
       />
     </>
   );
