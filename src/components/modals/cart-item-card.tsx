@@ -55,8 +55,6 @@ const CartItemCard: React.FC<CartItemProps> = ({
 }) => {
   const dispatch = useDispatch();
 
-  console.log("Cart item", item);
-
   const calculateItemPrice = () => {
     let itemPrice = typeof item.price === "number" ? item.price : 0;
 

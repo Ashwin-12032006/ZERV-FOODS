@@ -55,6 +55,8 @@ const Header = () => {
     pathname === "/menu" ||
     pathname.startsWith("/profile");
 
+  const isMenuPage = pathname === "/menu";
+
   const getTotalQuantity = () => {
     if (!cart?.items) return 0;
 
@@ -64,7 +66,9 @@ const Header = () => {
   };
 
   return (
-    <header className="md:sticky max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20">
+    <header className={`max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-10 min-h-20 ${
+      isMenuPage ? "md:sticky" : "sticky"
+    }`}>
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
       <section className="flex justify-between items-center h-full w-full py-1 px-4">
         <div className="flex flex-row space-x-8 justify-center">
