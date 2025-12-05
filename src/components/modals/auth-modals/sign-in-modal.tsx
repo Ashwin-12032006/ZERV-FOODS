@@ -767,7 +767,7 @@ export function SignInModal({
       <SheetContent 
         side={isMobile ? "bottom" : "right"} 
         className={`flex flex-col overflow-y-auto [&>button]:hidden ${
-          isMobile ? "h-[85vh] max-h-[85vh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
+          isMobile ? "h-[95dvh] max-h-[95dvh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
         }`}
       >
         {/* Close button */}
