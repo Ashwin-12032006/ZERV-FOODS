@@ -130,7 +130,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         
         {/* Header */}
         <div className={isMobile ? "px-5 pt-6 pb-4" : "px-4 pt-4 pb-2"}>
-          <h2 className="font-montserrat font-bold text-2xl text-gray-900">
+          <h2 className="font-montserrat font-bold text-xl">
             My Cart
           </h2>
         </div>
