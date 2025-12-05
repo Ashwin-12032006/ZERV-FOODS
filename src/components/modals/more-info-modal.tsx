@@ -7,6 +7,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetClose,
+} from "@/components/ui/sheet";
+
 import { IBranch, IDaySchedule } from "@/interfaces/branch.interface";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import { X } from "lucide-react";
@@ -57,6 +65,15 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     "store"
   );
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect screen size for mobile
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const formatHours = (schedule: IDaySchedule) => {
     if (schedule.isClosed) return "Closed";
@@ -154,22 +171,190 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
 
   if (!branch) return null;
 
+  // Shared content for both mobile and desktop
+  const modalContent = (
+    <div className="px-5 pb-5">
+      <GoogleMap
+        mapContainerStyle={mapContainerStyle}
+        center={{
+          lat: branch.location.coordinates[1],
+          lng: branch.location.coordinates[0],
+        }}
+        zoom={15}
+        options={{
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: true,
+          zoomControl: false,
+          scaleControl: false,
+          rotateControl: false,
+          panControl: false,
+          keyboardShortcuts: false,
+          controlSize: 0,
+          cameraControl: false,
+        }}
+      >
+        <Marker
+          position={{
+            lat: branch.location.coordinates[1],
+            lng: branch.location.coordinates[0],
+          }}
+          title={branch.name}
+        />
+      </GoogleMap>
+
+      <div className="font-inter mt-3">
+        <div className="font-montserrat font-semibold text-lg md:text-xl">
+          {branch.name}
+        </div>
+        <div className="font-inter text-sm md:text-base font-normal">{branch.address}</div>
+        <div className="flex items-center space-x-2 text-black-900">
+          <p>
+            <a
+              href={`tel:${branch.phone}`}
+              className="hover:text-primary text-sm md:text-base cursor-pointer hover:underline transition-colors"
+            >
+              {formatPhoneNumber(branch.phone)}
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={handleGetDirections}
+        className="w-full mt-3 h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-base md:text-lg text-white py-2 rounded-md"
+      >
+        Get Directions
+      </button>
+
+      <div className="mt-3">
+        <div className="text-sm md:text-lg flex space-x-4 pb-2 font-montserrat">
+          <button
+            className={`font-semibold pb-1 ${
+              activeTab === "store"
+                ? "border-b-2 border-zinc-800 text-zinc-800"
+                : "text-gray-500 border-b-2 border-transparent"
+            }`}
+            onClick={() => setActiveTab("store")}
+          >
+            Store Hours
+          </button>
+          <button
+            className={`font-semibold pb-1 ${
+              activeTab === "pickup"
+                ? "border-b-2 border-zinc-800 text-zinc-800"
+                : "text-gray-500 border-b-2 border-transparent"
+            }`}
+            onClick={() => setActiveTab("pickup")}
+          >
+            Pickup Hours
+          </button>
+          <button
+            className={`font-semibold pb-1 ${
+              activeTab === "delivery"
+                ? "border-b-2 border-zinc-800 text-zinc-800"
+                : "text-gray-500 border-b-2 border-transparent"
+            }`}
+            onClick={() => setActiveTab("delivery")}
+          >
+            Delivery Hours
+          </button>
+        </div>
+
+        <div className="mt-2 space-y-2 font-inter">
+          {(activeTab === "store"
+            ? storeHours
+            : activeTab === "pickup"
+            ? pickupHours
+            : deliveryHours
+          ).map((schedule, index) => (
+            <div
+              key={index}
+              className={`flex flex-col text-sm md:text-lg text-gray-700 ${
+                schedule.isToday ? "font-medium text-gray-900" : ""
+              }`}
+            >
+              <div
+                className={`flex justify-between cursor-pointer text-gray-700 ${
+                  schedule.isToday ? "font-medium text-gray-900" : ""
+                }`}
+                onClick={() => toggleDay(schedule.day)}
+              >
+                <span>{schedule.isToday ? "Today" : schedule.day}</span>
+                <span>
+                  {schedule.time === "Closed" ? (
+                    <span className="text-red-500 font-medium">Closed</span>
+                  ) : (
+                    <FaChevronDown 
+                      className={`transition-transform text-zinc-600 duration-300 ease-in-out ${
+                        expandedDay === schedule.day ? "rotate-180" : ""
+                      }`}
+                    />
+                  )}
+                </span>
+              </div>
+              {expandedDay === schedule.day &&
+                schedule.time !== "Closed" && (
+                  <div className="flex flex-col items-end pl-4">
+                    {schedule.time.split(", ").map((timeRange, idx) => (
+                      <div key={idx}>{timeRange}</div>
+                    ))}
+                  </div>
+                )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Mobile: Sheet sliding up from bottom
+  if (isMobile) {
+    return (
+      <Sheet open={isOpen} onOpenChange={onClose}>
+        <SheetContent 
+          side="bottom" 
+          className="h-[95dvh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>More Info</SheetTitle>
+          </SheetHeader>
+          
+          {/* Close button */}
+          <div className="absolute top-4 right-4 z-10">
+            <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
+              <X className="h-5 w-5 text-gray-700" />
+            </SheetClose>
+          </div>
+          
+          {/* Header */}
+          <div className="px-5 pt-6 pb-4 border-b">
+            <h2 className="font-montserrat font-bold text-xl">
+              More Info
+            </h2>
+          </div>
+
+          {/* Scrollable content */}
+          <div 
+            className="flex-1 overflow-y-auto"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {modalContent}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Desktop: Dialog
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent 
-        className="max-w-[605px] max-h-[80%] overflow-y-auto pt-0 px-0 [&>button[aria-label='Close']]:hidden"
-        style={{ 
-          msOverflowStyle: 'none', /* IE and Edge */
-          scrollbarWidth: 'none',  /* Firefox */
-        }}
-        css={{
-          "&::-webkit-scrollbar": {
-            display: "none", /* Chrome, Safari and Opera */
-          }
-        }}
+        className="max-w-[605px] max-h-[80vh] overflow-y-auto pt-0 px-0 [&>button]:hidden"
+        style={{ scrollbarWidth: 'none' }}
       >
         <DialogHeader className="px-4 sticky top-0 bg-white z-10 pt-6 pb-4 border-b flex items-center justify-between flex-row">
-          <DialogTitle className="font-montserrat font-semibold text-2xl">
+          <DialogTitle className="font-montserrat font-bold text-xl">
             More Info
           </DialogTitle>
           <button
@@ -180,140 +365,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
             <X className="w-6 h-6" />
           </button>
         </DialogHeader>
-
-        <div className="px-5 pb-5">
-          <GoogleMap
-            mapContainerStyle={mapContainerStyle}
-            center={{
-              lat: branch.location.coordinates[1],
-              lng: branch.location.coordinates[0],
-            }}
-            zoom={15}
-            options={{
-              mapTypeControl: false,
-              streetViewControl: false,
-              fullscreenControl: true,
-              zoomControl: false,
-              scaleControl: false,
-              rotateControl: false,
-              panControl: false,
-              keyboardShortcuts: false,
-              controlSize: 0,
-              cameraControl: false,
-            }}
-          >
-            <Marker
-              position={{
-                lat: branch.location.coordinates[1],
-                lng: branch.location.coordinates[0],
-              }}
-              title={branch.name}
-            />
-          </GoogleMap>
-
-          <div className="font-inter mt-3">
-            <div className="font-montserrat font-semibold text-lg md:text-xl">
-              {branch.name}
-            </div>
-            <div className="font-inter text-sm md:text-base font-normal">{branch.address}</div>
-            <div className="flex items-center space-x-2 text-black-900">
-              <p>
-                <a
-                  href={`tel:${branch.phone}`}
-                  className="hover:text-primary text-sm md:text-base cursor-pointer hover:underline transition-colors"
-                >
-                  {formatPhoneNumber(branch.phone)}
-                </a>
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={handleGetDirections}
-            className="w-full mt-3 h-fit bg-primary hover:bg-primary-hover font-montserrat font-medium text-base md:text-lg text-white py-2 rounded-md"
-          >
-            Get Directions
-          </button>
-
-          <div className="mt-3">
-            <div className="text-sm md:text-lg flex space-x-4 pb-2 font-montserrat">
-              <button
-                className={`font-semibold pb-1 ${
-                  activeTab === "store"
-                    ? "border-b-2 border-zinc-800 text-zinc-800"
-                    : "text-gray-500 border-b-2 border-transparent"
-                }`}
-                onClick={() => setActiveTab("store")}
-              >
-                Store Hours
-              </button>
-              <button
-                className={`font-semibold pb-1 ${
-                  activeTab === "pickup"
-                    ? "border-b-2 border-zinc-800 text-zinc-800"
-                    : "text-gray-500 border-b-2 border-transparent"
-                }`}
-                onClick={() => setActiveTab("pickup")}
-              >
-                Pickup Hours
-              </button>
-              <button
-                className={`font-semibold pb-1 ${
-                  activeTab === "delivery"
-                    ? "border-b-2 border-zinc-800 text-zinc-800"
-                    : "text-gray-500 border-b-2 border-transparent"
-                }`}
-                onClick={() => setActiveTab("delivery")}
-              >
-                Delivery Hours
-              </button>
-            </div>
-
-            <div className="mt-2 space-y-2 font-inter">
-              {(activeTab === "store"
-                ? storeHours
-                : activeTab === "pickup"
-                ? pickupHours
-                : deliveryHours
-              ).map((schedule, index) => (
-                <div
-                  key={index}
-                  className={`flex flex-col text-sm md:text-lg text-gray-700 ${
-                    schedule.isToday ? "font-medium text-gray-900" : ""
-                  }`}
-                >
-                  <div
-                    className={`flex justify-between cursor-pointer text-gray-700 ${
-                      schedule.isToday ? "font-medium text-gray-900" : ""
-                    }`}
-                    onClick={() => toggleDay(schedule.day)}
-                  >
-                    <span>{schedule.isToday ? "Today" : schedule.day}</span>
-                    <span>
-                      {schedule.time === "Closed" ? (
-                        <span className="text-red-500 font-medium">Closed</span>
-                      ) : (
-                        <FaChevronDown 
-                          className={`transition-transform text-zinc-600 duration-300 ease-in-out ${
-                            expandedDay === schedule.day ? "rotate-180" : ""
-                          }`}
-                        />
-                      )}
-                    </span>
-                  </div>
-                  {expandedDay === schedule.day &&
-                    schedule.time !== "Closed" && (
-                      <div className="flex flex-col items-end pl-4">
-                        {schedule.time.split(", ").map((timeRange, idx) => (
-                          <div key={idx}>{timeRange}</div>
-                        ))}
-                      </div>
-                    )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {modalContent}
       </DialogContent>
     </Dialog>
   );
