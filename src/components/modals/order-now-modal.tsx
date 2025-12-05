@@ -645,7 +645,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
-    console.log("Selected branch:", branch);
 
     // Map timezone to IANA format
     const timezoneMap: { [key: string]: string } = {
@@ -659,12 +658,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     };
 
     const timezone = timezoneMap[branch.timezone] || branch.timezone;
-    console.log("Using timezone:", timezone);
 
     // Convert current time to branch's timezone
     const now = moment().tz(timezone);
     const currentDay = now.format("dddd").toLowerCase();
-    console.log("Current time in branch timezone:", now.format());
 
     // Get hours based on order type
     const hoursToCheck =
@@ -695,12 +692,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             minute: minutes,
             second: 0,
             millisecond: 0,
-          });
-
-          console.log("Comparing times:", {
-            currentTime: currentTime.format(),
-            slotTime: slotTime.format(),
-            isAfter: slotTime.isAfter(currentTime),
           });
 
           // Compare times
