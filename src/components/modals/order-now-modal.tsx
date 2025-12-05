@@ -1272,7 +1272,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent 
           side="bottom" 
-          className="h-[85vh] rounded-t-2xl flex flex-col p-0 [&>button]:hidden"
+          className="h-[95dvh] rounded-t-2xl flex flex-col p-0 [&>button]:hidden"
         >
           {/* Close button */}
           <div className="absolute top-4 right-4 z-10">
