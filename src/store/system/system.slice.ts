@@ -38,13 +38,13 @@ interface SystemState {
 
 // Get userId from localStorage or generate a new one
 const getUserId = (): string => {
-  const storedUserId = localStorage.getItem("ohana_user_id");
+  const storedUserId = localStorage.getItem("zerv_user_id");
   if (storedUserId) {
     return storedUserId;
   }
 
   const newUserId = UserService.generateUserId();
-  localStorage.setItem("ohana_user_id", newUserId);
+  localStorage.setItem("zerv_user_id", newUserId);
   return newUserId;
 };
 

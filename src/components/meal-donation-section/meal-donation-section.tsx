@@ -35,14 +35,14 @@ const MealDonationSection: React.FC = () => {
                   </button>
                   <div className="absolute z-50 hidden group-hover:block bg-white p-3 shadow-lg rounded-md border border-gray-200 w-64 left-0 top-6">
                     <span className="text-sm text-gray-700 leading-relaxed block">
-                      Our technology partner, Ohana, makes a donation for every order placed directly on our website. Learn more at{" "}
+                      Our technology partner, zerv, makes a donation for every order placed directly on our website. Learn more at{" "}
                       <a
-                        href="https://pickohana.com"
+                        href="https://pickzerv.com"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-emerald-600 hover:text-emerald-700 underline font-medium"
                       >
-                        pickohana.com
+                        pickzerv.com
                       </a>
                     </span>
                     <span className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-4 border-t border-l border-gray-200"></span>

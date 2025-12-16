@@ -189,7 +189,7 @@ export class UserService {
   static async getCart(userId: string): Promise<CartResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/cart/user/${userId}`
+        `/zerv-user-service/cart/user/${userId}`
       );
       return response.data;
     } catch (error) {
@@ -208,7 +208,7 @@ export class UserService {
   ): Promise<CartResponse> {
     try {
       const response = await axiosInstance.put(
-        `/ohana-user-service/cart/${userId}`,
+        `/zerv-user-service/cart/${userId}`,
         cartData,
         { cancelToken }
       );
@@ -229,7 +229,7 @@ export class UserService {
   static async getUserProfile(userId: string): Promise<UserResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/user/${userId}`
+        `/zerv-user-service/user/${userId}`
       );
       return response.data;
     } catch (error) {
@@ -247,7 +247,7 @@ export class UserService {
   ): Promise<UserResponse> {
     try {
       const response = await axiosInstance.put(
-        `/ohana-user-service/user/${userId}`,
+        `/zerv-user-service/user/${userId}`,
         userData
       );
       return response.data;
@@ -263,7 +263,7 @@ export class UserService {
   static async getUserOrders(userId: string): Promise<UserResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/orders/${userId}`
+        `/zerv-user-service/orders/${userId}`
       );
       return response.data;
     } catch (error) {
@@ -278,7 +278,7 @@ export class UserService {
   static async getOrderDetails(orderId: string): Promise<OrderDetailsResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/orders/${orderId}`
+        `/zerv-user-service/orders/${orderId}`
       );
       return response.data;
     } catch (error) {
@@ -293,7 +293,7 @@ export class UserService {
   static async clearCart(userId: string): Promise<CartResponse> {
     try {
       const response = await axiosInstance.delete(
-        `/ohana-user-service/cart/${userId}`
+        `/zerv-user-service/cart/${userId}`
       );
       return response.data;
     } catch (error) {
@@ -310,7 +310,7 @@ export class UserService {
   ): Promise<UserResponse> {
     try {
       const response = await axiosInstance.post(
-        `/ohana-user-service/orders`,
+        `/zerv-user-service/orders`,
         orderData
       );
       return response.data;
@@ -326,7 +326,7 @@ export class UserService {
   static async deleteUser(userId: string): Promise<UserResponse> {
     try {
       const response = await axiosInstance.delete(
-        `/ohana-user-service/user/${userId}`
+        `/zerv-user-service/user/${userId}`
       );
       return response.data;
     } catch (error) {
@@ -341,7 +341,7 @@ export class UserService {
   static async getUserRewards(userId: string): Promise<RewardsResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/rewards`,
+        `/zerv-user-service/rewards`,
         {
           params: {
             filter: JSON.stringify({ userId })
@@ -365,7 +365,7 @@ export class UserService {
   ): Promise<RewardTransactionLogsResponse> {
     try {
       const response = await axiosInstance.get(
-        `/ohana-user-service/rewards/transaction-logs`,
+        `/zerv-user-service/rewards/transaction-logs`,
         {
           params: {
             filter: JSON.stringify({ userId }),

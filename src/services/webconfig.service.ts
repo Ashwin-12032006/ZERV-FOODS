@@ -9,7 +9,7 @@ export interface WebsiteConfigResponse {
 export const WebConfigService = {
   async getWebsiteConfig(): Promise<WebsiteConfigResponse> {
     const response = await fetch(
-      `${API_BASE_URL}/ohana-menu-service/website-config`
+      `${API_BASE_URL}/zerv-menu-service/website-config`
     );
 
     if (!response.ok) {
@@ -30,7 +30,7 @@ export const WebConfigService = {
       }
 
       const response = await fetch(
-        `${API_BASE_URL}/ohana-menu-service/website-config`,
+        `${API_BASE_URL}/zerv-menu-service/website-config`,
         {
           headers,
           next: { revalidate: 3600 }, // Cache for 1 hour

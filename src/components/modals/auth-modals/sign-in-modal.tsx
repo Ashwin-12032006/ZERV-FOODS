@@ -411,7 +411,7 @@ export function SignInModal({
             <Link href="/privacy-policy" className="underline hover:text-primary">
               Privacy Policy
             </Link>
-            . You may receive SMS messages or emails from {restaurantName} and our technology partner, Ohana, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
+            . You may receive SMS messages or emails from {restaurantName} and our technology partner, zerv, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
           </div>
         </div>
       </div>
@@ -730,7 +730,7 @@ export function SignInModal({
                 Privacy Policy
               </Link>
               . You may receive emails or SMS messages from us and our technology
-              partner, Ohana, related to orders, account access, rewards, and
+              partner, zerv, related to orders, account access, rewards, and
               promotional offers. You can opt out of marketing messages at any
               time by clicking “unsubscribeˮ in emails or replying “STOPˮ to
               text messages. By continuing, you consent to our{" "}

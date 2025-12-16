@@ -41,7 +41,7 @@ export class CouponService {
         nonPaginated: true,
         userId,
       };
-      const response = await axiosInstance.get("/ohana-user-service/coupons", { params });
+      const response = await axiosInstance.get("/zerv-user-service/coupons", { params });
       return response.data;
     } catch (error) {
       console.error("Error fetching coupons:", error);

@@ -20,7 +20,7 @@ export class MailService {
   static async sendOrderMail(payload: ISendOrderMailPayload): Promise<void> {
     try {
       await axios.post(
-        `${BASE_URL}/ohana-user-service/email/send-order`,
+        `${BASE_URL}/zerv-user-service/email/send-order`,
         payload
       );
     } catch (error) {

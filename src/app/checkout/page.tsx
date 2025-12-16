@@ -1163,7 +1163,7 @@ const CheckoutPage = () => {
                       <div className="text-xs text-zinc-500 leading-tight">
                         By signing up, you agree to receive email and SMS
                         notifications from {selectedBranch?.name} and our
-                        technology partner, Ohana, for order updates and account
+                        technology partner, zerv, for order updates and account
                         access. You can choose to receive promotional emails or
                         texts (msg & data rates may apply) by selecting the
                         corresponding options on this page. You can opt out of

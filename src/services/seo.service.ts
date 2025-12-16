@@ -82,7 +82,7 @@ export class SEOService {
       if (!restaurant) {
         return {
           metaTitle: "Restaurant Menu - Order Online",
-          metaDescription: "Web App for Ohana Customer",
+          metaDescription: "Web App for zerv Customer",
         };
       }
 
@@ -99,7 +99,7 @@ export class SEOService {
       console.error("Error generating title:", error);
       return {
         metaTitle: "Restaurant Menu - Order Online",
-        metaDescription: "Web App for Ohana Customer",
+        metaDescription: "Web App for zerv Customer",
       };
     }
   }

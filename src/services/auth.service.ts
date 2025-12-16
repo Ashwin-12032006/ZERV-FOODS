@@ -93,7 +93,7 @@ export type UpdateUserResponse = {
 export const authService = {
   sendOTP: async (email: string): Promise<SendOTPResponse> => {
     const response = await axios.post(
-      `${API_BASE_URL}/ohana-user-service/auth/generate-otp`,
+      `${API_BASE_URL}/zerv-user-service/auth/generate-otp`,
       {
         email,
       }
@@ -107,7 +107,7 @@ export const authService = {
     session: string;
   }): Promise<SignInResponse> => {
     const response = await axios.post(
-      `${API_BASE_URL}/ohana-user-service/auth/verify-otp`,
+      `${API_BASE_URL}/zerv-user-service/auth/verify-otp`,
       params
     );
     return response.data;
@@ -117,7 +117,7 @@ export const authService = {
     userData: CreateUserRequest
   ): Promise<CreateUserResponse> => {
     const response = await axios.post(
-      `${API_BASE_URL}/ohana-user-service/user/create`,
+      `${API_BASE_URL}/zerv-user-service/user/create`,
       userData
     );
     return response.data;
@@ -128,7 +128,7 @@ export const authService = {
     updates: Partial<CreateUserRequest>
   ): Promise<UpdateUserResponse> => {
     const response = await axios.put(
-      `${API_BASE_URL}/ohana-user-service/user/${userId}`,
+      `${API_BASE_URL}/zerv-user-service/user/${userId}`,
       updates
     );
     return response.data;

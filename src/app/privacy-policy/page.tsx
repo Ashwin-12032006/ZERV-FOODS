@@ -25,8 +25,8 @@ const PrivacyPolicy = () => {
           <span className="font-semibold">{legalEntityName}</span>, (“we,ˮ
           “us,ˮ or “ourˮ) collects, uses, and protects your personal information
           when you visit our website or place an order through our site, which
-          is powered by <span className="font-semibold">Ohana Tech, Inc.</span>{" "}
-          (doing business as <span className="font-semibold">Ohana</span>).
+          is powered by <span className="font-semibold">zerv Tech, Inc.</span>{" "}
+          (doing business as <span className="font-semibold">zerv</span>).
         </div>
 
         <div>
@@ -195,8 +195,8 @@ const PrivacyPolicy = () => {
             Technology Partner Disclosure
           </h2>
           <p>
-            This website is built and hosted by Ohana Tech, Inc., doing business
-            as Ohana, our third-party technology partner. Ohana may use cookies
+            This website is built and hosted by zerv Tech, Inc., doing business
+            as zerv, our third-party technology partner. zerv may use cookies
             and process certain customer data as part of the platform services.
             Learn more about:
           </p>
@@ -204,18 +204,18 @@ const PrivacyPolicy = () => {
           <ul className="list-disc pl-6 space-y-1">
             <li className="font-semibold">
               <a
-                href="https://www.pickohana.com/policy-cookies"
+                href="https://www.pickzerv.com/policy-cookies"
                 target="_blank"
               >
-                Ohana's Cookie Policy
+                zerv's Cookie Policy
               </a>
             </li>
             <li className="font-semibold">
               <a
-                href="https://www.pickohana.com/privacy-policy"
+                href="https://www.pickzerv.com/privacy-policy"
                 target="_blank"
               >
-                Ohana's Privacy Policy
+                zerv's Privacy Policy
               </a>
             </li>
           </ul>

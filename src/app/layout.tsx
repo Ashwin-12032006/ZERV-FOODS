@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
     console.error('Error generating metadata:', error);
     return {
       title: 'Restaurant Menu - Order Online',
-      description: "Web App for Ohana Customer",
+      description: "Web App for zerv Customer",
     };
   }
 }

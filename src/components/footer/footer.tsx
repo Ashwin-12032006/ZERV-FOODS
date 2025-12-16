@@ -9,7 +9,7 @@ const Footer = () => {
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
   const socialProfiles = config.socialProfiles;
-  const POLICY_LINK = "https://www.pickohana.com/";
+  const POLICY_LINK = "https://www.pickzerv.com/";
   return (
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-[#EBEBEC] text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
@@ -79,12 +79,12 @@ const Footer = () => {
       <div className="bg-white w-full flex justify-center font-montserrat font-semibold text-zinc-900 text-sm py-1">
         Powered by&nbsp;
         <Link
-          href="https://www.pickohana.com/"
+          href="https://www.pickzerv.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="hover:underline hover:text-blue-700"
         >
-          Ohana
+          zerv
         </Link>
       </div>
     </footer>

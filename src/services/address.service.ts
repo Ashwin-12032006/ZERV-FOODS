@@ -41,14 +41,14 @@ interface IDeliveryAvailabilityResponse {
 export class AddressService {
   static async locateUser(lat: number, long: number) {
     const response = await axiosInstance.get(
-      `${BASE_URL}/ohana-user-service/address/locate?lat=${lat}&long=${long}`
+      `${BASE_URL}/zerv-user-service/address/locate?lat=${lat}&long=${long}`
     );
     return response.data;
   }
 
   static async autoComplete(query: string): Promise<IAutoCompleteResponse> {
     const response = await axiosInstance.get(
-      `${BASE_URL}/ohana-user-service/address/auto-complete?query=${query}`
+      `${BASE_URL}/zerv-user-service/address/auto-complete?query=${query}`
     );
     return response.data;
   }
@@ -57,7 +57,7 @@ export class AddressService {
     placeId: string
   ): Promise<IPlaceDetailsResponse> {
     const response = await axiosInstance.get(
-      `${BASE_URL}/ohana-user-service/address/place-details?placeId=${placeId}`
+      `${BASE_URL}/zerv-user-service/address/place-details?placeId=${placeId}`
     );
     return response.data;
   }
@@ -67,7 +67,7 @@ export class AddressService {
     coordinates: [number, number]
   ): Promise<IDeliveryAvailabilityResponse> {
     const response = await axiosInstance.post(
-      `${BASE_URL}/ohana-user-service/delivery/availability/check`,
+      `${BASE_URL}/zerv-user-service/delivery/availability/check`,
       {
         address,
         location: {
