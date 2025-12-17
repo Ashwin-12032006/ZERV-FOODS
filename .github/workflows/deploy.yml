@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - develop
-      - main
 
 jobs:
   deploy:
@@ -20,11 +19,7 @@ jobs:
 
       - name: Add Github Actions IP to Security Group
         run: |
-          if [ "${{ github.ref_name }}" == "main" ]; then
             aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG_ID }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          else
-            aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_DEV }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          fi
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -33,23 +28,18 @@ jobs:
       - name: Deploy via SSH and Run deployment.sh
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ github.ref_name == 'main' && secrets.HOST_IP || secrets.HOST_IP_DEV }}
-          username: ubuntu
-          key: ${{ github.ref_name == 'main' && secrets.SSH_KEY || secrets.SSH_KEY_DEV }}
+          host: ${{ secrets.HOST_IP }}
+          username: ec2-user
+          key: ${{ secrets.SSH_KEY }}
           script_stop: true
           timeout: 120s
           script: |
             echo "Running deployment script..."
-            bash /home/ubuntu/script/deployment.sh
+            bash /home/ec2-user/script/deployment.sh
 
       - name: Remove GitHub Actions IP from Security Group
-        if: always()
         run: |
-          if [ "${{ github.ref_name }}" == "main" ]; then
             aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG_ID }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          else
-            aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_DEV }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
-          fi
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
