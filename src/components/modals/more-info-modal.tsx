@@ -22,31 +22,59 @@ import { X } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
-// Global utility function for formatting US phone numbers
+// Global utility function for formatting Indian mobile numbers
 export const formatPhoneNumber = (phoneNumber: string) => {
   if (!phoneNumber) return phoneNumber;
-  
-  // Check if number starts with a plus sign
-  const hasPlus = phoneNumber.startsWith('+');
-  
+
+  const trimmed = phoneNumber.trim();
+
   // Remove all non-digit characters
-  const digits = phoneNumber.replace(/\D/g, '');
-  
-  // Format US phone number
+  const digits = trimmed.replace(/\D/g, "");
+
+  if (!digits) return phoneNumber;
+
+  const formatLocalIndian = (local: string) => {
+    if (local.length !== 10) return null;
+    // Indian mobile numbers: group as 'XXXXX XXXXX'
+    return `${local.slice(0, 5)} ${local.slice(5)}`;
+  };
+
+  // Case 1: +91XXXXXXXXXX or 91XXXXXXXXXX (with or without plus / separators)
+  if (digits.length === 12 && digits.startsWith("91")) {
+    const local = digits.slice(2); // last 10 digits
+    const formattedLocal = formatLocalIndian(local);
+    if (formattedLocal) {
+      return `+91 ${formattedLocal}`;
+    }
+  }
+
+  // Case 2: 0XXXXXXXXXX (leading 0 before 10‑digit mobile)
+  if (digits.length === 11 && digits.startsWith("0")) {
+    const local = digits.slice(1);
+    const formattedLocal = formatLocalIndian(local);
+    if (formattedLocal) {
+      return `+91 ${formattedLocal}`;
+    }
+  }
+
+  // Case 3: plain 10‑digit Indian mobile
   if (digits.length === 10) {
-    // Standard US format (XXX) XXX-XXXX
-    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-  } else if (digits.length === 11 && digits[0] === '1') {
-    // US number with country code: +1 (XXX) XXX-XXXX (keeping the plus if it was there)
-    return `${hasPlus ? '+' : ''}1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+    const formattedLocal = formatLocalIndian(digits);
+    if (formattedLocal) {
+      return `+91 ${formattedLocal}`;
+    }
   }
-  
-  // For other international numbers, restore the plus if it was there
-  if (hasPlus && digits.length > 0) {
-    return `+${digits}`;
+
+  // Fallback: numbers that contain an Indian mobile – take last 10 as local part
+  if (digits.length > 10) {
+    const local = digits.slice(-10);
+    const formattedLocal = formatLocalIndian(local);
+    if (formattedLocal) {
+      return `+91 ${formattedLocal}`;
+    }
   }
-  
-  // Return original if not in expected US format
+
+  // Return original if not in an expected Indian format
   return phoneNumber;
 };
 
