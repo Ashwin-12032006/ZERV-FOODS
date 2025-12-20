@@ -105,7 +105,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
                 (option: any, optionIndex: any, optionsArray: any) => (
                   <span key={option.optionId}>
                     {option.optionName}
-                    {option.price > 0 && ` ($${option.price.toFixed(2)})`}
+                    {option.price > 0 && ` (₹${option.price.toFixed(2)})`}
                     {optionIndex < optionsArray.length - 1 ||
                     group !==
                       item.modifierGroups[item.modifierGroups.length - 1]
@@ -151,10 +151,10 @@ const CartItemCard: React.FC<CartItemProps> = ({
                   {/* Price line: strikethrough + actual price */}
                   <div className="flex items-center gap-2">
                     <span className="text-base line-through text-gray-400">
-                      ${(pricePerItem * totalQuantity).toFixed(2)}
+                      ₹{(pricePerItem * totalQuantity).toFixed(2)}
                     </span>
                     <span className="text-base font-medium">
-                      ${paidTotal.toFixed(2)}
+                      ₹{paidTotal.toFixed(2)}
                     </span>
                   </div>
                   
@@ -174,7 +174,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             })()
           ) : (
             <div className="text-base font-medium">
-              ${(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
+              ₹{(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
             </div>
           )}
           {item?.productId && (

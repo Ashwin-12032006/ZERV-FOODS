@@ -84,7 +84,7 @@ export const CouponCard = ({
           {couponType === "bogo"
             ? "Buy 1, Get 1 Free"
             : couponType === "fixed"
-            ? `$${amount}`
+            ? `₹${amount}`
             : couponType === "percentage"
             ? `${amount}%`
             : amount}{" "}

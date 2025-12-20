@@ -1054,7 +1054,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                             </div>
                             {option.price > 0 && (
                               <span className="text-sm font-medium text-gray-600">
-                                +${option.price.toFixed(2)}
+                                +₹{option.price.toFixed(2)}
                               </span>
                             )}
                           </div>
@@ -1126,10 +1126,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                   <span className="flex items-center justify-between w-full px-2">
                     <span>{modifiersChanged ? 'Update item' : 'Add item'}</span>
                     <span className="flex items-center gap-1">
-                      ${getPriceDisplay().total.toFixed(2)}
+                      ₹{getPriceDisplay().total.toFixed(2)}
                       {getPriceDisplay().showStrikethrough && (
                         <span className="line-through text-white/60 text-sm">
-                          ${getPriceDisplay().original.toFixed(2)}
+                          ₹{getPriceDisplay().original.toFixed(2)}
                         </span>
                       )}
                     </span>
@@ -1252,7 +1252,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                       </div>
                       {option.price > 0 && (
                         <span className="text-sm font-medium">
-                          +${option.price.toFixed(2)}
+                          +₹{option.price.toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -1322,10 +1322,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     const priceDisplay = getPriceDisplay();
                     return (
                       <>
-                        Update Cart ({localQuantity}) | ${priceDisplay.total.toFixed(2)}
+                        Update Cart ({localQuantity}) | ₹{priceDisplay.total.toFixed(2)}
                         {priceDisplay.showStrikethrough && (
                           <span className="line-through ml-2 text-white/70">
-                            ${priceDisplay.original.toFixed(2)}
+                            ₹{priceDisplay.original.toFixed(2)}
                           </span>
                         )}
                       </>
@@ -1345,10 +1345,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     const priceDisplay = getPriceDisplay();
                     return (
                       <>
-                        Add {localQuantity} to order | ${priceDisplay.total.toFixed(2)}
+                        Add {localQuantity} to order | ₹{priceDisplay.total.toFixed(2)}
                         {priceDisplay.showStrikethrough && (
                           <span className="line-through ml-2 text-white/70">
-                            ${priceDisplay.original.toFixed(2)}
+                            ₹{priceDisplay.original.toFixed(2)}
                           </span>
                         )}
                       </>

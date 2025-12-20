@@ -428,7 +428,7 @@ const Order = () => {
               <div className="text-base font-medium line-clamp-1">
                 {item?.productName}
               </div>
-              <div className="text-base font-medium">${item?.price}</div>
+              <div className="text-base font-medium">₹{item?.price}</div>
               <div className="line-clamp-2 md:line-clamp-3 text-xs md:text-sm">
                 {item.modifierGroups && item.modifierGroups.length > 0
                   ? item.modifierGroups
@@ -452,7 +452,7 @@ const Order = () => {
         <div className="font-medium">Order Summary</div>
         <div className="flex justify-between items-center">
           <div>Subtotal</div>
-          <div>${(orderDetails?.subtotal || 0).toFixed(2)}</div>
+          <div>₹{(orderDetails?.subtotal || 0).toFixed(2)}</div>
         </div>
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-1">
@@ -491,7 +491,7 @@ const Order = () => {
             </div>
           </div>
           <div>
-            $
+            ₹
             {(
               (orderDetails?.taxes || 0) + (orderDetails?.platformFee || 0)
             ).toFixed(2)}
@@ -500,37 +500,37 @@ const Order = () => {
         {orderDetails?.deliveryFee > 0 && (
           <div className="flex justify-between items-center">
             <div>Delivery Fee</div>
-            <div>${(orderDetails?.deliveryFee || 0).toFixed(2)}</div>
+            <div>₹{(orderDetails?.deliveryFee || 0).toFixed(2)}</div>
           </div>
         )}
         {orderDetails?.couponDiscountAmount > 0 && (
           <div className="flex justify-between items-center">
             <div>Discount</div>
-            <div>- ${(orderDetails?.couponDiscountAmount || 0).toFixed(2)}</div>
+            <div>- ₹{(orderDetails?.couponDiscountAmount || 0).toFixed(2)}</div>
           </div>
         )}
         {orderDetails?.tip > 0 && (
           <div className="flex justify-between items-center">
             <div>Tip</div>
-            <div>${(orderDetails?.tip || 0).toFixed(2)}</div>
+            <div>₹{(orderDetails?.tip || 0).toFixed(2)}</div>
           </div>
         )}
         {orderDetails?.deliveryTipAmount > 0 && (
           <div className="flex justify-between items-center">
             <div>Tip</div>
-            <div>${(orderDetails?.deliveryTipAmount || 0).toFixed(2)}</div>
+            <div>₹{(orderDetails?.deliveryTipAmount || 0).toFixed(2)}</div>
           </div>
         )}
         {orderDetails?.pointsToRedeem > 0 && (
           <div className="flex justify-between items-center text-red-600">
             <div>Redeemed Points</div>
-            <div>-${(orderDetails?.pointsToRedeem || 0).toFixed(2)}</div>
+            <div>-₹{(orderDetails?.pointsToRedeem || 0).toFixed(2)}</div>
           </div>
         )}
         <div className="border-t border-gray-200 my-1" />
         <div className="flex justify-between items-center text-lg font-semibold">
           <div>Total</div>
-          <div>${(orderDetails?.total || 0).toFixed(2)}</div>
+          <div>₹{(orderDetails?.total || 0).toFixed(2)}</div>
         </div>
       </section>
 

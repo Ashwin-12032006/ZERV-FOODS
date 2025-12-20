@@ -115,7 +115,7 @@ const MenuItemCard = ({
               {item?.pointsToRedeem || 500} points
             </div>
           ) : (
-            <div className="text-sm md:text-base">${item.price.toFixed(2)}</div>
+            <div className="text-sm md:text-base">₹{item.price.toFixed(2)}</div>
           )}
           <div className="line-clamp-2 text-sm md:text-base flex-1">
             {item.description}

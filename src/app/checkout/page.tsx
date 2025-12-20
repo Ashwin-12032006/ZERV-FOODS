@@ -909,7 +909,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(10)}
                       >
                         <span>10%</span>
-                        <span>${(subtotal * 0.1).toFixed(2)}</span>
+                        <span>₹{(subtotal * 0.1).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -920,7 +920,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(15)}
                       >
                         <span>15%</span>
-                        <span>${(subtotal * 0.15).toFixed(2)}</span>
+                        <span>₹{(subtotal * 0.15).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -931,7 +931,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(20)}
                       >
                         <span>20%</span>
-                        <span>${(subtotal * 0.2).toFixed(2)}</span>
+                        <span>₹{(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
                         className={` justify-center h-full flex flex-col rounded-lg p-2 ${
@@ -1030,7 +1030,7 @@ const CheckoutPage = () => {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <div>Subtotal</div>
-                        <div>${(subtotal || 0)?.toFixed(2)}</div>
+                        <div>₹{(subtotal || 0)?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1">
@@ -1082,7 +1082,7 @@ const CheckoutPage = () => {
                           </div>
                         </div>
                         <div>
-                          $
+                          ₹
                           {((taxes || 0) + (cart?.platformFee || 0))?.toFixed(
                             2
                           )}
@@ -1094,14 +1094,14 @@ const CheckoutPage = () => {
                           {cartUpdateProcessing ? (
                             <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
                           ) : (
-                            <div>${(deliveryFee || 0)?.toFixed(2)}</div>
+                            <div>₹{(deliveryFee || 0)?.toFixed(2)}</div>
                           )}
                         </div>
                       )}
                       {deliveryTipAmount > 0 && (
                         <div className="flex items-center justify-between">
                           <div>Tip</div>
-                          <div>${(deliveryTipAmount || 0)?.toFixed(2)}</div>
+                          <div>₹{(deliveryTipAmount || 0)?.toFixed(2)}</div>
                         </div>
                       )}
                       {/* Coupon Discount Amount */}
@@ -1111,7 +1111,7 @@ const CheckoutPage = () => {
                           {removingCoupon ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
-                          <div>-${couponDiscountAmount?.toFixed(2)}</div>
+                          <div>-₹{couponDiscountAmount?.toFixed(2)}</div>
                         )}
                         </div>
                       )}
@@ -1119,7 +1119,7 @@ const CheckoutPage = () => {
                         <div className="flex items-center justify-between text-red-600">
                           <div>Redeemed Points</div>
                           <div>
-                            -{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
+                            -₹{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
                           </div>
                         </div>
                       )}
@@ -1133,7 +1133,7 @@ const CheckoutPage = () => {
                         {removingCoupon || cartUpdateProcessing ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
-                          <div>${total?.toFixed(2)}</div>
+                          <div>₹{total?.toFixed(2)}</div>
                         )}
                       </div>
                     </div>

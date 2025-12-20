@@ -147,7 +147,7 @@ export const getRefundStatusDescription = (
   status: PaymentStatusEnum, 
   props?: RefundStatusDescriptionProps
 ): string => {
-  const amount = props?.totalRefundAmount ? `$${props.totalRefundAmount.toFixed(2)}` : '';
+  const amount = props?.totalRefundAmount ? `₹${props.totalRefundAmount.toFixed(2)}` : '';
   
   switch (status) {
     case PaymentStatusEnum.REFUND_INITIATED:

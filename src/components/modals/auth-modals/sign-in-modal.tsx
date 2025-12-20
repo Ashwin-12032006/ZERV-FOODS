@@ -304,15 +304,15 @@ export function SignInModal({
                   {promoInfo.itemName} ({promoInfo.quantity})
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Member price: ${promoInfo.memberPrice.toFixed(2)}
+                  Member price: ₹{promoInfo.memberPrice.toFixed(2)}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-lg font-bold text-green-600">
-                  Save ${promoInfo.savings.toFixed(2)}
+                  Save ₹{promoInfo.savings.toFixed(2)}
                 </p>
                 <p className="text-xs text-gray-500 line-through">
-                  ${promoInfo.guestPrice.toFixed(2)}
+                  ₹{promoInfo.guestPrice.toFixed(2)}
                 </p>
               </div>
             </div>
@@ -375,7 +375,7 @@ export function SignInModal({
               onClick={onGuestContinue}
               className="w-full py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-montserrat hover:bg-gray-50 text-sm font-semibold"
             >
-              Skip Offer - Pay Full Price ${promoInfo.guestPrice.toFixed(2)}
+              Skip Offer - Pay Full Price ₹{promoInfo.guestPrice.toFixed(2)}
             </button>
           )}
 

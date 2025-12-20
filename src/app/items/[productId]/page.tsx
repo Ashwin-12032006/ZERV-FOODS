@@ -157,9 +157,9 @@ export default async function ProductPage({ params }: PageProps) {
                         className="text-gray-700 leading-relaxed"
                         itemProp="description"
                       >
-                        {product.price.toLocaleString("en-US", {
+                        {product.price.toLocaleString("en-IN", {
                           style: "currency",
-                          currency: "USD",
+                          currency: "INR",
                         })}
                       </p>
                     </div>

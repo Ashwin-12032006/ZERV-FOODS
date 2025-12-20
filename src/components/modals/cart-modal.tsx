@@ -181,7 +181,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-semibold text-base text-white py-3.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary transition-colors"
             disabled={cartItems.length === 0}
           >
-            Checkout · ${totalPrice.toFixed(2)}
+            Checkout · ₹{totalPrice.toFixed(2)}
           </button>
         </div>
       </SheetContent>

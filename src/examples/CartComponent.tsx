@@ -36,13 +36,13 @@ const CartComponent: React.FC = () => {
             <div key={index} className="cart-item">
               <h3>{item.name}</h3>
               <p>Quantity: {item.quantity}</p>
-              <p>Price: ${item.customizations?.price}</p>
+              <p>Price: ₹{item.customizations?.price}</p>
               <button onClick={() => handleAddItem(item)}>+</button>
               <button onClick={() => handleRemoveItem(item)}>-</button>
             </div>
           ))}
           <div className="cart-total">
-            <h3>Total: ${calculateTotal(cart.items)}</h3>
+            <h3>Total: ₹{calculateTotal(cart.items)}</h3>
           </div>
         </div>
       ) : (
