@@ -13,6 +13,13 @@ import { toast } from "sonner";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 
+// Declare Razorpay global
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 import CheckoutBreadcrumb from "@/components/checkout-breadcrumb/checkout-breadcrumb";
 import NoData from "@/components/empty-states/no-data";
 import CartItemCard from "@/components/modals/cart-item-card";
@@ -147,6 +154,8 @@ const CheckoutPage = () => {
   const [stripePromise, setStripePromise] = React.useState<Promise<any> | null>(
     null
   );
+  const [razorpayLoaded, setRazorpayLoaded] = React.useState(false);
+  const [paymentGateway, setPaymentGateway] = React.useState<"stripe" | "razorpay">("stripe");
 
   const user = useSelector((state: RootState) => state?.system?.user);
   const [includeUtensils, setIncludeUtensils] = React.useState(true);
@@ -203,6 +212,28 @@ const CheckoutPage = () => {
     loadStripeLibrary();
   }, [selectedBranch?.stripeInfo?.stripeAccountId]);
 
+  // Load Razorpay SDK
+  useEffect(() => {
+    const loadRazorpaySDK = () => {
+      if (typeof window !== "undefined" && window.Razorpay) {
+        setRazorpayLoaded(true);
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => setRazorpayLoaded(true);
+      script.onerror = () => {
+        console.error("Failed to load Razorpay SDK");
+        setRazorpayLoaded(false);
+      };
+      document.body.appendChild(script);
+    };
+
+    loadRazorpaySDK();
+  }, []);
+
   useEffect(() => {
     if (cart) {
       if ("getPromotionalEmails" in cart) {
@@ -214,6 +245,19 @@ const CheckoutPage = () => {
       }
     }
   }, [cart]);
+
+  // Helper function to detect gateway from ID
+  const detectGatewayFromId = (gatewayOrderId: string): "stripe" | "razorpay" => {
+    if (!gatewayOrderId) return "stripe";
+    
+    if (gatewayOrderId.startsWith("pi_")) {
+      return "stripe";
+    } else if (gatewayOrderId.startsWith("order_")) {
+      return "razorpay";
+    }
+    
+    return "stripe"; // Default fallback
+  };
 
   const formatTimeDisplay = (timeStr: any) => {
     if (
@@ -325,6 +369,13 @@ const CheckoutPage = () => {
 
         if (response?.data?.clientSecret) {
           setClientSecret(response.data.clientSecret);
+          
+          // Detect payment gateway
+          const gateway = response?.data?.gateway || 
+                         detectGatewayFromId(response.data.gatewayOrderId || response.data.clientSecret);
+          setPaymentGateway(gateway);
+          console.log("Payment gateway detected:", gateway);
+          
           return true;
         } else {
           // If total is zero and no clientSecret, just go to order details and clear cart and coupon
@@ -1200,6 +1251,8 @@ const CheckoutPage = () => {
           stripePromise={stripePromise}
           orderId={orderId}
           total={total}
+          gateway={paymentGateway}
+          customerInfo={customerInfo}
           onSuccess={handlePaymentSuccess}
           onError={handlePaymentError}
         />
