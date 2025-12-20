@@ -175,7 +175,7 @@ const AccountDetails = () => {
             <span className="text-red-600"> *</span>
           </label>
           <PhoneInput
-            country={"us"}
+            country={"in"}
             value={phoneData.phone}
             disabled={true}
             onChange={(phone, country) => {

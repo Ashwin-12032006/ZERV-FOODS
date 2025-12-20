@@ -93,12 +93,13 @@ export const RazorpayCheckoutForm: React.FC<RazorpayCheckoutFormProps> = ({
           contact: customerInfo?.phoneNumber || "",
         },
 
-        // Success handler
+        // Success handler - handles redirect manually for better control
         handler: function (response: any) {
           console.log("✅ Razorpay Payment Success:", response);
           setLoading(false);
-
-          // Call success callback (same as Stripe)
+          
+          // Call success callback which handles cart clearing and redirect
+          // This ensures cart is cleared and success message is shown before redirect
           onSuccess();
         },
 

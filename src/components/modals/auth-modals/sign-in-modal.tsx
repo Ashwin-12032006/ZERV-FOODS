@@ -593,7 +593,7 @@ export function SignInModal({
                 </FormLabel>
                 <FormControl>
                   <PhoneInput
-                    country={"us"}
+                    country={"in"}
                     value={field.value || phoneData.phone}
                     onChange={(phone, country: any) => {
                       field.onChange(phone);

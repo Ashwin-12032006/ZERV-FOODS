@@ -402,12 +402,18 @@ const CheckoutPage = () => {
     toast.error("Payment failed. Please try again.");
   };
 
-  const handlePaymentSuccess = () => {
+  const handlePaymentSuccess = (orderIdParam?: string) => {
     toast.success("Payment successful! Your order has been placed.");
     // Clear applied coupon and cart after successful payment
     dispatch(clearAppliedCoupon());
     dispatch(clearCart());
-    router.push("/orders");
+    // Redirect to order details page (same as Stripe)
+    const redirectOrderId = orderIdParam || orderId;
+    if (redirectOrderId) {
+      router.push(`/order?orderId=${redirectOrderId}`);
+    } else {
+      router.push("/orders");
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -537,8 +543,8 @@ const CheckoutPage = () => {
 
       // Phone validation for unauthenticated users
       if (!user?.isAuthenticated) {
-        // Remove +1 and check for 10 digits
-        const phone = (customerInfo?.phoneNumber || "").replace(/^\+1/, "");
+        // Remove +91 and check for 10 digits
+        const phone = (customerInfo?.phoneNumber || "").replace(/^\+91/, "");
         if (!/^\d{10}$/.test(phone)) {
           setPhoneError("Phone number is not valid");
           setIsProcessing(false);
@@ -799,8 +805,8 @@ const CheckoutPage = () => {
                             Phone Number <span className="text-red-500">*</span>
                           </label>
                           <PhoneInput
-                            country={"us"} 
-                            onlyCountries={["us"]} 
+                            country={"in"} 
+                            onlyCountries={["in"]} 
                             disableDropdown={true} 
                             countryCodeEditable={false}
                             value={customerInfo?.phoneNumber || ""}
