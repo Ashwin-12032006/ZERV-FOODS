@@ -1,0 +1,46 @@
+name: Deploy to EC2 on Merge to Develop
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Get Github Action Public IP
+        id: ip
+        uses: haythem/public-ip@v1.2
+
+      - name: Add Github Actions IP to Security Group
+        run: |
+            aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_PROD }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+
+      - name: Deploy via SSH and Run deployment.sh
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST_IP_PROD }}
+          username: ec2-user
+          key: ${{ secrets.SSH_KEY_PROD }}
+          script_stop: true
+          timeout: 120s
+          script: |
+            echo "Running deployment script..."
+            bash /home/ec2-user/script/deployment.sh
+
+      - name: Remove GitHub Actions IP from Security Group
+        run: |
+            aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG_ID_PROD }} --protocol tcp --port 22 --cidr ${{ steps.ip.outputs.ipv4 }}/32
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
