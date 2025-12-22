@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Shield, Lock, CheckCircle2 } from "lucide-react";
 
 interface RazorpayCheckoutFormProps {
   orderId: string;
@@ -145,11 +146,33 @@ export const RazorpayCheckoutForm: React.FC<RazorpayCheckoutFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Info message - Razorpay opens external modal, no card input needed */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm text-blue-800">
-          Click the button below to complete your payment securely via Razorpay.
-        </p>
+      {/* Professional instruction section */}
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl p-5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 mt-0.5">
+            <div className="bg-blue-100 rounded-full p-2">
+              <Shield className="h-5 w-5 text-blue-600" />
+            </div>
+          </div>
+          <div className="flex-1 space-y-2">
+            <h3 className="font-montserrat font-semibold text-gray-900 text-base">
+              Secure Payment Process
+            </h3>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              Click the button below to complete your payment securely via Razorpay. Your transaction is protected with industry-standard encryption.
+            </p>
+            <div className="flex items-center gap-4 pt-2">
+              <div className="flex items-center gap-1.5">
+                <Lock className="h-3.5 w-3.5 text-green-600" />
+                <span className="text-xs text-gray-600 font-medium">SSL Secured</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                <span className="text-xs text-gray-600 font-medium">PCI Compliant</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {errorMessage && (
