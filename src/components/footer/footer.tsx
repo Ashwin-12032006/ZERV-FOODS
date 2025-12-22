@@ -79,7 +79,7 @@ const Footer = () => {
       <div className="bg-white w-full flex justify-center font-montserrat font-semibold text-zinc-900 text-sm py-1">
         Powered by&nbsp;
         <Link
-          href="https://www.pickzerv.com/"
+          href="https://zervfoods.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="hover:underline hover:text-blue-700"
