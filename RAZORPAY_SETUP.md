@@ -6,7 +6,7 @@ Add the following to your `.env.local` file:
 
 ```env
 # Razorpay Configuration
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_RtphrAb3dQZAVE
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_RwEBW8EG14AKO8
 
 # Existing Stripe Configuration (keep as is)
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key_here
@@ -28,7 +28,7 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key_here
 
 Use the provided test key for development:
 ```
-rzp_test_RtphrAb3dQZAVE
+rzp_test_RwEBW8EG14AKO8
 ```
 
 For production deployment, replace with your live key.
