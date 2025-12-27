@@ -77,7 +77,7 @@ export const RazorpayCheckoutForm: React.FC<RazorpayCheckoutFormProps> = ({
 
       const options = {
         key:
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_RtphrAb3dQZAVE",
+          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_RwEBW8EG14AKO8",
         amount: Math.round(total * 100), // Convert to paise (₹625.25 → 62525)
         currency: "INR",
         order_id: gatewayOrderId, // Use gatewayOrderId as order_id
