@@ -204,7 +204,7 @@ const PrivacyPolicy = () => {
           <ul className="list-disc pl-6 space-y-1">
             <li className="font-semibold">
               <a
-                href="https://www.pickzerv.com/policy-cookies"
+                href="https://zervfoods.com/"
                 target="_blank"
               >
                 zerv's Cookie Policy
@@ -212,7 +212,7 @@ const PrivacyPolicy = () => {
             </li>
             <li className="font-semibold">
               <a
-                href="https://www.pickzerv.com/privacy-policy"
+                href="https://zervfoods.com/"
                 target="_blank"
               >
                 zerv's Privacy Policy

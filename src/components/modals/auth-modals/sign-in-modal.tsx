@@ -384,13 +384,13 @@ export function SignInModal({
             <div className="flex flex-col items-center text-center gap-2">
               <Star className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-                Get rewarded for every order
+              Pay the restaurant price—nothing extra
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">
               <Trophy className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-                Turn points into free meals
+              Get rewarded with points on every order
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">

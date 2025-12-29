@@ -9,7 +9,7 @@ const Footer = () => {
   const { config, isLoading } = useWebsiteConfig();
   const logo = config.theme.logo;
   const socialProfiles = config.socialProfiles;
-  const POLICY_LINK = "https://www.pickzerv.com/";
+
   return (
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-[#EBEBEC] text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
@@ -20,15 +20,30 @@ const Footer = () => {
         )}
 
         <div className="flex flex-col md:flex-row items-center gap-2 text-black text-center">
-          <Link href="/privacy-policy" className="hover:underline">
+          <Link 
+            href="/privacy-policy" 
+            className="hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Privacy Policy
           </Link>
           <span className="hidden md:inline">|</span>
-          <Link href="/terms-of-use" className="hover:underline">
+          <Link 
+            href="/terms-of-use" 
+            className="hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Terms of Use
           </Link>
           <span className="hidden md:inline">|</span>
-          <Link href={POLICY_LINK} className="hover:underline">
+          <Link 
+            href={""} 
+            className="hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             All Rights Reserved
           </Link>
         </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Heart, Info } from "lucide-react";
+import { Heart, Info, Smile } from "lucide-react";
 
 /**
  * MealDonationBanner Component
@@ -11,10 +11,10 @@ const MealDonationBanner: React.FC = () => {
   return (
     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-lg p-3 flex items-center gap-2.5">
       <div className="flex-shrink-0">
-        <Heart className="w-4 h-4 text-emerald-600 fill-emerald-600" />
+       <Smile className="w-8 h-8 text-emerald-800" />
       </div>
       <p className="text-sm text-emerald-900 font-inter leading-snug flex-1">
-        Every meal ordered on our platform results in a meal donation to combat food insecurity in your local community.
+       No hidden charges or extra commissions—order great food at the restaurant’s actual price.
       </p>
       <div className="relative inline-block flex-shrink-0 group">
         <button
@@ -26,14 +26,14 @@ const MealDonationBanner: React.FC = () => {
         </button>
         <div className="absolute z-50 hidden group-hover:block bg-white p-3 shadow-lg rounded-md border border-gray-200 w-64 -right-2 top-6">
           <p className="text-sm text-gray-700 leading-relaxed">
-            Our technology partner, zerv, makes a donation for every order placed directly on our website. Learn more at{" "}
+          Our technology partner, Zerv, helps you order directly at restaurant prices—with no extra charges or hidden fees. Learn more at{" "}
             <a
-              href="https://pickzerv.com"
+              href="https://zervfoods.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-600 hover:text-emerald-700 underline font-medium"
             >
-              pickzerv.com
+              zervfoods.com
             </a>
           </p>
           <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 right-4 border-t border-l border-gray-200"></div>
