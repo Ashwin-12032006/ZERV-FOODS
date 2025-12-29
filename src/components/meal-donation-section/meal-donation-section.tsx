@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Heart, Info } from "lucide-react";
+import { Smile, Info } from "lucide-react";
 
 /**
  * MealDonationSection Component
@@ -17,14 +17,14 @@ const MealDonationSection: React.FC = () => {
           {/* Icon + Main Message */}
           <div className="flex items-center gap-4 flex-1">
             <div className="bg-white rounded-full p-3 shadow-sm flex-shrink-0">
-              <Heart className="w-6 h-6 text-emerald-600 fill-emerald-600" />
+              <Smile className="w-8 h-8 text-emerald-800" />
             </div>
             <div className="text-left flex-1">
               <h2 className="font-montserrat text-xl md:text-2xl font-bold text-emerald-900">
-                1 Order = 1 Meal Donated
+                Great Food With No Extra Charges
               </h2>
               <div className="font-inter text-sm md:text-base text-emerald-700 leading-relaxed">
-                Every meal ordered on our platform results in a meal donation to combat food insecurity in your local community.{" "}
+                No hidden charges or extra commissions—order great food at the restaurant’s actual price.{" "}
                 <span className="relative inline-block group">
                   <button
                     type="button"
@@ -35,14 +35,14 @@ const MealDonationSection: React.FC = () => {
                   </button>
                   <div className="absolute z-50 hidden group-hover:block bg-white p-3 shadow-lg rounded-md border border-gray-200 w-64 left-0 top-6">
                     <span className="text-sm text-gray-700 leading-relaxed block">
-                      Our technology partner, zerv, makes a donation for every order placed directly on our website. Learn more at{" "}
+                    Our technology partner, Zerv, helps you order directly at restaurant prices—with no extra charges or hidden fees. Learn more at{" "}
                       <a
-                        href="https://pickzerv.com"
+                        href="https://zervfoods.com"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-emerald-600 hover:text-emerald-700 underline font-medium"
                       >
-                        pickzerv.com
+                        zervfoods.com
                       </a>
                     </span>
                     <span className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-4 border-t border-l border-gray-200"></span>

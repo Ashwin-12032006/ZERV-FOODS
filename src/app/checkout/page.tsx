@@ -949,7 +949,7 @@ const CheckoutPage = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-lg p-3 space-y-2">
+                  {/* <div className="bg-white rounded-lg p-3 space-y-2">
                     <div className="font-inter font-medium text-lg">
                       Add a Tip
                     </div>
@@ -1008,7 +1008,7 @@ const CheckoutPage = () => {
                         />
                       </div>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* Coupons Section */}
                   {/* Only show coupon section if user is authenticated */}
@@ -1091,7 +1091,7 @@ const CheckoutPage = () => {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1">
-                          Taxes and Fees
+                          Taxes
                           <div className="relative inline-block">
                             <button
                               type="button"
@@ -1125,13 +1125,22 @@ const CheckoutPage = () => {
                               <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
                             </button>
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
-                              <div className="space-y-2 text-sm">
-                                <div className="flex justify-between text-center font-medium">
-                                  <p>
-                                    This includes taxes and a small ordering fee
-                                    charged by our online provider for
-                                    processing your order.
-                                  </p>
+                              <div className="space-y-2 text-sm w-full">
+                                
+                                <div className="flex flex-col gap-1 pt-2 border-t border-gray-100">
+                                  <div className="flex justify-between items-center text-xs">
+                                    <span className="text-gray-600">SGST</span>
+                                    <span className="font-medium">
+                                      ₹{(taxes / 2).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center text-xs">
+                                    <span className="text-gray-600">CGST</span>
+                                    <span className="font-medium">
+                                      ₹{(taxes / 2).toFixed(2)}
+                                    </span>
+                                  </div>
+
                                 </div>
                               </div>
                               <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
@@ -1140,10 +1149,14 @@ const CheckoutPage = () => {
                         </div>
                         <div>
                           ₹
-                          {((taxes || 0) + (cart?.platformFee || 0))?.toFixed(
+                          {((taxes || 0))?.toFixed(
                             2
                           )}
                         </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div>Platform Fee</div>
+                        <div>₹ 0</div>
                       </div>
                       {orderType === "delivery" && (
                         <div className="flex items-center justify-between">
@@ -1155,12 +1168,7 @@ const CheckoutPage = () => {
                           )}
                         </div>
                       )}
-                      {deliveryTipAmount > 0 && (
-                        <div className="flex items-center justify-between">
-                          <div>Tip</div>
-                          <div>₹{(deliveryTipAmount || 0)?.toFixed(2)}</div>
-                        </div>
-                      )}
+
                       {/* Coupon Discount Amount */}
                       {couponDiscountAmount > 0 && (
                         <div className="flex items-center justify-between text-green-600">
