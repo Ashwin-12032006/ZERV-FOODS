@@ -38,14 +38,7 @@ const Footer = () => {
             Terms of Use
           </Link>
           <span className="hidden md:inline">|</span>
-          <Link 
-            href={""} 
-            className="hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            All Rights Reserved
-          </Link>
+          <span>All Rights Reserved</span>
         </div>
 
         <div className="flex items-center gap-2 text-black">
