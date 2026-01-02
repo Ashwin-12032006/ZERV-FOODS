@@ -17,7 +17,7 @@ const ErrorPopUp: React.FC<ErrorPopUpProps> = ({ message = "Want your website to
         </p>
 
         <Link
-          href="https://www.pickzerv.com/"
+          href="https://zervfoods.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full text-center py-3 px-6 bg-[#4361ee] hover:bg-[#3a56d4] text-white font-medium rounded-xl transition-colors duration-300"
