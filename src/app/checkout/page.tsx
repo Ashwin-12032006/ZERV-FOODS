@@ -494,24 +494,15 @@ const CheckoutPage = () => {
   const subtotal = cart?.subtotal || 0;
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
-  const tips = cart?.tips || 0;
   const platformFee = cart?.platformFee || 0;
   const customTipValue = customTip ? parseInt(customTip) : 0;
-  const deliveryTipAmount = customTip
-    ? customTipValue
-    : selectedTip
-    ? (subtotal * selectedTip) / 100
-    : 0;
+  const deliveryTipAmount = cart?.deliveryTipAmount || 0;
   const couponDiscountAmount = cart?.couponDiscountAmount || 0;
 
+  // Calculate total using the fields from the API response
+  // Note: cart.tips doesn't exist in the API response, so we use deliveryTipAmount instead
   const total =
-    subtotal +
-    taxes +
-    platformFee +
-    tips +
-    deliveryTipAmount +
-    deliveryFee -
-    couponDiscountAmount;
+    cart?.total || 0;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
@@ -666,7 +657,7 @@ const CheckoutPage = () => {
                           <ChevronsUpDown className="w-4 h-4" />
                         </button>
                       </div>
-                      <div className="font-inter space-y-1">
+                      <div className="font-montserrat space-y-1">
                         <div className="font-montserrat font-medium text-base lg:text-2xl">
                           {selectedBranch.name}
                         </div>
@@ -699,7 +690,7 @@ const CheckoutPage = () => {
                     />
                     <label
                       htmlFor="utensils"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
                       Include utensils & napkins
                     </label>
@@ -707,7 +698,7 @@ const CheckoutPage = () => {
                   <div className="flex flex-col gap-1 relative">
                     <label
                       htmlFor="specialInstructions"
-                      className="font-inter text-sm md:text-base"
+                      className="font-montserrat text-sm md:text-base"
                     >
                       Special Instructions
                     </label>
@@ -721,9 +712,9 @@ const CheckoutPage = () => {
                       }}
                       maxLength={100}
                       placeholder="Add any special instructions for your order here..."
-                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-montserrat text-sm"
                     />
-                    <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
+                    <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-montserrat">
                       {100 - specialInstructions.length}/100 characters
                       remaining
                     </div>
@@ -757,9 +748,9 @@ const CheckoutPage = () => {
                   </span>
                   <div className="bg-white rounded-xl p-3 space-y-3">
                     <div className="flex flex-col gap-3">
-                      <div className="font-inter grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="font-montserrat grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1">
-                          <label htmlFor="firstName" className="font-inter">
+                          <label htmlFor="firstName" className="font-montserrat">
                             First Name <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -773,7 +764,7 @@ const CheckoutPage = () => {
                           />
                         </div>
                         <div className="flex flex-col gap-1">
-                          <label htmlFor="lastName" className="font-inter">
+                          <label htmlFor="lastName" className="font-montserrat">
                             Last Name <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -787,7 +778,7 @@ const CheckoutPage = () => {
                           />
                         </div>
                         <div className="flex flex-col gap-1">
-                          <label htmlFor="email" className="font-inter">
+                          <label htmlFor="email" className="font-montserrat">
                             Email <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -801,7 +792,7 @@ const CheckoutPage = () => {
                           />
                         </div>
                         <div className="flex flex-col gap-1">
-                          <label htmlFor="phone" className="font-inter">
+                          <label htmlFor="phone" className="font-montserrat">
                             Phone Number <span className="text-red-500">*</span>
                           </label>
                           <PhoneInput
@@ -852,7 +843,7 @@ const CheckoutPage = () => {
                     />
                     <label
                       htmlFor="promotionalEmails"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
                       Get promotional emails from {selectedBranch?.name}
                     </label>
@@ -868,7 +859,7 @@ const CheckoutPage = () => {
                     />
                     <label
                       htmlFor="promotionalTexts"
-                      className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
                       Get promotional texts from {selectedBranch?.name}
                     </label>
@@ -925,7 +916,7 @@ const CheckoutPage = () => {
                         />
                         <label
                           htmlFor="promotionalEmails"
-                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                          className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                         >
                           Get promotional emails from {selectedBranch?.name}
                         </label>
@@ -941,7 +932,7 @@ const CheckoutPage = () => {
                         />
                         <label
                           htmlFor="promotionalTexts"
-                          className="font-inter leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
+                          className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                         >
                           Get promotional texts from {selectedBranch?.name}
                         </label>
@@ -950,11 +941,11 @@ const CheckoutPage = () => {
                   </div>
 
                   {/* <div className="bg-white rounded-lg p-3 space-y-2">
-                    <div className="font-inter font-medium text-lg">
+                    <div className="font-montserrat font-medium text-lg">
                       Add a Tip
                     </div>
                     <div
-                      className="flex items-center h-18 gap-2 text-sm md:text-base font-inter overflow-x-auto pb-4 md:pb-0"
+                      className="flex items-center h-18 gap-2 text-sm md:text-base font-montserrat overflow-x-auto pb-4 md:pb-0"
                       style={{ scrollbarWidth: "none" }}
                     >
                       <div
@@ -966,7 +957,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(10)}
                       >
                         <span>10%</span>
-                        <span>₹{(subtotal * 0.1).toFixed(2)}</span>
+                        <span><span className="font-sans">₹</span>{(subtotal * 0.1).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -977,7 +968,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(15)}
                       >
                         <span>15%</span>
-                        <span>₹{(subtotal * 0.15).toFixed(2)}</span>
+                        <span><span className="font-sans">₹</span>{(subtotal * 0.15).toFixed(2)}</span>
                       </div>
                       <div
                         className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
@@ -988,7 +979,7 @@ const CheckoutPage = () => {
                         onClick={() => handleTipChange(20)}
                       >
                         <span>20%</span>
-                        <span>₹{(subtotal * 0.2).toFixed(2)}</span>
+                        <span><span className="font-sans">₹</span>{(subtotal * 0.2).toFixed(2)}</span>
                       </div>
                       <div
                         className={` justify-center h-full flex flex-col rounded-lg p-2 ${
@@ -1013,7 +1004,7 @@ const CheckoutPage = () => {
                   {/* Coupons Section */}
                   {/* Only show coupon section if user is authenticated */}
                   <div className="bg-white rounded-lg p-3 space-y-2">
-                      <div className="font-inter font-medium text-lg mb-2">
+                      <div className="font-montserrat font-medium text-lg mb-2">
                         Coupons
                       </div>
                       {/* Always show input and button when no coupon is applied */}
@@ -1021,7 +1012,7 @@ const CheckoutPage = () => {
                         <div className="flex gap-2">
                           <input
                             type="text"
-                            className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-inter text-sm"
+                            className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-montserrat text-sm"
                             placeholder="Enter coupon code"
                             value={couponInput}
                             onChange={(e) => setCouponInput(e.target.value)}
@@ -1065,7 +1056,7 @@ const CheckoutPage = () => {
                       {/* Show coupon code with remove button when coupon is applied and not applying */}
                       {appliedCouponCode && !couponApplying && (
                         <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
-                          <span className="flex items-center gap-2 font-inter text-base text-[#333333]">
+                          <span className="flex items-center gap-2 font-montserrat text-base text-[#333333]">
                             <Tag size={16} />
                             {appliedCouponCode}
                           </span>
@@ -1081,13 +1072,13 @@ const CheckoutPage = () => {
                     </div>
                   {/* End Coupons Section */}
 
-                  <div className="bg-white p-3 space-y-2 rounded-lg font-inter">
+                  <div className="bg-white p-3 space-y-2 rounded-lg font-montserrat">
                     <div className="font-medium text-lg">Order Summary</div>
                     <MealDonationBanner />
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <div>Subtotal</div>
-                        <div>₹{(subtotal || 0)?.toFixed(2)}</div>
+                        <div><span className="font-sans">₹</span>{(subtotal || 0)?.toFixed(2)}</div>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1">
@@ -1131,13 +1122,13 @@ const CheckoutPage = () => {
                                   <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-600">SGST</span>
                                     <span className="font-medium">
-                                      ₹{(taxes / 2).toFixed(2)}
+                                      <span className="font-sans">₹</span>{(taxes / 2).toFixed(2)}
                                     </span>
                                   </div>
                                   <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-600">CGST</span>
                                     <span className="font-medium">
-                                      ₹{(taxes / 2).toFixed(2)}
+                                      <span className="font-sans">₹</span>{(taxes / 2).toFixed(2)}
                                     </span>
                                   </div>
 
@@ -1148,7 +1139,7 @@ const CheckoutPage = () => {
                           </div>
                         </div>
                         <div>
-                          ₹
+                          <span className="font-sans">₹</span>
                           {((taxes || 0))?.toFixed(
                             2
                           )}
@@ -1156,15 +1147,19 @@ const CheckoutPage = () => {
                       </div>
                       <div className="flex items-center justify-between">
                         <div>Platform Fee</div>
-                        <div>₹ 0</div>
+                        <div><span className="font-sans">₹</span> {(platformFee || 0)?.toFixed(2)}</div>
                       </div>
+                     {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
+                        <div>Tip</div>
+                        <div><span className="font-sans">₹</span> {(deliveryTipAmount || 0)?.toFixed(2)}</div>
+                      </div>}
                       {orderType === "delivery" && (
                         <div className="flex items-center justify-between">
                           <div>Delivery Fee</div>
                           {cartUpdateProcessing ? (
                             <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
                           ) : (
-                            <div>₹{(deliveryFee || 0)?.toFixed(2)}</div>
+                            <div><span className="font-sans">₹</span>{(deliveryFee || 0)?.toFixed(2)}</div>
                           )}
                         </div>
                       )}
@@ -1176,7 +1171,7 @@ const CheckoutPage = () => {
                           {removingCoupon ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
-                          <div>-₹{couponDiscountAmount?.toFixed(2)}</div>
+                          <div>-<span className="font-sans">₹</span>{couponDiscountAmount?.toFixed(2)}</div>
                         )}
                         </div>
                       )}
@@ -1184,7 +1179,7 @@ const CheckoutPage = () => {
                         <div className="flex items-center justify-between text-red-600">
                           <div>Redeemed Points</div>
                           <div>
-                            -₹{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
+                            -<span className="font-sans">₹</span>{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
                           </div>
                         </div>
                       )}
@@ -1193,18 +1188,18 @@ const CheckoutPage = () => {
                         orientation="horizontal"
                       />
 
-                      <div className="flex items-center justify-between text-lg font-montserrat font-medium">
+                      <div className="flex items-center justify-between text-lg  font-medium">
                         <div>Total</div>
                         {removingCoupon || cartUpdateProcessing ? (
                           <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                         ) : (
-                          <div>₹{total?.toFixed(2)}</div>
+                          <div><span className="font-sans">₹</span>{total?.toFixed(2)}</div>
                         )}
                       </div>
                     </div>
 
                     {cart?.totalPointsToBeAdded > 0 && (
-                      <div className="bg-primary-light p-2 rounded-lg font-inter flex justify-center font-medium items-center text-sm md:text-base">
+                      <div className="bg-primary-light p-2 rounded-lg font-montserrat flex justify-center font-medium items-center text-sm md:text-base">
                         {user?.isAuthenticated
                           ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
                           : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
