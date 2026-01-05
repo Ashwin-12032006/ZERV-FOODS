@@ -1,4 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
+import { UserResponse } from "./user.service";
+import { IBranchResponse } from "@/interfaces/branch.interface";
 
 export interface MenuResponse {
   success: boolean;
@@ -51,21 +53,21 @@ export interface CategoryResponse {
 export interface Product {
   _id: string;
   restaurantId: string;
-  locations: { branchId: string; isAvailable: boolean }[]; 
-  categories: string[]; 
+  locations: { branchId: string; isAvailable: boolean }[];
+  categories: string[];
   productName: string;
   description: string;
   price: number;
   imageUrl: string;
-  modifierGroups: string[]; 
+  modifierGroups: string[];
   dietaryOptions: { dietaryOptionId: string; dietaryOptionName: string }[];
   isFeatured: boolean;
   isAvailable: boolean;
   isDeleted: boolean;
   productId: string;
-  pointsToAdd: number; 
-  pointsToRedeem: number; 
-  imageName?: string; 
+  pointsToAdd: number;
+  pointsToRedeem: number;
+  imageName?: string;
 }
 
 export interface ProductResponse {
@@ -116,9 +118,9 @@ export interface CategoryDetailsResponse {
       updatedAt: string;
       __v: number;
     }>;
-    locations: Array<{ 
-      branchId: string; 
-      branchName: string 
+    locations: Array<{
+      branchId: string;
+      branchName: string
     }>;
     sequence: number;
     isAvailable: boolean;
@@ -251,7 +253,7 @@ export class MenuService {
       const filter: Record<string, any> = {
         ...options // Spread all options directly into filter
       };
-      
+
       // Add branch and category if provided
       if (branchId) {
         filter["branchId"] = branchId;
@@ -279,7 +281,7 @@ export class MenuService {
       const filter: Record<string, any> = {
         ...options // Spread all options directly into filter
       };
-      
+
       // Add branch and category if provided
       if (branchId) {
         filter["locations.branchId"] = branchId;
