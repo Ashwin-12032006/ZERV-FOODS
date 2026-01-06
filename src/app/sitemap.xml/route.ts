@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SitemapService } from "@/services/sitemap.service";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
     const host = request.headers.get("host");
