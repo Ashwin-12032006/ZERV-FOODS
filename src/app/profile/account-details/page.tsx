@@ -154,7 +154,6 @@ const AccountDetails = () => {
             className="font-medium font-inter text-base"
           >
             Last Name
-            <span className="text-red-600"> *</span>
           </label>
           <Input
             id="lastName"
@@ -203,7 +202,6 @@ const AccountDetails = () => {
         <div className="flex flex-col gap-2">
           <label className="font-medium font-inter text-base">
             Birthday
-            <span className="text-red-600"> *</span>
           </label>
           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
             <PopoverTrigger className="w-full" asChild>
