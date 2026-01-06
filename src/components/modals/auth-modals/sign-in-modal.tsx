@@ -53,24 +53,11 @@ const signUpFormSchema = z.object({
   firstName: z.string().min(2, {
     message: "First name must be at least 2 characters",
   }),
-  lastName: z.string().min(2, {
-    message: "Last name must be at least 2 characters",
-  }),
+  lastName: z.string().optional(),
   phoneNumber: z.string().min(8, {
     message: "Please enter a valid phone number",
   }),
-  birthDay: z.string().refine(
-    (date) => {
-      const today = moment();
-      const birthDate = moment(date, "YYYY-MM-DD");
-      const age = today.diff(birthDate, "years");
-
-      return age >= 13;
-    },
-    {
-      message: "You must be at least 13 years old",
-    }
-  ),
+  birthDay: z.string().optional(),
 });
 
 type SignUpFormValues = z.infer<typeof signUpFormSchema>;
@@ -131,9 +118,7 @@ export function SignInModal({
     const hasAllRequired =
       values.email &&
       values.firstName &&
-      values.lastName &&
-      (values.phoneNumber || phoneData.phone) &&
-      values.birthDay;
+      (values.phoneNumber || phoneData.phone);
 
     return hasAllRequired && Object.keys(form.formState.errors).length === 0;
   };
@@ -272,11 +257,11 @@ export function SignInModal({
 
     const formattedData = {
       firstName: data.firstName,
-      lastName: data.lastName,
+      lastName: data.lastName || "",
       email: data.email,
       phoneNumber: "+" + data.phoneNumber,
       userType: "customer",
-      birthday: new Date(data.birthDay).toISOString(),
+      birthday: data.birthDay ? new Date(data.birthDay).toISOString() : null,
     };
     console.log("Formatted data:", formattedData);
     createUserMutation.mutate(formattedData);
@@ -341,9 +326,8 @@ export function SignInModal({
               }
             }}
             placeholder="Email address"
-            className={`text-base font-montserrat border-2 ${
-              emailError && emailTouched ? "border-red-500" : "border-zinc-200"
-            } rounded-lg shadow-none h-12`}
+            className={`text-base font-montserrat border-2 ${emailError && emailTouched ? "border-red-500" : "border-zinc-200"
+              } rounded-lg shadow-none h-12`}
           />
           {emailError && emailTouched && (
             <div className="text-red-500 text-xs font-inter">{emailError}</div>
@@ -384,13 +368,13 @@ export function SignInModal({
             <div className="flex flex-col items-center text-center gap-2">
               <Star className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-              Pay the restaurant price—nothing extra
+                Pay the restaurant price—nothing extra
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">
               <Trophy className="h-5 w-5 text-gray-700" />
               <p className="text-xs text-gray-600 leading-tight">
-              Get rewarded with points on every order
+                Get rewarded with points on every order
               </p>
             </div>
             <div className="flex flex-col items-center text-center gap-2">
@@ -569,7 +553,7 @@ export function SignInModal({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Last Name <span className="text-red-500"> *</span>
+                  Last Name
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -635,7 +619,7 @@ export function SignInModal({
               return (
                 <FormItem className="flex flex-col">
                   <FormLabel>
-                    Birthday <span className="text-red-500"> *</span>
+                    Birthday
                   </FormLabel>
                   <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
@@ -764,11 +748,10 @@ export function SignInModal({
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent 
-        side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col overflow-y-auto [&>button]:hidden ${
-          isMobile ? "h-[95dvh] max-h-[95dvh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
-        }`}
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={`flex flex-col overflow-y-auto [&>button]:hidden ${isMobile ? "h-[95dvh] max-h-[95dvh] rounded-t-2xl p-0" : "h-full sm:max-w-md"
+          }`}
       >
         {/* Close button */}
         <div className="absolute top-4 right-4 z-10">
@@ -779,7 +762,7 @@ export function SignInModal({
             <X className="h-5 w-5 text-gray-700" />
           </button>
         </div>
-        
+
         <div className={isMobile ? "px-6 pt-6 pb-6 flex flex-col h-full" : "flex flex-col h-full"}>
           {step === "phone" && renderPhoneStep()}
           {step === "otp" && renderOTPStep()}
