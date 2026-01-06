@@ -105,9 +105,16 @@ const CartItemCard: React.FC<CartItemProps> = ({
                 (option: any, optionIndex: any, optionsArray: any) => (
                   <span key={option.optionId}>
                     {option.optionName}
-                    {option.price > 0 && ` (₹${option.price.toFixed(2)})`}
+                    {option.price > 0 && (
+                      <>
+                        {" ("}
+                        <span className="rupee">₹</span>
+                        {option.price.toFixed(2)}
+                        {")"}
+                      </>
+                    )}
                     {optionIndex < optionsArray.length - 1 ||
-                    group !==
+                      group !==
                       item.modifierGroups[item.modifierGroups.length - 1]
                       ? ", "
                       : ""}
@@ -151,20 +158,20 @@ const CartItemCard: React.FC<CartItemProps> = ({
                   {/* Price line: strikethrough + actual price */}
                   <div className="flex items-center gap-2">
                     <span className="text-base line-through text-gray-400">
-                      ₹{(pricePerItem * totalQuantity).toFixed(2)}
+                      <span className="rupee">₹</span>{(pricePerItem * totalQuantity).toFixed(2)}
                     </span>
                     <span className="text-base font-medium">
-                      ₹{paidTotal.toFixed(2)}
+                      <span className="rupee">₹</span>{paidTotal.toFixed(2)}
                     </span>
                   </div>
-                  
+
                   {/* Gift icon and text at bottom */}
                   {actualRedeemed > 0 && (
                     <div className="flex items-center gap-1 text-sm text-red-500">
                       <Gift className="w-4 h-4" />
                       <span>
-                        {actualRedeemed === totalQuantity 
-                          ? 'Paid with points' 
+                        {actualRedeemed === totalQuantity
+                          ? 'Paid with points'
                           : `${actualRedeemed} Paid with points`}
                       </span>
                     </div>
@@ -174,7 +181,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             })()
           ) : (
             <div className="text-base font-medium">
-              ₹{(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
+              <span className="rupee">₹</span>{(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
             </div>
           )}
           {item?.productId && (
@@ -198,7 +205,7 @@ const CartItemCard: React.FC<CartItemProps> = ({
             style={{ backgroundImage: `url(${item?.imageUrl})` }}
           />
           <div className="absolute -bottom-6 left-0 right-0 mx-auto w-fit">
-            <QuantityControl branchId={cart?.branchId} item={item} existingItemIndex={existingItemIndex}/>
+            <QuantityControl branchId={cart?.branchId} item={item} existingItemIndex={existingItemIndex} />
           </div>
         </div>
       </div>

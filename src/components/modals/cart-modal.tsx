@@ -78,7 +78,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         const pointsToRedeem = item?.pointsToRedeem || 500;
         const redeemableQuantity = Math.floor(userPoints / pointsToRedeem);
         const paidQuantity = Math.max(0, (item?.quantity || 1) - redeemableQuantity);
-        
+
         // Calculate price per item (base + modifiers)
         let itemPrice = typeof item.price === "number" ? item.price : 0;
         if (item.modifierGroups && Array.isArray(item.modifierGroups)) {
@@ -92,7 +92,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             }
           });
         }
-        
+
         return sum + (itemPrice * paidQuantity);
       }
       return sum + calculateItemPrice(item);
@@ -105,29 +105,28 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  const handleRemoveItem = (itemId: string) => {};
+  const handleRemoveItem = (itemId: string) => { };
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent 
-        side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col [&>button]:hidden ${
-          isMobile 
-            ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden" 
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={`flex flex-col [&>button]:hidden ${isMobile
+            ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden"
             : "h-full sm:max-w-md bg-gray-50"
-        }`}
+          }`}
       >
         <SheetHeader className="sr-only">
           <SheetTitle>My Cart</SheetTitle>
         </SheetHeader>
-        
+
         {/* Close button */}
         <div className="absolute top-4 right-4 z-10">
           <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
             <X className="h-5 w-5 text-gray-700" />
           </SheetClose>
         </div>
-        
+
         {/* Header */}
         <div className={isMobile ? "px-5 pt-6 pb-4" : "px-4 pt-4 pb-2"}>
           <h2 className="font-montserrat font-bold text-xl">
@@ -181,7 +180,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-semibold text-base text-white py-3.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary transition-colors"
             disabled={cartItems.length === 0}
           >
-            Checkout · ₹{totalPrice.toFixed(2)}
+            Checkout · <span className="rupee">₹</span>{totalPrice.toFixed(2)}
           </button>
         </div>
       </SheetContent>

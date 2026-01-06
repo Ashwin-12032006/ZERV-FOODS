@@ -89,7 +89,11 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         disabled={!stripe || !isReady || loading}
         className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {loading ? "Processing..." : `Pay ₹${total.toFixed(2)}`}
+        {loading ? "Processing..." : (
+          <>
+            Pay <span className="rupee">₹</span>{total.toFixed(2)}
+          </>
+        )}
       </button>
     </form>
   );
