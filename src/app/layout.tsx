@@ -32,9 +32,9 @@ export async function generateMetadata(): Promise<Metadata> {
     const headersList = await headers();
     const host = headersList.get('host') || '';
     const protocol = headersList.get('x-forwarded-proto') || 'https';
-    
+
     const metaData = await SEOService.generateTitle(host, protocol);
-    
+
     const metadata: Metadata = {
       title: metaData.metaTitle,
       description: metaData.metaDescription,
@@ -63,7 +63,7 @@ async function generateSchemaScript(): Promise<string | null> {
     const headersList = await headers();
     const host = headersList.get('host') || '';
     const protocol = headersList.get('x-forwarded-proto') || 'https';
-    
+
     return await SEOService.generateSchema(host, protocol);
   } catch (error) {
     console.error('Error generating schema:', error);
@@ -77,7 +77,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const schemaScript = await generateSchemaScript();
-  
+
   return (
     <html lang="en">
       <head>

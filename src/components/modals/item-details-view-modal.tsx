@@ -109,13 +109,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
-  
+
   // Use ref for synchronous tracking of guest continue (to prevent double-add)
   const guestContinueHandledRef = useRef(false);
-  
+
   // Use ref to track if modifiers have been initialized for current product
   const modifiersInitializedRef = useRef(false);
-  
+
   // Get cart data from Redux
   const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as unknown as Record<string, CartItem>;
   const branchName = useSelector((state: any) => state?.order?.selectedBranchData?.branchName);
@@ -166,7 +166,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           return currentPending ? false : currentPending;
         });
       }, 500);
-      
+
       return () => clearTimeout(cleanupTimer);
     }
   }, [isSignInOpen, pendingBogoAdd, isAuthenticated]);
@@ -179,10 +179,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
   // Use the productId directly to fetch detailed data
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["menuItemId", productId, branchId], 
+    queryKey: ["menuItemId", productId, branchId],
     queryFn: () =>
-      MenuService.getMenuItemById(productId || "", branchId), 
-    enabled: open && !!productId && !!branchId, 
+      MenuService.getMenuItemById(productId || "", branchId),
+    enabled: open && !!productId && !!branchId,
   });
 
   // Fetch coupons to check for BOGO offers
@@ -232,7 +232,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       };
 
       setProductDetails(filteredData); // Set the filtered product details
-      
+
       // Check for BOGO offer
       const coupons = couponsData?.data?.items || [];
       const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
@@ -272,13 +272,13 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           const coupons = couponsData?.data?.items || [];
           const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
           setLocalQuantity(productBogo ? 2 : 1);
-          
+
           // Initialize with empty selections (removed auto-selection of required modifiers)
           setSelectedModifiers({});
           // Reset special instructions for new items
           setItemSpecialInstructions("");
         }
-        
+
         // Mark as initialized so we don't reset user selections
         modifiersInitializedRef.current = true;
       }
@@ -455,11 +455,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         },
       });
       onOpenChange(false);
-      
+
       // Show combined message if coupon was replaced (with longer duration to read)
       if (couponReplaced) {
-        toast.success(`Added ${localQuantity} to cart • Previous coupon replaced with ${bogoOffer?.title}`, { 
-          duration: 4000 
+        toast.success(`Added ${localQuantity} to cart • Previous coupon replaced with ${bogoOffer?.title}`, {
+          duration: 4000
         });
       } else {
         toast.success(`Added ${localQuantity} to cart`);
@@ -618,16 +618,16 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const calculateBOGOPrice = (qty: number, basePrice: number, modifiersPrice: number) => {
     const paidBaseItems = Math.ceil(qty / 2); // Pay for half of base items, rounded up
     const freeBaseItems = Math.floor(qty / 2); // Get half of base items free
-    
+
     // BOGO discount only applies to base price
     const discountedBaseTotal = paidBaseItems * basePrice;
-    
+
     // Modifiers are ALWAYS paid in full for ALL quantities (no BOGO on modifiers)
     const totalModifiersPrice = modifiersPrice * qty;
-    
+
     const discountedTotal = discountedBaseTotal + totalModifiersPrice;
     const originalTotal = qty * (basePrice + modifiersPrice);
-    
+
     return { discountedTotal, originalTotal, freeBaseItems, hasBogo: qty >= 2 };
   };
 
@@ -662,11 +662,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       const pointsToRedeem = (productDetails as any).pointsToRedeem || 500;
       const redeemableQuantity = Math.floor(userPoints / pointsToRedeem);
       const paidQuantity = Math.max(0, localQuantity - redeemableQuantity);
-      
+
       // Price for paid items only
       const pricePerItem = basePrice + modifiersPrice;
       const total = pricePerItem * paidQuantity;
-      
+
       return { total, original: total, showStrikethrough: false };
     }
 
@@ -786,8 +786,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   if (isLoading && isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent 
-          side="bottom" 
+        <SheetContent
+          side="bottom"
           className="h-[95dvh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
         >
           <SheetHeader className="sr-only">
@@ -877,8 +877,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   if ((isError || !productDetails) && isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent 
-          side="bottom" 
+        <SheetContent
+          side="bottom"
           className="h-auto rounded-t-3xl p-6 [&>button]:hidden"
         >
           <SheetHeader>
@@ -912,18 +912,18 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
   // Sign-In Modal component (shared between mobile and desktop)
   const signInModalComponent = (
-    <SignInModal 
-      open={isSignInOpen} 
+    <SignInModal
+      open={isSignInOpen}
       onOpenChange={handleSignInModalClose}
       promoInfo={
         bogoOffer && pendingBogoAdd && productDetails
           ? {
-              itemName: productDetails.productName,
-              quantity: localQuantity,
-              memberPrice: getPriceDisplay().total,
-              guestPrice: getPriceDisplay().original,
-              savings: getPriceDisplay().original - getPriceDisplay().total,
-            }
+            itemName: productDetails.productName,
+            quantity: localQuantity,
+            memberPrice: getPriceDisplay().total,
+            guestPrice: getPriceDisplay().original,
+            savings: getPriceDisplay().original - getPriceDisplay().total,
+          }
           : undefined
       }
       onGuestContinue={() => {
@@ -940,21 +940,21 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     return (
       <>
         <Sheet open={open} onOpenChange={onOpenChange}>
-          <SheetContent 
-            side="bottom" 
+          <SheetContent
+            side="bottom"
             className="h-[95dvh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
           >
             <SheetHeader className="sr-only">
               <SheetTitle>{productDetails?.productName}</SheetTitle>
             </SheetHeader>
-            
+
             {/* Close button */}
             <div className="absolute top-4 right-4 z-10">
               <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
                 <X className="h-5 w-5 text-gray-700" />
               </SheetClose>
             </div>
-            
+
             {/* Scrollable content */}
             <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
               {/* Product Image */}
@@ -972,7 +972,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               ) : (
                 <div className="w-full h-8" />
               )}
-              
+
               {/* Product Details */}
               <div className="px-5 py-5">
                 {/* BOGO Badge */}
@@ -981,15 +981,15 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     Buy 1, Get 1 Free
                   </div>
                 )}
-                
+
                 <h2 className="text-2xl font-bold font-montserrat text-gray-900">
                   {productDetails.productName}
                 </h2>
-                
+
                 <p className="text-base text-gray-600 mt-2 leading-relaxed">
                   {productDetails.description}
                 </p>
-                
+
                 <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
 
                 {/* Modifier Groups */}
@@ -1035,8 +1035,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                                 ) && (
                                     <div
                                       className={`${group.maxLimit === 1
-                                          ? "w-2 h-2 rounded-full bg-white"
-                                          : "w-2.5 h-2.5 rounded-sm bg-white"
+                                        ? "w-2 h-2 rounded-full bg-white"
+                                        : "w-2.5 h-2.5 rounded-sm bg-white"
                                         }`}
                                     />
                                   )}
@@ -1054,7 +1054,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                             </div>
                             {option.price > 0 && (
                               <span className="text-sm font-medium text-gray-600">
-                                +₹{option.price.toFixed(2)}
+                                +<span className="rupee">₹</span>{option.price.toFixed(2)}
                               </span>
                             )}
                           </div>
@@ -1062,7 +1062,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     </div>
                   </div>
                 ))}
-                
+
                 {/* Special Requests */}
                 <div className="mt-6 pt-6 border-t border-gray-100">
                   <label
@@ -1089,7 +1089,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="border-t border-gray-100 p-4 bg-white">
               <div className="flex items-center gap-3">
@@ -1112,24 +1112,23 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     <Plus className="h-5 w-5 text-gray-700" />
                   </button>
                 </div>
-                
+
                 {/* Add to Cart Button */}
                 <Button
                   onClick={modifiersChanged ? updateItemDetailsWithQuantity : addToCartWithQuantity}
-                  className={`flex-1 h-12 rounded-xl text-base font-semibold ${
-                    isItemAlreadyInCart()
+                  className={`flex-1 h-12 rounded-xl text-base font-semibold ${isItemAlreadyInCart()
                       ? "bg-gray-300 cursor-not-allowed text-gray-500"
                       : "bg-primary hover:bg-primary-hover text-white"
-                  }`}
+                    }`}
                   disabled={isItemAlreadyInCart()}
                 >
                   <span className="flex items-center justify-between w-full px-2">
                     <span>{modifiersChanged ? 'Update item' : 'Add item'}</span>
                     <span className="flex items-center gap-1">
-                      ₹{getPriceDisplay().total.toFixed(2)}
+                      <span className="rupee">₹</span>{getPriceDisplay().total.toFixed(2)}
                       {getPriceDisplay().showStrikethrough && (
                         <span className="line-through text-white/60 text-sm">
-                          ₹{getPriceDisplay().original.toFixed(2)}
+                          <span className="rupee">₹</span>{getPriceDisplay().original.toFixed(2)}
                         </span>
                       )}
                     </span>
@@ -1147,221 +1146,221 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Desktop: Centered Dialog
   return (
     <>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
-        style={{ scrollbarWidth: "none" }}
-      >
-        <DialogHeader className="-mt-12">
-          <DialogTitle className="sr-only">
-            {productDetails?.productName}
-          </DialogTitle>
-          <div className="sticky top-2 mr-2 flex justify-end">
-            <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
-              <X className="h-6 w-6 text-gray-700" />
-            </DialogClose>
-          </div>
-          {productDetails?.imageUrl ? (
-            <div className="w-full h-80">
-              <img
-                src={productDetails?.imageUrl}
-                alt={`Best ${productDetails?.productName} in ${branchName}`}
-                className="w-full h-full rounded-lg object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          className="[&>button]:hidden sm:max-w-[500px] max-h-[80vh] overflow-y-scroll p-0 font-inter border-none"
+          style={{ scrollbarWidth: "none" }}
+        >
+          <DialogHeader className="-mt-12">
+            <DialogTitle className="sr-only">
+              {productDetails?.productName}
+            </DialogTitle>
+            <div className="sticky top-2 mr-2 flex justify-end">
+              <DialogClose className="bg-white rounded-full flex items-center justify-center w-10 h-10 shadow-md hover:bg-gray-200 transition-colors duration-200">
+                <X className="h-6 w-6 text-gray-700" />
+              </DialogClose>
             </div>
-          ) : (
-            <div className="w-full h-12  rounded-lg" />
-          )}
-        </DialogHeader>
-        <div className="container  mx-auto px-4 py-6 pt-0">
-          <div className="sticky top-0 bg-white pb-2">
-            {/* BOGO Badge in Modal */}
-            {bogoOffer && (
-              <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
-                Buy 1, Get 1 Free
+            {productDetails?.imageUrl ? (
+              <div className="w-full h-80">
+                <img
+                  src={productDetails?.imageUrl}
+                  alt={`Best ${productDetails?.productName} in ${branchName}`}
+                  className="w-full h-full rounded-lg object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
               </div>
+            ) : (
+              <div className="w-full h-12  rounded-lg" />
             )}
-            
-            <p className="text-2xl font-semibold font-montserrat">
-              {productDetails.productName}
-            </p>
-            <p className="text-sm mb-2">
-              {productDetails.description}
-            </p>
-            <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
-          </div>
+          </DialogHeader>
+          <div className="container  mx-auto px-4 py-6 pt-0">
+            <div className="sticky top-0 bg-white pb-2">
+              {/* BOGO Badge in Modal */}
+              {bogoOffer && (
+                <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
+                  Buy 1, Get 1 Free
+                </div>
+              )}
 
-          {/* Display modifier groups */}
-          {productDetails.modifierGroups?.map((group) => (
-            <div key={group.modifierGroupId} className="mb-6">
-              <label className="text-lg font-semibold font-montserrat">
-                {group.modifierGroupName}
-              </label>
-              <div className="flex flex-row items-center gap-1">
-                {group.isRequired && (
-                  <p className="text-red-500 text-sm font-medium">Required</p>
-                )}
-                <p className="text-gray-600 text-sm">
-                  {group.limitType === "maxLimit" &&
-                    `Choose up to ${group.maxLimit}`}
-                </p>
-              </div>
-              <p className="text-sm text-gray-500 mb-2">{group.description}</p>
+              <p className="text-2xl font-semibold font-montserrat">
+                {productDetails.productName}
+              </p>
+              <p className="text-sm mb-2">
+                {productDetails.description}
+              </p>
+              <DietaryOptionsList dietaryOptions={productDetails.dietaryOptions} />
+            </div>
 
-              <div className="space-y-2 mt-2">
-                {Array.isArray(group.options) &&
-                  group.options.map((option) => (
-                    <div
-                      key={option.optionId}
-                      className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
-                      onClick={() => handleModifierChange(group, option)}
-                    >
-                      <div className="flex items-center">
-                        <div
-                          className={`w-3 h-3 border ${group.maxLimit === 1 ? "rounded-full" : "rounded"
-                            } flex items-center justify-center transition-all mr-3 ${selectedModifiers[group.modifierGroupId]?.some(
-                              (selected) =>
-                                selected.optionId === option.optionId
-                            )
-                              ? "bg-primary border-2 border-transparent"
-                              : "border-gray-400 border-2"
-                            }`}
-                        >
-                          {selectedModifiers[group.modifierGroupId]?.some(
-                            (selected) => selected.optionId === option.optionId
-                          ) && (
-                              <div
-                                className={`${group.maxLimit === 1
+            {/* Display modifier groups */}
+            {productDetails.modifierGroups?.map((group) => (
+              <div key={group.modifierGroupId} className="mb-6">
+                <label className="text-lg font-semibold font-montserrat">
+                  {group.modifierGroupName}
+                </label>
+                <div className="flex flex-row items-center gap-1">
+                  {group.isRequired && (
+                    <p className="text-red-500 text-sm font-medium">Required</p>
+                  )}
+                  <p className="text-gray-600 text-sm">
+                    {group.limitType === "maxLimit" &&
+                      `Choose up to ${group.maxLimit}`}
+                  </p>
+                </div>
+                <p className="text-sm text-gray-500 mb-2">{group.description}</p>
+
+                <div className="space-y-2 mt-2">
+                  {Array.isArray(group.options) &&
+                    group.options.map((option) => (
+                      <div
+                        key={option.optionId}
+                        className="flex items-center justify-between cursor-pointer p-2 hover:bg-gray-50 rounded-lg"
+                        onClick={() => handleModifierChange(group, option)}
+                      >
+                        <div className="flex items-center">
+                          <div
+                            className={`w-3 h-3 border ${group.maxLimit === 1 ? "rounded-full" : "rounded"
+                              } flex items-center justify-center transition-all mr-3 ${selectedModifiers[group.modifierGroupId]?.some(
+                                (selected) =>
+                                  selected.optionId === option.optionId
+                              )
+                                ? "bg-primary border-2 border-transparent"
+                                : "border-gray-400 border-2"
+                              }`}
+                          >
+                            {selectedModifiers[group.modifierGroupId]?.some(
+                              (selected) => selected.optionId === option.optionId
+                            ) && (
+                                <div
+                                  className={`${group.maxLimit === 1
                                     ? "w-1.5 h-1.5 rounded-full"
                                     : "w-2 h-2 rounded"
-                                  } border-transparent`}
-                              />
-                            )}
+                                    } border-transparent`}
+                                />
+                              )}
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-medium">
+                              {option.optionName}
+                            </span>
+                            <span className="text-sm text-gray-500">
+                              {option.description}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-col">
-                          <span className="font-medium">
-                            {option.optionName}
-                          </span>
-                          <span className="text-sm text-gray-500">
-                            {option.description}
-                          </span>
-                        </div>
-                      </div>
-                      {option.price > 0 && (
-                        <span className="text-sm font-medium">
-                          +₹{option.price.toFixed(2)}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          ))}
-          {productDetails.modifierGroups && productDetails.modifierGroups.length > 0 && (
-            <div className="mt-4" />
-          )}
-          <div className="flex flex-col gap-1 relative mt-4">
-            <label
-              htmlFor="itemSpecialInstructions"
-              className="font-inter text-sm md:text-base"
-            >
-              Special Requests
-            </label>
-            <textarea
-              id="itemSpecialInstructions"
-              value={itemSpecialInstructions}
-              onChange={(e) => {
-                if (e.target.value.length <= 100) {
-                  setItemSpecialInstructions(e.target.value);
-                }
-              }}
-              maxLength={100}
-              placeholder="Add any special instructions for this item..."
-              className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
-            />
-            <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
-              {100 - itemSpecialInstructions.length}/100
-            </div>
-          </div>
-        </div>
-        <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 w-full">
-            {/* Local quantity controls */}
-            <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
-              <div className="flex items-center gap-2 p-2">
-                <button
-                  onClick={() =>
-                    setLocalQuantity((prev) => Math.max(1, prev - 1))
-                  }
-                  className="hover:bg-white/10 rounded-full text-lg"
-                  disabled={localQuantity <= 1}
-                >
-                  <Minus className="h-5 w-5 text-gray-950" />
-                </button>
-                <span className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base">
-                  {localQuantity}
-                </span>
-                <button
-                  onClick={() => setLocalQuantity((prev) => prev + 1)}
-                  className="hover:bg-white/10 rounded-full"
-                >
-                  <Plus className="h-5 w-5 text-gray-950" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full">
-              {modifiersChanged ? (
-                <Button
-                  onClick={updateItemDetailsWithQuantity}
-                  className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
-                >
-                  {(() => {
-                    const priceDisplay = getPriceDisplay();
-                    return (
-                      <>
-                        Update Cart ({localQuantity}) | ₹{priceDisplay.total.toFixed(2)}
-                        {priceDisplay.showStrikethrough && (
-                          <span className="line-through ml-2 text-white/70">
-                            ₹{priceDisplay.original.toFixed(2)}
+                        {option.price > 0 && (
+                          <span className="text-sm font-medium">
+                            +<span className="rupee">₹</span>{option.price.toFixed(2)}
                           </span>
                         )}
-                      </>
-                    );
-                  })()}
-                </Button>
-              ) : (
-                <Button
-                  onClick={addToCartWithQuantity}
-                  className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${isItemAlreadyInCart()
+                      </div>
+                    ))}
+                </div>
+              </div>
+            ))}
+            {productDetails.modifierGroups && productDetails.modifierGroups.length > 0 && (
+              <div className="mt-4" />
+            )}
+            <div className="flex flex-col gap-1 relative mt-4">
+              <label
+                htmlFor="itemSpecialInstructions"
+                className="font-inter text-sm md:text-base"
+              >
+                Special Requests
+              </label>
+              <textarea
+                id="itemSpecialInstructions"
+                value={itemSpecialInstructions}
+                onChange={(e) => {
+                  if (e.target.value.length <= 100) {
+                    setItemSpecialInstructions(e.target.value);
+                  }
+                }}
+                maxLength={100}
+                placeholder="Add any special instructions for this item..."
+                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-inter text-sm"
+              />
+              <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-inter">
+                {100 - itemSpecialInstructions.length}/100
+              </div>
+            </div>
+          </div>
+          <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 w-full">
+              {/* Local quantity controls */}
+              <div className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden px-2">
+                <div className="flex items-center gap-2 p-2">
+                  <button
+                    onClick={() =>
+                      setLocalQuantity((prev) => Math.max(1, prev - 1))
+                    }
+                    className="hover:bg-white/10 rounded-full text-lg"
+                    disabled={localQuantity <= 1}
+                  >
+                    <Minus className="h-5 w-5 text-gray-950" />
+                  </button>
+                  <span className="min-w-[20px] text-center font-inter font-medium text-gray-950 text-base">
+                    {localQuantity}
+                  </span>
+                  <button
+                    onClick={() => setLocalQuantity((prev) => prev + 1)}
+                    className="hover:bg-white/10 rounded-full"
+                  >
+                    <Plus className="h-5 w-5 text-gray-950" />
+                  </button>
+                </div>
+              </div>
+              <div className="w-full">
+                {modifiersChanged ? (
+                  <Button
+                    onClick={updateItemDetailsWithQuantity}
+                    className="bg-primary hover:bg-primary-hover text-white text-base font-montserrat font-medium w-full h-full"
+                  >
+                    {(() => {
+                      const priceDisplay = getPriceDisplay();
+                      return (
+                        <>
+                          Update Cart ({localQuantity}) | <span className="rupee">₹</span>{priceDisplay.total.toFixed(2)}
+                          {priceDisplay.showStrikethrough && (
+                            <span className="line-through ml-2 text-white/70">
+                              <span className="rupee">₹</span>{priceDisplay.original.toFixed(2)}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={addToCartWithQuantity}
+                    className={`font-montserrat font-medium h-full w-full rounded-lg text-base ${isItemAlreadyInCart()
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-primary hover:bg-primary-hover text-white"
-                    }`}
-                  disabled={isItemAlreadyInCart()}
-                >
-                  {(() => {
-                    const priceDisplay = getPriceDisplay();
-                    return (
-                      <>
-                        Add {localQuantity} to order | ₹{priceDisplay.total.toFixed(2)}
-                        {priceDisplay.showStrikethrough && (
-                          <span className="line-through ml-2 text-white/70">
-                            ₹{priceDisplay.original.toFixed(2)}
-                          </span>
-                        )}
-                      </>
-                    );
-                  })()}
-                </Button>
-              )}
+                      }`}
+                    disabled={isItemAlreadyInCart()}
+                  >
+                    {(() => {
+                      const priceDisplay = getPriceDisplay();
+                      return (
+                        <>
+                          Add {localQuantity} to order | <span className="rupee">₹</span>{priceDisplay.total.toFixed(2)}
+                          {priceDisplay.showStrikethrough && (
+                            <span className="line-through ml-2 text-white/70">
+                              <span className="rupee">₹</span>{priceDisplay.original.toFixed(2)}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-    {signInModalComponent}
+        </DialogContent>
+      </Dialog>
+      {signInModalComponent}
     </>
   );
 };
