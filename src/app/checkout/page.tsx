@@ -1172,17 +1172,13 @@ const CheckoutPage = () => {
                         <div className="flex items-center justify-between text-green-600">
                           <div>Discount</div>
                           {removingCoupon ? (
-<<<<<<< HEAD
                             <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
                           ) : (
-                            <div>-₹{couponDiscountAmount?.toFixed(2)}</div>
+                            <div>
+                              -<span className="font-sans">₹</span>
+                              {couponDiscountAmount?.toFixed(2)}
+                            </div>
                           )}
-=======
-                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
-                          ) : (
-                          <div>-<span className="font-sans">₹</span>{couponDiscountAmount?.toFixed(2)}</div>
-                        )}
->>>>>>> origin/develop
                         </div>
                       )}
                       {cart?.pointsToBeRedeemed > 0 && (
