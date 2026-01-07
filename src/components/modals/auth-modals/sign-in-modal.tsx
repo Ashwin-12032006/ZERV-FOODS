@@ -407,7 +407,7 @@ export function SignInModal({
     <>
       <SheetHeader>
         <SheetTitle className="font-montserrat gap-1 flex items-center font-bold text-xl md:text-2xl">
-          Welcome Back!{" "}
+          Welcome to Zerv!{" "}
           <span className="text-3xl animate-wave-animation origin-[70%_70%] inline-block">
             👋
           </span>
