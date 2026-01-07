@@ -143,9 +143,12 @@ const CheckoutPage = () => {
   const [selectedBranch, setSelectedBranch] = React.useState<
     IBranchResponse["data"] | null
   >(null);
-  const [tipPercentage, setTipPercentage] = React.useState<number>(0);
-  const [customTip, setCustomTip] = React.useState<string>("");
-  const [selectedTip, setSelectedTip] = React.useState<number | null>(20);
+
+  // May be use in future (Tip)
+  // const [tipPercentage, setTipPercentage] = React.useState<number>(0);
+  // const [customTip, setCustomTip] = React.useState<string>("");
+  // const [selectedTip, setSelectedTip] = React.useState<number | null>(20);
+
   const [clientSecret, setClientSecret] = React.useState<string | null>(null);
   const [orderId, setOrderId] = React.useState<string | null>(null);
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
@@ -346,7 +349,9 @@ const CheckoutPage = () => {
         getPromotionalTexts: promotionalTexts,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
-        deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
+        deliveryTipAmount: 0,
+
+        // deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
       };
 
       if (cart?.orderType === "delivery") {
@@ -423,39 +428,40 @@ const CheckoutPage = () => {
     if (name === "phoneNumber") setPhoneError(null);
   };
 
-  const handleTipChange = (percentage: number) => {
-    if (selectedTip === percentage) {
-      setTipPercentage(0);
-      setSelectedTip(null);
-      setCustomTip("");
-      dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
-    } else {
-      const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
-      setTipPercentage(tipAmount);
-      setSelectedTip(percentage);
-      setCustomTip("");
-      dispatch(
-        setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
-      );
-    }
-  };
+  // May be in future we use Tips
+  // const handleTipChange = (percentage: number) => {
+  //   if (selectedTip === percentage) {
+  //     setTipPercentage(0);
+  //     setSelectedTip(null);
+  //     setCustomTip("");
+  //     dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
+  //   } else {
+  //     const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
+  //     setTipPercentage(tipAmount);
+  //     setSelectedTip(percentage);
+  //     setCustomTip("");
+  //     dispatch(
+  //       setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
+  //     );
+  //   }
+  // };
 
-  const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = e.target.value;
+  // const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const inputValue = e.target.value;
 
-    if (
-      inputValue === "" ||
-      (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
-    ) {
-      setCustomTip(inputValue);
-      const numericValue = parseInt(inputValue) || 0;
-      setTipPercentage(0);
-      setSelectedTip(null);
-      dispatch(
-        setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
-      );
-    }
-  };
+  //   if (
+  //     inputValue === "" ||
+  //     (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
+  //   ) {
+  //     setCustomTip(inputValue);
+  //     const numericValue = parseInt(inputValue) || 0;
+  //     setTipPercentage(0);
+  //     setSelectedTip(null);
+  //     dispatch(
+  //       setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
+  //     );
+  //   }
+  // };
 
   // Coupon apply handler
   const handleApplyCoupon = () => {
@@ -495,12 +501,14 @@ const CheckoutPage = () => {
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
   const platformFee = cart?.platformFee || 0;
-  const customTipValue = customTip ? parseInt(customTip) : 0;
-  const deliveryTipAmount = customTip
-    ? customTipValue
-    : selectedTip
-      ? (subtotal * selectedTip) / 100
-      : 0;
+  // const customTipValue = customTip ? parseInt(customTip) : 0;
+  const deliveryTipAmount = 0
+  
+  // const deliveryTipAmount = customTip
+  //   ? customTipValue
+  //   : selectedTip
+  //     ? (subtotal * selectedTip) / 100
+  //     : 0;
   const couponDiscountAmount = cart?.couponDiscountAmount || 0;
 
   // Calculate total using the fields from the API response
@@ -1121,7 +1129,7 @@ const CheckoutPage = () => {
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm w-full">
 
-                                <div className="flex flex-col gap-1 pt-2 border-t border-gray-100">
+                                <div className="flex flex-col gap-1 pt-2 border-gray-100">
                                   <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-600">SGST</span>
                                     <span className="font-medium">
@@ -1242,6 +1250,7 @@ const CheckoutPage = () => {
                             <Link
                               href="/terms-of-use"
                               className="underline hover:text-primary"
+                              target="_blank"
                             >
                               Terms of Use
                             </Link>{" "}
@@ -1249,6 +1258,7 @@ const CheckoutPage = () => {
                             <Link
                               href="/privacy-policy"
                               className="underline hover:text-primary"
+                              target="_blank"
                             >
                               Privacy Policy
                             </Link>

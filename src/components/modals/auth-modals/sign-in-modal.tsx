@@ -388,11 +388,11 @@ export function SignInModal({
           {/* Terms of Service */}
           <div className="text-zinc-500 text-xs font-inter leading-tight">
             By continuing you agree to our{" "}
-            <Link href="/terms-of-use" className="underline hover:text-primary">
+            <Link href="/terms-of-use" className="underline hover:text-primary" target="_blank">
               Terms of Use
             </Link>{" "}
             and{" "}
-            <Link href="/privacy-policy" className="underline hover:text-primary">
+            <Link href="/privacy-policy" className="underline hover:text-primary" target="_blank">
               Privacy Policy
             </Link>
             . You may receive SMS messages or emails from {restaurantName} and our technology partner, zerv, for login and account access. Msg & data rates may apply. Reply HELP for help, STOP to cancel.
@@ -703,13 +703,14 @@ export function SignInModal({
             </button>
             <div className="text-zinc-500 text-xs font-inter leading-tight">
               By signing up, you agree to our{" "}
-              <Link href="/terms-of-use" className="underline hover:text-primary">
+              <Link href="/terms-of-use" className="underline hover:text-primary" target="_blank">
                 Terms of Use
               </Link>{" "}
               and{" "}
               <Link
                 href="/privacy-policy"
                 className="underline hover:text-primary"
+                target="_blank"
               >
                 Privacy Policy
               </Link>
@@ -718,11 +719,11 @@ export function SignInModal({
               promotional offers. You can opt out of marketing messages at any
               time by clicking “unsubscribeˮ in emails or replying “STOPˮ to
               text messages. By continuing, you consent to our{" "}
-              <Link href="/terms-of-use" className="underline hover:text-primary">
+              <Link href="/terms-of-use" className="underline hover:text-primary" target="_blank">
                 Terms of Use
               </Link>{" "}
               and{" "}
-              <Link href="/privacy-policy" className="underline hover:text-primary">
+              <Link href="/privacy-policy" className="underline hover:text-primary" target="_blank">
                 Privacy Policy
               </Link>
             </div>
