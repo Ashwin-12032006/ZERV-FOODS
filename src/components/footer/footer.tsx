@@ -90,7 +90,7 @@ const Footer = () => {
           href="https://zervfoods.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:underline hover:text-blue-700"
+          className="hover:underline hover:text-blue-700 underline"
         >
           zerv
         </Link>

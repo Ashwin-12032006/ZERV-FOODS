@@ -154,6 +154,7 @@ const TermsOfUse = () => {
             <Link
               href="/privacy-policy"
               className="underline hover:text-primary"
+              target="_blank"
             >
               Privacy Policy
             </Link>
