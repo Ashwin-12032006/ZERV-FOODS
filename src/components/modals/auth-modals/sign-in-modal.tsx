@@ -92,6 +92,7 @@ export function SignInModal({
   const [emailTouched, setEmailTouched] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const dispatch = useDispatch();
+  const authSession = useSelector((state: RootState) => state.system.authSession);
 
   // Detect screen size for Sheet side prop
   useEffect(() => {
@@ -248,7 +249,7 @@ export function SignInModal({
     verifyOTPMutation.mutate({
       email: email,
       otp: otp,
-      session: "",
+      session: authSession || "",
     });
   };
 
