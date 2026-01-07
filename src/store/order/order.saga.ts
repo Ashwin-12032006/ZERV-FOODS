@@ -35,7 +35,14 @@ export const getSelectedOrderData = (state: {
 function* handleCartErrorAndRefresh(error: any) {
   // Check for error response and code
   const code = error?.response?.data?.errorCode;
-  const message = error?.response?.data?.message;
+  const message = error?.response?.data?.message || error?.message;
+
+  // Handle address required error specifically
+  if (message && message.toLowerCase().includes("address is required")) {
+    toast.error("Please set a delivery address first");
+    return true;
+  }
+
   if (["US400104", "US400103", "US400102"].includes(code)) {
     // Show toast with error message
     toast.error(message || "Cart error occurred");
@@ -52,6 +59,11 @@ function* handleCartErrorAndRefresh(error: any) {
     yield put(orderSlice.actions.setCouponApplying(false));
     return true;
   }
+
+  if (message) {
+    toast.error(message);
+  }
+
   return false;
 }
 
@@ -249,6 +261,7 @@ function* updateCartSaga({
         cart ?? {
           items: [],
           branchId: branchId,
+          orderType: selectedOrderType || "pickup",
         }
       )
     );
@@ -270,6 +283,15 @@ function* updateCartSaga({
 
       // Only update if there are items in the cart
       if (cartPayload.items && cartPayload.items.length > 0) {
+        // Validate delivery address
+        if (cartPayload.orderType === "delivery" && !customerInfo?.address?.streetAddress) {
+          toast.error("Please add a delivery address first.");
+          yield put(orderSlice.actions.orderConfiguration({
+            cartUpdateProcessing: false,
+          }));
+          return false;
+        }
+
         const apiPayload: any = {
           branchId: cartPayload.branchId,
           orderType: cartPayload.orderType,
@@ -472,9 +494,18 @@ function* updateCartSaga({
         })
       );
     } else {
+      // Validate delivery address for final update
+      if (cartPayload.orderType === "delivery" && !customerInfo?.address?.streetAddress) {
+        toast.error("Please add a delivery address first.");
+        yield put(orderSlice.actions.orderConfiguration({
+          cartUpdateProcessing: false,
+        }));
+        return false;
+      }
+
       const apiPayload: any = {
         branchId: cartPayload.branchId,
-        orderType: cartPayload.orderType || "delivery",
+        orderType: cartPayload.orderType || selectedOrderType || "pickup",
         items: cartPayload.items.map((item: any) => ({
           ...item,
           modifierGroups: item.modifierGroups || [],
