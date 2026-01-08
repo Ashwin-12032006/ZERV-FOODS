@@ -38,7 +38,7 @@ function* handleCartErrorAndRefresh(error: any) {
   const message = error?.response?.data?.message || error?.message;
 
   // Handle address required error specifically
-  if (message && message.toLowerCase().includes("address is required")) {
+  if (message && String(message).toLowerCase().includes("address is required")) {
     toast.error("Please set a delivery address first");
     return true;
   }
@@ -68,7 +68,7 @@ function* handleCartErrorAndRefresh(error: any) {
 }
 
 
-export const convertCartToMap = (cart: any) => {
+const convertCartToMap = (cart: any) => {
   try {
     const data: Record<string, Product> = {};
 
@@ -76,12 +76,15 @@ export const convertCartToMap = (cart: any) => {
     if (cart?.items && Array.isArray(cart.items)) {
       cart.items.forEach((item: any) => {
         const hashMapKey = item.productId;
+        const itemQuantity = Number(item.quantity) || 0;
         if (data[hashMapKey]) {
-          (data[hashMapKey] as any).quantity += item.quantity;
+          (data[hashMapKey] as any).quantity += itemQuantity;
         } else {
           data[hashMapKey] = Object.assign({}, item);
+          (data[hashMapKey] as any).quantity = itemQuantity;
         }
         data[item?.cartItemId] = Object.assign({}, item);
+        (data[item?.cartItemId] as any).quantity = itemQuantity;
       });
       return data;
     }
@@ -103,6 +106,11 @@ let currentCancelToken: any = null;
 const areItemsExactMatch = (item1: any, item2: any): boolean => {
   // First check productId
   if (item1.productId !== item2.productId) {
+    return false;
+  }
+
+  // Check IsAddedFromRewards
+  if (!!item1.IsAddedFromRewards !== !!item2.IsAddedFromRewards) {
     return false;
   }
 
@@ -298,7 +306,7 @@ function* updateCartSaga({
           items: Array.isArray(cartPayload.items)
             ? cartPayload.items.map((item: any) => ({
               productId: item.productId,
-              quantity: item.quantity,
+              quantity: Number(item.quantity) || 0,
               modifierGroups: item.modifierGroups || [],
               IsAddedFromRewards: item?.IsAddedFromRewards,
               cartItemId: item?.cartItemId,
@@ -306,7 +314,7 @@ function* updateCartSaga({
             }))
             : Object.values(cartPayload.items).map((item: any) => ({
               productId: item.productId,
-              quantity: item.quantity,
+              quantity: Number(item.quantity) || 0,
               modifierGroups: item.modifierGroups || [],
               IsAddedFromRewards: item?.IsAddedFromRewards,
               cartItemId: item?.cartItemId,
@@ -357,10 +365,14 @@ function* updateCartSaga({
             : clearAppliedCoupon()
         );
 
+        // Rebuild cartMap from the API response
+        const updatedCartMap: Record<string, Product> = yield convertCartToMap(data);
+
         // Set processing back to false after operation is complete
         yield put(
           orderSlice.actions.orderConfiguration({
             cart: data,
+            cartMap: updatedCartMap,
             cartUpdateProcessing: false,
           })
         );
@@ -412,8 +424,16 @@ function* updateCartSaga({
       existingItemIndex = cartPayload.items.findIndex(
         (cartItem: any) => areItemsExactMatch(cartItem, item)
       );
+
+      // Fallback: Check by cartItemId if exact match failed but we have an ID
+      if (existingItemIndex === -1 && item.cartItemId) {
+        existingItemIndex = cartPayload.items.findIndex(
+          (cartItem: any) => cartItem.cartItemId === item.cartItemId
+        );
+      }
+
       if (existingItemIndex !== -1) {
-        qty = (cartPayload.items[existingItemIndex].quantity || 0) + qty;
+        // Found item by search, continue to main logic
       }
     }
 
@@ -435,10 +455,10 @@ function* updateCartSaga({
     } else if (existingItemIndex === -1) {
       // Item not in cart
       if (action === "add") {
-        // New item - start with quantity 1 and generate new nanoId
+        // New item - start with quantity equal to delta (qty)
         cartPayload.items.push({
           ...item,
-          quantity: qty ?? 1, // Generate new nanoId for new items
+          quantity: qty ?? 1, // Use qty as initial value (delta)
         });
       }
       // Ignore 'sub' action for non-existent items
@@ -447,15 +467,17 @@ function* updateCartSaga({
       const currentQty = cartPayload.items[existingItemIndex].quantity || 0;
 
       if (action === "add") {
-        cartPayload.items[existingItemIndex].quantity = qty ?? currentQty + 1;
-        // Preserve nanoId when adding quantity
+        // Treat qty as delta
+        cartPayload.items[existingItemIndex].quantity = currentQty + (qty ?? 1);
       } else if (action === "sub") {
-        if (currentQty <= 1) {
-          // Remove item if quantity would become 0
+        // Treat qty as delta
+        const delta = qty ?? 1;
+        if (currentQty <= delta) {
+          // Remove item if quantity would become <= 0
           cartPayload.items.splice(existingItemIndex, 1);
         } else {
           // Decrease quantity
-          cartPayload.items[existingItemIndex].quantity = currentQty - 1;
+          cartPayload.items[existingItemIndex].quantity = currentQty - delta;
         }
       }
     }
@@ -508,6 +530,7 @@ function* updateCartSaga({
         orderType: cartPayload.orderType || selectedOrderType || "pickup",
         items: cartPayload.items.map((item: any) => ({
           ...item,
+          quantity: Number(item.quantity) || 0,
           modifierGroups: item.modifierGroups || [],
           IsAddedFromRewards: item?.IsAddedFromRewards,
           specialInstructions: item?.specialInstructions || null,
@@ -556,10 +579,15 @@ function* updateCartSaga({
           : clearAppliedCoupon()
       );
 
+
+      // Rebuild cartMap from the API response
+      const updatedCartMap: Record<string, Product> = yield convertCartToMap(data);
+
       // Set processing back to false after operation is complete
       yield put(
         orderSlice.actions.orderConfiguration({
           cart: data,
+          cartMap: updatedCartMap,
           cartUpdateProcessing: false,
         })
       );
@@ -584,6 +612,8 @@ function* updateCartSaga({
     );
     const handled = yield* handleCartErrorAndRefresh(error);
     if (handled) return false;
+
+
 
     // Fetch the latest cart state after error
     yield put({
@@ -630,6 +660,7 @@ function* updateCartCouponSaga(): Generator<any, any, any> {
       orderType: cartPayload.orderType || "delivery",
       items: cartPayload.items.map((item: any) => ({
         ...item,
+        quantity: Number(item.quantity) || 0,
         modifierGroups: item.modifierGroups || [],
         IsAddedFromRewards: item?.IsAddedFromRewards,
       })),
@@ -681,9 +712,13 @@ function* updateCartCouponSaga(): Generator<any, any, any> {
       toast.success("Coupon Applied Successfully");
     }
 
+    // Rebuild cartMap from the API response
+    const updatedCartMap: Record<string, Product> = yield convertCartToMap(data);
+
     yield put(
       orderSlice.actions.orderConfiguration({
         cart: data,
+        cartMap: updatedCartMap,
         cartUpdateProcessing: false,
       })
     );
