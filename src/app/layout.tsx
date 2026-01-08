@@ -81,7 +81,7 @@ export default async function RootLayout({
   const schemaScript = await generateSchemaScript();
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning={true}>
       <head>
         <script
           dangerouslySetInnerHTML={{

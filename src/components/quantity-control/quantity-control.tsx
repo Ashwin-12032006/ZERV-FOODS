@@ -97,7 +97,6 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
-
     if (stopPropagation) e.stopPropagation();
     if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
@@ -105,7 +104,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       }
       return;
     }
-    updateCart("add", quantity + 1);
+    updateCart("add", 1);
   };
 
   // Handle decrement for menu card - we should probably open the modal to let user choose which one to remove if multiple, 
@@ -118,7 +117,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       }
       return;
     }
-    updateCart("sub", quantity - 1);
+    updateCart("sub", 1);
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -131,7 +130,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     } else {
       try {
         if (!isMenuCard) validateRequiredModifiers();
-        updateCart("add", quantity + 1);
+        updateCart("add", 1);
       } catch (error: any) {
         toast.error(error.message || "An error occurred");
       }

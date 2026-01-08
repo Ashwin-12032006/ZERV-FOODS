@@ -259,28 +259,20 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     []
   );
 
-  // Keep track of the last query we used for API call
-  const [lastSearchQuery, setLastSearchQuery] = useState<string>("");
-
   // Use the query with React Query
   const { data: predictions, isLoading: isPredictionsLoading } = useQuery({
     queryKey: ["autocomplete", searchQuery],
     queryFn: async () => {
-      if (
-        !searchQuery ||
-        searchQuery.length < 3 ||
-        searchQuery === lastSearchQuery
-      )
+      if (!searchQuery || searchQuery.length < 3) {
         return { data: { predictions: [] } };
+      }
 
-      // Update last query when we make an actual API call
-      setLastSearchQuery(searchQuery);
       const result = await AddressService.autoComplete(searchQuery);
       return result;
     },
-    enabled: searchQuery.length >= 3 && searchQuery !== lastSearchQuery, // Only run query when search query is at least 3 characters AND different from last query
+    enabled: searchQuery.length >= 3,
     staleTime: Infinity, // Keep the data fresh indefinitely
-    gcTime: 1000 * 60 * 10, // Cache for 10 minutes (previously cacheTime)
+    gcTime: 1000 * 60 * 10, // Cache for 10 minutes
   });
 
   // Handle input changes

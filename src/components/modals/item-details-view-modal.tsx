@@ -71,6 +71,7 @@ interface DetailedProduct extends Omit<Product, 'modifierGroups' | 'dietaryOptio
 // Cart item interface that includes Product properties plus cart-specific ones
 interface CartItem extends Omit<Product, 'modifierGroups'> {
   quantity?: number;
+  cartItemId?: string;
   specialInstructions?: string;
   modifierGroups?: {
     modifierGroupId: string;
@@ -124,6 +125,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
   const orderType = useSelector((state: RootState) => state.order.orderType);
   const customerInfo = useSelector((state: RootState) => state.system.customerInfo);
+  const cartLoading = useSelector((state: RootState) => state.order.cartLoading);
 
   // Fetch user rewards to get available points
   const { data: rewardsData } = useQuery({
@@ -248,7 +250,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
 
       // Initialize selected modifiers from cart if the item exists in cart
       // Only do this once per product/modal open to avoid resetting user selections
-      if (productId && !modifiersInitializedRef.current) {
+      if (productId && !modifiersInitializedRef.current && !cartLoading) {
         const hashMapKey = cartItemId;
         const cartItem = cartMap[hashMapKey];
 
@@ -270,22 +272,49 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
           // Set special instructions from cart if item exists in cart
           setItemSpecialInstructions(cartItem.specialInstructions || "");
         } else {
-          // Set initial quantity to 2 for BOGO items, 1 for regular items
-          const coupons = couponsData?.data?.items || [];
-          const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
-          setLocalQuantity(productBogo ? 2 : 1);
+          // Fallback: Check if item exists in cartMap by productId (for items added via simple add button)
+          const potentialSimpleItem = cartMap[productId];
 
-          // Initialize with empty selections (removed auto-selection of required modifiers)
-          setSelectedModifiers({});
-          // Reset special instructions for new items
-          setItemSpecialInstructions("");
+          if (potentialSimpleItem) {
+            // If found by productId, use its details
+            setCartItemId(potentialSimpleItem.cartItemId || productId); // Sync cartItemId
+            setLocalQuantity(potentialSimpleItem.quantity || 1);
+            setItemSpecialInstructions(potentialSimpleItem.specialInstructions || "");
+
+            // Initialize modifiers if any (though typically simple adds might not have complex modifiers yet)
+            if (potentialSimpleItem.modifierGroups) {
+              const initialModifiers: {
+                [modifierGroupId: string]: ModifierOption[];
+              } = {};
+
+              potentialSimpleItem.modifierGroups.forEach((group) => {
+                if (group.options && group.options.length > 0) {
+                  initialModifiers[group.modifierGroupId] = group.options;
+                }
+              });
+              setSelectedModifiers(initialModifiers);
+            } else {
+              setSelectedModifiers({});
+            }
+
+          } else {
+            // Set initial quantity to 2 for BOGO items, 1 for regular items
+            const coupons = couponsData?.data?.items || [];
+            const productBogo = CouponService.getProductBOGOOffer(data.data.productId, coupons);
+            setLocalQuantity(productBogo ? 2 : 1);
+
+            // Initialize with empty selections (removed auto-selection of required modifiers)
+            setSelectedModifiers({});
+            // Reset special instructions for new items
+            setItemSpecialInstructions("");
+          }
         }
 
         // Mark as initialized so we don't reset user selections
         modifiersInitializedRef.current = true;
       }
     }
-  }, [data, productId, branchId, cartMap, couponsData]);
+  }, [data, productId, branchId, cartMap, couponsData, cartLoading]);
 
   // Effect to generate new cartItemId when modal opens
   useEffect(() => {
@@ -354,6 +383,56 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       }
     }
 
+    return false;
+  };
+
+  // Helper to compare current state against ANY cart item
+  const areModifiersDifferentForComparison = (cartItem: any) => {
+    if (!productDetails || !cartItem) return true;
+
+    // Check IsAddedFromRewards
+    if (!!IsAddedFromRewards !== !!cartItem.IsAddedFromRewards) {
+      return true;
+    }
+
+    // Check special instructions
+    if ((itemSpecialInstructions || "") !== (cartItem.specialInstructions || "")) {
+      return true;
+    }
+
+    // Create current modifiers array
+    const currentModifiers = Object.entries(selectedModifiers)
+      .filter(([, options]) => options.length > 0)
+      .map(([modifierGroupId, options]) => ({
+        modifierGroupId,
+        options: options.map((opt) => ({ optionId: opt.optionId })),
+      }));
+
+    const cartModifiers = cartItem.modifierGroups || [];
+
+    if (currentModifiers.length !== cartModifiers.length) return true;
+
+    for (const currentGroup of currentModifiers) {
+      const cartGroup = cartModifiers.find(
+        (g: any) => g?.modifierGroupId === currentGroup.modifierGroupId
+      );
+      if (!cartGroup) return true;
+
+      const currentOptions = currentGroup.options || [];
+      const cartOptions = cartGroup.options || [];
+
+      if (currentOptions.length !== cartOptions.length) return true;
+
+      // Check each option
+      for (const currentOption of currentOptions) {
+        // Find matching option in cartGroup
+        // Use String() to ensure loose equality (e.g. "1" == 1)
+        const cartOption = cartOptions.find((o: any) => String(o.optionId) === String(currentOption.optionId));
+
+        // If option not found, they don't match
+        if (!cartOption) return true;
+      }
+    }
     return false;
   };
 
@@ -439,9 +518,28 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         dispatch(setAppliedCoupon({ couponCode: bogoOffer.couponCode }));
       }
 
+      // Robust scan: Check if this item already exists in cart effectively
+      // This protects against cartItemId state desync
+      let targetCartItemId = cartItemId;
+      let finalAction = "add";
+
+      const matchedCartItem = Object.values(cartMap).find((cItem: any) =>
+        cItem.productId === productId &&
+        !areModifiersDifferentForComparison(cItem)
+      );
+
+      if (matchedCartItem && matchedCartItem.cartItemId) {
+        // Found an existing match! Use it.
+        targetCartItemId = matchedCartItem.cartItemId;
+        finalAction = "update";
+      } else if (!!cartMap[targetCartItemId]) {
+        // Fallback: If current ID valid, use it
+        finalAction = "update";
+      }
+
       const itemToAdd = {
         ...productDetails,
-        cartItemId,
+        cartItemId: targetCartItemId, // Use resolved ID
         IsAddedFromRewards: IsAddedFromRewards,
         modifierGroups: Object.entries(selectedModifiers)
           .filter(([, options]) => options.length > 0)
@@ -449,15 +547,15 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         specialInstructions: itemSpecialInstructions,
       };
 
-      // Use the localQuantity directly as the quantity value
+      // Dispatch with resolved action and ID
       dispatch({
         type: ORDER_SAGA_ACTIONS.APPEND_CART,
         payload: {
-          action: "add",
+          action: finalAction,
           item: itemToAdd,
           branchId,
           qty: localQuantity,
-          existingItemIndex
+          existingItemIndex: -1 // Let saga resolve index by ID
         },
       });
       onOpenChange(false);
