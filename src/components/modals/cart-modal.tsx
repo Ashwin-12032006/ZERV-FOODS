@@ -6,6 +6,22 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { UserService } from "@/services/user.service";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { reorderCartItems } from "@/store/order/order.slice";
 
 import {
   Sheet,
@@ -15,6 +31,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
+import SortableCartItem from "./sortable-cart-item";
 import { ShoppingCart, X } from "lucide-react";
 import MealDonationBanner from "@/components/meal-donation-banner";
 
@@ -50,6 +67,33 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === active.id
+      );
+      const newIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === over.id
+      );
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const reorderedItems = arrayMove(cartItems, oldIndex, newIndex);
+        dispatch(reorderCartItems(reorderedItems));
+      }
+    }
+  };
+
   const calculateItemPrice = (item: any) => {
     // Base item price
     let itemPrice = typeof item.price === "number" ? item.price : 0;
@@ -78,7 +122,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
         const pointsToRedeem = item?.pointsToRedeem || 500;
         const redeemableQuantity = Math.floor(userPoints / pointsToRedeem);
         const paidQuantity = Math.max(0, (item?.quantity || 1) - redeemableQuantity);
-        
+
         // Calculate price per item (base + modifiers)
         let itemPrice = typeof item.price === "number" ? item.price : 0;
         if (item.modifierGroups && Array.isArray(item.modifierGroups)) {
@@ -92,7 +136,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             }
           });
         }
-        
+
         return sum + (itemPrice * paidQuantity);
       }
       return sum + calculateItemPrice(item);
@@ -105,29 +149,28 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  const handleRemoveItem = (itemId: string) => {};
+  const handleRemoveItem = (itemId: string) => { };
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent 
-        side={isMobile ? "bottom" : "right"} 
-        className={`flex flex-col [&>button]:hidden ${
-          isMobile 
-            ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden" 
-            : "h-full sm:max-w-md bg-gray-50"
-        }`}
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={`flex flex-col [&>button]:hidden ${isMobile
+          ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden"
+          : "h-full sm:max-w-md bg-gray-50"
+          }`}
       >
         <SheetHeader className="sr-only">
           <SheetTitle>My Cart</SheetTitle>
         </SheetHeader>
-        
+
         {/* Close button */}
         <div className="absolute top-4 right-4 z-10">
           <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
             <X className="h-5 w-5 text-gray-700" />
           </SheetClose>
         </div>
-        
+
         {/* Header */}
         <div className={isMobile ? "px-5 pt-6 pb-4" : "px-4 pt-4 pb-2"}>
           <h2 className="font-montserrat font-bold text-xl">
@@ -149,23 +192,31 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
               <p className="text-sm text-gray-400">Add items to get started</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              {cartItems.map((item: any, index: number) => (
-                <CartItemCard
-                  key={`${item.productId}-${item.branchId || ""}-${index}`}
-                  name={item?.name}
-                  productName={item?.productName}
-                  price={item?.price}
-                  image={item?.image}
-                  onModify={() => console.log(`Modify ${item.id}`)}
-                  onRemove={() => handleRemoveItem(item.id)}
-                  cart={cart}
-                  item={item}
-                  existingItemIndex={index}
-                  userPoints={userPoints}
-                />
-              ))}
-            </div>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={cartItems.map((item: any, index: number) =>
+                  `${item.productId}-${item.cartItemId || item.branchId}-${index}`
+                )}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-3">
+                  {cartItems.map((item: any, index: number) => (
+                    <SortableCartItem
+                      key={`${item.productId}-${item.cartItemId || item.branchId}-${index}`}
+                      id={`${item.productId}-${item.cartItemId || item.branchId}-${index}`}
+                      item={item}
+                      cart={cart}
+                      existingItemIndex={index}
+                      userPoints={userPoints}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
           )}
         </div>
 
@@ -181,7 +232,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
             className="w-full bg-primary hover:bg-primary-hover font-montserrat font-semibold text-base text-white py-3.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary transition-colors"
             disabled={cartItems.length === 0}
           >
-            Checkout · ₹{totalPrice.toFixed(2)}
+            Checkout · <span className="rupee">₹</span>{totalPrice.toFixed(2)}
           </button>
         </div>
       </SheetContent>

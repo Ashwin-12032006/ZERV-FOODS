@@ -45,8 +45,24 @@ import moment from "moment";
 import "moment-timezone";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { clearCart } from "@/store/order/order.slice";
+import { clearCart, reorderCartItems } from "@/store/order/order.slice";
 import MealDonationBanner from "@/components/meal-donation-banner";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import SortableCartItem from "@/components/modals/sortable-cart-item";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -143,9 +159,12 @@ const CheckoutPage = () => {
   const [selectedBranch, setSelectedBranch] = React.useState<
     IBranchResponse["data"] | null
   >(null);
-  const [tipPercentage, setTipPercentage] = React.useState<number>(0);
-  const [customTip, setCustomTip] = React.useState<string>("");
-  const [selectedTip, setSelectedTip] = React.useState<number | null>(20);
+
+  // May be use in future (Tip)
+  // const [tipPercentage, setTipPercentage] = React.useState<number>(0);
+  // const [customTip, setCustomTip] = React.useState<string>("");
+  // const [selectedTip, setSelectedTip] = React.useState<number | null>(20);
+
   const [clientSecret, setClientSecret] = React.useState<string | null>(null);
   const [orderId, setOrderId] = React.useState<string | null>(null);
   const [showPaymentForm, setShowPaymentForm] = React.useState(false);
@@ -234,6 +253,33 @@ const CheckoutPage = () => {
     loadRazorpaySDK();
   }, []);
 
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === active.id
+      );
+      const newIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === over.id
+      );
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const reorderedItems = arrayMove(cartItems, oldIndex, newIndex);
+        dispatch(reorderCartItems(reorderedItems));
+      }
+    }
+  };
+
   useEffect(() => {
     if (cart) {
       if ("getPromotionalEmails" in cart) {
@@ -249,13 +295,13 @@ const CheckoutPage = () => {
   // Helper function to detect gateway from ID
   const detectGatewayFromId = (gatewayOrderId: string): "stripe" | "razorpay" => {
     if (!gatewayOrderId) return "stripe";
-    
+
     if (gatewayOrderId.startsWith("pi_")) {
       return "stripe";
     } else if (gatewayOrderId.startsWith("order_")) {
       return "razorpay";
     }
-    
+
     return "stripe"; // Default fallback
   };
 
@@ -346,7 +392,9 @@ const CheckoutPage = () => {
         getPromotionalTexts: promotionalTexts,
         specialInstruction: specialInstructions,
         connectedAccountId: selectedBranch?.stripeInfo?.stripeAccountId,
-        deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
+        deliveryTipAmount: 0,
+
+        // deliveryTipAmount: Math.round(deliveryTipAmount * 1e2) / 1e2,
       };
 
       if (cart?.orderType === "delivery") {
@@ -369,13 +417,13 @@ const CheckoutPage = () => {
 
         if (response?.data?.clientSecret) {
           setClientSecret(response.data.clientSecret);
-          
+
           // Detect payment gateway
-          const gateway = response?.data?.gateway || 
-                         detectGatewayFromId(response.data.gatewayOrderId || response.data.clientSecret);
+          const gateway = response?.data?.gateway ||
+            detectGatewayFromId(response.data.gatewayOrderId || response.data.clientSecret);
           setPaymentGateway(gateway);
           console.log("Payment gateway detected:", gateway);
-          
+
           return true;
         } else {
           // If total is zero and no clientSecret, just go to order details and clear cart and coupon
@@ -423,39 +471,40 @@ const CheckoutPage = () => {
     if (name === "phoneNumber") setPhoneError(null);
   };
 
-  const handleTipChange = (percentage: number) => {
-    if (selectedTip === percentage) {
-      setTipPercentage(0);
-      setSelectedTip(null);
-      setCustomTip("");
-      dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
-    } else {
-      const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
-      setTipPercentage(tipAmount);
-      setSelectedTip(percentage);
-      setCustomTip("");
-      dispatch(
-        setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
-      );
-    }
-  };
+  // May be in future we use Tips
+  // const handleTipChange = (percentage: number) => {
+  //   if (selectedTip === percentage) {
+  //     setTipPercentage(0);
+  //     setSelectedTip(null);
+  //     setCustomTip("");
+  //     dispatch(setCustomerInfo({ ...customerInfo, deliveryTipAmount: 0 }));
+  //   } else {
+  //     const tipAmount = parseFloat((subtotal * (percentage / 100)).toFixed(2));
+  //     setTipPercentage(tipAmount);
+  //     setSelectedTip(percentage);
+  //     setCustomTip("");
+  //     dispatch(
+  //       setCustomerInfo({ ...customerInfo, deliveryTipAmount: tipAmount })
+  //     );
+  //   }
+  // };
 
-  const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = e.target.value;
+  // const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const inputValue = e.target.value;
 
-    if (
-      inputValue === "" ||
-      (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
-    ) {
-      setCustomTip(inputValue);
-      const numericValue = parseInt(inputValue) || 0;
-      setTipPercentage(0);
-      setSelectedTip(null);
-      dispatch(
-        setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
-      );
-    }
-  };
+  //   if (
+  //     inputValue === "" ||
+  //     (/^\d+$/.test(inputValue) && parseInt(inputValue) <= 1000)
+  //   ) {
+  //     setCustomTip(inputValue);
+  //     const numericValue = parseInt(inputValue) || 0;
+  //     setTipPercentage(0);
+  //     setSelectedTip(null);
+  //     dispatch(
+  //       setCustomerInfo({ ...customerInfo, deliveryTipAmount: numericValue })
+  //     );
+  //   }
+  // };
 
   // Coupon apply handler
   const handleApplyCoupon = () => {
@@ -495,8 +544,14 @@ const CheckoutPage = () => {
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
   const platformFee = cart?.platformFee || 0;
-  const customTipValue = customTip ? parseInt(customTip) : 0;
-  const deliveryTipAmount = cart?.deliveryTipAmount || 0;
+  // const customTipValue = customTip ? parseInt(customTip) : 0;
+  const deliveryTipAmount = 0
+  
+  // const deliveryTipAmount = customTip
+  //   ? customTipValue
+  //   : selectedTip
+  //     ? (subtotal * selectedTip) / 100
+  //     : 0;
   const couponDiscountAmount = cart?.couponDiscountAmount || 0;
 
   // Calculate total using the fields from the API response
@@ -523,12 +578,11 @@ const CheckoutPage = () => {
       // Validate user information
       if (
         !customerInfo?.firstName?.trim() ||
-        !customerInfo?.lastName?.trim() ||
         !customerInfo?.email?.trim() ||
         !customerInfo?.phoneNumber?.trim()
       ) {
         throw new Error(
-          "Please fill in all required user information (First Name, Last Name, Email, Phone Number)"
+          "Please fill in all required user information (First Name, Email, Phone Number)"
         );
       }
 
@@ -569,6 +623,7 @@ const CheckoutPage = () => {
           setUserLocation({
             lat: position.coords.latitude,
             lng: position.coords.longitude,
+
           });
           setLocationError(null);
         },
@@ -640,19 +695,17 @@ const CheckoutPage = () => {
                           className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-row items-center justify-center gap-1 text-sm flex-nowrap"
                         >
                           {selectedOrder?.date && selectedOrder?.time?.open
-                            ? `${
-                                orderType === "pickup" ? "Pickup" : "Delivery"
-                              } | ${format(
-                                moment(selectedOrder.date)
-                                  .tz(selectedBranch?.timezone || "UTC")
-                                  .toDate(),
-                                "MMMM do"
-                              )} at ${formatTimeDisplay(
-                                selectedOrder.time.open
-                              )}`
-                            : `Schedule ${
-                                orderType === "pickup" ? "Pickup" : "Delivery"
-                              } Time`}
+                            ? `${orderType === "pickup" ? "Pickup" : "Delivery"
+                            } | ${format(
+                              moment(selectedOrder.date)
+                                .tz(selectedBranch?.timezone || "UTC")
+                                .toDate(),
+                              "MMMM do"
+                            )} at ${formatTimeDisplay(
+                              selectedOrder.time.open
+                            )}`
+                            : `Schedule ${orderType === "pickup" ? "Pickup" : "Delivery"
+                            } Time`}
 
                           <ChevronsUpDown className="w-4 h-4" />
                         </button>
@@ -668,7 +721,7 @@ const CheckoutPage = () => {
                         <div className="mt-2">
                           <OrderTypeSwitcher
                             branchId={selectedBranch.branchId}
-                            onSwitch={() => {}}
+                            onSwitch={() => { }}
                           />
                         </div>
                       </div>
@@ -692,7 +745,7 @@ const CheckoutPage = () => {
                       htmlFor="utensils"
                       className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
-                      Include utensils & napkins
+                      Include cutlery and tissues
                     </label>
                   </div>
                   <div className="flex flex-col gap-1 relative">
@@ -765,7 +818,7 @@ const CheckoutPage = () => {
                         </div>
                         <div className="flex flex-col gap-1">
                           <label htmlFor="lastName" className="font-montserrat">
-                            Last Name <span className="text-red-500">*</span>
+                            Last Name
                           </label>
                           <input
                             type="text"
@@ -796,9 +849,9 @@ const CheckoutPage = () => {
                             Phone Number <span className="text-red-500">*</span>
                           </label>
                           <PhoneInput
-                            country={"in"} 
-                            onlyCountries={["in"]} 
-                            disableDropdown={true} 
+                            country={"in"}
+                            onlyCountries={["in"]}
+                            disableDropdown={true}
                             countryCodeEditable={false}
                             value={customerInfo?.phoneNumber || ""}
                             onChange={(phone) => {
@@ -808,7 +861,7 @@ const CheckoutPage = () => {
                                   phoneNumber: "+" + phone,
                                 })
                               );
-                              setPhoneError(null); 
+                              setPhoneError(null);
                             }}
                             containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
                             inputClass="!w-full !py-2 !h-[40px] !border-2 !rounded-lg !border-gray-300"
@@ -880,9 +933,8 @@ const CheckoutPage = () => {
                     ) : (
                       cartItems.map((item: any, index: number) => (
                         <CartItemCard
-                          key={`${item.productId}-${
-                            item.branchId || ""
-                          }-${index}`}
+                          key={`${item.productId}-${item.branchId || ""
+                            }-${index}`}
                           name={item?.name}
                           productName={item?.productName}
                           price={item?.price}
@@ -1004,75 +1056,77 @@ const CheckoutPage = () => {
                   {/* Coupons Section */}
                   {/* Only show coupon section if user is authenticated */}
                   <div className="bg-white rounded-lg p-3 space-y-2">
-                      <div className="font-montserrat font-medium text-lg mb-2">
-                        Coupons
-                      </div>
-                      {/* Always show input and button when no coupon is applied */}
-                      {(!appliedCouponCode || couponApplying) && (
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-montserrat text-sm"
-                            placeholder="Enter coupon code"
-                            value={couponInput}
-                            onChange={(e) => setCouponInput(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !couponApplying)
-                                handleApplyCoupon();
-                            }}
-                            disabled={couponApplying}
-                          />
-                          <button
-                            className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60 flex items-center justify-center"
-                            onClick={handleApplyCoupon}
-                            disabled={!couponInput.trim() || couponApplying}
-                          >
-                            {couponApplying && (
-                              <svg
-                                className="animate-spin h-5 w-5 mr-2 text-white"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <circle
-                                  className="opacity-25"
-                                  cx="12"
-                                  cy="12"
-                                  r="10"
-                                  stroke="currentColor"
-                                  strokeWidth="4"
-                                ></circle>
-                                <path
-                                  className="opacity-75"
-                                  fill="currentColor"
-                                  d="M4 12a8 8 0 018-8v8z"
-                                ></path>
-                              </svg>
-                            )}
-                            {couponApplying ? "Applying..." : "Apply Coupon"}
-                          </button>
-                        </div>
-                      )}
-                      {/* Show coupon code with remove button when coupon is applied and not applying */}
-                      {appliedCouponCode && !couponApplying && (
-                        <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
-                          <span className="flex items-center gap-2 font-montserrat text-base text-[#333333]">
-                            <Tag size={16} />
-                            {appliedCouponCode}
-                          </span>
-                          <button
-                            className="ml-2 text-zinc-500 hover:text-red-500 font-bold text-lg px-2"
-                            onClick={handleRemoveCoupon}
-                            aria-label="Remove coupon"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      )}
+
+
+                    <div className="font-montserrat font-medium text-lg mb-2">
+                      Coupons
                     </div>
+                    {/* Always show input and button when no coupon is applied */}
+                    {(!appliedCouponCode || couponApplying) && (
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-montserrat text-sm"
+                          placeholder="Enter coupon code"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !couponApplying)
+                              handleApplyCoupon();
+                          }}
+                          disabled={couponApplying}
+                        />
+                        <button
+                          className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60 flex items-center justify-center"
+                          onClick={handleApplyCoupon}
+                          disabled={!couponInput.trim() || couponApplying}
+                        >
+                          {couponApplying && (
+                            <svg
+                              className="animate-spin h-5 w-5 mr-2 text-white"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                              ></circle>
+                              <path
+                                className="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8v8z"
+                              ></path>
+                            </svg>
+                          )}
+                          {couponApplying ? "Applying..." : "Apply Coupon"}
+                        </button>
+                      </div>
+                    )}
+                    {/* Show coupon code with remove button when coupon is applied and not applying */}
+                    {appliedCouponCode && !couponApplying && (
+                      <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
+                        <span className="flex items-center gap-2 font-montserrat text-base text-[#333333]">
+                          <Tag size={16} />
+                          {appliedCouponCode}
+                        </span>
+                        <button
+                          className="ml-2 text-zinc-500 hover:text-red-500 font-bold text-lg px-2"
+                          onClick={handleRemoveCoupon}
+                          aria-label="Remove coupon"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   {/* End Coupons Section */}
 
-                  <div className="bg-white p-3 space-y-2 rounded-lg font-montserrat">
+                  < div className="bg-white p-3 space-y-2 rounded-lg font-montserrat" >
                     <div className="font-medium text-lg">Order Summary</div>
                     <MealDonationBanner />
                     <div className="flex flex-col gap-2">
@@ -1117,8 +1171,8 @@ const CheckoutPage = () => {
                             </button>
                             <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
                               <div className="space-y-2 text-sm w-full">
-                                
-                                <div className="flex flex-col gap-1 pt-2 border-t border-gray-100">
+
+                                <div className="flex flex-col gap-1 pt-2 border-gray-100">
                                   <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-600">SGST</span>
                                     <span className="font-medium">
@@ -1149,7 +1203,7 @@ const CheckoutPage = () => {
                         <div>Platform Fee</div>
                         <div><span className="font-sans">₹</span> {(platformFee || 0)?.toFixed(2)}</div>
                       </div>
-                     {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
+                      {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
                         <div>Tip</div>
                         <div><span className="font-sans">₹</span> {(deliveryTipAmount || 0)?.toFixed(2)}</div>
                       </div>}
@@ -1169,10 +1223,13 @@ const CheckoutPage = () => {
                         <div className="flex items-center justify-between text-green-600">
                           <div>Discount</div>
                           {removingCoupon ? (
-                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
-                        ) : (
-                          <div>-<span className="font-sans">₹</span>{couponDiscountAmount?.toFixed(2)}</div>
-                        )}
+                            <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
+                          ) : (
+                            <div>
+                              -<span className="font-sans">₹</span>
+                              {couponDiscountAmount?.toFixed(2)}
+                            </div>
+                          )}
                         </div>
                       )}
                       {cart?.pointsToBeRedeemed > 0 && (
@@ -1198,13 +1255,15 @@ const CheckoutPage = () => {
                       </div>
                     </div>
 
-                    {cart?.totalPointsToBeAdded > 0 && (
-                      <div className="bg-primary-light p-2 rounded-lg font-montserrat flex justify-center font-medium items-center text-sm md:text-base">
-                        {user?.isAuthenticated
-                          ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
-                          : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
-                      </div>
-                    )}
+                    {
+                      cart?.totalPointsToBeAdded > 0 && (
+                        <div className="bg-primary-light p-2 rounded-lg font-montserrat flex justify-center font-medium items-center text-sm md:text-base">
+                          {user?.isAuthenticated
+                            ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
+                            : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
+                        </div>
+                      )
+                    }
 
                     <button
                       onClick={handleProceedToPayment}
@@ -1214,44 +1273,48 @@ const CheckoutPage = () => {
                       {isProcessing
                         ? "Please Wait..."
                         : total === 0
-                        ? "Place Order"
-                        : "Proceed to Payment"}
+                          ? "Place Order"
+                          : "Proceed to Payment"}
                     </button>
 
-                    {!user?.isAuthenticated && (
-                    <div>
-                      <div className="text-xs text-zinc-500 leading-tight">
-                        By signing up, you agree to receive email and SMS
-                        notifications from {selectedBranch?.name} and our
-                        technology partner, zerv, for order updates and account
-                        access. You can choose to receive promotional emails or
-                        texts (msg & data rates may apply) by selecting the
-                        corresponding options on this page. You can opt out of
-                        marketing messages at any time by clicking "unsubscribe"
-                        in emails or replying "STOP" to text messages. By
-                        continuing, you consent to our{" "}
-                        <Link
-                          href="/terms-of-use"
-                          className="underline hover:text-primary"
-                        >
-                          Terms of Use
-                        </Link>{" "}
-                        and{" "}
-                        <Link
-                          href="/privacy-policy"
-                          className="underline hover:text-primary"
-                        >
-                          Privacy Policy
-                        </Link>
-                        .
-                      </div>
-                    </div>)}
-                  </div>
+                    {
+                      !user?.isAuthenticated && (
+                        <div>
+                          <div className="text-xs text-zinc-500 leading-tight">
+                            By signing up, you agree to receive email and SMS
+                            notifications from {selectedBranch?.name} and our
+                            technology partner, zerv, for order updates and account
+                            access. You can choose to receive promotional emails or
+                            texts (msg & data rates may apply) by selecting the
+                            corresponding options on this page. You can opt out of
+                            marketing messages at any time by clicking "unsubscribe"
+                            in emails or replying "STOP" to text messages. By
+                            continuing, you consent to our{" "}
+                            <Link
+                              href="/terms-of-use"
+                              className="underline hover:text-primary"
+                              target="_blank"
+                            >
+                              Terms of Use
+                            </Link>{" "}
+                            and{" "}
+                            <Link
+                              href="/privacy-policy"
+                              className="underline hover:text-primary"
+                              target="_blank"
+                            >
+                              Privacy Policy
+                            </Link>
+                            .
+                          </div>
+                        </div>)
+                    }
+                  </div >
                 </>
               )}
-            </div>
-          </div>
-        </section>
+            </div >
+          </div >
+        </section >
 
         <CheckoutConfirmationModal
           open={isCheckoutModalOpen}
@@ -1283,7 +1346,7 @@ const CheckoutPage = () => {
         />
         {/* Sign In Modal for coupon application */}
         <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
-      </main>
+      </main >
     </>
   );
 };

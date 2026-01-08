@@ -19,6 +19,10 @@ interface CustomerInfo {
   location?: any;
 }
 
+export interface IUser {
+  userId: string;
+}
+
 interface SystemState {
   userId: string;
   authSession?: string;
@@ -156,6 +160,11 @@ const systemSlice = createSlice({
     },
     clearAppliedCoupon: (state) => {
       state.appliedCouponCode = null;
+    },
+    ensureUserId: (state) => {
+      if (!state.user.user.userId) {
+        state.user.user.userId = UserService.generateUserId();
+      }
     },
   },
 });

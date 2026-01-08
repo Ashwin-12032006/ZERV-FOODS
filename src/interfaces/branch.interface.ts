@@ -57,6 +57,7 @@ export interface IBranch {
     type: string;
     coordinates: number[];
   };
+  deliveryRadiusKm?: number;
 }
 
 export interface IBranchResponse {

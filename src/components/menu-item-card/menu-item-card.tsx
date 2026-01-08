@@ -94,11 +94,10 @@ const MenuItemCard = ({
   return (
     <>
       <div
-        className={`bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] border-2 border-transparent transition-all duration-200 ${
-          item?.isLocked 
-            ? 'opacity-70 cursor-not-allowed' 
-            : 'cursor-pointer hover:border-zinc-200'
-        }`}
+        className={`bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] border-2 border-transparent transition-all duration-200 ${item?.isLocked
+          ? 'opacity-70 cursor-not-allowed'
+          : 'cursor-pointer hover:border-zinc-200'
+          }`}
         onClick={onPressCard}
       >
         <div className="flex flex-col gap-1 font-inter p-3 h-full">
@@ -115,7 +114,9 @@ const MenuItemCard = ({
               {item?.pointsToRedeem || 500} points
             </div>
           ) : (
-            <div className="text-sm md:text-base">₹{item.price.toFixed(2)}</div>
+            <div className="text-sm md:text-base">
+              <span className="rupee">₹</span>{item.price.toFixed(2)}
+            </div>
           )}
           <div className="line-clamp-2 text-sm md:text-base flex-1">
             {item.description}
@@ -130,7 +131,7 @@ const MenuItemCard = ({
                   Buy 1, Get 1 Free
                 </div>
               )}
-              
+
               {/* Dietary Options */}
               {Array.isArray(item.dietaryOptions) && item.dietaryOptions.length > 0 && (
                 <TooltipProvider>
@@ -201,14 +202,14 @@ const MenuItemCard = ({
             {!item?.isLocked && (typeof userPoints === "number"
               ? item?.pointsToRedeem <= userPoints
               : true) && (
-              <QuantityControl
-                branchId={branchId}
-                item={item}
-                isSmallButton={true}
-                isMenuCard={true}
-                onAddToCartClick={handleAddToCartClick}
-              />
-            )}
+                <QuantityControl
+                  branchId={branchId}
+                  item={item}
+                  isSmallButton={true}
+                  isMenuCard={true}
+                  onAddToCartClick={handleAddToCartClick}
+                />
+              )}
           </div>
         </div>
       </div>

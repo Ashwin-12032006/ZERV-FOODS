@@ -80,6 +80,24 @@ const orderSlice = createSlice({
       state.cart = {};
       state.cartMap = {};
     },
+    reorderCartItems: (state, action: PayloadAction<any[]>) => {
+      // Update cart items with the new order
+      if (state.cart && state.cart.items) {
+        state.cart.items = action.payload;
+        // Rebuild cartMap with the new order
+        const newCartMap: Record<string, Product> = {};
+        action.payload.forEach((item: any) => {
+          const hashMapKey = item.productId;
+          if (newCartMap[hashMapKey]) {
+            (newCartMap[hashMapKey] as any).quantity += item.quantity;
+          } else {
+            newCartMap[hashMapKey] = Object.assign({}, item);
+          }
+          newCartMap[item?.cartItemId] = Object.assign({}, item);
+        });
+        state.cartMap = newCartMap;
+      }
+    },
     resetOrder: () => initialState,
     setCouponApplying: (state, action: PayloadAction<boolean>) => {
       state.couponApplying = action.payload;
@@ -96,6 +114,7 @@ export const {
   setSelectedOrder,
   setSelectedBranchData,
   clearCart,
+  reorderCartItems,
   resetOrder,
   setCouponApplying,
   setRemovingCoupon,

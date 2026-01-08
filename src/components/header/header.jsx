@@ -74,16 +74,16 @@ const Header = () => {
         <div className="flex flex-row space-x-8 justify-center">
           <Link
             href="/"
-            className="hover:brightness-75 transition-all shrink-0"
+            className="hover:brightness-75 transition-all shrink-0 rounded-md overflow-hidden"
           >
             {logo ? (
               <img
                 src={logo}
                 alt="logo"
-                className="w-[70px] h-[50px] object-contain"
+                className="w-[50px] h-[50px] object-contain rounded-md ml-5"
               />
             ) : (
-              <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
+              <div className="w-[70px] h-[50px] bg-zinc-300" />
             )}
           </Link>
           <div className="hidden md:flex flex-row items-center gap-2 font-montserrat font-medium text-gray-700 text-sm md:text-base">

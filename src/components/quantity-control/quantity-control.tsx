@@ -12,10 +12,14 @@ import { toast } from "sonner";
 interface QuantityControlProps {
   stopPropagation?: boolean;
   branchId: string;
-  item: Product;
+  item: any; // Using any for now to handle extra properties like cartItemId
   isSmallButton?: boolean;
   modifiersChanged?: boolean;
   onAddToCartClick?: (e: React.MouseEvent) => void;
+  productDetails?: any;
+  selectedModifiers?: any;
+  existingItemIndex?: number;
+  isMenuCard?: boolean;
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
@@ -33,16 +37,17 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   const dispatch = useDispatch();
   const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
-  const cartMap = useSelector((state: RootState) => state?.order?.cartMap,);
+  const cartMap = useSelector((state: RootState) => state?.order?.cartMap) as any;
   const quantity = cartMap[hashMapKey]?.quantity ?? 0;
   const [direction, setDirection] = useState(1);
+  const hasModifiers = item?.modifierGroups?.length > 0;
   // Add this function to validate required modifiers
   const validateRequiredModifiers = () => {
     const requiredGroups = productDetails?.modifierGroups?.filter(
-      (group) => group.isRequired
+      (group: any) => group.isRequired
     );
     const missingGroups = requiredGroups?.filter(
-      (group) => !selectedModifiers[group.modifierGroupId]?.length
+      (group: any) => !selectedModifiers[group.modifierGroupId]?.length
     );
 
     if (missingGroups?.length) {
@@ -50,7 +55,15 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     }
   };
 
+  const orderType = useSelector((state: RootState) => state.order.orderType);
+  const customerInfo = useSelector((state: RootState) => state.system.customerInfo);
+
   const updateCart = (action: "add" | "sub", qty: number) => {
+    if (orderType === "delivery" && !customerInfo?.address?.streetAddress) {
+      toast.error("Please add a delivery address first.");
+      return;
+    }
+
     if (!(item?.productId + branchId)) {
       console.error("Missing productId, BranchId for item:", item, branchId);
       return;
@@ -84,45 +97,43 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
-    
     if (stopPropagation) e.stopPropagation();
-    if(isMenuCard) {
+    if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
       }
       return;
     }
-    updateCart("add", quantity + 1);
+    updateCart("add", 1);
   };
 
+  // Handle decrement for menu card - we should probably open the modal to let user choose which one to remove if multiple, 
+  // or show the cart. For now, we follow the same pattern as handleIncrement.
   const handleDecrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    if(isMenuCard) {
+    if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
       }
       return;
     }
-    updateCart("sub", quantity - 1);
+    updateCart("sub", 1);
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
-    if(isMenuCard) {
+    if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
       }
       return;
     } else {
-     
       try {
-        validateRequiredModifiers();
+        if (!isMenuCard) validateRequiredModifiers();
         updateCart("add", 1);
-        
-      } catch (error) {
-        toast.error(error.message);
+      } catch (error: any) {
+        toast.error(error.message || "An error occurred");
       }
-
     }
   };
 
@@ -130,10 +141,10 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0 && isSmallButton) {
     return (
       <motion.button
-        className="bg-white text-zinc-900 font-montserrat font-medium text-sm p-2 rounded-full hover:bg-zinc-200"
+        className="bg-white text-zinc-900 font-montserrat font-medium text-sm p-2 rounded-full shadow-md hover:bg-zinc-100 transition-colors"
         onClick={handleAddToCart}
       >
-        <Plus />
+        <Plus className="w-5 h-5" />
       </motion.button>
     );
   }
@@ -141,7 +152,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   if (quantity === 0) {
     return (
       <motion.button
-        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium text-base px-4 py-2 rounded-lg w-full"
+        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium text-base px-6 py-2 rounded-lg w-full transition-colors shadow-sm"
         onClick={handleAddToCart}
       >
         Add To Cart
@@ -149,21 +160,10 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     );
   }
 
-  if (isMenuCard && quantity > 0) {
-    return (
-      <motion.div
-        className="bg-white text-zinc-900 font-montserrat font-medium text-sm md:text-lg p-2 rounded-full flex items-center justify-center"
-        style={{ width: 40, height: 40 }}
-      >
-        {quantity}
-      </motion.div>
-    );
-  }
-
+  const MotionDiv = motion.div as any;
   return (
-    <motion.div
-      initial={false}
-      animate={{ width: isSmallButton ? 80 : 100 }}
+    <MotionDiv
+      animate={{ width: isSmallButton ? 80 : 120 }}
       transition={{ type: "tween", duration: 0.2 }}
       className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md"
     >
@@ -179,9 +179,8 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
         <AnimatePresence mode="popLayout">
           <motion.span
             key={quantity}
-            className={`min-w-[20px] text-center font-inter font-medium text-gray-950 ${
-              isSmallButton ? "text-sm" : "text-base"
-            }`}
+            className={`min-w-[20px] text-center font-inter font-medium text-gray-950 ${isSmallButton ? "text-sm" : "text-base"
+              }`}
           >
             {quantity}
           </motion.span>
@@ -195,7 +194,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
           />
         </button>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };
 

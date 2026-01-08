@@ -14,7 +14,7 @@ const Footer = () => {
     <footer className="flex flex-col justify-center items-center max-w-screen-2xl mx-auto rounded-t-lg bg-[#EBEBEC] text-black min-h-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 w-full px-8 py-4">
         {logo ? (
-          <img src={logo} alt="logo" className="h-[50px] object-contain" />
+          <img src={logo} alt="logo" className="h-[50px] object-contain rounded-md" />
         ) : (
           <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
         )}
@@ -38,14 +38,7 @@ const Footer = () => {
             Terms of Use
           </Link>
           <span className="hidden md:inline">|</span>
-          <Link 
-            href={""} 
-            className="hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            All Rights Reserved
-          </Link>
+          <span>All Rights Reserved</span>
         </div>
 
         <div className="flex items-center gap-2 text-black">
@@ -97,7 +90,7 @@ const Footer = () => {
           href="https://zervfoods.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:underline hover:text-blue-700"
+          className="hover:underline hover:text-blue-700 underline"
         >
           zerv
         </Link>
