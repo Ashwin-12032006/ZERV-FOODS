@@ -702,7 +702,7 @@ const CheckoutPage = () => {
                       htmlFor="utensils"
                       className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
                     >
-                      Include utensils & napkins
+                      Include cutlery and tissues
                     </label>
                   </div>
                   <div className="flex flex-col gap-1 relative">
