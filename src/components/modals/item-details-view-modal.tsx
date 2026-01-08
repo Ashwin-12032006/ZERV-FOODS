@@ -122,6 +122,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   const userId = useSelector((state: any) => state.system.user?.user?.userId);
   const isAuthenticated = useSelector((state: RootState) => state?.system?.user?.isAuthenticated);
   const appliedCouponCode = useSelector((state: RootState) => state.system.appliedCouponCode);
+  const orderType = useSelector((state: RootState) => state.order.orderType);
+  const customerInfo = useSelector((state: RootState) => state.system.customerInfo);
 
   // Fetch user rewards to get available points
   const { data: rewardsData } = useQuery({
@@ -399,6 +401,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   // Function to add item to cart with exact quantity
   const addToCartWithQuantity = () => {
     try {
+      if (orderType === "delivery" && !customerInfo?.address?.streetAddress) {
+        toast.error("Please add a delivery address first.");
+        return;
+      }
       validateRequiredModifiers();
 
       // Check if BOGO item with qty >= 2 and user NOT authenticated
@@ -1117,8 +1123,8 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 <Button
                   onClick={modifiersChanged ? updateItemDetailsWithQuantity : addToCartWithQuantity}
                   className={`flex-1 h-12 rounded-xl text-base font-semibold ${isItemAlreadyInCart()
-                      ? "bg-gray-300 cursor-not-allowed text-gray-500"
-                      : "bg-primary hover:bg-primary-hover text-white"
+                    ? "bg-gray-300 cursor-not-allowed text-gray-500"
+                    : "bg-primary hover:bg-primary-hover text-white"
                     }`}
                   disabled={isItemAlreadyInCart()}
                 >

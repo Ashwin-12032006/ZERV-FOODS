@@ -6,6 +6,22 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { UserService } from "@/services/user.service";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { reorderCartItems } from "@/store/order/order.slice";
 
 import {
   Sheet,
@@ -15,6 +31,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
+import SortableCartItem from "./sortable-cart-item";
 import { ShoppingCart, X } from "lucide-react";
 import MealDonationBanner from "@/components/meal-donation-banner";
 
@@ -49,6 +66,33 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === active.id
+      );
+      const newIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === over.id
+      );
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const reorderedItems = arrayMove(cartItems, oldIndex, newIndex);
+        dispatch(reorderCartItems(reorderedItems));
+      }
+    }
+  };
 
   const calculateItemPrice = (item: any) => {
     // Base item price
@@ -112,8 +156,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
       <SheetContent
         side={isMobile ? "bottom" : "right"}
         className={`flex flex-col [&>button]:hidden ${isMobile
-            ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden"
-            : "h-full sm:max-w-md bg-gray-50"
+          ? "h-[95dvh] rounded-t-3xl p-0 overflow-hidden"
+          : "h-full sm:max-w-md bg-gray-50"
           }`}
       >
         <SheetHeader className="sr-only">
@@ -148,23 +192,31 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
               <p className="text-sm text-gray-400">Add items to get started</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              {cartItems.map((item: any, index: number) => (
-                <CartItemCard
-                  key={`${item.productId}-${item.branchId || ""}-${index}`}
-                  name={item?.name}
-                  productName={item?.productName}
-                  price={item?.price}
-                  image={item?.image}
-                  onModify={() => console.log(`Modify ${item.id}`)}
-                  onRemove={() => handleRemoveItem(item.id)}
-                  cart={cart}
-                  item={item}
-                  existingItemIndex={index}
-                  userPoints={userPoints}
-                />
-              ))}
-            </div>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={cartItems.map((item: any, index: number) =>
+                  `${item.productId}-${item.cartItemId || item.branchId}-${index}`
+                )}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-3">
+                  {cartItems.map((item: any, index: number) => (
+                    <SortableCartItem
+                      key={`${item.productId}-${item.cartItemId || item.branchId}-${index}`}
+                      id={`${item.productId}-${item.cartItemId || item.branchId}-${index}`}
+                      item={item}
+                      cart={cart}
+                      existingItemIndex={index}
+                      userPoints={userPoints}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
           )}
         </div>
 

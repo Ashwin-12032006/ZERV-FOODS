@@ -92,6 +92,7 @@ export function SignInModal({
   const [emailTouched, setEmailTouched] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const dispatch = useDispatch();
+  const authSession = useSelector((state: RootState) => state.system.authSession);
 
   // Detect screen size for Sheet side prop
   useEffect(() => {
@@ -248,7 +249,7 @@ export function SignInModal({
     verifyOTPMutation.mutate({
       email: email,
       otp: otp,
-      session: "",
+      session: authSession || "",
     });
   };
 
@@ -406,7 +407,7 @@ export function SignInModal({
     <>
       <SheetHeader>
         <SheetTitle className="font-montserrat gap-1 flex items-center font-bold text-xl md:text-2xl">
-          Welcome Back!{" "}
+          Welcome to Zerv!{" "}
           <span className="text-3xl animate-wave-animation origin-[70%_70%] inline-block">
             👋
           </span>

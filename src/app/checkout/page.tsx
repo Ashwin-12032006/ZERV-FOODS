@@ -45,8 +45,24 @@ import moment from "moment";
 import "moment-timezone";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { clearCart } from "@/store/order/order.slice";
+import { clearCart, reorderCartItems } from "@/store/order/order.slice";
 import MealDonationBanner from "@/components/meal-donation-banner";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import SortableCartItem from "@/components/modals/sortable-cart-item";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -236,6 +252,33 @@ const CheckoutPage = () => {
 
     loadRazorpaySDK();
   }, []);
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === active.id
+      );
+      const newIndex = cartItems.findIndex((item: any) =>
+        `${item.productId}-${item.cartItemId || item.branchId}-${cartItems.indexOf(item)}` === over.id
+      );
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const reorderedItems = arrayMove(cartItems, oldIndex, newIndex);
+        dispatch(reorderCartItems(reorderedItems));
+      }
+    }
+  };
 
   useEffect(() => {
     if (cart) {

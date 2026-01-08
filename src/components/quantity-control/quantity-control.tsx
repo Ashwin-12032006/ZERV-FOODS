@@ -55,7 +55,15 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     }
   };
 
+  const orderType = useSelector((state: RootState) => state.order.orderType);
+  const customerInfo = useSelector((state: RootState) => state.system.customerInfo);
+
   const updateCart = (action: "add" | "sub", qty: number) => {
+    if (orderType === "delivery" && !customerInfo?.address?.streetAddress) {
+      toast.error("Please add a delivery address first.");
+      return;
+    }
+
     if (!(item?.productId + branchId)) {
       console.error("Missing productId, BranchId for item:", item, branchId);
       return;
