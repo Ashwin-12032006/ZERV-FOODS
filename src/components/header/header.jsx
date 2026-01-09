@@ -80,7 +80,7 @@ const Header = () => {
               <img
                 src={logo}
                 alt="logo"
-                className="w-[50px] h-[50px] object-contain rounded-md ml-5"
+                className="h-[50px] object-contain rounded-md ml-5"
               />
             ) : (
               <div className="w-[70px] h-[50px] bg-zinc-300" />

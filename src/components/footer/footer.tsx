@@ -16,7 +16,7 @@ const Footer = () => {
         {logo ? (
           <img src={logo} alt="logo" className="h-[50px] object-contain rounded-md" />
         ) : (
-          <div className="w-[70px] h-[50px] bg-zinc-300 rounded-lg" />
+          <div className="h-[50px] bg-zinc-300 rounded-lg" />
         )}
 
         <div className="flex flex-col md:flex-row items-center gap-2 text-black text-center">
