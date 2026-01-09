@@ -543,7 +543,7 @@ const CheckoutPage = () => {
   const subtotal = cart?.subtotal || 0;
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
-  const platformFee = cart?.platformFee || 0;
+  // const platformFee = cart?.platformFee || 0;
   // const customTipValue = customTip ? parseInt(customTip) : 0;
   const deliveryTipAmount = 0
   
@@ -1199,10 +1199,10 @@ const CheckoutPage = () => {
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center justify-between">
+                      {/* <div className="flex items-center justify-between">
                         <div>Platform Fee</div>
                         <div><span className="font-sans">₹</span> {(platformFee || 0)?.toFixed(2)}</div>
-                      </div>
+                      </div> */}
                       {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
                         <div>Tip</div>
                         <div><span className="font-sans">₹</span> {(deliveryTipAmount || 0)?.toFixed(2)}</div>
