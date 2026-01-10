@@ -75,9 +75,20 @@ export const RazorpayCheckoutForm: React.FC<RazorpayCheckoutFormProps> = ({
     try {
       console.log("Opening Razorpay checkout for order:", orderId);
 
+      // Get Razorpay key from environment variable
+      // For production: Set NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_live_XXXXX in .env.prod
+      // For development: Set NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_XXXXX in .env.dev
+      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      
+      if (!razorpayKey) {
+        console.error("⚠️ NEXT_PUBLIC_RAZORPAY_KEY_ID is not set in environment variables");
+        setErrorMessage("Payment gateway is not configured. Please contact support.");
+        setLoading(false);
+        return;
+      }
+
       const options = {
-        key:
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_RwEBW8EG14AKO8",
+        key: razorpayKey,
         amount: Math.round(total * 100), // Convert to paise (₹625.25 → 62525)
         currency: "INR",
         order_id: gatewayOrderId, // Use gatewayOrderId as order_id
