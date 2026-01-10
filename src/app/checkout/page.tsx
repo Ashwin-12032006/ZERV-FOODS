@@ -1205,10 +1205,10 @@ const CheckoutPage = () => {
                           )}
                         </div>
                       </div>
-                      {/* <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between">
                         <div>Platform Fee</div>
                         <div><span className="font-sans">₹</span> {(platformFee || 0)?.toFixed(2)}</div>
-                      </div> */}
+                      </div>
                       {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
                         <div>Tip</div>
                         <div><span className="font-sans">₹</span> {(deliveryTipAmount || 0)?.toFixed(2)}</div>
