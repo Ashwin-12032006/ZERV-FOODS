@@ -553,11 +553,17 @@ const CheckoutPage = () => {
   //     ? (subtotal * selectedTip) / 100
   //     : 0;
   const couponDiscountAmount = cart?.couponDiscountAmount || 0;
+  const pointsToBeRedeemed = cart?.pointsToBeRedeemed || 0;
 
-  // Calculate total using the fields from the API response
-  // Note: cart.tips doesn't exist in the API response, so we use deliveryTipAmount instead
-  const total =
-    cart?.total || 0;
+  // Calculate total manually to ensure delivery fee is always included
+  // Formula: subtotal + taxes + deliveryFee (if delivery) + deliveryTipAmount - couponDiscountAmount - pointsToBeRedeemed
+  const total = 
+    subtotal + 
+    taxes + 
+    (orderType === "delivery" ? deliveryFee : 0) + 
+    deliveryTipAmount - 
+    couponDiscountAmount - 
+    pointsToBeRedeemed;
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
