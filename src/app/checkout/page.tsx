@@ -543,7 +543,7 @@ const CheckoutPage = () => {
   const subtotal = cart?.subtotal || 0;
   const deliveryFee = cart?.deliveryFee || 0;
   const taxes = cart?.taxes || 0;
-  // const platformFee = cart?.platformFee || 0;
+  const platformFee = cart?.platformFee || 0;
   // const customTipValue = customTip ? parseInt(customTip) : 0;
   const deliveryTipAmount = 0
   
@@ -556,10 +556,11 @@ const CheckoutPage = () => {
   const pointsToBeRedeemed = cart?.pointsToBeRedeemed || 0;
 
   // Calculate total manually to ensure delivery fee is always included
-  // Formula: subtotal + taxes + deliveryFee (if delivery) + deliveryTipAmount - couponDiscountAmount - pointsToBeRedeemed
+  // Formula: subtotal + taxes + platformFee + deliveryFee (if delivery) + deliveryTipAmount - couponDiscountAmount - pointsToBeRedeemed
   const total = 
     subtotal + 
     taxes + 
+    platformFee +
     (orderType === "delivery" ? deliveryFee : 0) + 
     deliveryTipAmount - 
     couponDiscountAmount - 
