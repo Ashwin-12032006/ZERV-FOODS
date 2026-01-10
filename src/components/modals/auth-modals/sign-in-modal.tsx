@@ -46,6 +46,7 @@ import Link from "next/link";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import moment from "moment";
 
+
 const signUpFormSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address",
@@ -83,7 +84,7 @@ export function SignInModal({
 }) {
   const { config } = useWebsiteConfig();
   const restaurantName = config.restaurantName;
-  const [step, setStep] = useState("phone");
+  const [step, setStep] = useState<"phone" | "otp" | "create-account" | "success">("phone");("phone");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
@@ -93,6 +94,7 @@ export function SignInModal({
   const [isMobile, setIsMobile] = useState(false);
   const dispatch = useDispatch();
   const authSession = useSelector((state: RootState) => state.system.authSession);
+  const [allowClose, setAllowClose] = useState(true);
 
   // Detect screen size for Sheet side prop
   useEffect(() => {
@@ -142,12 +144,22 @@ export function SignInModal({
     });
   };
 
-  const handleOpenChange = (open: any) => {
-    if (!open) {
-      resetStates();
-    }
-    onOpenChange(open);
-  };
+  const handleOpenChange = (open: boolean) => {
+  // ⛔ Prevent Sheet from auto-closing during OTP success
+  if (!open && !allowClose) return;
+
+  if (!open) {
+    resetStates();
+  }
+
+  onOpenChange(open);
+};
+  // const handleOpenChange = (open: any) => {
+  //   if (!open) {
+  //     resetStates();
+  //   }
+  //   onOpenChange(open);
+  // };
 
   const sendOTPMutation = useMutation({
     mutationFn: authService.sendOTP,
@@ -171,28 +183,73 @@ export function SignInModal({
     },
   });
 
+  const renderSuccessStep = () => (
+  <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
+    <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+      <svg
+        className="w-8 h-8 text-green-600"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+
+    <h2 className="text-xl font-montserrat font-bold">
+      Logged in successfully!
+    </h2>
+
+    <p className="text-sm text-zinc-500">
+      Welcome back 👋
+    </p>
+  </div>
+);
+
+
   const verifyOTPMutation = useMutation({
-    mutationFn: authService.verifyOTP,
-    onSuccess: (response) => {
-      dispatch(
-        setAuthTokens({
-          accessToken: response.data.accessToken,
-          idToken: response.data.idToken,
-          refreshToken: response.data.refreshToken,
-        })
-      );
+  mutationFn: authService.verifyOTP,
+  onSuccess: (response) => {
+  setAllowClose(false);
 
-      dispatch(setUser(response.data.user));
-      dispatch(setCustomerInfo(response.data.user));
+  toast.success(response.data.message || "Successfully verified!");
 
-      toast.success(response.data.message || "Successfully verified!");
+  // Show success UI first
+  setStep("success");
+
+  // Let the user SEE the success
+  setTimeout(() => {
+    dispatch(
+      setAuthTokens({
+        accessToken: response.data.accessToken,
+        idToken: response.data.idToken,
+        refreshToken: response.data.refreshToken,
+      })
+    );
+
+    dispatch(setUser(response.data.user));
+    dispatch(setCustomerInfo(response.data.user));
+
+    // Now allow smooth close
+    setAllowClose(true);
+    onOpenChange(false);
+
+    // Reset after animation finishes
+    setTimeout(() => {
       resetStates();
-      onOpenChange(false);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to verify OTP");
-    },
-  });
+      setStep("phone");
+    }, 300);
+  }, 1200);
+},
+
+
+
+  onError: (error: any) => {
+    toast.error(error.response?.data?.message || "Failed to verify OTP");
+  },
+});
+
 
   const createUserMutation = useMutation({
     mutationFn: authService.createUser,
@@ -769,6 +826,7 @@ export function SignInModal({
           {step === "phone" && renderPhoneStep()}
           {step === "otp" && renderOTPStep()}
           {step === "create-account" && renderCreateAccountStep()}
+          {step === "success" && renderSuccessStep()}
         </div>
       </SheetContent>
     </Sheet>
