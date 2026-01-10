@@ -6,7 +6,7 @@
     "dev": "next dev",
     "start:dev": "NODE_ENV=development next dev",
     "start:prod": "NODE_ENV=production next dev",
-    "build": "next build",
+    "build": "copy /y .env.prod .env.local && next build",
     "build:dev": "copy /y .env.dev .env.local && next build",
     "build:prod": "copy /y .env.prod .env.local && next build",
     "start": "next start",
