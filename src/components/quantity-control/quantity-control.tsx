@@ -58,7 +58,10 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   const orderType = useSelector((state: RootState) => state.order.orderType);
   const customerInfo = useSelector((state: RootState) => state.system.customerInfo);
 
-  const updateCart = (action: "add" | "sub", qty: number) => {
+  // Add local state to prevent double execution
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const updateCart = (action: string, qty: number) => {
     if (orderType === "delivery" && !customerInfo?.address?.streetAddress) {
       toast.error("Please add a delivery address first.");
       return;
@@ -69,23 +72,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
       return;
     }
 
-    // If we're adding an item that's already in the cart, first update its details
-    if (action === "add" && quantity > 0) {
-      // Update item details first
-      dispatch({
-        type: ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM,
-        payload: {
-          action,
-          item,
-          branchId,
-          existingItemIndex,
-        },
-      });
-    }
-
     // Then update quantity
     dispatch({
-      type: ORDER_SAGA_ACTIONS.APPEND_CART,
+      type: action === 'update' ? ORDER_SAGA_ACTIONS.UPDATE_CART_ITEM : ORDER_SAGA_ACTIONS.APPEND_CART,
       payload: {
         action,
         item,
@@ -98,30 +87,54 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   const handleIncrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
+    if (isUpdating) return;
+
     if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
       }
       return;
     }
-    updateCart("add", 1);
+
+    setIsUpdating(true);
+    setTimeout(() => setIsUpdating(false), 300);
+
+    // Use absolute update for existing items to prevent double-increment issues
+    if (quantity > 0) {
+      updateCart("update", quantity + 1);
+    } else {
+      updateCart("add", 1);
+    }
   };
 
   // Handle decrement for menu card - we should probably open the modal to let user choose which one to remove if multiple, 
   // or show the cart. For now, we follow the same pattern as handleIncrement.
   const handleDecrement = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
+    if (isUpdating) return;
+
     if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
       }
       return;
     }
-    updateCart("sub", 1);
+
+    setIsUpdating(true);
+    setTimeout(() => setIsUpdating(false), 300);
+
+    // Use absolute update for existing items > 1 to prevent double-decrement
+    if (quantity > 1) {
+      updateCart("update", quantity - 1);
+    } else {
+      updateCart("sub", 1);
+    }
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation();
+    if (isUpdating) return;
+
     if (isMenuCard && hasModifiers) {
       if (onAddToCartClick) {
         onAddToCartClick(e);
@@ -130,6 +143,10 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     } else {
       try {
         if (!isMenuCard) validateRequiredModifiers();
+
+        setIsUpdating(true);
+        setTimeout(() => setIsUpdating(false), 300);
+
         updateCart("add", 1);
       } catch (error: any) {
         toast.error(error.message || "An error occurred");
