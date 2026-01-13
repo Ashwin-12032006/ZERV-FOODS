@@ -168,7 +168,10 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
 
     return sortedSchedules.map((schedule) => ({
       day: schedule.day.charAt(0).toUpperCase() + schedule.day.slice(1),
-      time: formatHours(schedule),
+      time: formatHours({
+        ...schedule,
+        activeHours: schedule.activeHours || []
+      } as IDaySchedule),
       isToday: schedule.day.toLowerCase() === currentDay,
     }));
   };
@@ -207,34 +210,45 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   // Shared content for both mobile and desktop
   const modalContent = (
     <div className="px-5 pb-5">
-      <GoogleMap
-        mapContainerStyle={mapContainerStyle}
-        center={{
-          lat: branch.location.coordinates[1],
-          lng: branch.location.coordinates[0],
-        }}
-        zoom={15}
-        options={{
-          mapTypeControl: false,
-          streetViewControl: false,
-          fullscreenControl: true,
-          zoomControl: false,
-          scaleControl: false,
-          rotateControl: false,
-          panControl: false,
-          keyboardShortcuts: false,
-          controlSize: 0,
-          cameraControl: false,
-        }}
-      >
-        <Marker
-          position={{
+      {branch.location &&
+        branch.location.coordinates &&
+        branch.location.coordinates.length >= 2 ? (
+        <GoogleMap
+          mapContainerStyle={mapContainerStyle}
+          center={{
             lat: branch.location.coordinates[1],
             lng: branch.location.coordinates[0],
           }}
-          title={branch.name}
-        />
-      </GoogleMap>
+          zoom={15}
+          options={{
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
+            zoomControl: false,
+            scaleControl: false,
+            rotateControl: false,
+            panControl: false,
+            keyboardShortcuts: false,
+            controlSize: 0,
+            cameraControl: false,
+          }}
+        >
+          <Marker
+            position={{
+              lat: branch.location.coordinates[1],
+              lng: branch.location.coordinates[0],
+            }}
+            title={branch.name}
+          />
+        </GoogleMap>
+      ) : (
+        <div
+          style={{ ...mapContainerStyle, backgroundColor: "#f0f0f0" }}
+          className="flex items-center justify-center text-gray-500"
+        >
+          Location map unavailable
+        </div>
+      )}
 
       <div className="font-inter mt-3">
         <div className="font-montserrat font-semibold text-lg md:text-xl">
@@ -265,31 +279,28 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
         {/* Tab Pills */}
         <div className="flex gap-2 pb-4 overflow-x-auto hide-scrollbar">
           <button
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-              activeTab === "store"
-                ? "bg-gray-900 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "store"
+              ? "bg-gray-900 text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
             onClick={() => setActiveTab("store")}
           >
             Store Hours
           </button>
           <button
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-              activeTab === "pickup"
-                ? "bg-gray-900 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "pickup"
+              ? "bg-gray-900 text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
             onClick={() => setActiveTab("pickup")}
           >
             Pickup Hours
           </button>
           <button
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-              activeTab === "delivery"
-                ? "bg-gray-900 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "delivery"
+              ? "bg-gray-900 text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
             onClick={() => setActiveTab("delivery")}
           >
             Delivery Hours
@@ -301,21 +312,19 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           {(activeTab === "store"
             ? storeHours
             : activeTab === "pickup"
-            ? pickupHours
-            : deliveryHours
+              ? pickupHours
+              : deliveryHours
           ).map((schedule, index) => (
             <div
               key={index}
-              className={`rounded-lg transition-colors ${
-                schedule.isToday 
-                  ? "bg-gray-50 border border-gray-200" 
-                  : "hover:bg-gray-50"
-              }`}
+              className={`rounded-lg transition-colors ${schedule.isToday
+                ? "bg-gray-50 border border-gray-200"
+                : "hover:bg-gray-50"
+                }`}
             >
               <div
-                className={`flex justify-between items-center p-3 cursor-pointer ${
-                  schedule.time !== "Closed" ? "" : "cursor-default"
-                }`}
+                className={`flex justify-between items-center p-3 cursor-pointer ${schedule.time !== "Closed" ? "" : "cursor-default"
+                  }`}
                 onClick={() => schedule.time !== "Closed" && toggleDay(schedule.day)}
               >
                 <div className="flex items-center gap-2">
@@ -338,10 +347,9 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
                         )}
                       </span>
                       {!schedule.isToday && (
-                        <FaChevronDown 
-                          className={`w-3 h-3 transition-transform text-gray-400 duration-200 ${
-                            expandedDay === schedule.day ? "rotate-180" : ""
-                          }`}
+                        <FaChevronDown
+                          className={`w-3 h-3 transition-transform text-gray-400 duration-200 ${expandedDay === schedule.day ? "rotate-180" : ""
+                            }`}
                         />
                       )}
                     </>
@@ -370,21 +378,21 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent 
-          side="bottom" 
+        <SheetContent
+          side="bottom"
           className="h-[95dvh] rounded-t-3xl flex flex-col p-0 overflow-hidden [&>button]:hidden"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>More Info</SheetTitle>
           </SheetHeader>
-          
+
           {/* Close button */}
           <div className="absolute top-4 right-4 z-10">
             <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
               <X className="h-5 w-5 text-gray-700" />
             </SheetClose>
           </div>
-          
+
           {/* Header */}
           <div className="px-5 pt-6 pb-4 border-b">
             <h2 className="font-montserrat font-bold text-xl">
@@ -393,7 +401,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
           </div>
 
           {/* Scrollable content */}
-          <div 
+          <div
             className="flex-1 overflow-y-auto"
             style={{ scrollbarWidth: "none" }}
           >
@@ -407,7 +415,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
   // Desktop: Dialog
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent 
+      <DialogContent
         className="max-w-[605px] max-h-[80vh] overflow-y-auto pt-0 px-0 [&>button]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >
