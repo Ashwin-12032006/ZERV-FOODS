@@ -66,38 +66,42 @@ export const CouponCard = ({
   return (
     <div
       className={`
-        flex items-center border rounded-2xl bg-white w-full max-w-[500px] p-3 h-[150px] transition-all
+        flex items-center border rounded-xl bg-white w-full max-w-[450px] p-3 h-[95px] transition-all
         ${
           isApplied
             ? "border-green-500 border-2"
-            : "border-2 border-neutral-200"
+            : "border-2 border-neutral-100"
         }
       `}
       style={{ boxSizing: "border-box" }}
     >
-      <div className="text-primary pr-4">
-        <IconRosetteDiscountFilled size={70} color="currentColor" stroke={2} />
+      <div className="text-primary pr-3 flex-shrink-0">
+        <IconRosetteDiscountFilled size={48} color="currentColor" stroke={1.5} />
       </div>
 
-      <div className="flex flex-col justify-center flex-1 gap-1 font-montserrat border-l-2 border-dashed border-neutral-200 h-full pl-4">
-        <div className="font-semibold text-lg sm:text-xl">
-          {couponType === "bogo"
-            ? "Buy 1, Get 1 Free"
-            : couponType === "fixed"
-            ? `₹${amount}`
-            : couponType === "percentage"
-            ? `${amount}%`
-            : amount}{" "}
-          {couponType !== "bogo" && "OFF"}
-        </div>
-        <div className="font-medium text-sm sm:text-base text-gray-700">
-          {title}
+      <div className="flex flex-col justify-center flex-1 min-w-0 border-l-[1.5px] border-dashed border-neutral-200 h-full pl-3 relative">
+        <div className="flex flex-col">
+          <div className="font-bold text-base sm:text-lg flex items-center gap-2">
+            <span>
+              {couponType === "bogo"
+                ? "Buy 1, Get 1 Free"
+                : couponType === "fixed"
+                ? `₹${amount}`
+                : couponType === "percentage"
+                ? `${amount}%`
+                : amount}{" "}
+              {couponType !== "bogo" && "OFF"}
+            </span>
+          </div>
+          <div className="font-medium text-xs text-neutral-500 truncate max-w-full">
+            {title}
+          </div>
         </div>
 
-        <div className="flex md:items-center items-start flex-col md:flex-row justify-between gap-2">
+        <div className="flex items-center justify-between mt-1 pt-1">
           <div
             onClick={handleCopyCode}
-            className="uppercase font-mono text-xs sm:text-sm bg-gray-100 rounded px-2 py-1 w-24 border border-gray-200 text-center cursor-pointer hover:bg-gray-200 transition-colors select-all mt-1"
+            className="uppercase font-mono text-[10px] sm:text-xs bg-neutral-50 rounded-md px-2 py-0.5 border border-neutral-200 text-neutral-600 cursor-pointer hover:bg-neutral-100 transition-colors select-all"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -109,7 +113,7 @@ export const CouponCard = ({
 
           {isApplied ? (
             <div
-              className="mt-1 text-xs sm:text-sm font-semibold cursor-pointer w-fit text-red-600 hover:underline"
+              className="text-[11px] sm:text-xs font-semibold cursor-pointer text-red-500 hover:text-red-700 transition-colors"
               onClick={onRemove}
               tabIndex={0}
               role="button"
@@ -117,11 +121,11 @@ export const CouponCard = ({
                 if (e.key === "Enter" || e.key === " ") onRemove && onRemove();
               }}
             >
-              Remove Coupon
+              Remove
             </div>
           ) : (
             <div
-              className="mt-1 text-xs sm:text-sm font-semibold cursor-pointer w-fit text-primary hover:underline"
+              className="text-[11px] sm:text-xs font-semibold cursor-pointer text-primary hover:underline transition-all"
               onClick={handleApplyWithConfetti}
               tabIndex={0}
               role="button"
@@ -129,7 +133,7 @@ export const CouponCard = ({
                 if (e.key === "Enter" || e.key === " ") handleApplyWithConfetti(e as any);
               }}
             >
-              Apply Coupon
+              Apply
             </div>
           )}
         </div>
