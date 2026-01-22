@@ -98,7 +98,7 @@ const Menu = () => {
       return total + (item.quantity || 0);
     }, 0);
   };
-  
+
   const cartQuantity = getCartQuantity();
 
   // Only show modal if there's no branchId in URL AND no branch selected in Redux
@@ -144,7 +144,7 @@ const Menu = () => {
   // Add new states for search text and search expansion
   const [searchText, setSearchText] = useState("");
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  
+
   // Mobile search state
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
@@ -167,16 +167,16 @@ const Menu = () => {
   useEffect(() => {
     const container = mobileCategoryContainerRef.current;
     const selectedButton = mobileCategoryRefs.current[selectedCategory];
-    
+
     if (container && selectedButton) {
       const containerRect = container.getBoundingClientRect();
       const buttonRect = selectedButton.getBoundingClientRect();
-      
+
       // Calculate if button is fully visible
-      const isFullyVisible = 
-        buttonRect.left >= containerRect.left && 
+      const isFullyVisible =
+        buttonRect.left >= containerRect.left &&
         buttonRect.right <= containerRect.right;
-      
+
       if (!isFullyVisible) {
         // Scroll to center the button in the container
         const scrollLeft = selectedButton.offsetLeft - (container.clientWidth / 2) + (selectedButton.clientWidth / 2);
@@ -191,46 +191,46 @@ const Menu = () => {
   // Compute filtered categories based on search text and dietary filter
   const filteredCategories = searchText
     ? categorizedProducts
-        .map((category) => {
-          // Always include Discount category regardless of search
-          if (category.categoryId === "discount") {
-            return category;
-          }
-          
-          // Filter items by search text and dietary filter for other categories
-          let filteredItems = category.items.filter((item) =>
-            item.productName.toLowerCase().includes(searchText.toLowerCase())
+      .map((category) => {
+        // Always include Discount category regardless of search
+        if (category.categoryId === "discount") {
+          return category;
+        }
+
+        // Filter items by search text and dietary filter for other categories
+        let filteredItems = category.items.filter((item) =>
+          item.productName.toLowerCase().includes(searchText.toLowerCase())
+        );
+        if (selectedDietaryOptions.length > 0) {
+          filteredItems = filteredItems.filter((item) =>
+            selectedDietaryOptions.some((opt) =>
+              Array.isArray(item.dietaryOptions) &&
+              item.dietaryOptions.includes(opt.dietaryOptionName)
+            )
           );
-          if (selectedDietaryOptions.length > 0) {
-            filteredItems = filteredItems.filter((item) =>
-              selectedDietaryOptions.some((opt) =>
-                Array.isArray(item.dietaryOptions) &&
-                item.dietaryOptions.includes(opt.dietaryOptionName)
-              )
-            );
-          }
-          return { ...category, items: filteredItems };
-        })
-        .filter((category) => category.categoryId === "discount" || category.items.length > 0)
+        }
+        return { ...category, items: filteredItems };
+      })
+      .filter((category) => category.categoryId === "discount" || category.items.length > 0)
     : categorizedProducts
-        .map((category) => {
-          // Always include Discount category regardless of dietary filter
-          if (category.categoryId === "discount") {
-            return category;
-          }
-          
-          let filteredItems = category.items;
-          if (selectedDietaryOptions.length > 0) {
-            filteredItems = filteredItems.filter((item) =>
-              selectedDietaryOptions.some((opt) =>
-                Array.isArray(item.dietaryOptions) &&
-                item.dietaryOptions.includes(opt.dietaryOptionName)
-              )
-            );
-          }
-          return { ...category, items: filteredItems };
-        })
-        .filter((category) => category.categoryId === "discount" || category.items.length > 0);
+      .map((category) => {
+        // Always include Discount category regardless of dietary filter
+        if (category.categoryId === "discount") {
+          return category;
+        }
+
+        let filteredItems = category.items;
+        if (selectedDietaryOptions.length > 0) {
+          filteredItems = filteredItems.filter((item) =>
+            selectedDietaryOptions.some((opt) =>
+              Array.isArray(item.dietaryOptions) &&
+              item.dietaryOptions.includes(opt.dietaryOptionName)
+            )
+          );
+        }
+        return { ...category, items: filteredItems };
+      })
+      .filter((category) => category.categoryId === "discount" || category.items.length > 0);
 
   // Query to fetch branch details
   const { data: branchData, isLoading: branchLoading } = useQuery({
@@ -378,12 +378,12 @@ const Menu = () => {
               // Use dietaryOptionName array for filtering
               dietaryOptions: Array.isArray(item.dietaryOptions)
                 ? item.dietaryOptions
-                    .map((d) =>
-                      typeof d === "string"
-                        ? d
-                        : d?.dietaryOptionName // always use name
-                    )
-                    .filter(Boolean)
+                  .map((d) =>
+                    typeof d === "string"
+                      ? d
+                      : d?.dietaryOptionName // always use name
+                  )
+                  .filter(Boolean)
                 : [],
             };
           }),
@@ -424,12 +424,12 @@ const Menu = () => {
                 bogoOffer: item.bogoOffer, // Include BOGO offer data
                 dietaryOptions: Array.isArray(item.dietaryOptions)
                   ? item.dietaryOptions
-                      .map((d) =>
-                        typeof d === "string"
-                          ? d
-                          : d?.dietaryOptionName // always use name
-                      )
-                      .filter(Boolean)
+                    .map((d) =>
+                      typeof d === "string"
+                        ? d
+                        : d?.dietaryOptionName // always use name
+                    )
+                    .filter(Boolean)
                   : [],
               });
             }
@@ -446,7 +446,7 @@ const Menu = () => {
       const discountCategoryIndex = categorizedData.findIndex(
         (cat) => cat.categoryId === "discount"
       );
-      
+
       if (discountCategoryIndex !== -1) {
         // Collect all BOGO items from all categories using a Map to prevent duplicates
         const bogoItemsMap = new Map<string, IMenuItem>();
@@ -459,10 +459,10 @@ const Menu = () => {
             });
           }
         });
-        
+
         // Convert Map to array
         const bogoItems = Array.from(bogoItemsMap.values());
-        
+
         // Update the discount category with BOGO items
         categorizedData[discountCategoryIndex].items = bogoItems;
       }
@@ -481,7 +481,7 @@ const Menu = () => {
       }));
 
       setCategories(sidebarCategories);
-      
+
       // Set default selected category - prioritize Discount if available, then Featured Items
       if (shouldShowCoupons) {
         setSelectedCategory("Discount");
@@ -579,7 +579,7 @@ const Menu = () => {
     if (
       contentContainerRef.current &&
       contentContainerRef.current.scrollHeight >
-        contentContainerRef.current.clientHeight
+      contentContainerRef.current.clientHeight
     ) {
       const containerRect = contentContainerRef.current.getBoundingClientRect();
       const scrollOffset =
@@ -625,7 +625,7 @@ const Menu = () => {
         <div className="flex flex-col md:flex-row h-full w-full">
           {/* Mobile: Sticky search + category tabs that stick to top when scrolled */}
           {/* Desktop: Traditional sidebar */}
-          
+
           {/* Mobile sticky header - sticks to top when scrolled past */}
           <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm">
             <div className="flex items-center gap-3 px-3 py-2.5">
@@ -663,10 +663,10 @@ const Menu = () => {
                   <Search className="w-4 h-4 text-gray-600" />
                 </button>
               )}
-              
+
               {/* Horizontal Category Tabs */}
               {!showMobileSearch && (
-                <div 
+                <div
                   ref={mobileCategoryContainerRef}
                   className="flex-1 overflow-x-auto hide-scrollbar"
                 >
@@ -682,11 +682,10 @@ const Menu = () => {
                             key={category._id}
                             ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
                             onClick={() => handleCategorySelect(category.categoryName)}
-                            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${
-                              selectedCategory === category.categoryName
+                            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${selectedCategory === category.categoryName
                                 ? "bg-secondary text-white shadow-sm"
                                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                            }`}
+                              }`}
                           >
                             {category.categoryName}
                           </button>
@@ -765,23 +764,23 @@ const Menu = () => {
                     {category.categoryId === "discount" ? (
                       <div className="w-full space-y-8">
                         {/* Other Coupons Section */}
-                        {shouldShowCoupons && 
+                        {shouldShowCoupons &&
                           CouponService.filterCouponsByType(coupons).otherCoupons.length > 0 && (
-                          <div>
-                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
-                              Other Special Offers
-                            </h3>
-                            <CouponsMenuSlider 
-                              branchId={branchId!}
-                              coupons={CouponService.filterCouponsByType(coupons).otherCoupons}
-                              isLoading={couponsLoading}
-                              error={couponsError}
-                              isAuthenticated={isAuthenticated}
-                              onSignInRequired={() => setIsSignInOpen(true)}
-                            />
-                          </div>
-                        )}
-                        
+                            <div>
+                              <h3 className="font-semibold text-xl mb-4 font-montserrat">
+                                Other Special Offers
+                              </h3>
+                              <CouponsMenuSlider
+                                branchId={branchId!}
+                                coupons={coupons}
+                                isLoading={couponsLoading}
+                                error={couponsError}
+                                isAuthenticated={isAuthenticated}
+                                onSignInRequired={() => setIsSignInOpen(true)}
+                              />
+                            </div>
+                          )}
+
                         {/* BOGO Items Section */}
                         {category.items && category.items.length > 0 && (
                           <div>
@@ -814,7 +813,7 @@ const Menu = () => {
                           category.items.map((item) => (
                             <MenuItemCard
                               key={`${category.categoryId}-${item.productId}`}
-                              item={item} 
+                              item={item}
                               branchId={branchId!}
                               onPressCard={() => {
                                 dispatch(
@@ -863,15 +862,15 @@ const Menu = () => {
         onOpenChange={handleModalOpenChange}
         onSelectBranch={handleBranchSelect}
       />
-      
-      <SignInModal 
-        open={isSignInOpen} 
-        onOpenChange={setIsSignInOpen} 
+
+      <SignInModal
+        open={isSignInOpen}
+        onOpenChange={setIsSignInOpen}
       />
 
-      <CartModal 
-        isOpen={isCartOpen} 
-        onClose={() => setIsCartOpen(false)} 
+      <CartModal
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
       />
     </>
   );
