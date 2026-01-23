@@ -5,6 +5,8 @@ interface ItemDetailsModalState {
   productId: string | null;
   branchId: string | null;
   existingCartItemId: string | null;
+  existingItemIndex: number | null;
+  IsAddedFromRewards: boolean;
 }
 
 interface ModalState {
@@ -17,6 +19,8 @@ const initialState: ModalState = {
     productId: null,
     branchId: null,
     existingCartItemId: null,
+    existingItemIndex: null,
+    IsAddedFromRewards: false,
   },
 };
 
@@ -24,13 +28,13 @@ const modalSlice = createSlice({
   name: 'modal',
   initialState,
   reducers: {
-    openItemDetailsModal: (state, action: PayloadAction<{ productId: string; branchId: string }>) => {
+    openItemDetailsModal: (state, action: PayloadAction<{ productId: string; branchId: string; existingCartItemId?: string; existingItemIndex?: number; IsAddedFromRewards?: boolean }>) => {
       state.itemDetailsModal.isOpen = true;
       state.itemDetailsModal.productId = action.payload.productId;
       state.itemDetailsModal.branchId = action.payload.branchId;
-      state.itemDetailsModal.existingCartItemId = action.payload.existingCartItemId;
-      state.itemDetailsModal.existingItemIndex = action.payload.existingItemIndex;
-      state.itemDetailsModal.IsAddedFromRewards = action.payload.IsAddedFromRewards;
+      state.itemDetailsModal.existingCartItemId = action.payload.existingCartItemId ?? null;
+      state.itemDetailsModal.existingItemIndex = action.payload.existingItemIndex ?? null;
+      state.itemDetailsModal.IsAddedFromRewards = action.payload.IsAddedFromRewards ?? false;
     },
     closeItemDetailsModal: (state) => {
       state.itemDetailsModal.isOpen = false;
