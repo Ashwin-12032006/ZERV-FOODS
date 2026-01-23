@@ -9,13 +9,17 @@ import { useWebsiteConfig } from "@/context/webconfig-context";
 import Image from "next/image";
 import { X } from "lucide-react";
 
+// Module-level guard: Resets only on page refresh/hard refresh
+let hasShownThisSession = false;
+
 const EntranceModal = () => {
   const { config, isConfigLoaded } = useWebsiteConfig();
   const { entranceModal } = config;
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (isConfigLoaded && entranceModal?.enabled) {
+    // Only trigger once per page load using module-level guard
+    if (isConfigLoaded && entranceModal?.enabled && !hasShownThisSession) {
       // Check date range
       const now = new Date();
       if (entranceModal.startAt) {
@@ -27,20 +31,16 @@ const EntranceModal = () => {
         if (now > end) return;
       }
 
-      const hasSeenModal = sessionStorage.getItem("hasSeenEntranceModal");
-      if (!hasSeenModal) {
-        // Add a small delay for a better entrance experience
-        const timer = setTimeout(() => {
-          setIsOpen(true);
-        }, 1000);
-        return () => clearTimeout(timer);
-      }
+      const timer = setTimeout(() => {
+        setIsOpen(true);
+        hasShownThisSession = true;
+      }, 1000);
+      return () => clearTimeout(timer);
     }
   }, [isConfigLoaded, entranceModal]);
 
   const handleClose = () => {
     setIsOpen(false);
-    sessionStorage.setItem("hasSeenEntranceModal", "true");
   };
 
   if (!entranceModal || !entranceModal.enabled) {
@@ -88,10 +88,8 @@ const EntranceModal = () => {
             <Button
               className="bg-[var(--primary)] hover:opacity-90 text-white px-5 py-3 h-auto text-[15px] font-bold rounded-xl shadow-md transition-all active:scale-95"
               onClick={() => {
-                if (entranceModal.ctaLink) {
-                  window.open(entranceModal.ctaLink, "_blank");
-                }
                 handleClose();
+                window.location.href = "https://zervfoods.com/";
               }}
             >
               {entranceModal.ctaLabel || "Let's go"}
