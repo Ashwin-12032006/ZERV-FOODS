@@ -47,7 +47,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {onImageCloseButton ? (
-        <DialogPrimitive.Close className="absolute right-4 top-6">
+        <DialogPrimitive.Close className="absolute right-6 top-6 focus:outline-none">
           {onImageCloseButton}
         </DialogPrimitive.Close>
       ) : (

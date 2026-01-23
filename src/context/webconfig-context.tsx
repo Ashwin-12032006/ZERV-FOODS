@@ -38,6 +38,19 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     imageUrl: "",
   },
   cateringGallery: [],
+  entranceModal: {
+    enabled: false,
+    title: "",
+    body: "",
+    imageName: "",
+    startAt: null,
+    endAt: null,
+    imageUrl: "",
+    ctaLabel: "",
+    ctaLink: "",
+  },
+  restaurantId: "",
+  configId: "",
 };
 
 const getStoredTheme = () => {
@@ -85,27 +98,29 @@ export function WebsiteConfigProvider({
   });
 
   useEffect(() => {
-    if (data?.data?.theme) {
-      const newTheme = {
-        primary: data.data.theme.primaryColor,
-        secondary: data.data.theme.secondaryColor,
-        logo: data.data.theme.logoUrl,
-      };
+    if (data?.data) {
+      if (data.data.theme) {
+        const newTheme = {
+          primary: data.data.theme.primaryColor,
+          secondary: data.data.theme.secondaryColor,
+          logo: data.data.theme.logoUrl,
+        };
 
-      const storedTheme = getStoredTheme();
+        const storedTheme = getStoredTheme();
 
-      if (
-        storedTheme.primary !== newTheme.primary ||
-        storedTheme.secondary !== newTheme.secondary ||
-        storedTheme.logo !== newTheme.logo
-      ) {
-        const root = document.documentElement;
-        root.style.setProperty("--primary", newTheme.primary);
-        root.style.setProperty("--secondary", newTheme.secondary);
-        localStorage.setItem("website-theme", JSON.stringify(newTheme));
+        if (
+          storedTheme.primary !== newTheme.primary ||
+          storedTheme.secondary !== newTheme.secondary ||
+          storedTheme.logo !== newTheme.logo
+        ) {
+          const root = document.documentElement;
+          root.style.setProperty("--primary", newTheme.primary);
+          root.style.setProperty("--secondary", newTheme.secondary);
+          localStorage.setItem("website-theme", JSON.stringify(newTheme));
 
-        if (newTheme.logo) {
-          setLogoUrl(newTheme.logo);
+          if (newTheme.logo) {
+            setLogoUrl(newTheme.logo);
+          }
         }
       }
 
@@ -137,6 +152,9 @@ export function WebsiteConfigProvider({
       isCateringEnabled: configData?.isCateringEnabled ?? defaultConfig.isCateringEnabled,
       cateringAbout: configData?.cateringAbout || defaultConfig.cateringAbout,
       cateringGallery: configData?.cateringGallery || defaultConfig.cateringGallery,
+      entranceModal: configData?.entranceModal || defaultConfig.entranceModal,
+      restaurantId: configData?.restaurantId || "",
+      configId: configData?.configId || "",
     },
     isConfigLoaded,
     isLoading,

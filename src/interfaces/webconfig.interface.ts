@@ -44,6 +44,19 @@ export interface IWebsiteConfig {
   isCateringEnabled: boolean;
   cateringAbout: ICateringAbout;
   cateringGallery: ICateringGalleryItem[];
+  entranceModal?: IEntranceModal;
+}
+
+export interface IEntranceModal {
+  enabled: boolean;
+  title: string;
+  body: string;
+  imageName: string;
+  startAt: string | null;
+  endAt: string | null;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaLink: string;
 }
 
 export interface ICateringAbout {
@@ -81,6 +94,9 @@ export interface IWebsiteConfigContextType {
     };
     cateringAbout: ICateringAbout;
     cateringGallery: ICateringGalleryItem[];
+    entranceModal?: IEntranceModal;
+    restaurantId: string;
+    configId: string;
   };
   isConfigLoaded: boolean;
   isLoading: boolean;
