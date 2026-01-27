@@ -57,7 +57,7 @@ export class CouponService {
       (coupon) =>
         coupon.discountType === "bogo" &&
         (coupon.targetProductId === productId || // Check single targetProductId
-         coupon.applicableItems?.includes(productId)) // Or check applicableItems array
+          coupon.applicableItems?.includes(productId)) // Or check applicableItems array
     );
 
     if (bogoCoupon) {

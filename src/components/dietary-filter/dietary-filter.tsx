@@ -43,7 +43,9 @@ const DietaryFilter = ({
     const found = options.find((opt) => opt.dietaryOptionName === selectedName);
     if (found && !selectedOptions.some((o) => o.dietaryOptionName === found.dietaryOptionName)) {
       setSelectedOptions([...selectedOptions, found]);
-      setSelectValue(""); // Reset the select value to show placeholder again
+      // Wrap in setTimeout to avoid "Maximum update depth exceeded" error
+      // caused by updating state during render cycle of controlled component
+      setTimeout(() => setSelectValue(""), 0);
     }
   };
 

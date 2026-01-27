@@ -494,7 +494,7 @@ const Menu = () => {
         setSelectedCategoryId(categorizedData[0].categoryId);
       }
     }
-  }, [productsData, categoriesData, shouldShowCoupons]) // Add shouldShowCoupons as dependency
+  }, [productsData, categoriesData, shouldShowCoupons, coupons]) // Added coupons as dependency
 
   // Update scroll handler for scroll-spy behavior with debounce
   useEffect(() => {
@@ -683,8 +683,8 @@ const Menu = () => {
                             ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
                             onClick={() => handleCategorySelect(category.categoryName)}
                             className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${selectedCategory === category.categoryName
-                                ? "bg-secondary text-white shadow-sm"
-                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                              ? "bg-secondary text-white shadow-sm"
+                              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                               }`}
                           >
                             {category.categoryName}
@@ -763,23 +763,22 @@ const Menu = () => {
                     {/* Special rendering for Discount category */}
                     {category.categoryId === "discount" ? (
                       <div className="w-full space-y-8">
-                        {/* Other Coupons Section */}
-                        {shouldShowCoupons &&
-                          CouponService.filterCouponsByType(coupons).otherCoupons.length > 0 && (
-                            <div>
-                              <h3 className="font-semibold text-xl mb-4 font-montserrat">
-                                Other Special Offers
-                              </h3>
-                              <CouponsMenuSlider
-                                branchId={branchId!}
-                                coupons={coupons}
-                                isLoading={couponsLoading}
-                                error={couponsError}
-                                isAuthenticated={isAuthenticated}
-                                onSignInRequired={() => setIsSignInOpen(true)}
-                              />
-                            </div>
-                          )}
+                        {/* Other Coupons Section - Now shows ALL coupons including BOGO */}
+                        {shouldShowCoupons && coupons.length > 0 && (
+                          <div>
+                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
+                              Special Offers
+                            </h3>
+                            <CouponsMenuSlider
+                              branchId={branchId!}
+                              coupons={coupons}
+                              isLoading={couponsLoading}
+                              error={couponsError}
+                              isAuthenticated={isAuthenticated}
+                              onSignInRequired={() => setIsSignInOpen(true)}
+                            />
+                          </div>
+                        )}
 
                         {/* BOGO Items Section */}
                         {category.items && category.items.length > 0 && (
