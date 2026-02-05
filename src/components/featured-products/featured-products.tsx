@@ -11,6 +11,13 @@ import Link from "next/link";
 import { useDispatch } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 
+import FeaturedProductCard from "./featured-product-card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
+
 const FeaturedProducts = () => {
   // 1. Fetch all branches to get a default branchId
   const { data: branchesData, isLoading: branchesLoading } = useQuery({
@@ -21,20 +28,20 @@ const FeaturedProducts = () => {
   const firstBranchId = branchesData?.data?.items?.[0]?.branchId;
 
   // 2. Fetch products for the first branch    
-    const { data: productsData, isLoading: productsLoading } = useQuery({
-        queryKey: ["featured-products", firstBranchId],
-        queryFn: () => firstBranchId ? MenuService.getProductsByBranchAvailability(firstBranchId) : null,
-        enabled: !!firstBranchId,
+  const { data: productsData, isLoading: productsLoading } = useQuery({
+    queryKey: ["featured-products", firstBranchId],
+    queryFn: () => firstBranchId ? MenuService.getProductsByBranchAvailability(firstBranchId) : null,
+    enabled: !!firstBranchId,
   });
 
   const dispatch = useDispatch();
 
   const featuredItems =
-    productsData?.data?.items?.filter((item: any) => item.isFeatured).slice(0, 4) || [];
+    productsData?.data?.items?.filter((item: any) => item.isFeatured).slice(0, 8) || [];
 
   if (branchesLoading || (firstBranchId && productsLoading)) {
     return (
-      <section className="py-12 px-4 md:px-0 max-w-screen-2xl mx-auto">
+      <section className="py-12 px-4 md:px-0 max-w-7xl mx-auto">
         <div className="flex justify-between items-end mb-8">
           <div className="space-y-2">
             <div className="h-8 w-48 bg-gray-200 animate-pulse rounded" />
@@ -42,9 +49,17 @@ const FeaturedProducts = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+        {/* Mobile Skeleton */}
+        <div className="flex md:hidden gap-4 overflow-hidden mb-8">
           {[...Array(4)].map((_, i) => (
-            <SkeletonMenuItem key={i} />
+            <div key={i} className="min-w-[45%] aspect-square bg-gray-100 animate-pulse rounded-2xl" />
+          ))}
+        </div>
+
+        {/* Desktop Skeleton */}
+        <div className="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-6">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="aspect-square bg-gray-100 animate-pulse rounded-3xl" />
           ))}
         </div>
       </section>
@@ -54,13 +69,13 @@ const FeaturedProducts = () => {
   if (!featuredItems.length) return null;
 
   return (
-    <section className="py-12 px-4 md:px-0 max-w-screen-2xl mx-auto">
+    <section className="py-12 px-4 md:px-0 max-w-7xl mx-auto overflow-hidden">
       <div className="flex justify-between items-end mb-8">
         <div className="space-y-2">
-          <h2 className="text-3xl md:text-4xl font-bold font-montserrat text-zinc-900">
+          <h2 className="text-3xl md:text-3xl font-bold font-montserrat text-zinc-900 leading-tight">
             Featured Favorites
           </h2>
-          <p className="text-zinc-600 font-inter text-lg">
+          <p className="text-zinc-600 font-inter text-base">
             Our most loved dishes, prepared fresh just for you.
           </p>
         </div>
@@ -74,9 +89,43 @@ const FeaturedProducts = () => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Mobile Swipeable View */}
+      <div className="md:hidden -mx-4 px-4 overflow-visible">
+        <Carousel
+          opts={{
+            align: "start",
+            dragFree: true,
+          }}
+          className="w-full"
+        >
+          <CarouselContent className="-ml-3 md:-ml-4">
+            {featuredItems.map((item: any) => (
+              <CarouselItem key={item.productId} className="pl-3 md:pl-4 basis-[42%] sm:basis-[35%]">
+                <FeaturedProductCard
+                  item={{
+                    ...item,
+                    name: item.productName,
+                  }}
+                  branchId={firstBranchId}
+                  onPressCard={() => {
+                    dispatch(
+                      openItemDetailsModal({
+                        productId: item.productId,
+                        branchId: firstBranchId,
+                      })
+                    );
+                  }}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
+      </div>
+
+      {/* Desktop Grid View */}
+      <div className="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-6">
         {featuredItems.map((item: any) => (
-          <MenuItemCard
+          <FeaturedProductCard
             key={item.productId}
             item={{
               ...item,

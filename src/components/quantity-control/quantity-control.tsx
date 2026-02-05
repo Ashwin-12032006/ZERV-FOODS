@@ -20,6 +20,7 @@ interface QuantityControlProps {
   selectedModifiers?: any;
   existingItemIndex?: number;
   isMenuCard?: boolean;
+  isFeaturedCard?: boolean;
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
@@ -33,6 +34,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   selectedModifiers,
   existingItemIndex,
   isMenuCard = false,
+  isFeaturedCard = false,
 }) => {
 
   const dispatch = useDispatch();
@@ -166,14 +168,28 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     );
   }
 
+  const MotionButton = motion.button as any;
+
   if (quantity === 0) {
+    if (isFeaturedCard) {
+      return (
+        <MotionButton
+          className="bg-white text-[#1B9C28] font-montserrat font-bold text-lg px-8 py-1.5 rounded-xl shadow-lg hover:shadow-xl transition-all uppercase whitespace-nowrap min-w-[100px]"
+          onClick={handleAddToCart}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          ADD
+        </MotionButton>
+      );
+    }
     return (
-      <motion.button
+      <MotionButton
         className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium text-base px-6 py-2 rounded-lg w-full transition-colors shadow-sm"
         onClick={handleAddToCart}
       >
         Add To Cart
-      </motion.button>
+      </MotionButton>
     );
   }
 
