@@ -88,12 +88,21 @@ export default {
             transform: "rotate(0.0deg)",
           },
         },
+        shine: {
+          "0%": {
+            left: "-100%",
+          },
+          "100%": {
+            left: "100%",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "caret-blink": "caret-blink 1.25s ease-out infinite",
         "wave-animation": "wave-animation 2.5s infinite",
+        shine: "shine 1.5s ease-out infinite",
       },
     },
   },

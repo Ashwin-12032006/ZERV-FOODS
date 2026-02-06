@@ -174,12 +174,25 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     if (isFeaturedCard) {
       return (
         <MotionButton
-          className="bg-white text-[#1B9C28] font-montserrat font-bold text-lg px-8 py-1.5 rounded-xl shadow-lg hover:shadow-xl transition-all uppercase whitespace-nowrap min-w-[100px]"
+          className="relative overflow-hidden group/btn px-5 py-2 rounded-xl transition-all duration-300 active:scale-95 shadow-lg shadow-black/20"
           onClick={handleAddToCart}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
         >
-          ADD
+          {/* Glass Background */}
+          <div className="absolute inset-0 bg-white/20 backdrop-blur-xl border border-white/30 group-hover/btn:bg-white/30 transition-colors" />
+
+          {/* Animated Shine Effect */}
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full"
+            animate={{ x: ["100%", "-100%"] }}
+            transition={{ repeat: Infinity, duration: 4, ease: "linear", repeatDelay: 2 }}
+          />
+
+          <span className="relative flex items-center gap-1.5 text-white font-bold font-montserrat tracking-wide text-[13px] md:text-sm drop-shadow-sm uppercase">
+            <Plus className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[3]" />
+            ADD
+          </span>
         </MotionButton>
       );
     }
@@ -194,36 +207,53 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   }
 
   const MotionDiv = motion.div as any;
+  const isFeaturedStyle = isFeaturedCard;
+
   return (
     <MotionDiv
-      animate={{ width: isSmallButton ? 80 : 120 }}
-      transition={{ type: "tween", duration: 0.2 }}
-      className="bg-white text-gray-950 rounded-full flex items-center justify-center overflow-hidden shadow-md"
+      animate={{ width: isSmallButton ? 80 : (isFeaturedStyle ? 110 : 120) }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className={`relative flex items-center justify-center overflow-hidden shadow-xl ${isFeaturedStyle
+        ? "bg-white/10 backdrop-blur-2xl border border-white/30 rounded-xl py-0.5"
+        : "bg-white text-gray-950 rounded-full"
+        }`}
     >
-      <div className="flex items-center gap-2 p-2">
+      <div className={`flex items-center w-full justify-between ${isFeaturedStyle ? "px-2" : "px-3"} p-1`}>
         <button
           onClick={handleDecrement}
-          className="hover:bg-white/10 rounded-full text-lg"
+          className={`group flex items-center justify-center rounded-lg p-1 transition-all ${isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
+            }`}
         >
           <Minus
-            className={`${isSmallButton ? "h-4 w-4" : "h-5 w-5"} text-gray-950`}
+            className={`${(isSmallButton || isFeaturedStyle) ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
           />
         </button>
-        <AnimatePresence mode="popLayout">
-          <motion.span
-            key={quantity}
-            className={`min-w-[20px] text-center font-inter font-medium text-gray-950 ${isSmallButton ? "text-sm" : "text-base"
-              }`}
-          >
-            {quantity}
-          </motion.span>
+
+        <AnimatePresence mode="popLayout" initial={false}>
+          {(() => {
+            const MotionSpan = motion.span as any;
+            return (
+              <MotionSpan
+                key={quantity}
+                initial={{ y: 5, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -5, opacity: 0 }}
+                className={`text-center font-bold font-montserrat ${isFeaturedStyle ? "text-base text-white" : "text-base text-gray-950"
+                  }`}
+              >
+                {quantity}
+              </MotionSpan>
+            );
+          })()}
         </AnimatePresence>
+
         <button
           onClick={handleIncrement}
-          className="hover:bg-white/10 rounded-full"
+          className={`group flex items-center justify-center rounded-lg p-1 transition-all ${isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
+            }`}
         >
           <Plus
-            className={`${isSmallButton ? "h-4 w-4" : "h-5 w-5"} text-gray-950`}
+            className={`${(isSmallButton || isFeaturedStyle) ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
           />
         </button>
       </div>
