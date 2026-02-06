@@ -26,19 +26,38 @@ function* rootSaga() {
 export const RESET_STATE = 'RESET_STATE';
 
 // Root reducer with reset capability
-const rootReducer = (state, action) => {
+const rootReducer = (state: any, action: any) => {
   if (action.type === RESET_STATE) {
     // Clear persisted storage
     storage.removeItem('persist:root');
     // Return undefined to reset reducers to their initial state
     return undefined;
   }
+
+  // Handle rehydration of stale state keys (like 'restaurants')
+  // that are no longer present in the reducer but still exist in the user's local storage
+  let cleanedState = state;
+  if (state && typeof state === 'object' && !Array.isArray(state)) {
+    const knownKeys = ['user', 'order', 'system', 'modal', '_persist'];
+    const stateKeys = Object.keys(state);
+    const hasUnknownKeys = stateKeys.some(key => !knownKeys.includes(key));
+
+    if (hasUnknownKeys) {
+      cleanedState = stateKeys
+        .filter(key => knownKeys.includes(key))
+        .reduce((obj: any, key) => {
+          obj[key] = state[key];
+          return obj;
+        }, {});
+    }
+  }
+
   return combineReducers({
     user: userReducer,
     order: orderSlice.reducer,
     system: systemSlice.reducer,
     modal: modalReducer,
-  })(state, action);
+  })(cleanedState, action);
 };
 
 // Persist config
@@ -76,9 +95,9 @@ export type AppDispatch = typeof store.dispatch;
 
 // Action creators for dispatching saga actions
 export const orderActions = {
-  getCart: (payload?: any) => ({ 
-    type: 'GET_CART', 
-    payload 
+  getCart: (payload?: any) => ({
+    type: 'GET_CART',
+    payload
   }),
   appendCart: (params: {
     action: string;

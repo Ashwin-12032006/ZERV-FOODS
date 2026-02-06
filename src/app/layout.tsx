@@ -89,7 +89,10 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${montserrat.variable} antialiased`}>
+      <body
+        className={`${inter.variable} ${montserrat.variable} antialiased`}
+        suppressHydrationWarning={true}
+      >
         <DynamicCanonical />
         {schemaScript && (
           <script

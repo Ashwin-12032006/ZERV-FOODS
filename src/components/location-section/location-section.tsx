@@ -24,12 +24,17 @@ const LocationSection = () => {
   });
 
   useEffect(() => {
-    if (data?.data?.items?.length > 0) {
+    if (data?.data?.items && data.data.items.length > 0) {
       const firstBranch = data.data.items[0];
       setSelectedBranch(firstBranch);
       setSelectedBranchId(firstBranch.branchId);
 
-      if (firstBranch.location?.coordinates) {
+      if (
+        firstBranch.location?.coordinates &&
+        firstBranch.location.coordinates.length >= 2 &&
+        Number.isFinite(firstBranch.location.coordinates[1]) &&
+        Number.isFinite(firstBranch.location.coordinates[0])
+      ) {
         setMapCenter({
           lat: firstBranch.location.coordinates[1],
           lng: firstBranch.location.coordinates[0],
@@ -53,13 +58,19 @@ const LocationSection = () => {
         <MapWrapper
           center={mapCenter}
           zoom={11}
-          markers={data?.data?.items?.map((branch: IBranch) => ({
-            position: {
-              lat: branch?.location?.coordinates[1],
-              lng: branch?.location?.coordinates[0],
-            },
-            title: branch?.name,
-          }))}
+          markers={data?.data?.items
+            ?.filter(
+              (branch: IBranch) =>
+                branch?.location?.coordinates &&
+                branch.location.coordinates.length >= 2
+            )
+            .map((branch: IBranch) => ({
+              position: {
+                lat: branch.location.coordinates[1],
+                lng: branch.location.coordinates[0],
+              },
+              title: branch?.name,
+            }))}
         />
       </div>
 
@@ -75,11 +86,10 @@ const LocationSection = () => {
             {data.data.items.map((branch: IBranch) => (
               <div
                 key={branch.branchId}
-                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${
-                  selectedBranchId === branch.branchId
-                    ? "border-2 border-primary bg-gray-50"
-                    : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
-                }`}
+                className={`bg-white rounded-lg p-4 cursor-pointer transition-all ${selectedBranchId === branch.branchId
+                  ? "border-2 border-primary bg-gray-50"
+                  : "border-2 hover:border-zinc-300 hover:bg-zinc-100"
+                  }`}
                 onClick={() => {
                   setSelectedBranch(branch);
                   setSelectedBranchId(branch.branchId);

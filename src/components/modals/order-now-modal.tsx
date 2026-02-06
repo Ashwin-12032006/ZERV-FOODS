@@ -429,6 +429,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           // If deliveryRadiusKm is not set, we can't verify locally, so rely on API
           if (!branch.deliveryRadiusKm) return false;
 
+          // Check if branch location coordinates exist
+          if (
+            !branch.location ||
+            !branch.location.coordinates ||
+            branch.location.coordinates.length < 2
+          ) {
+            return false;
+          }
+
           const dist = calculateDistance(
             userLocation.lat,
             userLocation.lng,
@@ -539,6 +548,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     // For pickup mode, sort by distance if userLocation is available
     if (userLocation) {
       return [...data.data.items]
+        .filter(
+          (branch: IBranch) =>
+            branch.location &&
+            branch.location.coordinates &&
+            branch.location.coordinates.length >= 2
+        )
         .map((branch: IBranch) => {
           const distance = calculateDistance(
             userLocation.lat,
