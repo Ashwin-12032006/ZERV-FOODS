@@ -16,22 +16,22 @@ interface MapWrapperProps {
     };
     title?: string;
   }>;
+  mapContainerStyle?: React.CSSProperties;
 }
 
 export default function MapWrapper({
   center,
   zoom = 15,
   markers = [],
+  mapContainerStyle = {
+    width: "100%",
+    height: "100%",
+    borderRadius: "2.5rem",
+  },
 }: MapWrapperProps) {
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
-
-  const mapContainerStyle = {
-    width: "100%",
-    height: "200px",
-    borderRadius: "10px",
-  };
 
   if (!isLoaded) return <div>Loading map...</div>;
 
