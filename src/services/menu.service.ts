@@ -40,6 +40,7 @@ export interface CategoryResponse {
       description: string;
       items: Array<{ itemId: string; itemName: string }>;
       locations: Array<{ branchId: string; branchName: string }>;
+      categoryImageUrl?: string;
       sequence: number;
       isAvailable: boolean;
       isDeleted: boolean;

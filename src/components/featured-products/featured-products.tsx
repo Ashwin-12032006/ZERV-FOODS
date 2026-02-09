@@ -71,7 +71,7 @@ const FeaturedProducts = () => {
   if (!featuredItems.length) return null;
 
   return (
-    <section className="relative py-20 px-4 md:px-0 max-w-7xl mx-auto overflow-hidden">
+    <section className="relative pt-5 pb-10 px-4 md:px-0 max-w-7xl mx-auto overflow-hidden">
       {/* Background Decor */}
       <div className="absolute top-1/4 -right-20 w-80 h-80 bg-primary/5 blur-[100px] rounded-full -z-10" />
       <div className="absolute bottom-1/4 -left-20 w-80 h-80 bg-orange-200/10 blur-[100px] rounded-full -z-10" />
