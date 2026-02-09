@@ -81,7 +81,7 @@ export const RazorpayCheckoutForm: React.FC<RazorpayCheckoutFormProps> = ({
       const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       
       if (!razorpayKey) {
-        console.error("⚠️ NEXT_PUBLIC_RAZORPAY_KEY_ID is not set in environment variables");
+        console.error("⚠️ NEXT_PUBLIC_RAZORPAY_KEY_ID is not set in environment variables.");
         setErrorMessage("Payment gateway is not configured. Please contact support.");
         setLoading(false);
         return;
