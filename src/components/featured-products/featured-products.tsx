@@ -28,17 +28,18 @@ const FeaturedProducts = () => {
 
   const firstBranchId = branchesData?.data?.items?.[0]?.branchId;
 
-  // 2. Fetch products for the first branch    
+  // 2. Fetch products globally (ignoring branch filter initially)
   const { data: productsData, isLoading: productsLoading } = useQuery({
-    queryKey: ["featured-products", firstBranchId],
-    queryFn: () => firstBranchId ? MenuService.getProductsByBranchAvailability(firstBranchId) : null,
-    enabled: !!firstBranchId,
+    queryKey: ["all-products-global"],
+    queryFn: () => MenuService.getProductsByBranchAvailability(),
   });
 
   const dispatch = useDispatch();
 
   const featuredItems =
     productsData?.data?.items?.filter((item: any) => item.isFeatured).slice(0, 8) || [];
+
+  console.log("Featured Products Data:", featuredItems);
 
   const containerVariants = {
     hidden: { opacity: 0 },
