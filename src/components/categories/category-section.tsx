@@ -22,14 +22,14 @@ const CategorySection = () => {
 
     const firstBranchId = branchesData?.data?.items?.[0]?.branchId;
 
-    // 2. Fetch all categories for the first branch (no limit, for carousel)
+    // 2. Fetch all categories globally (ignoring branch filter initially)
     const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
-        queryKey: ["categories", firstBranchId],
-        queryFn: () => firstBranchId ? MenuService.getCategoriesByBranchId(firstBranchId) : null,
-        enabled: !!firstBranchId,
+        queryKey: ["all-categories-global"],
+        queryFn: () => MenuService.getCategoriesByBranchId(),
     });
 
     const categories = categoriesData?.data?.items || [];
+    console.log("Categories Section Data:", categories);
 
     if (branchesLoading || (firstBranchId && categoriesLoading)) {
         return (

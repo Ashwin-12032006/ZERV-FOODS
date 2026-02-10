@@ -208,19 +208,20 @@ export class MenuService {
   }
 
   static async getCategoriesByBranchId(
-    branchId: string
+    branchId?: string
   ): Promise<CategoryResponse> {
     try {
-      // Do NOT include branchId at the top level (not in schema and would filter out all docs)
-      // Include availability via $elemMatch to keep categories for the branch
-      const filter = {
-        locations: {
+      const filter: any = {
+        isDeleted: false,
+      };
+
+      if (branchId) {
+        filter.locations = {
           $elemMatch: {
             branchId: branchId,
-            isAvailable: true,
           },
-        },
-      } as const;
+        };
+      }
 
       const response = await axiosInstance.get(
         `/zerv-menu-service/category?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
@@ -325,18 +326,22 @@ export class MenuService {
     }
   }
 
-  static async getProductsByBranchAvailability(branchId: string): Promise<ProductResponse> {
+  static async getProductsByBranchAvailability(branchId?: string): Promise<ProductResponse> {
     try {
+      const filter: any = {
+        isDeleted: false,
+      };
+
+      if (branchId) {
+        filter.locations = {
+          $elemMatch: {
+            branchId: branchId,
+          },
+        };
+      }
+
       const response = await axiosInstance.get(
-        `/zerv-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify({
-          isDeleted: false,
-          locations: {
-            $elemMatch: {
-              branchId: branchId,
-              isAvailable: true
-            }
-          }
-        }))}&nonPaginated=true`
+        `/zerv-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
