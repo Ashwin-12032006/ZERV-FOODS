@@ -1,6 +1,7 @@
 import React from "react";
 // Removed Swiper in favor of a simple responsive grid that shows all coupons
 import { IconRosetteDiscountFilled } from "@tabler/icons-react";
+import offerGift from "@/assets/svgs/offergift.svg";
 import { ICoupon } from "@/services/coupon.service";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import {
@@ -9,14 +10,17 @@ import {
 } from "@/store/system/system.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import { toast } from "sonner";
-import { ConfettiButton } from "../magicui/confetti";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import confetti from "canvas-confetti";
+import Image from "next/image";
 
 export const CouponCard = ({
   amount,
   title,
   code,
+  description,
   couponType,
+  color,
   onApply,
   onRemove,
   isApplied,
@@ -26,7 +30,9 @@ export const CouponCard = ({
   amount: number;
   title: string;
   code: string;
+  description?: string;
   couponType: string;
+  color?: string;
   onApply: () => void;
   onRemove?: () => void;
   isApplied?: boolean;
@@ -44,6 +50,7 @@ export const CouponCard = ({
       onSignInRequired?.();
       return;
     }
+
 
     onApply();
     const rect = e.currentTarget.getBoundingClientRect();
@@ -66,77 +73,51 @@ export const CouponCard = ({
   return (
     <div
       className={`
-        flex items-center border rounded-xl bg-white w-full max-w-[450px] p-3 h-[95px] transition-all
-        ${
-          isApplied
-            ? "border-green-500 border-2"
-            : "border-2 border-neutral-100"
+        flex items-center min-w-[280px] md:min-w-[340px] px-3 h-[60px] bg-white rounded-xl transition-all relative overflow-hidden shadow-sm border
+        ${isApplied
+          ? "border-primary/40 ring-1 ring-primary/20"
+          : "border-gray-200"
         }
       `}
-      style={{ boxSizing: "border-box" }}
     >
-      <div className="text-primary pr-3 flex-shrink-0">
-        <IconRosetteDiscountFilled size={48} color="currentColor" stroke={1.5} />
+      <div className="flex-shrink-0 mr-3">
+        <Image
+          src={offerGift}
+          alt="Gift"
+          width={40}
+          height={40}
+          className="object-contain"
+        />
       </div>
 
-      <div className="flex flex-col justify-center flex-1 min-w-0 border-l-[1.5px] border-dashed border-neutral-200 h-full pl-3 relative">
+      <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
         <div className="flex flex-col">
-          <div className="font-bold text-base sm:text-lg flex items-center gap-2">
-            <span>
-              {couponType === "bogo"
-                ? "Buy 1, Get 1 Free"
-                : couponType === "fixed"
-                ? `₹${amount}`
-                : couponType === "percentage"
-                ? `${amount}%`
-                : amount}{" "}
-              {couponType !== "bogo" && "OFF"}
-            </span>
+          <div className="font-bold text-[10px] sm:text-[11px] text-gray-800 leading-tight">
+            {title || "Order above 500 and use Coupon"}
           </div>
-          <div className="font-medium text-xs text-neutral-500 truncate max-w-full">
-            {title}
+          <div className="font-semibold text-[10px] sm:text-[11px] text-gray-600">
+            {description || "Select Your Foods"}
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center justify-between mt-1 pt-1">
-          <div
-            onClick={handleCopyCode}
-            className="uppercase font-mono text-[10px] sm:text-xs bg-neutral-50 rounded-md px-2 py-0.5 border border-neutral-200 text-neutral-600 cursor-pointer hover:bg-neutral-100 transition-colors select-all"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") handleCopyCode(e as any);
-            }}
+      <div className="flex-shrink-0 ml-2">
+        {isApplied ? (
+          <button
+            className="bg-red-500 text-white text-[10px] font-bold px-3 py-2 rounded-full hover:bg-red-600 transition-all shadow-sm"
+            onClick={onRemove}
           >
-            {code}
-          </div>
-
-          {isApplied ? (
-            <div
-              className="text-[11px] sm:text-xs font-semibold cursor-pointer text-red-500 hover:text-red-700 transition-colors"
-              onClick={onRemove}
-              tabIndex={0}
-              role="button"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") onRemove && onRemove();
-              }}
-            >
-              Remove
-            </div>
-          ) : (
-            <div
-              className="text-[11px] sm:text-xs font-semibold cursor-pointer text-primary hover:underline transition-all"
-              onClick={handleApplyWithConfetti}
-              tabIndex={0}
-              role="button"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") handleApplyWithConfetti(e as any);
-              }}
-            >
-              Apply
-            </div>
-          )}
-        </div>
+            Remove
+          </button>
+        ) : (
+          <button
+            className="text-white text-[10px] font-bold px-3 py-2 rounded-full transition-all shadow-sm hover:opacity-90 active:scale-95"
+            style={{ backgroundColor: color || 'var(--primary)' }}
+            onClick={handleApplyWithConfetti}
+          >
+            Apply Coupon
+          </button>
+        )}
       </div>
     </div>
   );
@@ -151,85 +132,109 @@ interface CouponsMenuSliderProps {
   onSignInRequired?: () => void;
 }
 
-const CouponsMenuSlider: React.FC<CouponsMenuSliderProps> = ({ 
-  branchId, 
-  coupons, 
-  isLoading, 
+const CouponsMenuSlider: React.FC<CouponsMenuSliderProps> = ({
+  branchId,
+  coupons,
+  isLoading,
   error,
   isAuthenticated = false,
   onSignInRequired
 }) => {
   const dispatch = useDispatch();
   const store = useStore();
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
   const appliedCouponCode = useSelector(
     (state: any) => state.system.appliedCouponCode
   );
-  const cart = useSelector((state: any) => state.order.cart);
 
-  // Grid view shows all coupons at once, no need for an index
+  const scroll = (direction: "left" | "right") => {
+    if (scrollRef.current) {
+      const scrollAmount = 400;
+      scrollRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  if (isLoading) return null;
+  // if (error || !coupons || coupons.length === 0) return null;
 
   return (
-    <div className=" flex flex-col gap-6  rounded-lg">
-      <div className="flex flex-col gap-4 font-inter w-full">
-        <div className="w-full">
-          {isLoading ? (
-            <div className="text-center py-8 text-zinc-400">
-              Loading coupons...
-            </div>
-          ) : error ? (
-            <div className="text-center py-8 text-red-500">
-              Failed to load coupons.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {coupons.map((c, i) => {
-                const isApplied = c.couponCode === appliedCouponCode;
-                return (
-                  <CouponCard
-                    key={c.couponCode || i}
-                    amount={c.discountValue}
-                    title={c.title}
-                    code={c.couponCode}
-                    couponType={c.discountType}
-                    isApplied={isApplied}
-                    isAuthenticated={isAuthenticated}
-                    onSignInRequired={onSignInRequired}
-                    onApply={() => {
-                      dispatch(
-                        setAppliedCoupon({ couponCode: c.couponCode })
-                      );
-                      const latestCart = store.getState().order.cart;
-                      if (
-                        latestCart &&
-                        latestCart.items &&
-                        latestCart.items.length > 0
-                      ) {
-                        dispatch({
-                          type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
-                          payload: {},
-                        });
-                      }
-                    }}
-                    onRemove={() => {
-                      dispatch(clearAppliedCoupon());
-                      const latestCart = store.getState().order.cart;
-                      if (
-                        latestCart &&
-                        latestCart.items &&
-                        latestCart.items.length > 0
-                      ) {
-                        dispatch({
-                          type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
-                          payload: {},
-                        });
-                      }
-                    }}
-                  />
-                );
-              })}
-            </div>
-          )}
+    <div className="flex flex-col gap-4 w-full">
+      <div className="flex items-center justify-between px-1">
+        <h2 className="text-sm font-bold font-inter text-gray-900">
+          Offers for you
+        </h2>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => scroll("left")}
+            className="p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-600 shadow-sm"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            onClick={() => scroll("right")}
+            className="p-1.5 rounded-full bg-primary hover:bg-primary/90 transition-all text-white shadow-sm"
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="flex overflow-x-auto hide-scrollbar gap-4 pb-2 snap-x snap-mandatory"
+      >
+        {coupons.map((c, i) => {
+          const isApplied = c.couponCode === appliedCouponCode;
+          return (
+            <div key={c.couponCode || i} className="snap-start">
+              <CouponCard
+                amount={c.discountValue}
+                title={c.title}
+                code={c.couponCode}
+                description={c.description}
+                couponType={c.discountType}
+                color={c.color}
+                isApplied={isApplied}
+                isAuthenticated={isAuthenticated}
+                onSignInRequired={onSignInRequired}
+                onApply={() => {
+                  dispatch(
+                    setAppliedCoupon({ couponCode: c.couponCode })
+                  );
+                  const latestCart = (store.getState() as any).order.cart;
+                  if (
+                    latestCart &&
+                    latestCart.items &&
+                    latestCart.items.length > 0
+                  ) {
+                    dispatch({
+                      type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+                      payload: {},
+                    });
+                  }
+                }}
+                onRemove={() => {
+                  dispatch(clearAppliedCoupon());
+                  const latestCart = (store.getState() as any).order.cart;
+                  if (
+                    latestCart &&
+                    latestCart.items &&
+                    latestCart.items.length > 0
+                  ) {
+                    dispatch({
+                      type: ORDER_SAGA_ACTIONS.UPDATE_CART_COUPON,
+                      payload: {},
+                    });
+                  }
+                }}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

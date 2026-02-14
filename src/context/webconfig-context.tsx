@@ -14,6 +14,7 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     secondary: "#b13515",
     logo: "",
     logoUrl: "",
+    logoRadius: "0px",
   },
   socialProfiles: {
     facebook: "",
@@ -53,6 +54,30 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
   configId: "",
 };
 
+const adjustColor = (color: string, amount: number) => {
+  return '#' + color.replace(/^#/, '').replace(/../g, color => ('0' + Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
+}
+
+const hexToRgb = (hex: string) => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : null;
+}
+
+const mixWithWhite = (hex: string, percent: number) => {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+
+  const r = Math.round(rgb.r + (255 - rgb.r) * percent);
+  const g = Math.round(rgb.g + (255 - rgb.g) * percent);
+  const b = Math.round(rgb.b + (255 - rgb.b) * percent);
+
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
 const getStoredTheme = () => {
   if (typeof window === "undefined") return defaultConfig.theme;
 
@@ -84,6 +109,10 @@ export function WebsiteConfigProvider({
     root.style.setProperty("--primary", storedTheme.primary);
     root.style.setProperty("--secondary", storedTheme.secondary);
 
+    // Set derived colors
+    root.style.setProperty("--primary-hover", adjustColor(storedTheme.primary, -20)); // Darken by 20
+    root.style.setProperty("--primary-light", mixWithWhite(storedTheme.primary, 0.9)); // 90% white mix
+
     if (storedTheme.logo) {
       setLogoUrl(storedTheme.logo);
     }
@@ -104,6 +133,7 @@ export function WebsiteConfigProvider({
           primary: data.data.theme.primaryColor,
           secondary: data.data.theme.secondaryColor,
           logo: data.data.theme.logoUrl,
+          logoRadius: data.data.theme.logoRadius,
         };
 
         const storedTheme = getStoredTheme();
@@ -111,11 +141,17 @@ export function WebsiteConfigProvider({
         if (
           storedTheme.primary !== newTheme.primary ||
           storedTheme.secondary !== newTheme.secondary ||
-          storedTheme.logo !== newTheme.logo
+          storedTheme.logo !== newTheme.logo ||
+          storedTheme.logoRadius !== newTheme.logoRadius
         ) {
           const root = document.documentElement;
           root.style.setProperty("--primary", newTheme.primary);
           root.style.setProperty("--secondary", newTheme.secondary);
+
+          // Set derived colors
+          root.style.setProperty("--primary-hover", adjustColor(newTheme.primary, -20));
+          root.style.setProperty("--primary-light", mixWithWhite(newTheme.primary, 0.9));
+
           localStorage.setItem("website-theme", JSON.stringify(newTheme));
 
           if (newTheme.logo) {
@@ -143,6 +179,7 @@ export function WebsiteConfigProvider({
         secondary:
           configData?.theme?.secondaryColor || defaultConfig.theme.secondary,
         logo: configData?.theme?.logoUrl || defaultConfig.theme.logoUrl,
+        logoRadius: configData?.theme?.logoRadius || defaultConfig.theme.logoRadius,
       },
       socialProfiles:
         configData?.socialProfiles || defaultConfig.socialProfiles,

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ChevronsUpDown, Info, ImageIcon, RefreshCw } from "lucide-react";
+import { ChevronsUpDown, Info, ImageIcon, RefreshCw, Star, Clock, AlertCircle, ChevronDown } from "lucide-react";
 import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
@@ -103,7 +103,7 @@ const OrderDetails = ({ selectedBranch }) => {
       "friday",
       "saturday",
     ];
-    
+
     const timezone = selectedBranch?.timezone || 'UTC';
     const now = moment().tz(timezone);
     const currentDay = days[now.day()];
@@ -121,14 +121,14 @@ const OrderDetails = ({ selectedBranch }) => {
       // Create moment objects for the opening and closing times in branch's timezone
       const [openHours, openMinutes] = slot.open.split(":").map(Number);
       const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
-      
+
       const openTime = moment().tz(timezone).set({
         hours: openHours,
         minutes: openMinutes,
         seconds: 0,
         milliseconds: 0
       });
-      
+
       const closeTime = moment().tz(timezone).set({
         hours: closeHours,
         minutes: closeMinutes,
@@ -235,76 +235,67 @@ const OrderDetails = ({ selectedBranch }) => {
 
   return (
     <>
-      <div className="bg-white flex flex-col gap-6 md:gap-0 md:flex-row justify-between items-center p-4 rounded-lg">
-        <div className="flex flex-col gap-4 font-inter w-full md:w-fit">
-          <div className="flex-col gap-1">
-            <p className="text-sm font-medium text-gray-500">
-              Ordering From
-            </p>
-            <h2 className="font-montserrat text-2xl font-bold text-gray-900">
-              {selectedBranch.name}
-            </h2>
-          </div>
-          <div className="text-base">
-            <div>{selectedBranch.address}</div>
-            <div className="flex items-center gap-1">
-              <a
-                href={`tel:${selectedBranch.phone}`}
-                className="hover:text-primary cursor-pointer hover:underline transition-colors"
-              >
-                {formatPhoneNumber(selectedBranch.phone)}
-              </a>
+      <div className="relative w-full overflow-hidden">
+        {/* Full-width Background Image Section with Centered Content */}
+        <div className="relative w-full h-[300px] md:h-[400px] flex items-center justify-center p-4">
+          {heroImage ? (
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
+              style={{ backgroundImage: `url(${heroImage})` }}
+            >
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" />
             </div>
-          </div>
-          <div className="flex flex-col gap-3 text-base">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span
-                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                  branchStatus.isOpen 
-                    ? "bg-green-50 text-green-600" 
-                    : "bg-red-50 text-red-600"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${branchStatus.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
-                {branchStatus?.text}
-              </span>
-              <button
-                className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
-                onClick={() => setIsMoreInfoModalOpen(true)}
-              >
-                <Info className="w-4 h-4" />
-                More Info
-              </button>
+          ) : (
+            <div className="absolute inset-0 bg-zinc-200 flex items-center justify-center">
+              <ImageIcon className="w-16 h-16 text-zinc-400" />
             </div>
-            <div className="flex flex-col gap-2">
-              <button
-                className="flex items-center text-sm md:text-base gap-2 border-2 border-zinc-200 rounded-lg p-2 w-fit cursor-pointer hover:bg-zinc-100"
-                onClick={() => setIsPickupModalOpen(true)}
-              >
-                <div className="border-r border-zinc-200 pr-2">
-                  {orderType === "pickup" ? "Pickup" : "Delivery"}
-                </div>
-                <div className="flex items-center gap-1">
-                  {formatSelectedDateTime()}
-                  <ChevronsUpDown className="w-4 h-4" />
-                </div>
-              </button>
+          )}
 
-              <OrderTypeSwitcher branchId={selectedBranch.branchId} />
+          {/* Centered Floating Info Card - Now fully within the container */}
+          <div className="relative bg-white w-full max-w-md rounded-[2rem] shadow-2xl px-6 py-6 md:px-8 flex flex-col gap-3.5 border border-white/20">
+            {/* Middle part: Name and Address */}
+            <div className="flex flex-col gap-1 text-center items-center">
+              <h1 className="text-lg md:text-[1.85rem] font-bold text-[#1a1a1a] font-montserrat tracking-tight leading-tight">
+                {selectedBranch.name}
+              </h1>
+              <div className="flex items-center justify-center gap-1 text-gray-500 group cursor-pointer" onClick={() => setIsMoreInfoModalOpen(true)}>
+                <span className="text-[11px] md:text-xs font-medium leading-relaxed">{selectedBranch.address}</span>
+                <ChevronDown size={14} className="text-primary shrink-0" />
+              </div>
+            </div>
+
+            {/* Bottom part: Status and Switcher */}
+            <div className="flex flex-col items-center gap-4">
+              {/* Status Badge */}
+              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] md:text-[11px] font-bold transition-colors ${branchStatus.isOpen ? 'bg-primary/10 text-primary' : 'bg-[#fff0f0] text-[#ff5252]'}`}>
+                <Clock className="w-3 h-3" />
+                {branchStatus.text}
+              </div>
+
+              {/* Order Type Switcher (Capsule) */}
+              <div className="bg-[#f2f2f2] p-1 rounded-full flex items-center w-fit min-w-[200px]">
+                <button
+                  onClick={() => orderType !== "pickup" && handleSwitchOrderType()}
+                  className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "pickup"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-[#999] hover:text-[#777]"
+                    }`}
+                >
+                  Pickup
+                </button>
+                <button
+                  onClick={() => orderType !== "delivery" && handleSwitchOrderType()}
+                  className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "delivery"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-[#999] hover:text-[#777]"
+                    }`}
+                >
+                  Delivery
+                </button>
+              </div>
             </div>
           </div>
         </div>
-
-        {heroImage ? (
-          <div
-            className="aspect-video w-full md:w-[658px] h-auto rounded-lg overflow-hidden bg-cover bg-center"
-            style={{ backgroundImage: `url(${heroImage})` }}
-          />
-        ) : (
-          <div className="aspect-video w-full md:w-[658px] h-auto rounded-lg overflow-hidden bg-zinc-100 flex items-center justify-center">
-            <ImageIcon className="w-12 h-12 text-zinc-400" />
-          </div>
-        )}
       </div>
 
       <SelectPickupModal

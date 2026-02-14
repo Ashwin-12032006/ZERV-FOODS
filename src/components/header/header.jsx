@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, User, HandPlatter } from "lucide-react";
+import { User, ShoppingBag } from "lucide-react";
 import { Icons } from "@/components/icons";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
@@ -14,6 +14,8 @@ import { useSelector } from "react-redux";
 import { useRouter, usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { UserService } from "@/services/user.service";
+import OrderTypeToggle from "./order-type-toggle";
+import HeaderAddressInput from "./header-address-input";
 
 const Header = () => {
   const router = useRouter();
@@ -66,98 +68,41 @@ const Header = () => {
   };
 
   return (
-    <header className={`max-w-screen-2xl flex flex-col w-full mx-auto rounded-b-lg justify-center items-center bg-white top-0 left-0 z-[100] min-h-20 ${isMenuPage ? "md:sticky" : "sticky"
+    <header className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[100] min-h-16 border-b border-zinc-100 ${isMenuPage ? "md:sticky" : "sticky"
       }`}>
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
-      <section className="flex justify-between items-center h-full w-full py-1 px-4">
-        <div className="flex flex-row space-x-8 justify-center">
-          <Link
-            href="/"
-            className="hover:brightness-75 transition-all shrink-0 rounded-md overflow-hidden"
-          >
-            {logo ? (
-              <img
-                src={logo}
-                alt="logo"
-                className="h-[50px] object-contain rounded-md ml-5"
-              />
-            ) : (
-              <div className="w-[70px] h-[50px] bg-zinc-300" />
-            )}
-          </Link>
-          <div className="hidden md:flex flex-row items-center gap-2 font-montserrat font-medium text-gray-700 text-sm md:text-base">
-            <button
-              className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${pathname === "/" ? "bg-neutral-100" : "hover:bg-zinc-100"
-                }`}
-              onClick={() => router.push("/")}
-            >
-              Home
-            </button>
+      <section className="flex items-center h-full w-full py-2 px-[5%]">
+        {/* Left: Logo */}
+        <Link
+          href="/"
+          className="hover:brightness-95 transition-all shrink-0 overflow-hidden text-primary"
+        >
+          {logo ? (
+            <img
+              src={logo}
+              alt="logo"
+              className="h-[35px] md:h-[40px] object-contain"
+              style={{ borderRadius: config.theme.logoRadius }}
+            />
+          ) : (
+            <div className="w-[60px] h-[40px] bg-zinc-300 rounded-md" />
+          )}
+        </Link>
 
-            {config.isCateringEnabled && (
-              <button
-                className={`flex items-center gap-0 md:gap-2 h-fit text-bold rounded-lg px-2 md:px-4 py-1 md:py-2 border border-transparent transition-all ${pathname === "/catering"
-                  ? "bg-neutral-100"
-                  : "hover:bg-zinc-100"
-                  }`}
-                onClick={() => router.push("/catering")}
-              >
-                Catering
-              </button>
-            )}
-          </div>
+        {/* Center: Controls (Desktop) - Moved near logo */}
+        <div className="hidden md:flex items-center gap-4 ml-16">
+          <OrderTypeToggle />
+          <HeaderAddressInput />
         </div>
 
-        <div className="flex h-full items-center text-sm gap-1 md:gap-3 md:text-base text-gray-700 font-montserrat font-medium">
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-2">
-            <button
-              className="flex items-center gap-0 md:gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 border border-gray-700 hover:bg-zinc-200 transition-all"
-              onClick={handleAuthClick}
-            >
-              <User className="w-4 h-4 md:w-5 md:h-5" />
-              {isAuthenticated ? (
-                <span className="flex items-center gap-1">
-                  <span>Hi, {customerInfo?.firstName}</span>
-                  {userPoints > 0 && (
-                    <>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-primary font-semibold">
-                        {Math.round(userPoints)} pts
-                      </span>
-                    </>
-                  )}
-                </span>
-              ) : (
-                "Sign In"
-              )}
-            </button>
+        {/* Right: Actions - Pushed to end */}
+        <div className="flex items-center gap-2 md:gap-3 ml-auto">
 
-            {!isCheckoutOrMenuPage && (
-              <button
-                className="flex items-center border-2 border-transparent gap-0 md:gap-1 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group"
-                onClick={() => setIsOrderNowOpen(true)}
-              >
-                Order Now
-                <ArrowRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" />
-              </button>
-            )}
+          {/* Mobile Menu Trigger */}
+          <div className="md:hidden">
+            {/* MobileMenuSheet handles its own trigger button mostly */}
           </div>
 
-          {/* Mobile Points Display */}
-          {isAuthenticated && userPoints > 0 && (
-            <button
-              onClick={handleAuthClick}
-              className="flex md:hidden items-center gap-1 px-3 py-1.5 rounded-lg border border-primary bg-primary-light hover:bg-primary/10 transition-all"
-            >
-              <Icons.reward className="w-4 h-4 text-primary" />
-              <span className="text-primary font-bold text-sm">
-                {Math.round(userPoints)} pts
-              </span>
-            </button>
-          )}
-
-          {/* Mobile Menu */}
           <MobileMenuSheet
             onSignIn={handleAuthClick}
             onOrderNow={() => setIsOrderNowOpen(true)}
@@ -173,26 +118,43 @@ const Header = () => {
             }
           />
 
+          {/* User Profile Button - Desktop */}
+          <button
+            className="hidden md:flex items-center gap-2 border border-primary rounded-lg px-3 py-1.5 text-primary font-semibold hover:bg-primary/10 transition-colors text-sm"
+            onClick={handleAuthClick}
+          >
+            <User className="w-4 h-4" />
+            <span>{isAuthenticated ? `Hi, ${customerInfo?.firstName || 'User'}` : "Hi, John"}</span>
+          </button>
+
+          {/* Divider */}
+          <div className="hidden md:block h-6 w-px bg-zinc-200 mx-1"></div>
+
+          {/* Cart Button */}
           {pathname !== "/checkout" && (
             <button
-              className="flex items-center gap-2 relative hover:opacity-60"
+              className="flex items-center gap-2 bg-primary text-white rounded-lg px-3 py-1.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md text-sm"
               onClick={() => setIsCartOpen(true)}
             >
-              <Icons.cart color="#22252A" />
-
-              {cart?.items && Object.keys(cart.items).length > 0 && (
-                <>
-                  <div className="absolute -top-2 -right-2">
-                    <span className=" bg-red-600 border-2 border-[#22252A] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center font-montserrat">
-                      {getTotalQuantity()}
-                    </span>
-                  </div>
-                </>
-              )}
+              <div className="relative">
+                <ShoppingBag className="w-4 h-4" />
+                {cart?.items && Object.keys(cart.items).length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-bold rounded-full h-3.5 w-3.5 flex items-center justify-center border border-white">
+                    {getTotalQuantity()}
+                  </span>
+                )}
+              </div>
+              <span className="font-bold hidden md:inline">Cart</span>
             </button>
           )}
         </div>
       </section>
+
+      {/* Mobile Controls Row (Optional) */}
+      <div className="flex md:hidden w-full px-4 py-2 gap-2 justify-between border-t border-zinc-100 bg-zinc-50">
+        <OrderTypeToggle />
+      </div>
+
       {!isAuthenticated && (
         <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
       )}

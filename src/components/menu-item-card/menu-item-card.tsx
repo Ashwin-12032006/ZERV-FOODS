@@ -26,7 +26,7 @@ const DIETARY_OPTIONS = [
   {
     name: "Vegetarian",
     initials: "V",
-    color: "#1B9C28",
+    color: "#14A842",
     Icon: Leaf,
   },
   {
@@ -94,122 +94,93 @@ const MenuItemCard = ({
   return (
     <>
       <div
-        className={`bg-white rounded-lg flex items-center justify-between gap-2 max-w-[500px] md:max-w-[600px] h-[170px] border-2 border-transparent transition-all duration-200 ${item?.isLocked
+        className={`bg-[#ffffff] rounded-lg flex flex-col w-full border border-gray-100 shadow-sm transition-all duration-200 overflow-hidden group ${item?.isLocked
           ? 'opacity-70 cursor-not-allowed'
-          : 'cursor-pointer hover:border-zinc-200'
+          : 'cursor-pointer hover:shadow-md hover:border-gray-200'
           }`}
         onClick={onPressCard}
       >
-        <div className="flex flex-col gap-1 font-inter p-3 h-full">
-          <div className="text-lg font-medium line-clamp-1">
-            {item?.name || item?.productName}
-          </div>
-          {item?.isLocked ? (
-            <div className="flex items-center gap-2 text-sm md:text-base text-zinc-600 font-medium">
-              <Lock className="w-4 h-4" />
-              <span>Need {item.pointsNeeded} more points</span>
-            </div>
-          ) : item?.IsAddedFromRewards ? (
-            <div className="text-sm md:text-base">
-              {item?.pointsToRedeem || 500} points
-            </div>
-          ) : (
-            <div className="text-sm md:text-base">
-              <span className="rupee">₹</span>{item.price.toFixed(2)}
-            </div>
-          )}
-          <div className="line-clamp-2 text-sm md:text-base flex-1">
-            {item.description}
-          </div>
-
-          {/* BOGO Badge and Dietary Options Row */}
-          {(item.bogoOffer || (Array.isArray(item.dietaryOptions) && item.dietaryOptions.length > 0)) && (
-            <div className="flex gap-2 mt-2 items-center">
-              {/* BOGO Badge */}
-              {item.bogoOffer && (
-                <div className="bg-red-600 text-white px-2 py-1 rounded text-xs font-semibold whitespace-nowrap">
-                  Buy 1, Get 1 Free
-                </div>
-              )}
-
-              {/* Dietary Options */}
-              {Array.isArray(item.dietaryOptions) && item.dietaryOptions.length > 0 && (
-                <TooltipProvider>
-                  {item.dietaryOptions
-                    .map((option: any) =>
-                      typeof option === "string"
-                        ? option
-                        : option.dietaryOptionName
-                    )
-                    .map((name: string, idx: number) => {
-                      if (!name) return null;
-                      const config = getDietaryConfig(name);
-                      return (
-                        <Tooltip key={name + idx}>
-                          <TooltipTrigger asChild>
-                            <div
-                              className="w-7 h-7 flex items-center justify-center rounded-full bg-white border-2 text-xs font-semibold cursor-pointer"
-                              style={{
-                                userSelect: "none",
-                                borderColor: config.color,
-                                color: config.color,
-                              }}
-                            >
-                              {config.initials}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            className="bg-white border shadow-lg px-3 py-2 relative flex items-center gap-2"
-                            style={{
-                              borderColor: config.color,
-                              color: config.color,
-                            }}
-                          >
-                            <span
-                              className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3"
-                              aria-hidden="true"
-                            >
-                              <span
-                                className="block w-3 h-3 bg-white border-l border-t rotate-45"
-                                style={{
-                                  borderColor: config.color,
-                                }}
-                              ></span>
-                            </span>
-                            {config.Icon && (
-                              <config.Icon size={18} color={config.color} />
-                            )}
-                            <span className="font-semibold">{config.name}</span>
-                          </TooltipContent>
-                        </Tooltip>
-                      );
-                    })}
-                </TooltipProvider>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="relative h-full">
-          <div className="h-full w-[130px] md:w-[150px] rounded-r-lg overflow-hidden relative">
+        {/* Image Section */}
+        <div className="relative w-full h-[160px] flex-shrink-0 p-2">
+          <div className="relative h-full w-full rounded-[20px] overflow-hidden">
             <img
               src={item.imageUrl || placeHolder.src}
               alt={`Best ${item.productName} in ${branchName}`}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
+
+            {/* Best Seller / Featured Badge */}
+            {item.isFeatured && (
+              <div className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded-full text-[10px] font-semibold font-montserrat shadow-sm flex items-center gap-1">
+                <span className="mb-0.5">✨ Best Seller</span>
+              </div>
+            )}
+
+            {/* BOGO Badge Overlay */}
+            {item.bogoOffer && (
+              <div className="absolute top-2 right-2 bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm">
+                BOGO
+              </div>
+            )}
           </div>
-          <div className="absolute bottom-2 right-2 w-fit">
-            {!item?.isLocked && (typeof userPoints === "number"
-              ? item?.pointsToRedeem <= userPoints
-              : true) && (
-                <QuantityControl
-                  branchId={branchId}
-                  item={item}
-                  isSmallButton={true}
-                  isMenuCard={true}
-                  onAddToCartClick={handleAddToCartClick}
-                />
+        </div>
+
+        {/* Content Section */}
+        <div className="flex flex-col p-3 gap-1.5 flex-1">
+          {/* Title and Rating */}
+          <div className="flex justify-between items-start gap-2">
+            <h3 className="text-xs md:text-sm font-bold font-montserrat text-gray-900 line-clamp-1 flex-1">
+              {item?.name || item?.productName}
+            </h3>
+
+            {/* Rating Badge */}
+            {/* <div className="flex items-center gap-1 bg-primary text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow-sm">
+              <span>4.0</span>
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 0L7.34708 4.1459H11.7063L8.17963 6.7082L9.52671 10.8541L6 8.2918L2.47329 10.8541L3.82037 6.7082L0.293661 4.1459H4.65292L6 0Z" fill="white" />
+              </svg>
+            </div> */}
+          </div>
+
+          {/* Description */}
+          <p className="text-[10px] text-gray-500 font-inter line-clamp-2 overflow-hidden leading-tight min-h-[24px]">
+            {item.description}
+          </p>
+
+          <div className="mt-auto flex items-center justify-between border-t border-gray-50 border-dashed">
+            {/* Price */}
+            <div className="flex items-baseline gap-1">
+              {item?.isLocked ? (
+                <div className="flex items-center gap-1 text-xs text-zinc-600 font-medium">
+                  <Lock className="w-3 h-3" />
+                  <span>{item.pointsNeeded} pts</span>
+                </div>
+              ) : item?.IsAddedFromRewards ? (
+                <div className="text-sm font-bold text-gray-900">
+                  {item?.pointsToRedeem || 500} pts
+                </div>
+              ) : (
+                <div className="text-sm font-bold font-montserrat text-gray-900">
+                  <span className="font-inter font-normal text-xs mr-0.5">₹</span>{item.price}
+                </div>
               )}
+            </div>
+
+            {/* Add Button */}
+            <div className="w-fit" onClick={(e) => e.stopPropagation()}>
+              {!item?.isLocked && (typeof userPoints === "number"
+                ? item?.pointsToRedeem <= userPoints
+                : true) && (
+                  <QuantityControl
+                    branchId={branchId}
+                    item={item}
+                    isSmallButton={false}
+                    isMenuCard={true}
+                    variant="outline"
+                    onAddToCartClick={handleAddToCartClick}
+                  />
+                )}
+            </div>
           </div>
         </div>
       </div>

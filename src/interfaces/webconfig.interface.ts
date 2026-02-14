@@ -17,6 +17,7 @@ export interface IStorySection {
 export interface IThemeColors {
   logo?: string;
   logoUrl?: string;
+  logoRadius?: string;
   primaryColor: string;
   secondaryColor: string;
 }
@@ -83,6 +84,7 @@ export interface IWebsiteConfigContextType {
       secondary: string;
       logo?: string;
       logoUrl?: string;
+      logoRadius?: string;
     };
     socialProfiles: ISocialProfiles;
     restaurantName: string;

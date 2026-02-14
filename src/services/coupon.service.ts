@@ -12,6 +12,8 @@ export interface ICoupon {
   couponId: string;
   targetProductId?: string; // Single product ID for BOGO (from your backend)
   applicableItems?: string[]; // Product IDs array (for future use)
+  description?: string;
+  color?: string;
 }
 
 // Extended product interface with BOGO data
