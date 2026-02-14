@@ -33,7 +33,7 @@ const CategorySection = () => {
 
     if (branchesLoading || (firstBranchId && categoriesLoading)) {
         return (
-            <section className="py-12 md:py-16 px-4 max-w-7xl mx-auto">
+            <section className="py-12 md:py-16 w-full px-4 md:px-8 bg-white">
                 <div className="flex justify-between items-center mb-10">
                     <div className="space-y-2">
                         <div className="h-8 w-48 bg-zinc-100 animate-pulse rounded-lg" />
@@ -46,7 +46,7 @@ const CategorySection = () => {
                 <div className="flex gap-4 overflow-hidden">
                     {[...Array(6)].map((_, i) => (
                         <div key={i} className="flex flex-col items-center gap-3 shrink-0">
-                            <div className="w-20 h-20 md:w-44 md:h-44 bg-zinc-50 animate-pulse rounded-2xl" />
+                            <div className="w-20 h-20 md:w-32 md:h-32 bg-zinc-50 animate-pulse rounded-full" />
                             <div className="h-3 w-16 md:h-4 md:w-24 bg-zinc-50 animate-pulse rounded-md" />
                         </div>
                     ))}
@@ -66,7 +66,7 @@ const CategorySection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.5 }}
-            className="py-8 md:py-16 px-4 max-w-7xl mx-auto"
+            className="py-8 md:py-16 w-full px-4 md:px-8 bg-white"
         >
             <Carousel
                 opts={{
@@ -83,7 +83,7 @@ const CategorySection = () => {
                         transition={{ delay: 0.2, duration: 0.5 }}
                     >
                         <h2 className="text-lg md:text-4xl font-bold text-zinc-900 tracking-tight">
-                            Order our best food options
+                             Categories 
                         </h2>
                     </MotionDiv>
 
@@ -95,8 +95,8 @@ const CategorySection = () => {
                         transition={{ delay: 0.2, duration: 0.5 }}
                         className="hidden md:flex gap-4 shrink-0"
                     >
-                        <CarouselPrevious className="static translate-y-0 translate-x-0 h-8 w-8 md:h-12 md:w-12 rounded-full border md:border-2 border-zinc-200 bg-white shadow-sm hover:bg-primary hover:text-white hover:border-primary transition-all duration-300" />
-                        <CarouselNext className="static translate-y-0 translate-x-0 h-8 w-8 md:h-12 md:w-12 rounded-full border md:border-2 border-zinc-200 bg-white shadow-sm hover:bg-primary hover:text-white hover:border-primary transition-all duration-300" />
+                        <CarouselPrevious className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-zinc-100 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 transition-all duration-300" />
+                        <CarouselNext className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-[#14A842] text-white hover:bg-[#108635] hover:text-white transition-all duration-300" />
                     </MotionDiv>
                 </div>
 
@@ -107,12 +107,17 @@ const CategorySection = () => {
                     transition={{ delay: 0.4, duration: 0.5 }}
                 >
                     <CarouselContent className="-ml-3 md:-ml-6">
-                        {categories.map((category: any) => (
-                            <CarouselItem key={category.categoryId} className="pl-3 md:pl-6 basis-auto">
-                                <CategoryCard
-                                    category={category}
-                                    branchId={firstBranchId}
-                                />
+                        {Array.from({ length: Math.ceil(categories.length / 2) }).map((_, index) => (
+                            <CarouselItem key={index} className="pl-3 md:pl-6 basis-auto">
+                                <div className="flex flex-col gap-8 md:gap-12">
+                                    {categories.slice(index * 2, index * 2 + 2).map((category: any) => (
+                                        <CategoryCard
+                                            key={category.categoryId}
+                                            category={category}
+                                            branchId={firstBranchId}
+                                        />
+                                    ))}
+                                </div>
                             </CarouselItem>
                         ))}
                     </CarouselContent>
