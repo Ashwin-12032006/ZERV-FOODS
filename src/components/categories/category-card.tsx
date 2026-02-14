@@ -16,11 +16,11 @@ const CategoryCard = ({ category, branchId }: CategoryCardProps) => {
             className="flex flex-col items-center gap-2 md:gap-4 group cursor-pointer w-20 md:w-auto"
         >
             {/* Image Container - Minimal, just the image */}
-            <div className="relative w-20 h-20 md:w-44 md:h-44 transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="relative w-20 h-20 md:w-32 md:h-32 transition-transform duration-300 group-hover:scale-110">
                 <img
                     src={category.categoryImageUrl || placeHolder.src}
                     alt={category.categoryName}
-                    className="w-full h-full object-cover rounded-2xl drop-shadow-sm group-hover:drop-shadow-lg transition-all duration-500"
+                    className="w-full h-full object-cover rounded-full drop-shadow-md group-hover:drop-shadow-xl transition-all duration-500"
                 />
             </div>
 

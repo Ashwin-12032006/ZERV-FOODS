@@ -9,13 +9,15 @@ import LocationSection from "@/components/location-section/location-section";
 
 export default function Home() {
   return (
-    <main className="mt-10 max-w-screen-2xl mx-auto space-y-8 md:space-y-16">
+    <main>
       <HeroSection />
       <CategorySection />
-      <FeaturedProducts />
-      <MealDonationSection />
-      <StorySection />
-      <LocationSection />
+      <div className="mt-8 md:mt-16 max-w-screen-2xl mx-auto space-y-8 md:space-y-16 px-4 md:px-0">
+        <FeaturedProducts />
+        <MealDonationSection />
+        <StorySection />
+        <LocationSection />
+      </div>
     </main>
   );
 }

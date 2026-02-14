@@ -12,6 +12,8 @@ import Autoplay from "embla-carousel-autoplay";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import SkeletonHero from "../skeletons/skeleton-hero";
 import OrderNowModal from "@/components/modals/order-now-modal";
+import Image from "next/image";
+import HeroSectionIcon from "@/assets/svgs/herosection_icon.svg";
 
 const HeroSection = () => {
   const [api, setApi] = useState<CarouselApi>();
@@ -96,7 +98,7 @@ const HeroSection = () => {
   if (!heroSections || heroSections.length === 0) return null;
 
   return (
-    <section className="bg-white rounded-lg py-4 px-4 md:px-0">
+    <section className="w-full bg-white">
       <Carousel
         opts={{
           watchDrag: false,
@@ -111,56 +113,62 @@ const HeroSection = () => {
       >
         <CarouselContent>
           {heroSections.map((section, index) => (
-            <CarouselItem key={section.heroSectionId || section._id}>
-              <div className="flex flex-col items-center justify-between md:flex-row gap-6 px-0 md:px-4">
-                <div className="flex flex-col gap-4 max-w-[588px] p-0 md:p-10">
-                  <div className="flex flex-col gap-2 ">
-                    <h1 className="font-montserrat text-4xl md:text-5xl font-bold">
+            <CarouselItem key={section.heroSectionId || section._id} className="pl-0">
+              <div className="flex flex-col-reverse md:flex-row w-full min-h-[500px] md:h-[600px] bg-white">
+                <div className="flex flex-col justify-center md:justify-start md:pt-[150px] w-full md:w-1/2 p-8 md:p-16 lg:px-24 gap-8">
+                  <div className="flex flex-col gap-4">
+                    <h1 className="font-montserrat text-3xl md:text-5xl font-extrabold leading-tight text-black">
                       {section.primaryHeading}
                     </h1>
-                    <p className="text-gray-700 font-inter text-lg">
+                    <p className="text-gray-600 font-inter text-lg md:text-xl leading-relaxed">
                       {section.secondaryHeading}
                     </p>
                   </div>
 
                   {section.displayButton && (
-                    <div>
-                      <button
-                        className="flex items-center border-2 border-transparent gap-2 h-fit rounded-lg px-2 md:px-4 py-1 md:py-2 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium"
-                        onClick={handleOrderNowClick}
-                      >
-                        {section.buttonLabel}
-                        <ArrowRight className="transition-transform group-hover:translate-x-1" />
-                      </button>
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-4 w-full">
+                      <div className="flex flex-row items-center justify-between gap-2 w-full">
+                        <button
+                          className="flex-shrink-0 flex items-center gap-2 h-fit rounded-full px-4 py-2.5 md:px-5 md:py-3 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium text-sm md:text-base transition-all shadow-lg hover:shadow-xl"
+                          onClick={handleOrderNowClick}
+                        >
+                          {section.buttonLabel}
+                        </button>
+                        
+                        <div className="flex-1 md:hidden flex items-center gap-2 bg-[#F5F5F5] backdrop-blur-sm p-1.5 pr-2 rounded-xl shadow-md border border-gray-100 min-w-0 relative mt-2">
+                           <div className="absolute -top-3 right-0 bg-white text-green-600 font-bold text-[10px] px-2 py-0.5 rounded-full shadow-sm border border-gray-100 whitespace-nowrap z-20">
+                             Rewards
+                           </div>
+                           <Image 
+                            src={HeroSectionIcon} 
+                            alt="Rewards Icon" 
+                            width={32} 
+                            height={32} 
+                            className="w-8 h-8 flex-shrink-0"
+                           />
+                           <div className="flex flex-col min-w-0">
+                             <p className="text-xs font-bold text-gray-600 leading-tight truncate">
+                               10+ Users <br/>
+                               <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned today</span>
+                             </p>
+                           </div>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
 
-                <div className="hidden md:block w-[750px] h-[500px] aspect-auto rounded-lg" style={{
-                  backgroundImage: `url(${section.imageUrl})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat',
-                }}>
-                  {!section.imageUrl && (
-                    <div className="w-[750px] h-[500px] bg-zinc-300 rounded-lg flex items-center justify-center">
-                    <span className="text-zinc-500">No image available</span>
-                  </div>
-                  )}
-                </div>
-
-                <div className="block md:hidden w-full h-[300px] rounded-lg overflow-hidden">
-                  {section.imageUrl ? (
-                    <img
-                      src={section.imageUrl}
-                      alt={section.primaryHeading}
-                      className="w-full h-full object-cover rounded-lg"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-zinc-300 rounded-lg flex items-center justify-center">
-                      <span className="text-zinc-500">No image available</span>
-                    </div>
-                  )}
+                <div className="w-full md:w-1/2 h-[300px] md:h-full relative overflow-hidden">
+                    {section.imageUrl ? (
+                      <div 
+                        className="w-full h-full bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
+                        style={{ backgroundImage: `url(${section.imageUrl})` }}
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
+                        <span className="text-zinc-400">No image available</span>
+                      </div>
+                    )}
                 </div>
               </div>
             </CarouselItem>
@@ -168,11 +176,11 @@ const HeroSection = () => {
         </CarouselContent>
 
         {/* the autoplay scroll bar thingy */}
-        <div className="flex flex-col md:flex-row justify-end items-center gap-4 mt-4 pr-0 md:pr-4">
+        {/* <div className="absolute bottom-8 left-8 md:left-16 lg:left-24 z-10 flex flex-col md:flex-row justify-start items-center gap-4">
           <div className="flex items-center gap-4">
             <button
               onClick={scrollPrev}
-              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
+              className="p-2 rounded-full bg-white/80 hover:bg-white text-primary shadow-md backdrop-blur-sm transition-colors"
               aria-label="Previous slide"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -197,7 +205,7 @@ const HeroSection = () => {
 
             <button
               onClick={scrollNext}
-              className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white"
+              className="p-2 rounded-full bg-white/80 hover:bg-white text-primary shadow-md backdrop-blur-sm transition-colors"
               aria-label="Next slide"
             >
               <ArrowRight className="w-5 h-5" />
@@ -206,21 +214,34 @@ const HeroSection = () => {
 
           <button
             onClick={toggleAutoplay}
-            className="w-24 p-2 rounded-full hover:bg-gray-100 font-montserrat border-2 border-gray-300"
+            className="p-2 rounded-full bg-white/80 hover:bg-white text-gray-700 shadow-md backdrop-blur-sm border border-gray-100 transition-colors"
             aria-label={isPlaying ? "Pause autoplay" : "Play autoplay"}
           >
             {isPlaying ? (
-              <div className="flex items-center gap-2">
-                <Pause className="w-5 h-5 text-red-700" />
-                <span>Pause</span>
-              </div>
+               <Pause className="w-5 h-5" />
             ) : (
-              <div className="flex items-center gap-2">
-                <Play className="w-5 h-5 text-green-700" />
-                <span>Play</span>
-              </div>
+               <Play className="w-5 h-5" />
             )}
           </button>
+        </div> */}
+
+        <div className="hidden md:absolute md:bottom-10 left-8 md:left-16 lg:left-24 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm p-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
+           <div className="absolute -top-3 right-4 bg-white text-green-600 font-bold text-xs px-3 py-1 rounded-full shadow-sm border border-gray-100">
+             Rewards
+           </div>
+           <Image 
+            src={HeroSectionIcon} 
+            alt="Rewards Icon" 
+            width={48} 
+            height={48} 
+            className="w-12 h-12"
+           />
+           <div className="flex flex-col">
+             <p className="text-sm font-bold text-gray-600 leading-tight">
+               10+ Users Earned 1000 <br/>
+               <span className="text-gray-500 font-semibold">Rewards today</span>
+             </p>
+           </div>
         </div>
       </Carousel>
 
