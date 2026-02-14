@@ -812,7 +812,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
     {
       name: "Vegetarian",
       initials: "V",
-      color: "text-[#1B9C28] border-[#1B9C28]",
+      color: "text-[#14A842] border-[#14A842]",
       Icon: require("lucide-react").Leaf,
     },
     {

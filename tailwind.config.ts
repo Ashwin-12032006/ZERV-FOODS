@@ -24,9 +24,9 @@ export default {
       colors: {
         background: "var(--background)",
         primary: {
-          DEFAULT: "var(--primary, #2a635c)",
-          hover: "color-mix(in srgb, var(--primary) 80%, black)",
-          light: "color-mix(in srgb, var(--primary) 10%, white)",
+          DEFAULT: "var(--primary)",
+          hover: "var(--primary-hover)",
+          light: "var(--primary-light)",
         },
         mint: "#E0EDEC",
         secondary: "var(--secondary, #b13515)",

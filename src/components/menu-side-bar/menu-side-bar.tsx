@@ -79,9 +79,7 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
     <div
       ref={containerRef}
       className="flex w-full flex-row py-4 md:py-2 md:flex-col gap-2 
-        overflow-x-auto md:overflow-y-auto md:h-[70vh] scrollbar
-        scrollbar-thumb-rounded-full scrollbar-track-rounded-full  
-        scrollbar-thumb-zinc-400 scrollbar-h-1 md:scrollbar-w-1"
+        overflow-x-auto md:overflow-y-auto md:h-[70vh] hide-scrollbar"
       aria-label="Menu categories"
     >
       {categories.map((category) => {
@@ -97,11 +95,10 @@ const MenuSidebar: React.FC<MenuSidebarProps> = ({
                 if (el) categoryRefs.current[category.categoryName] = el;
               }}
               onClick={() => onCategorySelect(category.categoryName)}
-              className={`text-left text-sm md:text-base py-2 px-4 rounded-md transition-colors text-nowrap ${
-                selectedCategory === category.categoryName
-                  ? "bg-secondary text-white"
-                  : "hover:bg-gray-100"
-              }`}
+              className={`text-left text-xs md:text-sm font-semibold py-2 px-4 rounded-md transition-colors text-nowrap ${selectedCategory === category.categoryName
+                ? "bg-primary text-white"
+                : "text-black hover:bg-gray-100"
+                }`}
               aria-current={
                 selectedCategory === category.categoryName ? "true" : "false"
               }

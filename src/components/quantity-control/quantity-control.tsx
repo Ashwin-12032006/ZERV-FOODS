@@ -21,6 +21,7 @@ interface QuantityControlProps {
   existingItemIndex?: number;
   isMenuCard?: boolean;
   isFeaturedCard?: boolean;
+  variant?: 'default' | 'outline';
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
@@ -35,6 +36,7 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   existingItemIndex,
   isMenuCard = false,
   isFeaturedCard = false,
+  variant = 'default',
 }) => {
 
   const dispatch = useDispatch();
@@ -171,6 +173,18 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
   const MotionButton = motion.button as any;
 
   if (quantity === 0) {
+    if (variant === 'outline') {
+      return (
+        <MotionButton
+          className="bg-white border border-primary text-primary hover:bg-primary/10 font-montserrat font-bold text-xs px-4 py-1.5 rounded-lg transition-colors shadow-sm active:scale-95 flex items-center justify-center gap-1"
+          onClick={handleAddToCart}
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add
+        </MotionButton>
+      );
+    }
+
     if (isFeaturedCard) {
       return (
         <MotionButton
@@ -183,11 +197,16 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
           <div className="absolute inset-0 bg-white/20 backdrop-blur-xl border border-white/30 group-hover/btn:bg-white/30 transition-colors" />
 
           {/* Animated Shine Effect */}
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full"
-            animate={{ x: ["100%", "-100%"] }}
-            transition={{ repeat: Infinity, duration: 4, ease: "linear", repeatDelay: 2 }}
-          />
+          {(() => {
+            const MotionDiv = motion.div as any;
+            return (
+              <MotionDiv
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full"
+                animate={{ x: ["100%", "-100%"] }}
+                transition={{ repeat: Infinity, duration: 4, ease: "linear", repeatDelay: 2 }}
+              />
+            );
+          })()}
 
           <span className="relative flex items-center gap-1.5 text-white font-bold font-montserrat tracking-wide text-[13px] md:text-sm drop-shadow-sm uppercase">
             <Plus className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[3]" />

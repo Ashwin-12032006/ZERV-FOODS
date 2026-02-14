@@ -3,10 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --primary: #2a635c;
+  --primary: #14A842;
+  --primary-hover: #108635;
+  --primary-light: #E8F6EC;
   --secondary: #b13515;
   --text: #333333;
   --background: #f4f4f4;
+  --radius: 0.5rem;
 }
 
 
@@ -14,10 +17,12 @@
   border-radius: 0% !important;
   rotate: 45deg !important;
 }
+
 .swiper-pagination-bullet-inactive {
   background-color: var(--primary) !important;
   border-radius: 0% !important;
 }
+
 .swiper-pagination-bullet-active {
   background-color: var(--primary) !important;
   border-radius: 0% !important;
@@ -28,9 +33,7 @@
     color: var(--text);
     background-color: var(--background);
   }
-  :root {
-    --radius: 0.5rem;
-  }
+
   .rupee {
     font-family: var(--font-inter), 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
   }
@@ -43,11 +46,13 @@
 
 /* Utility to hide scrollbar while keeping scroll functionality */
 .hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
+
 .hide-scrollbar::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari and Opera */
+  display: none;
+  /* Chrome, Safari and Opera */
 }
-
-

@@ -20,6 +20,10 @@ import DietaryFilter from "@/components/dietary-filter/dietary-filter";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 import CartModal from "@/components/modals/cart-modal";
 
+import { Switch } from "@/components/ui/switch";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import AboutUs from "@/components/menu/about-us";
+
 // Add interface for category data
 interface ICategory {
   _id: string;
@@ -126,23 +130,21 @@ const Menu = () => {
   const [visibleCategories, setVisibleCategories] = useState<number>(2); // Show first 2 categories initially
 
   // Add refs to track category sections for scroll spy
-  const [categoryRefs, setCategoryRefs] = useState({});
+  const categoryRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Add a ref for the scrollable container holding the menu items
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
   // Function to create refs for each category section
   const createCategoryRef = (categoryId) => (element) => {
-    if (element && !categoryRefs[categoryId]) {
-      setCategoryRefs((prev) => ({
-        ...prev,
-        [categoryId]: element,
-      }));
+    if (element) {
+      categoryRefs.current[categoryId] = element;
     }
   };
 
   // Add new states for search text and search expansion
   const [searchText, setSearchText] = useState("");
+  const [showNonVegOnly, setShowNonVegOnly] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
 
   // Mobile search state
@@ -155,6 +157,9 @@ const Menu = () => {
   const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<
     { _id: string; dietaryOptionName: string; dietaryOptionId: string }[]
   >([]);
+
+  // Add state for active tab (Menu vs About)
+  const [activeTab, setActiveTab] = useState<'menu' | 'about'>('menu');
 
   // Focus mobile search input when expanded
   useEffect(() => {
@@ -209,6 +214,13 @@ const Menu = () => {
             )
           );
         }
+        // Filter by Non-Veg if enabled (Exclude Vegetarian/Vegan)
+        if (showNonVegOnly) {
+          filteredItems = filteredItems.filter((item) =>
+            !item.dietaryOptions.some((opt) => opt === "Vegetarian" || opt === "Vegan")
+          );
+        }
+
         return { ...category, items: filteredItems };
       })
       .filter((category) => category.categoryId === "discount" || category.items.length > 0)
@@ -228,6 +240,14 @@ const Menu = () => {
             )
           );
         }
+
+        // Filter by Non-Veg if enabled (Exclude Vegetarian/Vegan)
+        if (showNonVegOnly) {
+          filteredItems = filteredItems.filter((item) =>
+            !item.dietaryOptions.some((opt) => opt === "Vegetarian" || opt === "Vegan")
+          );
+        }
+
         return { ...category, items: filteredItems };
       })
       .filter((category) => category.categoryId === "discount" || category.items.length > 0);
@@ -303,7 +323,7 @@ const Menu = () => {
         });
 
       setCategories([featuredCategory, ...categoriesWithItems]);
-      setSelectedCategory("Featured Items"); // Make Featured Items the default selected category
+      setSelectedCategory("Most Ordered"); // Make Most Ordered the default selected category
       setSelectedCategoryId("featured-items");
     }
   }, [categoriesData]);
@@ -352,15 +372,7 @@ const Menu = () => {
       const categoriesMap = {};
       const categorizedData = [];
 
-      // Only create Discount category if there are coupons available
-      if (shouldShowCoupons) {
-        categorizedData.push({
-          categoryName: "Discount",
-          description: "Special offers and coupons. Please note: only one offer can be applied per order.",
-          categoryId: "discount",
-          items: [], // Will be populated with BOGO items below
-        });
-      }
+      // Remove Discount category creation - now moved above Explore Menu
 
       // Create Featured Items category
       const featuredItems = itemsArray.filter((item) => item.isFeatured);
@@ -442,30 +454,7 @@ const Menu = () => {
         }
       });
 
-      // Populate Discount category with BOGO items
-      const discountCategoryIndex = categorizedData.findIndex(
-        (cat) => cat.categoryId === "discount"
-      );
-
-      if (discountCategoryIndex !== -1) {
-        // Collect all BOGO items from all categories using a Map to prevent duplicates
-        const bogoItemsMap = new Map<string, IMenuItem>();
-        categorizedData.forEach((category) => {
-          if (category.categoryId !== "discount") {
-            category.items.forEach((item) => {
-              if (item.bogoOffer && !bogoItemsMap.has(item.productId)) {
-                bogoItemsMap.set(item.productId, item);
-              }
-            });
-          }
-        });
-
-        // Convert Map to array
-        const bogoItems = Array.from(bogoItemsMap.values());
-
-        // Update the discount category with BOGO items
-        categorizedData[discountCategoryIndex].items = bogoItems;
-      }
+      // BOGO items are now handled within their respective categories
 
       // Update both states
       setCategorizedProducts(categorizedData);
@@ -477,17 +466,14 @@ const Menu = () => {
         description: category.description,
         categoryId: category.categoryId,
         items: category.items,
-        sequence: category.categoryId === "discount" ? -2 : category.categoryId === "featured-items" ? -1 : index,
+        sequence: category.categoryId === "featured-items" ? -1 : index,
       }));
 
       setCategories(sidebarCategories);
 
-      // Set default selected category - prioritize Discount if available, then Featured Items
-      if (shouldShowCoupons) {
-        setSelectedCategory("Discount");
-        setSelectedCategoryId("discount");
-      } else if (featuredItems.length > 0) {
-        setSelectedCategory("Featured Items");
+      // Set default selected category - prioritize Featured Items
+      if (featuredItems.length > 0) {
+        setSelectedCategory("Most Ordered");
         setSelectedCategoryId("featured-items");
       } else if (categorizedData.length > 0) {
         setSelectedCategory(categorizedData[0].categoryName);
@@ -509,12 +495,12 @@ const Menu = () => {
       // Set a new timeout to update the category after scrolling stops
       scrollTimeout = setTimeout(() => {
         // Scroll spy - find which category is currently in view
-        if (Object.keys(categoryRefs).length > 0) {
+        if (Object.keys(categoryRefs.current).length > 0) {
           let foundCategory = null;
           let smallestDistance = Infinity;
 
           // Find the category closest to the top of the viewport
-          for (const [categoryId, ref] of Object.entries(categoryRefs)) {
+          for (const [categoryId, ref] of Object.entries(categoryRefs.current)) {
             const element = ref;
             if (element) {
               const { top } = element.getBoundingClientRect();
@@ -542,14 +528,24 @@ const Menu = () => {
     };
 
     window.addEventListener("scroll", handleScroll);
+
+    // Also attach scroll listener to the content container if it exists
+    const container = contentContainerRef.current;
+    if (container) {
+      container.addEventListener("scroll", handleScroll);
+    }
+
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      if (container) {
+        container.removeEventListener("scroll", handleScroll);
+      }
       // Clear any pending timeout when component unmounts
       if (scrollTimeout) {
         clearTimeout(scrollTimeout);
       }
     };
-  }, [categorizedProducts.length, categoryRefs, categories, selectedCategory]);
+  }, [categorizedProducts.length, categories, selectedCategory]);
 
   // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
@@ -568,7 +564,7 @@ const Menu = () => {
     if (categorizedProducts.length === 0) return;
 
     // Make sure the category ref exists
-    const ref = categoryRefs[category.categoryId];
+    const ref = categoryRefs.current[category.categoryId];
     if (!ref) return;
 
     // Calculate global target scroll position with 80px offset
@@ -610,237 +606,295 @@ const Menu = () => {
     return featuredItems;
   };
 
+  const renderCategoryTitle = (name: string) => {
+    const words = name.split(" ");
+    const firstWord = words[0];
+    const rest = words.slice(1).join(" ");
+
+    return (
+      <span className="font-montserrat text-lg md:text-xl font-bold">
+        <span className="text-primary italic">{firstWord}</span>
+        {rest && <span className="text-black"> {rest}</span>}
+      </span>
+    );
+  };
+
   return (
-    <>
-      <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
-        {branchLoading ? (
-          <SkeletonOrderDetails />
-        ) : (
-          selectedBranch && <OrderDetails selectedBranch={selectedBranch} />
-        )}
-        <DietaryFilter
-          selectedOptions={selectedDietaryOptions}
-          setSelectedOptions={setSelectedDietaryOptions}
-        />
-        <div className="flex flex-col md:flex-row h-full w-full">
-          {/* Mobile: Sticky search + category tabs that stick to top when scrolled */}
-          {/* Desktop: Traditional sidebar */}
+    <div className="min-h-screen bg-[#F7F7F7]">
+      <main className="pb-14 w-full">
+        {/* Full Width Top Section */}
+        <div className="w-full">
+          {branchLoading ? (
+            <div className="max-w-screen-2xl mx-auto md:px-8">
+              <SkeletonOrderDetails />
+            </div>
+          ) : (
+            selectedBranch && (
+              <div className="w-full">
+                <OrderDetails selectedBranch={selectedBranch} />
+              </div>
+            )
+          )}
 
-          {/* Mobile sticky header - sticks to top when scrolled past */}
-          <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm">
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              {/* Search Icon / Expandable Search */}
-              {showMobileSearch ? (
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    ref={mobileSearchInputRef}
-                    type="text"
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search Menu"
-                    className="w-full border border-gray-200 rounded-full py-2 pl-9 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-                    onBlur={() => {
-                      if (!searchText) setShowMobileSearch(false);
-                    }}
-                  />
-                  <button
-                    onClick={() => {
-                      setSearchText("");
-                      setShowMobileSearch(false);
-                    }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
+          {/* Offers and Navigation - Full Width Card */}
+          <div className="w-full bg-white border-b border-gray-200 shadow-sm mb-8">
+            <div className="w-full max-w-full mx-auto px-[5%] py-6">
+              <div className="mb-8">
+                <CouponsMenuSlider
+                  branchId={branchId!}
+                  coupons={coupons}
+                  isLoading={couponsLoading}
+                  error={couponsError}
+                  isAuthenticated={isAuthenticated}
+                  onSignInRequired={() => setIsSignInOpen(true)}
+                />
+              </div>
+
+              <div className="flex items-center gap-10">
                 <button
-                  onClick={() => setShowMobileSearch(true)}
-                  className="shrink-0 p-2.5 rounded-full border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-95"
-                  aria-label="Search menu"
+                  onClick={() => setActiveTab('menu')}
+                  className={`pb-4 text-base font-bold transition-all ${activeTab === 'menu'
+                    ? "text-primary border-b-2 border-primary"
+                    : "text-gray-500 hover:text-gray-900"
+                    }`}
                 >
-                  <Search className="w-4 h-4 text-gray-600" />
+                  Menu
                 </button>
-              )}
-
-              {/* Horizontal Category Tabs */}
-              {!showMobileSearch && (
-                <div
-                  ref={mobileCategoryContainerRef}
-                  className="flex-1 overflow-x-auto hide-scrollbar"
+                <button
+                  onClick={() => setActiveTab('about')}
+                  className={`pb-4 text-base font-bold transition-all ${activeTab === 'about'
+                    ? "text-primary border-b-2 border-primary"
+                    : "text-gray-500 hover:text-gray-900"
+                    }`}
                 >
-                  <div className="flex gap-2">
-                    {categories.map((category) => {
-                      if (
-                        category.categoryId === "featured-items" ||
-                        category.categoryId === "discount" ||
-                        (category.items && category.items.length > 0)
-                      ) {
-                        return (
-                          <button
-                            key={category._id}
-                            ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
-                            onClick={() => handleCategorySelect(category.categoryName)}
-                            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${selectedCategory === category.categoryName
-                              ? "bg-secondary text-white shadow-sm"
-                              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                              }`}
-                          >
-                            {category.categoryName}
-                          </button>
-                        );
-                      }
-                      return null;
-                    })}
-                  </div>
-                </div>
-              )}
+                  About
+                </button>
+              </div>
             </div>
           </div>
+        </div>
 
-          {/* Desktop sidebar - hidden on mobile */}
-          <aside className="hidden md:block flex-0 md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-background sticky top-20 self-start p-4 border-r-2 border-zinc-200 overflow-y-auto">
-            <div className="sticky top-0 pb-6 border-b bg-background">
-              <div className="relative">
-                <input
-                  type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Search Menu"
-                  className="w-full border-2 border-zinc-200 p-2 rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                />
-                {searchText && (
-                  <button
-                    onClick={() => setSearchText("")}
-                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-red-600 hover:text-red-400 hover:-rotate-90 transition-transform duration-200"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+        {activeTab === 'menu' ? (
+          <>
+            {/* Constrained Menu Section */}
+            <div className="max-w-full mx-auto px-[5%]">
+              <h1 className="text-3xl font-bold font-montserrat tracking-tight">
+                <span className="text-primary italic">Explore</span> <span className="text-black">Menu</span>
+              </h1>
+              <p className="text-[10px] md:text-[10px] text-black font-inter">
+                Savor the most loved dishes from our Kitchen , Crafted with passion , love and served fresh
+              </p>
+              <hr className="border-gray-400 mt-5 mb-2" />
             </div>
-            <MenuSidebar
-              categories={categories}
-              selectedCategory={selectedCategory}
-              onCategorySelect={handleCategorySelect}
-              isLoading={categoriesLoading}
-            />
-          </aside>
-          <div
-            ref={contentContainerRef}
-            className="flex flex-col flex-1 w-full md:w-fit p-4 gap-6 overflow-y-auto"
-          >
-            {productsLoading || menuLoading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {[...Array(4)].map((_, index) => (
-                  <SkeletonMenuItem key={index} />
-                ))}
-              </div>
-            ) : menuError ? (
-              <div className="text-center py-8 text-red-500">
-                Error loading menu. Please try again.
-              </div>
-            ) : filteredCategories && filteredCategories.length > 0 ? (
-              <>
-                {/* Existing Categories */}
-                {filteredCategories.map((category) => (
-                  <div
-                    key={category.categoryId}
-                    className="space-y-6"
-                    ref={createCategoryRef(category.categoryId)}
-                    id={`category-${category.categoryId}`}
-                  >
-                    <div className="flex flex-col font-inter">
-                      <div className="self-start font-montserrat text-xl md:text-2xl font-medium">
-                        {category.categoryName}
+            <div className="flex flex-col md:flex-row h-full w-full px-[5%]">
+              {/* Mobile: Sticky search + category tabs that stick to top when scrolled */}
+              {/* Desktop: Traditional sidebar */}
+
+              {/* Mobile sticky header - sticks to top when scrolled past */}
+              <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm">
+                <div className="flex items-center gap-3 px-3 py-2.5">
+                  {/* Search Icon / Expandable Search */}
+                  {showMobileSearch ? (
+                    <div className="flex-1 relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        ref={mobileSearchInputRef}
+                        type="text"
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        placeholder="Search Menu"
+                        className="w-full border border-gray-200 rounded-full py-2 pl-9 pr-8 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                        onBlur={() => {
+                          if (!searchText) setShowMobileSearch(false);
+                        }}
+                      />
+                      <button
+                        onClick={() => {
+                          setSearchText("");
+                          setShowMobileSearch(false);
+                        }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setShowMobileSearch(true)}
+                      className="shrink-0 p-2.5 rounded-full border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-95"
+                      aria-label="Search menu"
+                    >
+                      <Search className="w-4 h-4 text-gray-600" />
+                    </button>
+                  )}
+
+                  {/* Horizontal Category Tabs */}
+                  {!showMobileSearch && (
+                    <div
+                      ref={mobileCategoryContainerRef}
+                      className="flex-1 overflow-x-auto hide-scrollbar"
+                    >
+                      <div className="flex gap-2">
+                        {categories.map((category) => {
+                          if (
+                            category.categoryId === "featured-items" ||
+                            category.categoryId === "discount" ||
+                            (category.items && category.items.length > 0)
+                          ) {
+                            return (
+                              <button
+                                key={category._id}
+                                ref={(el) => { mobileCategoryRefs.current[category.categoryName] = el; }}
+                                onClick={() => handleCategorySelect(category.categoryName)}
+                                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all active:scale-95 ${selectedCategory === category.categoryName
+                                  ? "bg-primary text-white shadow-sm"
+                                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                  }`}
+                              >
+                                {category.categoryName}
+                              </button>
+                            );
+                          }
+                          return null;
+                        })}
                       </div>
-                      <div className="text-sm md:text-base font-normal">
-                        {category.description}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Desktop sidebar - hidden on mobile */}
+              <aside className="hidden md:block flex-0 md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-transparent sticky top-20 self-start p-4 border-r-2 border-zinc-200 overflow-y-auto">
+                <div className="sticky top-0 pb-6 border-b bg-transparent">
+
+                  <MenuSidebar
+                    categories={categories}
+                    selectedCategory={selectedCategory}
+                    onCategorySelect={handleCategorySelect}
+                    isLoading={categoriesLoading}
+                  />
+                </div>
+              </aside>
+              <div
+                ref={contentContainerRef}
+                className="flex flex-col flex-1 w-full md:w-fit p-4 px-10 gap-6 overflow-y-auto"
+              >
+                {productsLoading || menuLoading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[...Array(6)].map((_, index) => (
+                      <SkeletonMenuItem key={index} />
+                    ))}
+                  </div>
+                ) : menuError ? (
+                  <div className="text-center py-8 text-red-500">
+                    Error loading menu. Please try again.
+                  </div>
+                ) : filteredCategories && filteredCategories.length > 0 ? (
+                  <>
+                    <div className="flex justify-between items-center sticky top-0 pb-3 pt-2 z-10 gap-2">
+                      <div className="relative flex-1 max-w-md">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                        <input
+                          type="text"
+                          value={searchText}
+                          onChange={(e) => setSearchText(e.target.value)}
+                          placeholder="Search your Favourite Foods"
+                          className="w-full border border-gray-200 rounded-lg py-2 pl-9 pr-8 text-[11px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-inter"
+                        />
+                        {searchText && (
+                          <button
+                            onClick={() => setSearchText("")}
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <DietaryFilter
+                          selectedOptions={selectedDietaryOptions}
+                          setSelectedOptions={setSelectedDietaryOptions}
+                          hideTags={true}
+                        />
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold font-inter text-[#101828]">Non Veg</span>
+                          <Switch
+                            checked={showNonVegOnly}
+                            onCheckedChange={setShowNonVegOnly}
+                            className="data-[state=checked]:bg-[#FFE5E5] data-[state=unchecked]:bg-[#FFE5E5]"
+                            thumbClassName="data-[state=checked]:bg-[#A81010] data-[state=unchecked]:bg-[#A81010]"
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Special rendering for Discount category */}
-                    {category.categoryId === "discount" ? (
-                      <div className="w-full space-y-8">
-                        {/* Other Coupons Section - Now shows ALL coupons including BOGO */}
-                        {shouldShowCoupons && coupons.length > 0 && (
-                          <div>
-                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
-                              Special Offers
-                            </h3>
-                            <CouponsMenuSlider
-                              branchId={branchId!}
-                              coupons={coupons}
-                              isLoading={couponsLoading}
-                              error={couponsError}
-                              isAuthenticated={isAuthenticated}
-                              onSignInRequired={() => setIsSignInOpen(true)}
-                            />
-                          </div>
-                        )}
-
-                        {/* BOGO Items Section */}
-                        {category.items && category.items.length > 0 && (
-                          <div>
-                            <h3 className="font-semibold text-xl mb-4 font-montserrat">
-                              Buy 1 Get 1 Free Offers
-                            </h3>
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                              {category.items.map((item) => (
-                                <MenuItemCard
-                                  key={`discount-${item.productId}`}
-                                  item={item}
-                                  branchId={branchId!}
-                                  onPressCard={() => {
-                                    dispatch(
-                                      openItemDetailsModal({
-                                        productId: item.productId,
-                                        branchId: branchId!,
-                                      })
-                                    );
-                                  }}
-                                />
-                              ))}
+                    {/* Existing Categories */}
+                    <Accordion
+                      type="multiple"
+                      defaultValue={filteredCategories.map((c) => c.categoryId)}
+                      className="w-full space-y-4"
+                      key={filteredCategories.map((c) => c.categoryId).join(",")}
+                    >
+                      {filteredCategories.map((category) => (
+                        <AccordionItem
+                          key={category.categoryId}
+                          value={category.categoryId}
+                          className="border-none"
+                          ref={createCategoryRef(category.categoryId)}
+                          id={`category-${category.categoryId}`}
+                        >
+                          <AccordionTrigger className="hover:no-underline bg-white rounded-lg px-6 py-5 shadow-sm mb-2 transition-all duration-200">
+                            <div className="flex flex-col text-left w-full pr-4">
+                              {renderCategoryTitle(category.categoryName)}
+                              <div className="text-[10px] font-medium text-gray-500 font-inter mt-1 line-clamp-2">
+                                {category.description}
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {category.items && category.items.length > 0 ? (
-                          category.items.map((item) => (
-                            <MenuItemCard
-                              key={`${category.categoryId}-${item.productId}`}
-                              item={item}
-                              branchId={branchId!}
-                              onPressCard={() => {
-                                dispatch(
-                                  openItemDetailsModal({
-                                    productId: item.productId,
-                                    branchId: branchId!,
-                                  })
-                                );
-                              }}
-                            />
-                          ))
-                        ) : (
-                          <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                            <NoData text="No items in this category" />
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          </AccordionTrigger>
+                          <AccordionContent className="pt-4">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              {category.items && category.items.length > 0 ? (
+                                category.items.map((item) => (
+                                  <MenuItemCard
+                                    key={`${category.categoryId}-${item.productId}`}
+                                    item={item}
+                                    branchId={branchId!}
+                                    onPressCard={() => {
+                                      dispatch(
+                                        openItemDetailsModal({
+                                          productId: item.productId,
+                                          branchId: branchId!,
+                                        })
+                                      );
+                                    }}
+                                  />
+                                ))
+                              ) : (
+                                <div className="col-span-full flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                                  <NoData text="No items in this category" />
+                                </div>
+                              )}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </>
+                ) : (
+                  <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
+                    <NoData text="No menu items available" />
                   </div>
-                ))}
-              </>
-            ) : (
-              <div className="col-span-2 flex flex-col items-center justify-center gap-2 text-center font-montserrat py-24 text-zinc-400">
-                <NoData text="No menu items available" />
+                )}
               </div>
-            )}
+            </div>
+          </>
+        ) : (
+          <div className="max-w-full mx-auto px-[5%]">
+            {selectedBranch && <AboutUs branch={selectedBranch} />}
           </div>
-        </div>
+        )}
       </main>
 
       {/* Floating Cart Bar - Mobile Only */}
@@ -871,7 +925,7 @@ const Menu = () => {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
       />
-    </>
+    </div>
   );
 };
 
