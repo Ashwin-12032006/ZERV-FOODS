@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter, Montserrat, Raleway, Lexend } from "next/font/google";
 import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
@@ -26,6 +26,20 @@ const montserrat = Montserrat({
   display: "swap",
   style: ["normal", "italic"],
   variable: "--font-montserrat",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+const raleway = Raleway({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-raleway",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+const lexend = Lexend({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-lexend",
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
@@ -90,7 +104,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${montserrat.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${lexend.variable} antialiased`}
         suppressHydrationWarning={true}
       >
         <DynamicCanonical />

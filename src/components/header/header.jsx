@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { User, ShoppingBag } from "lucide-react";
 import { Icons } from "@/components/icons";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
@@ -67,9 +67,38 @@ const Header = () => {
     }, 0);
   };
 
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Show header if:
+      // 1. Scrolling UP
+      // 2. At the very top of the page (e.g. < 10px)
+      if (currentScrollY < lastScrollY || currentScrollY < 10) {
+        setIsVisible(true);
+      }
+      // Hide header if:
+      // 1. Scrolling DOWN
+      // 2. Not at the very top
+      else if (currentScrollY > lastScrollY && currentScrollY > 10) {
+        setIsVisible(false);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
   return (
-    <header className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[100] min-h-16 border-b border-zinc-100 ${isMenuPage ? "md:sticky" : "sticky"
-      }`}>
+    <header
+      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 transition-transform duration-300 ${isMenuPage ? "md:sticky" : "sticky"
+        } ${!isVisible ? "-translate-y-full" : "translate-y-0"}`}
+    >
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
       <section className="flex items-center h-full w-full py-2 px-[5%]">
         {/* Left: Logo */}
@@ -120,24 +149,35 @@ const Header = () => {
 
           {/* User Profile Button - Desktop */}
           <button
-            className="hidden md:flex items-center gap-2 border border-primary rounded-lg px-3 py-1.5 text-primary font-semibold hover:bg-primary/10 transition-colors text-sm"
+            className="hidden md:flex items-center gap-2 border border-primary rounded-[10px] px-4 py-2.5 text-primary font-raleway font-semibold hover:bg-primary/10 transition-colors text-base leading-[100%]"
             onClick={handleAuthClick}
           >
-            <User className="w-4 h-4" />
-            <span>{isAuthenticated ? `Hi, ${customerInfo?.firstName || 'User'}` : "Hi, John"}</span>
+            <svg width="15" height="15" viewBox="0 0 21 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M1.00037 17.9375C1.00037 16.7109 1.48764 15.5345 2.355 14.6671C3.22235 13.7998 4.39874 13.3125 5.62537 13.3125H14.8754C16.102 13.3125 17.2784 13.7998 18.1457 14.6671C19.0131 15.5345 19.5004 16.7109 19.5004 17.9375C19.5004 18.5508 19.2567 19.139 18.8231 19.5727C18.3894 20.0064 17.8012 20.25 17.1879 20.25H3.31287C2.69955 20.25 2.11136 20.0064 1.67768 19.5727C1.244 19.139 1.00037 18.5508 1.00037 17.9375Z"
+                stroke="currentColor"
+                strokeWidth="2.5" strokeLinejoin="round" />
+              <path
+                d="M10.2504 8.6875C12.1661 8.6875 13.7191 7.13449 13.7191 5.21875C13.7191 3.30301 12.1661 1.75 10.2504 1.75C8.33463 1.75 6.78162 3.30301 6.78162 5.21875C6.78162 7.13449 8.33463 8.6875 10.2504 8.6875Z"
+                stroke="currentColor"
+                strokeWidth="2.5" />
+            </svg>
+            <span>{isAuthenticated ? `Hi, ${customerInfo?.firstName || 'User'}` : "Sign In"}</span>
           </button>
 
           {/* Divider */}
-          <div className="hidden md:block h-6 w-px bg-zinc-200 mx-1"></div>
+          <div className="hidden md:block h-6 w-[2px] bg-zinc-200 mx-1"></div>
 
           {/* Cart Button */}
           {pathname !== "/checkout" && (
             <button
-              className="flex items-center gap-2 bg-primary text-white rounded-lg px-3 py-1.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md text-sm"
+              className="flex items-center gap-2 bg-primary text-white rounded-[10px] px-4 py-2.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md text-base font-raleway leading-[100%]"
               onClick={() => setIsCartOpen(true)}
             >
               <div className="relative">
-                <ShoppingBag className="w-4 h-4" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20.25 3.75H3.75C3.35218 3.75 2.97064 3.90804 2.68934 4.18934C2.40804 4.47064 2.25 4.85218 2.25 5.25V18.75C2.25 19.1478 2.40804 19.5294 2.68934 19.8107C2.97064 20.092 3.35218 20.25 3.75 20.25H20.25C20.6478 20.25 21.0294 20.092 21.3107 19.8107C21.592 19.5294 21.75 19.1478 21.75 18.75V5.25C21.75 4.85218 21.592 4.47064 21.3107 4.18934C21.0294 3.90804 20.6478 3.75 20.25 3.75ZM20.25 18.75H3.75V5.25H20.25V18.75ZM16.5 8.25C16.5 9.44347 16.0259 10.5881 15.182 11.432C14.3381 12.2759 13.1935 12.75 12 12.75C10.8065 12.75 9.66193 12.2759 8.81802 11.432C7.97411 10.5881 7.5 9.44347 7.5 8.25C7.5 8.05109 7.57902 7.86032 7.71967 7.71967C7.86032 7.57902 8.05109 7.5 8.25 7.5C8.44891 7.5 8.63968 7.57902 8.78033 7.71967C8.92098 7.86032 9 8.05109 9 8.25C9 9.04565 9.31607 9.80871 9.87868 10.3713C10.4413 10.9339 11.2044 11.25 12 11.25C12.7956 11.25 13.5587 10.9339 14.1213 10.3713C14.6839 9.80871 15 9.04565 15 8.25C15 8.05109 15.079 7.86032 15.2197 7.71967C15.3603 7.57902 15.5511 7.5 15.75 7.5C15.9489 7.5 16.1397 7.57902 16.2803 7.71967C16.421 7.86032 16.5 8.05109 16.5 8.25Z" fill="currentColor" />
+                </svg>
                 {cart?.items && Object.keys(cart.items).length > 0 && (
                   <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-bold rounded-full h-3.5 w-3.5 flex items-center justify-center border border-white">
                     {getTotalQuantity()}
