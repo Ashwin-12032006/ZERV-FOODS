@@ -32,16 +32,41 @@ const montserrat = Montserrat({
 const raleway = Raleway({
   subsets: ["latin"],
   display: "swap",
+  style: ["normal", "italic"],
   variable: "--font-raleway",
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+const proxima = localFont({
+  src: [
+    {
+      path: "./fonts/ProximaNova-Regular.otf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ProximaNova-Bold.otf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ProximaNova-ExtraBold.otf",
+      weight: "800",
+      style: "normal",
+    },
+  ],
+  variable: "--font-proxima",
+  display: "swap",
+  fallback: ["Montserrat", "sans-serif"],
 });
 
 const lexend = Lexend({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-lexend",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["100","200","300","400","500","600","700","800","900"],
 });
+
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -104,7 +129,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${lexend.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${lexend.variable} ${proxima.variable} antialiased `}
         suppressHydrationWarning={true}
       >
         <DynamicCanonical />

@@ -21,6 +21,7 @@ export default {
         inter: ["var(--font-inter)"],
         montserrat: ["var(--font-montserrat)"],
         raleway: ["var(--font-raleway)"],
+        proxima: ["var(--font-proxima)", "var(--font-montserrat)", "sans-serif"],
         lexend: ["var(--font-lexend)"],
         graphik: ["Graphik Trial", "sans-serif"],
       },
