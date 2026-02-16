@@ -10,6 +10,8 @@ import { DynamicCanonical } from "@/components/dynamic-canonical";
 
 import { SEOService } from "@/services/seo.service";
 import { headers } from "next/headers";
+import localFont from 'next/font/local';
+
 
 export const dynamic = 'force-dynamic';
 
