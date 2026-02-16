@@ -50,6 +50,7 @@ import {
 } from "@/store/system/system.slice";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { mapTimezone } from "@/lib/timezone-utils";
 
 // Define types for the Redux state
 interface OrderState {
@@ -112,7 +113,7 @@ interface AddressData {
 const createDateTime = (date: Date, timeStr: string, timezone: string) => {
   const [hours, minutes] = timeStr.split(":").map(Number);
   // Create a moment object in the branch's timezone
-  const dt = moment.tz(timezone);
+  const dt = moment.tz(mapTimezone(timezone));
   // Set the date and time
   dt.set({
     year: date.getFullYear(),
@@ -135,55 +136,63 @@ const formatTimeDisplay = (timeStr: string) => {
 const isBranchOpen = (branch: IBranch, orderType: "pickup" | "delivery") => {
   if (!branch?.hours || !branch?.timezone) return false;
 
-  const now = moment().tz(branch.timezone);
-  const currentDay = now.format("dddd").toLowerCase();
-  const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
+  try {
+    const tzValue = mapTimezone(branch.timezone);
+    const now = moment().tz(tzValue);
+    const currentDay = now.format("dddd").toLowerCase();
+    const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
 
-  const daySchedule = branch.hours[hoursKey]?.find(
-    (schedule) => schedule.day === currentDay && !schedule.isClosed
-  );
+    const hoursToCheck = branch.hours[hoursKey] || [];
 
-  // Check current day's schedule
-  if (daySchedule?.activeHours) {
-    const isOpenToday = daySchedule.activeHours.some((period) => {
-      const [openHours, openMins] = period.open.split(":").map(Number);
-      const [closeHours, closeMins] = period.close.split(":").map(Number);
+    // 1. Check current day's schedule
+    const todaySchedule = hoursToCheck.find(
+      (schedule) => schedule.day === currentDay && !schedule.isClosed
+    );
 
-      const openTime = now.clone().set({ hour: openHours, minute: openMins, second: 0 });
-      let closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+    if (todaySchedule?.activeHours) {
+      const isOpenToday = todaySchedule.activeHours.some((period) => {
+        const [openHours, openMins] = period.open.split(":").map(Number);
+        const [closeHours, closeMins] = period.close.split(":").map(Number);
 
-      // Handle overnight hours (e.g., 22:00-02:00)
-      if (closeTime.isSameOrBefore(openTime)) {
-        closeTime = closeTime.add(1, 'day');
-      }
+        const openTime = now.clone().set({ hour: openHours, minute: openMins, second: 0, millisecond: 0 });
+        let closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0, millisecond: 0 });
 
-      return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
-    });
-
-    if (isOpenToday) return true;
-  }
-
-  // Check if previous day's overnight hours extend into today (e.g., it's 1 AM Tuesday, check Monday's overnight hours)
-  const previousDay = now.clone().subtract(1, 'day').format("dddd").toLowerCase();
-  const previousDaySchedule = branch.hours[hoursKey]?.find(
-    (schedule) => schedule.day === previousDay && !schedule.isClosed
-  );
-
-  if (previousDaySchedule?.activeHours) {
-    return previousDaySchedule.activeHours.some((period) => {
-      const [openHours, openMins] = period.open.split(":").map(Number);
-      const [closeHours, closeMins] = period.close.split(":").map(Number);
-
-      // Only check if this is an overnight period (close time < open time)
-      if (closeHours < openHours || (closeHours === openHours && closeMins < openMins)) {
-        const yesterday = now.clone().subtract(1, 'day');
-        const openTime = yesterday.clone().set({ hour: openHours, minute: openMins, second: 0 });
-        const closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0 });
+        if (closeTime.isSameOrBefore(openTime)) {
+          closeTime = closeTime.add(1, 'day');
+        }
 
         return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
-      }
-      return false;
-    });
+      });
+
+      if (isOpenToday) return true;
+    }
+
+    // 2. Check previous day's overnight hours
+    const previousDayName = now.clone().subtract(1, 'day').format("dddd").toLowerCase();
+    const previousDaySchedule = hoursToCheck.find(
+      (schedule) => schedule.day === previousDayName && !schedule.isClosed
+    );
+
+    if (previousDaySchedule?.activeHours) {
+      const isOpenFromYesterday = previousDaySchedule.activeHours.some((period) => {
+        const [openHours, openMins] = period.open.split(":").map(Number);
+        const [closeHours, closeMins] = period.close.split(":").map(Number);
+
+        if (closeHours < openHours || (closeHours === openHours && closeMins < openMins)) {
+          const yesterday = now.clone().subtract(1, 'day');
+          const openTime = yesterday.clone().set({ hour: openHours, minute: openMins, second: 0, millisecond: 0 });
+          const closeTime = now.clone().set({ hour: closeHours, minute: closeMins, second: 0, millisecond: 0 });
+
+          return now.isSameOrAfter(openTime) && now.isBefore(closeTime);
+        }
+        return false;
+      });
+
+      if (isOpenFromYesterday) return true;
+    }
+  } catch (err) {
+    console.error("Error in isBranchOpen:", err);
+    return false;
   }
 
   return false;
@@ -574,15 +583,15 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     branch: IBranch,
     orderType: "pickup" | "delivery"
   ) => {
-    const date = moment().tz(branch?.timezone).startOf("day").toDate();
+    const date = moment().tz(mapTimezone(branch?.timezone)).startOf("day").toDate();
     const bufferTimeInMins = Array.isArray(branch?.preparationTimeInMins)
       ? branch.preparationTimeInMins[0]
       : branch?.preparationTimeInMins || 15;
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = format(date, "EEEE").toLowerCase();
-    const now = moment().tz(branch?.timezone);
-    const isToday = moment(date).tz(branch?.timezone).isSame(now, "day");
+    const now = moment().tz(mapTimezone(branch?.timezone));
+    const isToday = moment(date).tz(mapTimezone(branch?.timezone)).isSame(now, "day");
     const preparationTime = Array.isArray(branch?.preparationTimeInMins)
       ? branch.preparationTimeInMins[0]
       : branch?.preparationTimeInMins || 5;
@@ -594,8 +603,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     if (!daySchedule || !daySchedule.activeHours) return [];
 
     const intervals = daySchedule.activeHours.map((period) => {
-      const start = createDateTime(date, period.open, branch?.timezone);
-      const end = createDateTime(date, period.close, branch?.timezone);
+      const start = createDateTime(date, period.open, mapTimezone(branch?.timezone));
+      const end = createDateTime(date, period.close, mapTimezone(branch?.timezone));
       return { start, end, open: period.open, close: period.close };
     });
     intervals.sort((a, b) => a.start.valueOf() - b.start.valueOf());
@@ -645,7 +654,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
     // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
-      const nowTime = moment().tz(branch?.timezone);
+      const nowTime = moment().tz(mapTimezone(branch?.timezone));
       let isWithinAnyInterval = false;
       let currentInterval = null;
       mergedIntervals.forEach((interval) => {
@@ -690,21 +699,10 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const handleSelectBranch = (branch: IBranch) => {
     setSelectedBranch(branch);
 
-    // Map timezone to IANA format
-    const timezoneMap: { [key: string]: string } = {
-      "US/Eastern": "America/New_York",
-      "US/Central": "America/Chicago",
-      "US/Mountain": "America/Denver",
-      "US/Pacific": "America/Los_Angeles",
-      "US/Alaska": "America/Anchorage",
-      "US/Hawaii": "Pacific/Honolulu",
-      "Pacific/Midway": "Pacific/Midway",
-    };
-
-    const timezone = timezoneMap[branch.timezone] || branch.timezone;
+    const timezone = mapTimezone(branch.timezone);
 
     // Convert current time to branch's timezone
-    const now = moment().tz(timezone);
+    const now = moment().tz(mapTimezone(timezone));
     const currentDay = now.format("dddd").toLowerCase();
 
     // Get hours based on order type
@@ -731,7 +729,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
           // Parse the slot time and create a moment object in the same timezone
           const [hours, minutes] = slot.open.split(":").map(Number);
-          const slotTime = moment().tz(timezone).set({
+          const slotTime = moment().tz(mapTimezone(timezone)).set({
             hour: hours,
             minute: minutes,
             second: 0,
@@ -758,7 +756,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           });
         } else {
           // If no slots available today, look for next available day
-          const nextAvailableDay = moment().tz(timezone).add(1, "days");
+          const nextAvailableDay = moment().tz(mapTimezone(timezone)).add(1, "days");
           let found = false;
 
           // Look up to 7 days ahead

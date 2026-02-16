@@ -14,8 +14,8 @@ const LocationSection = () => {
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [mapCenter, setMapCenter] = useState({
-    lat: 39.85828777169613,
-    lng: -104.94461963205737,
+    lat: 11.0168,
+    lng: 76.9558,
   });
 
   const { data, isLoading, error } = useQuery({
@@ -31,9 +31,7 @@ const LocationSection = () => {
 
       if (
         firstBranch.location?.coordinates &&
-        firstBranch.location.coordinates.length >= 2 &&
-        Number.isFinite(firstBranch.location.coordinates[1]) &&
-        Number.isFinite(firstBranch.location.coordinates[0])
+        firstBranch.location.coordinates.length >= 2
       ) {
         setMapCenter({
           lat: firstBranch.location.coordinates[1],
@@ -44,127 +42,121 @@ const LocationSection = () => {
   }, [data]);
 
   return (
-    <section className="px-2 md:px-4 mb-20 w-full pb-16">
-      <div className="flex flex-col gap-0.5 mb-10 max-w-7xl">
-        <div className="font-montserrat text-3xl md:text-4xl font-black text-zinc-900 tracking-tight">
-          Our Location<span className="text-red-700"> !</span>
-        </div>
-        <p className="font-inter text-zinc-500 text-base md:text-lg">
-          Crave It. Order It. Love It.
-        </p>
-      </div>
+    <section className="px-6 md:px-[60px] mb-20 w-full pb-16 bg-white overflow-hidden">
+      {/* Compact container: Max-width 1400px for perfection */}
+      <div className="flex flex-col gap-6 lg:gap-8 max-w-[1400px] mx-auto">
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Branch List - Scrollable (Order 2 on mobile, 1 on desktop) */}
-        <div className="w-full lg:w-[40%] h-[600px] lg:h-[70vh] overflow-y-auto pr-3 custom-scrollbar flex-shrink-0 order-2 lg:order-1">
-          {isLoading ? (
-            <div className="space-y-4 animate-pulse">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-40 bg-zinc-100 rounded-[2rem]" />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="p-12 text-center bg-red-50 text-red-600 rounded-[2rem] border border-red-100 font-medium">
-              Unable to load branch locations.
-            </div>
-          ) : !data?.data?.items ? (
-            <div className="p-12 text-center bg-zinc-50 text-zinc-400 rounded-[2rem] border border-zinc-100 font-medium">
-              No branch locations found.
-            </div>
-          ) : (
-            <div className="space-y-4 pb-10 p-4">
-              {data.data.items.map((branch: IBranch) => (
-                <div
-                  key={branch.branchId}
-                  className={`group relative bg-white rounded-[1.25rem] lg:rounded-[2rem] p-4 lg:p-6 cursor-pointer transition-all duration-400 ${selectedBranchId === branch.branchId
-                      ? "ring-2 ring-primary bg-primary/[0.02] shadow-2xl shadow-primary/10"
-                      : "border border-zinc-100 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-200/50"
-                    }`}
-                  onClick={() => {
-                    setSelectedBranch(branch);
-                    setSelectedBranchId(branch.branchId);
-                    if (branch.location?.coordinates) {
-                      setMapCenter({
-                        lat: branch.location.coordinates[1],
-                        lng: branch.location.coordinates[0],
-                      });
-                    }
-                  }}
-                >
-                  <div className="flex flex-col gap-3 lg:gap-5">
-                    <div className="flex items-start justify-between gap-3 lg:gap-4">
-                      <div className="space-y-1 lg:space-y-1.5">
-                        <h4 className="font-montserrat font-black text-base lg:text-xl text-zinc-900 group-hover:text-primary transition-colors">
-                          {branch.name}
-                        </h4>
-                        <p className="text-xs lg:text-sm text-zinc-500 font-inter leading-relaxed">
-                          {branch.address}
-                        </p>
+        {/* Compact Headline: Fixed 32px size */}
+        <h2
+          className="text-[32px] font-semibold text-black leading-tight w-full"
+          style={{ fontFamily: '"Graphik Trial", sans-serif' }}
+        >
+          Our Branches
+        </h2>
+
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+
+          {/* Branch List Container: flex-1, no border, clean scroll */}
+          <div className="w-full lg:flex-1 flex-shrink-0 h-[500px] lg:h-[700px] overflow-y-auto pr-1 custom-scrollbar">
+            {isLoading ? (
+              <div className="space-y-4 animate-pulse">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-20 bg-zinc-50 rounded-[12px]" />
+                ))}
+              </div>
+            ) : error ? (
+              <div className="p-10 text-center text-red-500 font-medium text-base">Unable to load branches.</div>
+            ) : (
+              <div className="flex flex-col gap-5 pt-1">
+                {data?.data?.items.map((branch: IBranch, index: number) => (
+                  <div key={branch.branchId} className="flex flex-col">
+
+                    {/* Nearest Banner: Matches Card Width */}
+                    {index === 0 && (
+                      <div className="w-full h-[40px] bg-[#14A842] rounded-t-[16px] flex items-center px-6 gap-2.5 shadow-sm relative z-10">
+                        {/* typcn:flash icon */}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span className="text-white text-[13px] lg:text-[14px] font-medium leading-none" style={{ fontFamily: '"Graphik Trial", sans-serif' }}>
+                          Nearest available outlet
+                        </span>
                       </div>
-                      <div className={`p-2 lg:p-3 rounded-xl lg:rounded-2xl transition-all duration-300 flex-shrink-0 ${selectedBranchId === branch.branchId ? "bg-primary text-white" : "bg-zinc-50 text-zinc-400 group-hover:bg-zinc-100"
-                        }`}>
-                        <Store className="w-5 h-5 lg:w-6 lg:h-6" />
+                    )}
+
+                    {/* Branch Card: Clean White Look */}
+                    <div
+                      className={`w-full min-h-[80px] py-5 bg-[#F9F9F9] border border-[#E5E5E5] flex items-center px-6 cursor-pointer transition-all duration-300 ${index === 0 ? "rounded-b-[16px] border-t-0" : "rounded-[16px]"
+                        } ${selectedBranchId === branch.branchId ? "ring-[2px] ring-[#14A842] shadow-md bg-white" : "hover:border-[#14A842]/50 hover:shadow-sm"}`}
+                      onClick={() => {
+                        setSelectedBranch(branch);
+                        setSelectedBranchId(branch.branchId);
+                        if (branch.location?.coordinates) {
+                          setMapCenter({
+                            lat: branch.location.coordinates[1],
+                            lng: branch.location.coordinates[0],
+                          });
+                        }
+                      }}
+                    >
+                      <div className="flex justify-between items-center w-full lg:pr-[12px]">
+                        <div className="flex flex-col gap-2 lg:gap-[8px] w-full">
+                          {/* Branch Name Row: Reduced to 18px */}
+                          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full">
+                            <h3 className="text-[16px] lg:text-[18px] font-medium text-black leading-tight" style={{ fontFamily: '"Graphik Trial", sans-serif' }}>
+                              {branch.name} , Coimbatore
+                            </h3>
+
+                            {/* Rating Badge: Scaled down */}
+                            <div className="w-[56px] lg:w-[60px] h-[26px] lg:h-[28px] bg-[#14A842] rounded-full flex-shrink-0 flex items-center justify-center gap-[6.33px]">
+                              <span className="text-white text-[11px] lg:text-[12px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>4.0</span>
+                              <svg width="11" height="11" viewBox="0 0 17 17" fill="white" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.5 1L10.5 6.5H16L11.5 9.5L13.5 14.5L8.5 11.5L3.5 14.5L5.5 9.5L1 6.5H6.5L8.5 1Z" />
+                              </svg>
+                            </div>
+                          </div>
+
+                          {/* Meta Row: Reduced to 12px text */}
+                          <div className="flex items-center gap-4 lg:gap-[20px]">
+                            <div className="flex items-center gap-1.5 lg:gap-[8px]">
+                              <svg className="w-3.5 h-3.5 lg:w-[16px] lg:h-[16px]" viewBox="0 0 24 24" fill="none" stroke="#727272" strokeWidth="1.38" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                              </svg>
+                              <span className="text-[#727272] text-[11px] lg:text-[12px]" style={{ fontFamily: 'Inter, sans-serif' }}>25-45 mins</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 lg:gap-[8px]">
+                              <svg className="w-3.5 h-3.5 lg:w-[16px] lg:h-[16px]" viewBox="0 0 24 24" fill="none" stroke="#727272" strokeWidth="1.38" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                              </svg>
+                              <span className="text-[#727272] text-[11px] lg:text-[12px]" style={{ fontFamily: 'Inter, sans-serif' }}>1.5 km</span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 lg:gap-4 pt-3 lg:pt-5 border-t border-zinc-50">
-                      <a
-                        href={`tel:${branch.phone}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-xs lg:text-sm font-bold text-zinc-600 hover:text-primary transition-colors inline-flex items-center gap-2"
-                      >
-                        <Phone className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                        {formatPhoneNumber(branch.phone)}
-                      </a>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedBranch(branch);
-                          setSelectedBranchId(branch.branchId);
-                          setIsModalOpen(true);
-                        }}
-                        className={`text-[10px] lg:text-xs font-black uppercase tracking-widest px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg lg:rounded-xl transition-all ${selectedBranchId === branch.branchId
-                            ? "bg-primary text-white shadow-lg shadow-primary/30"
-                            : "bg-zinc-900 text-white hover:bg-black"
-                          }`}
-                      >
-                        More Info
-                      </button>
                     </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-                  {selectedBranchId === branch.branchId && (
-                    <div className="absolute top-4 right-4 animate-pulse">
-                      <div className="w-2 h-2 rounded-full bg-primary" />
-                    </div>
-                  )}
-                </div>
-              ))}
+          {/* Map Container: 55% width, Fixed 750px height, 27.6px Radius */}
+          <div className="w-full lg:w-[55%] h-[350px] lg:h-[750px] relative lg:sticky lg:top-5">
+            <div className="relative h-full w-full rounded-[27.6px] overflow-hidden border border-[#EEEEEE] shadow-lg">
+              <MapWrapper
+                center={mapCenter}
+                zoom={13}
+                markers={data?.data?.items
+                  ?.filter((b: IBranch) => b?.location?.coordinates?.length >= 2)
+                  .map((b: IBranch) => ({
+                    position: { lat: b.location.coordinates[1], lng: b.location.coordinates[0] },
+                    title: b.name,
+                  }))}
+              />
+              <div className="absolute inset-0 pointer-events-none bg-black/5" />
             </div>
-          )}
-        </div>
-
-        {/* Map Container - Full View (Order 1 on mobile, 2 on desktop) */}
-        <div className="w-full lg:w-[60%] lg:sticky lg:top-5 h-[400px] lg:h-[70vh] order-1 lg:order-2">
-          <div className="relative h-full w-full rounded-[2.5rem] overflow-hidden border border-zinc-100 shadow-2xl">
-            <MapWrapper
-              center={mapCenter}
-              zoom={13}
-              markers={data?.data?.items
-                ?.filter(
-                  (branch: IBranch) =>
-                    branch?.location?.coordinates &&
-                    branch.location.coordinates.length >= 2
-                )
-                .map((branch: IBranch) => ({
-                  position: {
-                    lat: branch.location.coordinates[1],
-                    lng: branch.location.coordinates[0],
-                  },
-                  title: branch?.name,
-                }))}
-            />
           </div>
         </div>
       </div>

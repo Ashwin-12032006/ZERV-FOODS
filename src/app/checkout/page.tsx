@@ -313,7 +313,7 @@ const CheckoutPage = () => {
     ) {
       // ASAP logic: Only show ASAP if branch is currently open for the selected order type and day
       const timezone = selectedBranch?.timezone || "UTC";
-      const date = moment(selectedOrder.date).tz(timezone).toDate();
+      const date = moment(selectedOrder.date).tz(mapTimezone(timezone)).toDate();
       const orderTypeKey =
         orderType === "pickup" ? "pickupHours" : "deliveryHours";
       const dayOfWeek = format(date, "EEEE").toLowerCase();
@@ -322,17 +322,17 @@ const CheckoutPage = () => {
         (schedule: any) => schedule.day === dayOfWeek && !schedule.isClosed
       );
       if (todaySchedule && todaySchedule.activeHours) {
-        const now = moment().tz(timezone);
+        const now = moment().tz(mapTimezone(timezone));
         for (const slot of todaySchedule.activeHours) {
           const [openHours, openMinutes] = slot.open.split(":").map(Number);
           const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
-          const openTime = moment().tz(timezone).set({
+          const openTime = moment().tz(mapTimezone(timezone)).set({
             hour: openHours,
             minute: openMinutes,
             second: 0,
             millisecond: 0,
           });
-          const closeTime = moment().tz(timezone).set({
+          const closeTime = moment().tz(mapTimezone(timezone)).set({
             hour: closeHours,
             minute: closeMinutes,
             second: 0,
@@ -354,17 +354,13 @@ const CheckoutPage = () => {
         // If not within interval, just show the time as normal
         if (!timeStr) return "";
         const [hours, minutes] = timeStr.split(":");
-        const timeDate = new Date();
-        timeDate.setHours(parseInt(hours), parseInt(minutes));
-        return format(timeDate, "h:mm a");
+        return moment().set({ hour: parseInt(hours), minute: parseInt(minutes) }).format("h:mm a");
       }
     }
 
     if (!timeStr) return "";
     const [hours, minutes] = timeStr.split(":");
-    const timeDate = new Date();
-    timeDate.setHours(parseInt(hours), parseInt(minutes));
-    return format(timeDate, "h:mm a");
+    return moment().set({ hour: parseInt(hours), minute: parseInt(minutes) }).format("h:mm a");
   };
 
   const handleOrder = async () => {
@@ -546,7 +542,7 @@ const CheckoutPage = () => {
   const platformFee = cart?.platformFee || 0;
   // const customTipValue = customTip ? parseInt(customTip) : 0;
   const deliveryTipAmount = 0
-  
+
   // const deliveryTipAmount = customTip
   //   ? customTipValue
   //   : selectedTip
@@ -557,13 +553,13 @@ const CheckoutPage = () => {
 
   // Calculate total manually to ensure delivery fee is always included
   // Formula: subtotal + taxes + platformFee + deliveryFee (if delivery) + deliveryTipAmount - couponDiscountAmount - pointsToBeRedeemed
-  const total = 
-    subtotal + 
-    taxes + 
+  const total =
+    subtotal +
+    taxes +
     platformFee +
-    (orderType === "delivery" ? deliveryFee : 0) + 
-    deliveryTipAmount - 
-    couponDiscountAmount - 
+    (orderType === "delivery" ? deliveryFee : 0) +
+    deliveryTipAmount -
+    couponDiscountAmount -
     pointsToBeRedeemed;
 
   const handleProceedToPayment = async () => {

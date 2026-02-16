@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { ChevronsUpDown, Info, ImageIcon, RefreshCw, Star, Clock, AlertCircle, ChevronDown } from "lucide-react";
-import sampleOrderImage from "@/assets/pngs/sample-order.jpg";
+import { ImageIcon, Clock, ChevronDown } from "lucide-react";
 import SelectPickupModal from "@/components/modals/select-pickup-modal";
 import MoreInfoModal from "@/components/modals/more-info-modal";
 import { useSelector, useDispatch } from "react-redux";
-import { format, isToday, parse, isWithinInterval, set } from "date-fns";
+import { format, isToday } from "date-fns";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
-import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import { setOrderType, setSelectedOrder } from "@/store/order/order.slice";
 import OrderTypeSwitcher from "@/components/order-type-switcher/order-type-switcher";
 import moment from "moment";
+import { mapTimezone, getSafeTimezone } from "@/lib/timezone-utils";
 
 const OrderDetails = ({ selectedBranch }) => {
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
@@ -29,7 +28,7 @@ const OrderDetails = ({ selectedBranch }) => {
     ) {
       return "Select date and time";
     }
-    const timezone = selectedBranch?.timezone || 'UTC';
+    const timezone = getSafeTimezone(selectedBranch?.timezone);
     const date = moment(selectedOrder.date).tz(timezone).toDate();
 
     if (selectedOrder.time.open === selectedOrder.time.closed) {
@@ -37,7 +36,7 @@ const OrderDetails = ({ selectedBranch }) => {
       const bufferTimeInMins = orderType === "delivery" ? Number(selectedBranch?.preparationTimeInMins) + 25 : Number(selectedBranch?.preparationTimeInMins) || 15;
 
       // Only show ASAP if branch is currently open (same logic as ASAP slot)
-      const timezone = selectedBranch?.timezone || 'UTC';
+      const timezone = getSafeTimezone(selectedBranch?.timezone);
       const now = moment().tz(timezone);
       let isWithinAnyInterval = false;
       const dayOfWeek = format(date, "EEEE").toLowerCase();
@@ -48,13 +47,13 @@ const OrderDetails = ({ selectedBranch }) => {
         for (const slot of todaySchedule.activeHours) {
           const [openHours, openMinutes] = slot.open.split(":").map(Number);
           const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
-          const openTime = moment().tz(timezone).set({
+          const openTime = moment().tz(mapTimezone(timezone)).set({
             hour: openHours,
             minute: openMinutes,
             second: 0,
             millisecond: 0
           });
-          const closeTime = moment().tz(timezone).set({
+          const closeTime = moment().tz(mapTimezone(timezone)).set({
             hour: closeHours,
             minute: closeMinutes,
             second: 0,
@@ -104,7 +103,7 @@ const OrderDetails = ({ selectedBranch }) => {
       "saturday",
     ];
 
-    const timezone = selectedBranch?.timezone || 'UTC';
+    const timezone = getSafeTimezone(selectedBranch?.timezone);
     const now = moment().tz(timezone);
     const currentDay = days[now.day()];
 
@@ -122,14 +121,14 @@ const OrderDetails = ({ selectedBranch }) => {
       const [openHours, openMinutes] = slot.open.split(":").map(Number);
       const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
 
-      const openTime = moment().tz(timezone).set({
+      const openTime = moment().tz(mapTimezone(timezone)).set({
         hours: openHours,
         minutes: openMinutes,
         seconds: 0,
         milliseconds: 0
       });
 
-      const closeTime = moment().tz(timezone).set({
+      const closeTime = moment().tz(mapTimezone(timezone)).set({
         hours: closeHours,
         minutes: closeMinutes,
         seconds: 0,
@@ -149,7 +148,7 @@ const OrderDetails = ({ selectedBranch }) => {
     const upcomingSlots = todaySchedule.activeHours
       .map((slot) => {
         const [openHours, openMinutes] = slot.open.split(":").map(Number);
-        const openTime = moment().tz(timezone).set({
+        const openTime = moment().tz(mapTimezone(timezone)).set({
           hours: openHours,
           minutes: openMinutes,
           seconds: 0,
