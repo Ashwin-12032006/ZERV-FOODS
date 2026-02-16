@@ -20,6 +20,9 @@ export default {
       fontFamily: {
         inter: ["var(--font-inter)"],
         montserrat: ["var(--font-montserrat)"],
+        raleway: ["var(--font-raleway)"],
+        lexend: ["var(--font-lexend)"],
+        graphik: ["Graphik Trial", "sans-serif"],
       },
       colors: {
         background: "var(--background)",

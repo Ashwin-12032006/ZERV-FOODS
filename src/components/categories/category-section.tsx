@@ -70,10 +70,11 @@ const CategorySection = () => {
         >
             <Carousel
                 opts={{
-                    align: "start",
-                    dragFree: true,
+                    align: "start", // Align items to the start of the container
+                    dragFree: false, // Set to false to snap to items (click next -> scroll 1 item)
+                    loop: false, // Stop at the end (no infinite scrolling)
                 }}
-                className="w-full"
+                className="w-full px-[2.5%]"
             >
                 <div className="flex justify-between items-center mb-6 md:mb-14">
                     <MotionDiv
@@ -82,8 +83,8 @@ const CategorySection = () => {
                         viewport={{ once: true }}
                         transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                        <h2 className="text-lg md:text-4xl font-bold text-zinc-900 tracking-tight">
-                             Categories 
+                        <h2 className="text-lg md:text-4xl font-bold font-lexend text-zinc-900 tracking-tight">
+                            Categories
                         </h2>
                     </MotionDiv>
 
@@ -95,8 +96,8 @@ const CategorySection = () => {
                         transition={{ delay: 0.2, duration: 0.5 }}
                         className="hidden md:flex gap-4 shrink-0"
                     >
-                        <CarouselPrevious className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-zinc-100 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 transition-all duration-300" />
-                        <CarouselNext className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-[#14A842] text-white hover:bg-[#108635] hover:text-white transition-all duration-300" />
+                        <CarouselPrevious className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-primary text-white hover:bg-primary/90 disabled:bg-zinc-100 disabled:text-zinc-400 disabled:opacity-100 transition-all duration-300" />
+                        <CarouselNext className="static translate-y-0 translate-x-0 h-8 w-8 md:h-10 md:w-10 rounded-full border-none bg-primary text-white hover:bg-primary/90 disabled:bg-zinc-100 disabled:text-zinc-400 disabled:opacity-100 transition-all duration-300" />
                     </MotionDiv>
                 </div>
 
@@ -106,15 +107,31 @@ const CategorySection = () => {
                     viewport={{ once: true }}
                     transition={{ delay: 0.4, duration: 0.5 }}
                 >
+                    {/* Carousel Content Container - Holds all scrollable items */}
                     <CarouselContent className="-ml-3 md:-ml-6">
+                        {/* 
+                            Logic for 2-row layout:
+                            1. Calculate total columns needed: ceil(total_items / 2 rows)
+                            2. Create an array of that length to map over
+                        */}
                         {Array.from({ length: Math.ceil(categories.length / 2) }).map((_, index) => (
-                            <CarouselItem key={index} className="pl-3 md:pl-6 basis-auto">
-                                <div className="flex flex-col gap-8 md:gap-12">
-                                    {categories.slice(index * 2, index * 2 + 2).map((category: any) => (
+                            <CarouselItem
+                                key={index}
+                                // Layout: 3 columns on mobile (basis-1/3), 6 columns on desktop (basis-1/6)
+                                // This ensures 6 items * 2 rows = 12 items visible on desktop
+                                className="pl-3 md:pl-6 basis-1/3 md:basis-1/6"
+                            >
+                                <div className="flex flex-col gap-4 md:gap-13">
+                                    {/* 
+                                        Slice 2 items for this column (index * 2, index * 2 + 2)
+                                        This creates the vertical stacking (Top Item, Bottom Item)
+                                    */}
+                                    {categories.slice(index * 2, index * 2 + 2).map((category: any, innerIndex: number) => (
                                         <CategoryCard
                                             key={category.categoryId}
                                             category={category}
                                             branchId={firstBranchId}
+                                            index={innerIndex}
                                         />
                                     ))}
                                 </div>

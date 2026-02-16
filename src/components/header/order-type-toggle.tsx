@@ -14,10 +14,10 @@ const OrderTypeToggle = () => {
             <button
                 onClick={() => dispatch(setOrderType("pickup"))}
                 className={cn(
-                    "px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200",
+                    "px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200 font-raleway",
                     orderType === "pickup"
                         ? "bg-white text-[#14A842] shadow-sm"
-                        : "text-zinc-500 hover:text-zinc-700"
+                        : "text-[#959595] hover:text-zinc-700"
                 )}
             >
                 Pickup
@@ -25,7 +25,7 @@ const OrderTypeToggle = () => {
             <button
                 onClick={() => dispatch(setOrderType("delivery"))}
                 className={cn(
-                    "px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200",
+                    "px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200 font-raleway",
                     orderType === "delivery"
                         ? "bg-white text-[#14A842] shadow-sm"
                         : "text-zinc-500 hover:text-zinc-700"
