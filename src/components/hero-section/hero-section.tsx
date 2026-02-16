@@ -117,10 +117,10 @@ const HeroSection = () => {
               <div className="flex flex-col-reverse md:flex-row w-full min-h-[500px] md:h-[600px] bg-white">
                 <div className="flex flex-col justify-center md:justify-start md:pt-[150px] w-full md:w-1/2 p-8 md:p-16 lg:px-24 gap-8">
                   <div className="flex flex-col gap-4">
-                    <h1 className="font-montserrat text-3xl md:text-5xl font-extrabold leading-tight text-black">
+                    <h1 className="font-proxima text-3xl md:text-5xl font-extrabold leading-tight text-black">
                       {section.primaryHeading}
                     </h1>
-                    <p className="text-gray-600 font-inter text-lg md:text-xl leading-relaxed">
+                    <p className="text-gray-600 font-raleway text-lg md:text-xl leading-relaxed">
                       {section.secondaryHeading}
                     </p>
                   </div>
@@ -129,7 +129,7 @@ const HeroSection = () => {
                     <div className="flex flex-col md:flex-row items-center md:items-start gap-4 w-full">
                       <div className="flex flex-row items-center justify-between gap-2 w-full">
                         <button
-                          className="flex-shrink-0 flex items-center gap-2 h-fit rounded-full px-4 py-2.5 md:px-5 md:py-3 bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium text-sm md:text-base transition-all shadow-lg hover:shadow-xl"
+                          className="flex-shrink-0 flex items-center bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium text-xs md:text-sm transition-all shadow-lg hover:shadow-xl w-[110px] h-[50px] gap-[10px] rounded-[29px] pt-[12px] pr-[12px] pb-[12px] pl-[16px]"
                           onClick={handleOrderNowClick}
                         >
                           {section.buttonLabel}
@@ -225,7 +225,7 @@ const HeroSection = () => {
           </button>
         </div> */}
 
-        <div className="hidden md:absolute md:bottom-10 left-8 md:left-16 lg:left-24 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm p-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
+        <div className="hidden md:absolute md:bottom-10 left-8 md:left-16 lg:left-24 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm py-2.5 px-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
            <div className="absolute -top-3 right-4 bg-white text-green-600 font-bold text-xs px-3 py-1 rounded-full shadow-sm border border-gray-100">
              Rewards
            </div>

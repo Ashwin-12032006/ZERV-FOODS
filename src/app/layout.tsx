@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter, Montserrat, Raleway } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
@@ -27,6 +28,37 @@ const montserrat = Montserrat({
   style: ["normal", "italic"],
   variable: "--font-montserrat",
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+const raleway = Raleway({
+  subsets: ["latin"],
+  display: "swap",
+  style: ["normal", "italic"],
+  variable: "--font-raleway",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+const proxima = localFont({
+  src: [
+    {
+      path: "./fonts/ProximaNova-Regular.otf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ProximaNova-Bold.otf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+        path: "./fonts/ProximaNova-ExtraBold.otf",
+        weight: "800",
+        style: "normal",
+    }
+  ],
+  variable: "--font-proxima",
+  display: "swap",
+  fallback: ["Montserrat", "sans-serif"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,7 +122,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${montserrat.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${proxima.variable} antialiased`}
         suppressHydrationWarning={true}
       >
         <DynamicCanonical />
