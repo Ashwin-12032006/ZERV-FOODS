@@ -7,9 +7,11 @@ import MenuItemCard from "../menu-item-card/menu-item-card";
 import SkeletonMenuItem from "../skeletons/skeleton-menu-item";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { offerZone } from "@/assets/pngs";
 
 import { useDispatch } from "react-redux";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 import FeaturedProductCard from "./featured-product-card";
 import {
@@ -34,6 +36,7 @@ const FeaturedProducts = () => {
     queryFn: () => MenuService.getProductsByBranchAvailability(),
   });
 
+  const { config } = useWebsiteConfig();
   const dispatch = useDispatch();
 
   const featuredItems =
@@ -72,100 +75,106 @@ const FeaturedProducts = () => {
   if (!featuredItems.length) return null;
 
   return (
-    <section className="py-8 md:py-16 px-4 md:px-0 max-w-7xl mx-auto">
+    <section className="py-8 md:py-16 w-full max-w-full mx-auto bg-white">
       {/* Header */}
-      <div className="flex justify-between items-end mb-6">
+      <div className="flex justify-between items-end mb-6 px-[5%]">
         <div>
-          <h2 className="text-3xl md:text-5xl font-black font-montserrat text-[#3FC060] leading-tight">
-            Offer <span className="text-zinc-950">Zone</span>
+          <h2
+            className="text-3xl md:text-[40px] font-black italic font-graphik leading-none tracking-normal"
+            style={{ color: config.theme.primary }}
+          >
+            Offer <span className="text-zinc-950 font-lexend font-bold not-italic">Zone</span>
           </h2>
-          <p className="text-zinc-500 font-inter text-sm md:text-base mt-2 max-w-2xl">
+          <p className="text-zinc-800 font-inter text-xs md:text-sm mt-2 max-w-2xl">
             Savor the most loved dishes from our Kitchen, Crafted with passion, love and served fresh
           </p>
         </div>
         <Link
           href={`/menu?branchId=${firstBranchId}`}
-          className="hidden md:flex items-center gap-1 text-[#40C060] font-semibold hover:text-[#35a350] transition-colors"
+          className="hidden md:flex items-center gap-1 font-semibold transition-colors hover:opacity-80"
+          style={{ color: config.theme.primary }}
         >
           See all
           <ArrowRight className="w-4 h-4 ml-1" />
         </Link>
       </div>
 
-      {/* Main Content Container - Green Background */}
-      <div className="relative w-full bg-[#3FC060] rounded-[2rem] p-6 md:p-12 overflow-hidden flex flex-col md:flex-row gap-2 items-center">
-        
-        {/* Decorative Background Elements (Simple CSS fallback for now) */}
-        <div className="absolute top-0 right-0 w-full h-full opacity-10 pointer-events-none">
-             <div className="absolute top-10 left-10 w-32 h-1 bg-white rotate-45" />
-             <div className="absolute bottom-10 right-10 w-48 h-1 bg-white -rotate-12" />
-             {/* Add more geometric decorations if needed */}
+      {/* Main Content Container - Offer Zone Background */}
+      <div className="relative z-index-1000 w-full py-6 md:py-12 overflow-hidden flex flex-col md:flex-row gap-2 items-center">
+
+        {/* Background Image */}
+        <div className="absolute inset-0 w-full h-full z-0">
+          <img
+            src={offerZone.src}
+            alt="Offer Zone Background"
+            className="w-full h-full object-cover"
+          />
         </div>
 
-        {/* Left Content - Desktop Only Text */}
-        <div className="hidden md:block w-[28%] relative z-10 text-white space-y-2">
-            <h2 className="text-6xl font-bold leading-tight drop-shadow-md">
-                Save Big<br />
-                ony Your<br />
-                Today Meal
-            </h2>
-        </div>
+        <div className="w-full relative z-10 px-0">
+          <Carousel
+            opts={{
+              align: "start",
+              dragFree: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent className="ml-0">
+              {/* Text Item */}
+              <CarouselItem className="hidden md:block pl-6 md:pl-16 basis-[25%]">
+                <div className="h-full flex flex-col justify-center px-[2%] relative z-10 text-white space-y-1">
+                  <h2 className="text-4xl font-bold font-lexend leading-[1.27] drop-shadow-[0px_8.41px_8.63px_rgba(76,76,76,0.65)]">
+                    Save Big<br />
+                    on Your<br />
+                    Today Meal
+                  </h2>
+                </div>
+              </CarouselItem>
 
-        {/* Right Content - Scrollable Cards */}
-        <div className="w-full md:w-[72%] relative z-10">
-           <Carousel
-              opts={{
-                align: "start",
-                dragFree: true,
-              }}
-              className="w-full"
-            >
-              <CarouselContent className="-ml-4">
-                {featuredItems.map((item: any) => (
-                  <CarouselItem key={item.productId} className="pl-4 basis-[85%] md:basis-[45%] lg:basis-[40%]">
-                    <FeaturedProductCard
-                      key={item.productId}
-                      item={{
-                        ...item,
-                        name: item.productName,
-                        // Mock data for new UI elements if missing
-                        rating: "4.0",
-                        time: "25-45 mins",
-                        distance: "1.5 km",
-                        isBestSeller: true
-                      }}
-                      branchId={firstBranchId}
-                      onPressCard={() => {
-                        dispatch(
-                          openItemDetailsModal({
-                            productId: item.productId,
-                            branchId: firstBranchId,
-                          })
-                        );
-                      }}
-                    />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              {featuredItems.length > 2 && (
-                   <div className="hidden md:flex gap-2 absolute -top-12 right-0">
-                      {/* Navigation buttons could go here if needed, but user didn't ask for them specifically */}
-                   </div>
-              )}
-            </Carousel>
+              {featuredItems.map((item: any) => (
+                <CarouselItem key={item.productId} className="pl-3 md:pl-4 basis-[60%] md:basis-[30%] lg:basis-[22%]">
+                  <FeaturedProductCard
+                    key={item.productId}
+                    item={{
+                      ...item,
+                      name: item.productName,
+                      // Mock data for new UI elements if missing
+                      rating: "4.0",
+                      time: "25-45 mins",
+                      distance: "1.5 km",
+                      isBestSeller: true
+                    }}
+                    branchId={firstBranchId}
+                    onPressCard={() => {
+                      dispatch(
+                        openItemDetailsModal({
+                          productId: item.productId,
+                          branchId: firstBranchId,
+                        })
+                      );
+                    }}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            {featuredItems.length > 2 && (
+              <div className="hidden md:flex gap-2 absolute -top-12 right-0">
+                {/* Navigation buttons */}
+              </div>
+            )}
+          </Carousel>
         </div>
 
       </div>
 
-      <div className="mt-6 md:hidden text-center">
-        <Link
-          href={`/menu?branchId=${firstBranchId}`}
-          className="text-[#40C060] font-semibold text-sm flex items-center justify-center gap-1"
-        >
-          See all
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+      {/* <Link
+        href={`/menu?branchId=${firstBranchId}`}
+        className="font-semibold text-sm flex items-center justify-center gap-1 hover:opacity-80 transition-opacity"
+        style={{ color: config.theme.primary }}
+      >
+        See all
+        <ArrowRight className="w-4 h-4" />
+      </Link> */}
 
     </section>
   );

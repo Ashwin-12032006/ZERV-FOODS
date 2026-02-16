@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat, Raleway } from "next/font/google";
-import localFont from "next/font/local";
+import { Inter, Montserrat, Raleway, Lexend } from "next/font/google";
 import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
@@ -51,15 +50,23 @@ const proxima = localFont({
       style: "normal",
     },
     {
-        path: "./fonts/ProximaNova-ExtraBold.otf",
-        weight: "800",
-        style: "normal",
-    }
+      path: "./fonts/ProximaNova-ExtraBold.otf",
+      weight: "800",
+      style: "normal",
+    },
   ],
   variable: "--font-proxima",
   display: "swap",
   fallback: ["Montserrat", "sans-serif"],
 });
+
+const lexend = Lexend({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-lexend",
+  weight: ["100","200","300","400","500","600","700","800","900"],
+});
+
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -122,7 +129,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${proxima.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} ${raleway.variable} ${lexend.variable} ${proxima.variable} antialiased `}
         suppressHydrationWarning={true}
       >
         <DynamicCanonical />

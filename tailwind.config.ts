@@ -22,6 +22,8 @@ export default {
         montserrat: ["var(--font-montserrat)"],
         raleway: ["var(--font-raleway)"],
         proxima: ["var(--font-proxima)", "var(--font-montserrat)", "sans-serif"],
+        lexend: ["var(--font-lexend)"],
+        graphik: ["Graphik Trial", "sans-serif"],
       },
       colors: {
         background: "var(--background)",
