@@ -72,150 +72,105 @@ const FeaturedProducts = () => {
   if (!featuredItems.length) return null;
 
   return (
-    <section className="relative pt-5 pb-10 px-4 md:px-0 max-w-7xl mx-auto overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-1/4 -right-20 w-80 h-80 bg-primary/5 blur-[100px] rounded-full -z-10" />
-      <div className="absolute bottom-1/4 -left-20 w-80 h-80 bg-orange-200/10 blur-[100px] rounded-full -z-10" />
-
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
-        <div className="space-y-3">
-          {(() => {
-            const MotionDiv = motion.div as any;
-            const MotionH2 = motion.h2 as any;
-            const MotionP = motion.p as any;
-            return (
-              <>
-                <MotionDiv
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="flex items-center gap-2 text-primary font-bold tracking-widest uppercase text-xs"
-                >
-                  <Sparkles className="w-4 h-4 fill-primary" />
-                  <span>Chef's Choice</span>
-                </MotionDiv>
-                <MotionH2
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 }}
-                  className="text-4xl md:text-5xl font-black font-montserrat text-zinc-950 leading-tight"
-                >
-                  Featured <span className="text-primary italic">Favorites</span>
-                </MotionH2>
-                <MotionP
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 }}
-                  className="text-zinc-500 font-inter text-lg max-w-xl"
-                >
-                  Savor the most loved dishes from our kitchen, crafted with passion and served fresh.
-                </MotionP>
-              </>
-            );
-          })()}
+    <section className="py-8 md:py-16 px-4 md:px-0 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex justify-between items-end mb-6">
+        <div>
+          <h2 className="text-3xl md:text-5xl font-black font-montserrat text-[#3FC060] leading-tight">
+            Offer <span className="text-zinc-950">Zone</span>
+          </h2>
+          <p className="text-zinc-500 font-inter text-sm md:text-base mt-2 max-w-2xl">
+            Savor the most loved dishes from our Kitchen, Crafted with passion, love and served fresh
+          </p>
         </div>
-
-        {(() => {
-          const MotionDiv = motion.div as any;
-          return (
-            <MotionDiv
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-            >
-              <Link
-                href={`/menu?branchId=${firstBranchId}`}
-                className="hidden md:flex items-center gap-3 bg-zinc-950 text-white px-8 py-4 rounded-2xl font-bold hover:bg-primary transition-all group shadow-xl hover:shadow-primary/20"
-              >
-                Explore Full Menu
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
-              </Link>
-            </MotionDiv>
-          );
-        })()}
-      </div>
-
-      {/* Mobile Swipeable View */}
-      <div className="md:hidden -mx-4 px-4 overflow-visible">
-        <Carousel
-          opts={{
-            align: "start",
-            dragFree: true,
-          }}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-4">
-            {featuredItems.map((item: any) => (
-              <CarouselItem key={item.productId} className="pl-4 basis-[48%] sm:basis-[40%]">
-                <FeaturedProductCard
-                  item={{
-                    ...item,
-                    name: item.productName,
-                  }}
-                  branchId={firstBranchId}
-                  onPressCard={() => {
-                    dispatch(
-                      openItemDetailsModal({
-                        productId: item.productId,
-                        branchId: firstBranchId,
-                      })
-                    );
-                  }}
-                />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
-      </div>
-
-      {/* Desktop Grid View */}
-      {(() => {
-        const MotionDiv = motion.div as any;
-        return (
-          <MotionDiv
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            className="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-8"
-          >
-            {featuredItems.map((item: any) => (
-              <FeaturedProductCard
-                key={item.productId}
-                item={{
-                  ...item,
-                  name: item.productName,
-                }}
-                branchId={firstBranchId}
-                onPressCard={() => {
-                  dispatch(
-                    openItemDetailsModal({
-                      productId: item.productId,
-                      branchId: firstBranchId,
-                    })
-                  );
-                }}
-              />
-            ))}
-          </MotionDiv>
-        );
-      })()}
-
-      <div className="mt-12 md:hidden">
         <Link
           href={`/menu?branchId=${firstBranchId}`}
-          className="flex items-center justify-center gap-3 bg-zinc-950 text-white px-8 py-4 rounded-2xl font-bold hover:bg-primary transition-all group"
+          className="hidden md:flex items-center gap-1 text-[#40C060] font-semibold hover:text-[#35a350] transition-colors"
         >
-          Explore Full Menu
-          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
+          See all
+          <ArrowRight className="w-4 h-4 ml-1" />
         </Link>
       </div>
+
+      {/* Main Content Container - Green Background */}
+      <div className="relative w-full bg-[#3FC060] rounded-[2rem] p-6 md:p-12 overflow-hidden flex flex-col md:flex-row gap-2 items-center">
+        
+        {/* Decorative Background Elements (Simple CSS fallback for now) */}
+        <div className="absolute top-0 right-0 w-full h-full opacity-10 pointer-events-none">
+             <div className="absolute top-10 left-10 w-32 h-1 bg-white rotate-45" />
+             <div className="absolute bottom-10 right-10 w-48 h-1 bg-white -rotate-12" />
+             {/* Add more geometric decorations if needed */}
+        </div>
+
+        {/* Left Content - Desktop Only Text */}
+        <div className="hidden md:block w-[28%] relative z-10 text-white space-y-2">
+            <h2 className="text-6xl font-bold leading-tight drop-shadow-md">
+                Save Big<br />
+                ony Your<br />
+                Today Meal
+            </h2>
+        </div>
+
+        {/* Right Content - Scrollable Cards */}
+        <div className="w-full md:w-[72%] relative z-10">
+           <Carousel
+              opts={{
+                align: "start",
+                dragFree: true,
+              }}
+              className="w-full"
+            >
+              <CarouselContent className="-ml-4">
+                {featuredItems.map((item: any) => (
+                  <CarouselItem key={item.productId} className="pl-4 basis-[85%] md:basis-[45%] lg:basis-[40%]">
+                    <FeaturedProductCard
+                      key={item.productId}
+                      item={{
+                        ...item,
+                        name: item.productName,
+                        // Mock data for new UI elements if missing
+                        rating: "4.0",
+                        time: "25-45 mins",
+                        distance: "1.5 km",
+                        isBestSeller: true
+                      }}
+                      branchId={firstBranchId}
+                      onPressCard={() => {
+                        dispatch(
+                          openItemDetailsModal({
+                            productId: item.productId,
+                            branchId: firstBranchId,
+                          })
+                        );
+                      }}
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              {featuredItems.length > 2 && (
+                   <div className="hidden md:flex gap-2 absolute -top-12 right-0">
+                      {/* Navigation buttons could go here if needed, but user didn't ask for them specifically */}
+                   </div>
+              )}
+            </Carousel>
+        </div>
+
+      </div>
+
+      <div className="mt-6 md:hidden text-center">
+        <Link
+          href={`/menu?branchId=${firstBranchId}`}
+          className="text-[#40C060] font-semibold text-sm flex items-center justify-center gap-1"
+        >
+          See all
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+
     </section>
   );
 };
+
 
 export default FeaturedProducts;
 

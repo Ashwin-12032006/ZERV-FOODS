@@ -11,6 +11,8 @@ import { motion } from "framer-motion";
  * Features a 'half-mobile' mockup peeking from the bottom, inspired by Swiggy.
  */
 const MealDonationSection: React.FC = () => {
+  return null;
+  /*
   // Using 'as any' to avoid potential environment-specific linting issues with motion components
   const MotionSection = motion.section as any;
   const MotionDiv = motion.div as any;
@@ -23,13 +25,13 @@ const MealDonationSection: React.FC = () => {
       transition={{ duration: 0.8, ease: "easeOut" }}
       className="relative z-0 overflow-hidden bg-[#121921] rounded-[2.5rem] py-8 md:py-10 px-6 md:px-16 border border-white/5 shadow-2xl"
     >
-      {/* Dynamic Background Atmosphere */}
+      {/* Dynamic Background Atmosphere * /}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 blur-[130px] rounded-full -mr-80 -mt-80 select-none pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-emerald-500/10 blur-[120px] rounded-full -ml-40 -mb-40 select-none pointer-events-none" />
 
       <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-10 relative">
 
-        {/* Left Content Column */}
+        {/* Left Content Column * /}
         <div className="flex-1 text-left z-10 space-y-4">
           <MotionDiv
             initial={{ opacity: 0, x: -20 }}
@@ -87,7 +89,7 @@ const MealDonationSection: React.FC = () => {
               </motion.button>
 
               <div className="absolute z-50 hidden group-hover:block bg-[#1a222c] p-4 shadow-3xl rounded-2xl border border-white/10 w-64 left-0 bottom-full mb-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                {/* Invisible bridge to allow mouse movement into tooltip */}
+                {/* Invisible bridge to allow mouse movement into tooltip * /}
                 <div className="absolute -bottom-4 left-0 w-full h-4 bg-transparent" />
                 <p className="text-xs text-zinc-300 leading-relaxed">
                   Our technology partner, <a href="https://zervfoods.com" target="_blank" rel="noopener noreferrer" className="text-primary font-bold hover:underline">Zerv</a>,
@@ -99,9 +101,9 @@ const MealDonationSection: React.FC = () => {
           </MotionDiv>
         </div>
 
-        {/* Right Content Column: Half-Mobile Mockup peeking from bottom */}
+        {/* Right Content Column: Half-Mobile Mockup peeking from bottom * /}
         <div className="hidden md:flex relative flex-shrink-0 w-full lg:w-auto justify-center lg:justify-center h-[180px] lg:h-full lg:min-h-[250px] overflow-visible lg:mr-10">
-          {/* Orbital Floating Elements */}
+          {/* Orbital Floating Elements * /}
           <MotionDiv
             animate={{ y: [0, -15, 0] }}
             transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
@@ -118,7 +120,7 @@ const MealDonationSection: React.FC = () => {
             <Coffee className="w-6 h-6 lg:w-8 lg:h-8 text-[#6F4E37]" />
           </MotionDiv>
 
-          {/* Vertical Phone Frame (Highly Realistic iPhone Style) */}
+          {/* Vertical Phone Frame (Highly Realistic iPhone Style) * /}
           <MotionDiv
             initial={{ y: 100, opacity: 0 }}
             whileInView={{ y: 60, opacity: 1 }}
@@ -126,25 +128,25 @@ const MealDonationSection: React.FC = () => {
             transition={{ duration: 0.8 }}
             className="relative w-[300px] md:w-[330px] h-[380px] group transition-transform duration-500"
           >
-            {/* Physical Buttons (Side) */}
+            {/* Physical Buttons (Side) * /}
             <div className="absolute -left-[10px] top-24 w-[3px] h-12 bg-zinc-700/50 rounded-l-full border-l border-zinc-600/30" />
             <div className="absolute -left-[10px] top-40 w-[3px] h-10 bg-zinc-700/50 rounded-l-full border-l border-zinc-600/30" />
             <div className="absolute -right-[10px] top-32 w-[3px] h-16 bg-zinc-700/50 rounded-r-full border-r border-zinc-600/30" />
 
-            {/* Main Phone Body */}
+            {/* Main Phone Body * /}
             <div className="relative w-full h-full bg-[#0a0f14] rounded-t-[3.5rem] p-[7px] border-t-[8px] border-x-[8px] border-zinc-800 shadow-[0_-30px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden">
-              {/* Inner Metallic Lining */}
+              {/* Inner Metallic Lining * /}
               <div className="absolute inset-0 border-t-[2px] border-x-[2px] border-white/5 rounded-t-[3.2rem] pointer-events-none" />
 
-              {/* Screen Content */}
+              {/* Screen Content * /}
               <div className="w-full h-full bg-white rounded-t-[2.8rem] flex flex-col items-center pt-10 px-6 text-center shadow-inner relative overflow-hidden">
-                {/* Dynamic Island (Realistic) */}
+                {/* Dynamic Island (Realistic) * /}
                 <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-6 bg-black rounded-full z-40 flex items-center justify-end px-3 gap-1">
-                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500/20" /> {/* Sensor */}
-                  <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 shadow-inner border border-zinc-800/50" /> {/* Lens */}
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500/20" /> {/* Sensor * /}
+                  <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 shadow-inner border border-zinc-800/50" /> {/* Lens * /}
                 </div>
 
-                {/* Speaker Grille (Hidden in bezel but subtle) */}
+                {/* Speaker Grille (Hidden in bezel but subtle) * /}
                 <div className="absolute top-[2px] left-1/2 -translate-x-1/2 w-12 h-[2px] bg-zinc-900 rounded-full z-30 opacity-50" />
 
                 <div className="w-full aspect-square bg-gradient-to-b from-[#fafdff] to-[#f0f4f8] rounded-[2.5rem] border border-zinc-100 flex flex-col items-center justify-center p-6 mt-4 shadow-sm relative group/qr">
@@ -159,7 +161,7 @@ const MealDonationSection: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Subtle Screen Reflection */}
+                {/* Subtle Screen Reflection * /}
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/10 to-transparent skew-x-12 pointer-events-none" />
               </div>
             </div>
@@ -168,6 +170,7 @@ const MealDonationSection: React.FC = () => {
       </div>
     </MotionSection>
   );
+  */
 };
 
 export default MealDonationSection;
