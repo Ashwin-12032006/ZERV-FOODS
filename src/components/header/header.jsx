@@ -96,7 +96,7 @@ const Header = () => {
 
   return (
     <header
-      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 transition-transform duration-300 ${isMenuPage ? "md:sticky" : "sticky"
+      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 shadow-md transition-transform duration-300 ${isMenuPage ? "md:sticky" : "sticky"
         } ${!isVisible ? "-translate-y-full" : "translate-y-0"}`}
     >
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />

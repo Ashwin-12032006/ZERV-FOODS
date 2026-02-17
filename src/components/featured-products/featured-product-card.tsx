@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import QuantityControl from "@/components/quantity-control/quantity-control";
+import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
 import { placeHolder } from "@/assets/pngs";
@@ -23,14 +24,41 @@ const FeaturedProductCard = ({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [orderNowModalOpen, setOrderNowModalOpen] = useState(false);
     const orderType = useSelector((state: any) => state?.order?.orderType);
+    const dispatch = useDispatch();
+    const cartMap = useSelector((state: any) => state.order.cartMap);
+
+    // Check quantity in cart
+    const hashMapKey = item?.cartItemId ? `${item?.cartItemId}` : `${item?.productId}`;
+    const quantity = cartMap?.[hashMapKey]?.quantity ?? 0;
 
     const handleAddToCartClick = (e: React.MouseEvent) => {
         e.stopPropagation();
+
         if (!orderType) {
             setOrderNowModalOpen(true);
             return;
         }
-        setIsModalOpen(true);
+
+        // Check for required modifiers
+        const hasRequiredModifiers = item.modifierGroups?.some(
+            (group: any) => group.isRequired
+        );
+
+        if (hasRequiredModifiers) {
+            setIsModalOpen(true);
+            return;
+        }
+
+        // Direct add to cart
+        dispatch({
+            type: ORDER_SAGA_ACTIONS.APPEND_CART,
+            payload: {
+                action: "add",
+                item,
+                branchId,
+                qty: 1,
+            },
+        });
     };
 
     return (
@@ -85,14 +113,25 @@ const FeaturedProductCard = ({
                             ₹{item.price?.toFixed(0) || "100"}
                         </span>
 
-                        <Button
-                            onClick={handleAddToCartClick}
-                            variant="outline"
-                            className="bg-white hover:bg-zinc-50 text-[#3FC060] border border-zinc-200 hover:border-[#3FC060] rounded px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
-                        >
-                            <Plus className="w-3 h-3" />
-                            Add
-                        </Button>
+                        {quantity > 0 ? (
+                            <div onClick={(e) => e.stopPropagation()} className="h-7 w-[80px]">
+                                <QuantityControl
+                                    branchId={branchId}
+                                    item={item}
+                                    isSmallButton={true}
+                                    variant="default" // Using default pill style for counter
+                                />
+                            </div>
+                        ) : (
+                            <Button
+                                onClick={handleAddToCartClick}
+                                variant="outline"
+                                className="bg-white hover:bg-zinc-50 text-[#3FC060] border border-zinc-200 hover:border-[#3FC060] rounded px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
+                            >
+                                <Plus className="w-3 h-3" />
+                                Add
+                            </Button>
+                        )}
                     </div>
                 </div>
 
