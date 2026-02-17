@@ -1,7 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
 import { Inter, Montserrat, Raleway, Lexend } from "next/font/google";
-import localFont from "next/font/local";
 import "./globals.scss";
 import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
@@ -12,7 +11,7 @@ import { DynamicCanonical } from "@/components/dynamic-canonical";
 
 import { SEOService } from "@/services/seo.service";
 import { headers } from "next/headers";
-import localFont from 'next/font/local';
+import localFont from 'next/font/local';  
 
 
 export const dynamic = 'force-dynamic';
