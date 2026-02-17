@@ -101,7 +101,7 @@ const HeroSection = () => {
     <section className="w-full bg-white">
       <Carousel
         opts={{
-          watchDrag: false,
+          watchDrag: true,
           loop: true,
         }}
         plugins={[
