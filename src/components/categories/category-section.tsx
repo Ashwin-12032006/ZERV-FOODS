@@ -66,17 +66,17 @@ const CategorySection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.5 }}
-            className="py-8 md:py-16 w-full px-4 md:px-8 bg-white"
+            className="py-8 md:py-16 w-full bg-white"
         >
             <Carousel
                 opts={{
-                    align: "start", // Align items to the start of the container
-                    dragFree: false, // Set to false to snap to items (click next -> scroll 1 item)
-                    loop: false, // Stop at the end (no infinite scrolling)
+                    align: "start", // Align items to the start
+                    dragFree: true, // Allow free dragging
+                    loop: false, // Disable infinite scrolling
                 }}
-                className="w-full px-[2.5%]"
+                className="w-full"
             >
-                <div className="flex justify-between items-center mb-6 md:mb-14">
+                <div className="flex justify-between items-center mb-6 md:mb-14 px-4 md:px-[5%]">
                     <MotionDiv
                         initial={{ opacity: 0, x: -20 }}
                         whileInView={{ opacity: 1, x: 0 }}
@@ -108,7 +108,7 @@ const CategorySection = () => {
                     transition={{ delay: 0.4, duration: 0.5 }}
                 >
                     {/* Carousel Content Container - Holds all scrollable items */}
-                    <CarouselContent className="-ml-3 md:-ml-6">
+                    <CarouselContent className="-ml-6 md:-ml-12">
                         {/* 
                             Logic for 2-row layout:
                             1. Calculate total columns needed: ceil(total_items / 2 rows)
@@ -117,9 +117,9 @@ const CategorySection = () => {
                         {Array.from({ length: Math.ceil(categories.length / 2) }).map((_, index) => (
                             <CarouselItem
                                 key={index}
-                                // Layout: 3 columns on mobile (basis-1/3), 6 columns on desktop (basis-1/6)
-                                // This ensures 6 items * 2 rows = 12 items visible on desktop
-                                className="pl-3 md:pl-6 basis-1/3 md:basis-1/6"
+                                // Layout: 3 cols (mobile), 4 cols (tablet), 6.5 cols (desktop)
+                                // This ensures 6/8/half-of-7 items visible respectively
+                                className="pl-6 md:pl-12 basis-1/3 md:basis-1/4 lg:basis-[15.38%]"
                             >
                                 <div className="flex flex-col gap-4 md:gap-13">
                                     {/* 

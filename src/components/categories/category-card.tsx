@@ -1,10 +1,8 @@
 "use client";
 
 import React from "react";
-import { placeHolder } from "@/assets/pngs";
 import Link from "next/link";
-import category1 from "@/assets/temp/Category_1.png";
-// import category2 from "@/assets/temp/Category_2.png";
+import { category1 } from "@/assets/pngs";
 
 interface CategoryCardProps {
     category: any;
@@ -13,7 +11,7 @@ interface CategoryCardProps {
 }
 
 const CategoryCard = ({ category, branchId, index = 0 }: CategoryCardProps) => {
-    const tempImage = index % 1 === 0 ? category1 : category1;
+    const tempImage = category.categoryImageUrl || category1.src;
 
     return (
         <Link
@@ -25,7 +23,7 @@ const CategoryCard = ({ category, branchId, index = 0 }: CategoryCardProps) => {
             <div className="relative w-16 h-16 md:w-24 md:h-24 rounded-full p-1 transition-transform duration-300 group-hover:scale-105">
                 <div className="w-full h-full rounded-full overflow-hidden">
                     <img
-                        src={tempImage.src}
+                        src={tempImage}
                         alt={category.categoryName}
                         className="w-full h-full object-contain transition-all duration-500"
                     />

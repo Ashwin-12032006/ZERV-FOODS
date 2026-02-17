@@ -29,9 +29,11 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     color: var(--text);
     background-color: var(--background);
+    overflow-x: hidden;
   }
 
   .rupee {

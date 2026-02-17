@@ -14,7 +14,7 @@ const OrderTypeToggle = () => {
             <button
                 onClick={() => dispatch(setOrderType("pickup"))}
                 className={cn(
-                    "px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200 font-raleway",
+                    "px-3 py-2 rounded-full text-xs font-semibold transition-all duration-200 font-raleway",
                     orderType === "pickup"
                         ? "bg-white text-[#14A842] shadow-sm"
                         : "text-[#959595] hover:text-zinc-700"
