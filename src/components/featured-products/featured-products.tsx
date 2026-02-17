@@ -56,7 +56,7 @@ const FeaturedProducts = () => {
 
   if (branchesLoading || (firstBranchId && productsLoading)) {
     return (
-      <section className="py-16 px-4 md:px-0 max-w-7xl mx-auto">
+      <section className="py-16 px-[5%] max-w-[1892px] mx-auto">
         <div className="flex justify-between items-end mb-10">
           <div className="space-y-3">
             <div className="h-10 w-64 bg-zinc-100 animate-pulse rounded-lg" />

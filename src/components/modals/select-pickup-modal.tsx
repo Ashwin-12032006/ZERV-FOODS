@@ -28,6 +28,7 @@ import { setSelectedOrder } from "@/store/order/order.slice";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import moment from "moment";
 import "moment-timezone";
+import { mapTimezone, getSafeTimezone } from "@/lib/timezone-utils";
 
 // Helper: create a moment object in the given timezone with the given date and time string
 const createDateTime = (date, timeStr, timezone) => {
@@ -41,7 +42,7 @@ const createDateTime = (date, timeStr, timezone) => {
     minute: minutes,
     second: 0,
     millisecond: 0
-  }, timezone);
+  }, mapTimezone(timezone));
 };
 
 const formatTimeDisplay = (timeStr) => {
@@ -53,14 +54,14 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const dispatch = useDispatch();
   const orderType = useSelector((state) => state?.order?.orderType);
   const selectedOrder = useSelector((state) => state?.order?.selectedOrder);
-  const timezone = branch?.timezone || 'UTC';
+  const timezone = getSafeTimezone(branch?.timezone);
 
   // Use moment objects for date state
   const [date, setDate] = useState(() => {
     if (selectedOrder?.date) {
-      return moment.tz(selectedOrder.date, timezone);
+      return moment.tz(selectedOrder.date, mapTimezone(timezone));
     }
-    return moment.tz(timezone);
+    return moment.tz(mapTimezone(timezone));
   });
 
   const [selectedTime, setSelectedTime] = useState(() => {
@@ -108,7 +109,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
     if (!branch?.hours || !date) return [];
     const hoursKey = orderType === "pickup" ? "pickupHours" : "deliveryHours";
     const dayOfWeek = date.format("dddd").toLowerCase();
-    const now = moment().tz(timezone);
+    const now = moment().tz(mapTimezone(timezone));
     const isToday = date.isSame(now, 'day');
     const preparationTime = branch?.preparationTimeInMins || 5;
 
@@ -162,7 +163,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     // --- Only add ASAP if current time is within any open interval ---
     if (isToday) {
-      const nowTime = moment().tz(timezone);
+      const nowTime = moment().tz(mapTimezone(timezone));
       let isWithinAnyInterval = false;
       let currentInterval = null;
       mergedIntervals.forEach((interval) => {
@@ -201,27 +202,27 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
     return resultSlots;
   }
-    /*
+  /*
 
-    // ===== ASAP-ONLY MODE START -  DELETE WHEN ENABLING SCHEDULED ORDERS =====
-    // If currently open, return only an ASAP slot; otherwise none.
-    const nowTime = moment().tz(timezone);
-    const isOpenNow = mergedIntervals.some(
-      (interval) => nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)
-    );
-    if (!isOpenNow) return [];
-    const nowHHmm = nowTime.format("HH:mm");
-    return [
-      {
-        value: `${nowHHmm}-${nowHHmm}`,
-        label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
-        openTime: nowHHmm,
-        closeTime: nowHHmm,
-        isASAP: true,
-      },
-    ];
-    // ===== ASAP-ONLY MODE END =====
-  };
+  // ===== ASAP-ONLY MODE START -  DELETE WHEN ENABLING SCHEDULED ORDERS =====
+  // If currently open, return only an ASAP slot; otherwise none.
+  const nowTime = moment().tz(timezone);
+  const isOpenNow = mergedIntervals.some(
+    (interval) => nowTime.isSameOrAfter(interval.start) && nowTime.isBefore(interval.end)
+  );
+  if (!isOpenNow) return [];
+  const nowHHmm = nowTime.format("HH:mm");
+  return [
+    {
+      value: `${nowHHmm}-${nowHHmm}`,
+      label: displayBufferTime ? `ASAP - ${displayBufferTime} mins` : "ASAP",
+      openTime: nowHHmm,
+      closeTime: nowHHmm,
+      isASAP: true,
+    },
+  ];
+  // ===== ASAP-ONLY MODE END =====
+};
 */
   useEffect(() => {
     if (open) {
@@ -255,7 +256,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
   const handleConfirm = () => {
     if (selectedTime) {
       const availableSlots = getAvailableHours();
-      const now = moment().tz(timezone);
+      const now = moment().tz(mapTimezone(timezone));
       const isToday = date.isSame(now, 'day');
       let isWithinAnyInterval = false;
       let isASAP = false;
@@ -267,7 +268,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
           (schedule) => schedule.day === dayOfWeek && !schedule.isClosed
         );
         if (daySchedule?.activeHours) {
-          const nowTime = moment().tz(timezone);
+          const nowTime = moment().tz(mapTimezone(timezone));
           daySchedule.activeHours.forEach((period) => {
             const start = createDateTime(date, period.open, timezone);
             const end = createDateTime(date, period.close, timezone);
@@ -329,7 +330,7 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
 
   const displayTime = (() => {
     const availableSlots = getAvailableHours();
-    const now = moment().tz(timezone);
+    const now = moment().tz(mapTimezone(timezone));
     const isToday = date && timezone ? date.isSame(now, 'day') : false;
     const selectedSlot = availableSlots.find(
       (slot) => slot.value === selectedTime
@@ -395,9 +396,9 @@ const SelectPickupModal = ({ open, onOpenChange, branch }) => {
                       "bg-primary text-white",
                   }}
                   mode="single"
-                  fromDate={moment.tz(timezone).toDate()}
+                  fromDate={moment.tz(mapTimezone(timezone)).toDate()}
                   selected={date.toDate()}
-                  onSelect={(d) => handleDateChange(moment.tz(d, timezone))}
+                  onSelect={(d) => handleDateChange(moment.tz(d, mapTimezone(timezone)))}
                 />
               </PopoverContent>
             </Popover>
