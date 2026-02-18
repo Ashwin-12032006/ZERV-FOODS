@@ -225,7 +225,7 @@ const HeroSection = () => {
           </button>
         </div> */}
 
-        <div className="hidden md:absolute md:bottom-10 left-8 md:left-16 lg:left-24 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm py-2.5 px-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
+        <div className="hidden md:absolute md:bottom-10 left-6 md:left-12 lg:left-20 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm py-2.5 px-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
            <div className="absolute -top-3 right-4 bg-white text-green-600 font-bold text-xs px-3 py-1 rounded-full shadow-sm border border-gray-100">
              Rewards
            </div>
