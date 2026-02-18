@@ -52,7 +52,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         confirmParams: {
           return_url: `${window.location.origin}/order?orderId=${orderId}`,
         },
-        redirect: "always",
+        redirect: "if_required",
       });
 
       console.log("Payment confirmation result:", result);
@@ -63,7 +63,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
           result.error.message || "An error occurred during payment"
         );
         onError(result.error);
-      } else {
+      } else if (result.paymentIntent && result.paymentIntent.status === "succeeded") {
         console.log("Payment succeeded:", result.paymentIntent);
         onSuccess(result.paymentIntent);
       }

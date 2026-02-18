@@ -68,36 +68,40 @@ const Header = () => {
   };
 
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = React.useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      const scrollThreshold = 5; // Lower threshold for better responsiveness
 
-      // Show header if:
-      // 1. Scrolling UP
-      // 2. At the very top of the page (e.g. < 10px)
-      if (currentScrollY < lastScrollY || currentScrollY < 10) {
+      // Always show at top of page (safety check)
+      if (currentScrollY < 50) {
+        setIsVisible(true);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      const scrollDiff = Math.abs(currentScrollY - lastScrollY.current);
+      if (scrollDiff < scrollThreshold) return;
+
+      if (currentScrollY > lastScrollY.current) {
+        setIsVisible(false);
+      } else {
         setIsVisible(true);
       }
-      // Hide header if:
-      // 1. Scrolling DOWN
-      // 2. Not at the very top
-      else if (currentScrollY > lastScrollY && currentScrollY > 10) {
-        setIsVisible(false);
-      }
 
-      setLastScrollY(currentScrollY);
+      lastScrollY.current = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   return (
     <header
-      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 shadow-md transition-transform duration-300 ${isMenuPage ? "md:sticky" : "sticky"
-        } ${!isVisible ? "-translate-y-full" : "translate-y-0"}`}
+      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white sticky top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 shadow-md transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"
+        }`}
     >
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
       <section className="flex items-center h-full w-full py-2 px-[5%]">

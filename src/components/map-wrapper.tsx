@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useMemo } from "react";
 import { useLoadScript } from "@react-google-maps/api";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 
@@ -33,12 +34,19 @@ export default function MapWrapper({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
 
+  const finalCenter = useMemo(() => {
+    if (center && typeof center.lat === 'number' && !isNaN(center.lat) && typeof center.lng === 'number' && !isNaN(center.lng)) {
+      return center;
+    }
+    return { lat: 11.0168, lng: 76.9558 }; // Default Coimbatore
+  }, [center]);
+
   if (!isLoaded) return <div>Loading map...</div>;
 
   return (
     <GoogleMap
       mapContainerStyle={mapContainerStyle}
-      center={center}
+      center={finalCenter}
       zoom={zoom}
       options={{
         mapTypeControl: false,
@@ -48,9 +56,12 @@ export default function MapWrapper({
         cameraControl: false,
       }}
     >
-      {markers.map((marker, index) => (
-        <Marker key={index} position={marker.position} title={marker.title} />
-      ))}
+      {markers
+        .filter(m => m.position && typeof m.position.lat === 'number' && !isNaN(m.position.lat) && typeof m.position.lng === 'number' && !isNaN(m.position.lng))
+        .map((marker, index) => (
+          <Marker key={index} position={marker.position} title={marker.title} />
+        ))
+      }
     </GoogleMap>
   );
 }

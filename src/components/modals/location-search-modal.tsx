@@ -197,12 +197,12 @@ const LocationSearchModal = ({
         setSelectedPrediction(null);
         hasInitialized.current = true;
       } else if (userLocation) {
-        const normalizedLocation = {
-          lat: userLocation.lat,
-          lng: userLocation.lng || (userLocation as any).long,
-        };
-        if (normalizedLocation.lat && normalizedLocation.lng) {
-          setMarkerPosition(normalizedLocation);
+        const lat = typeof userLocation.lat === 'number' ? userLocation.lat : parseFloat(userLocation.lat as any);
+        const lng = typeof userLocation.lng === 'number' ? userLocation.lng :
+          (typeof (userLocation as any).long === 'number' ? (userLocation as any).long : parseFloat((userLocation as any).long));
+
+        if (!isNaN(lat) && !isNaN(lng)) {
+          setMarkerPosition({ lat, lng });
           hasInitialized.current = true;
         } else {
           handleGetCurrentLocation();
@@ -231,13 +231,23 @@ const LocationSearchModal = ({
 
   // Derive center for map
   const mapCenter = useMemo(() => {
-    if (markerPosition) return markerPosition;
-    if (userLocation) {
-      return {
-        lat: userLocation.lat,
-        lng: userLocation.lng || (userLocation as any).long
-      };
+    const isValid = (pos: any) => {
+      if (!pos) return false;
+      const lat = typeof pos.lat === 'number' ? pos.lat : parseFloat(pos.lat);
+      const lng = typeof pos.lng === 'number' ? pos.lng :
+        (typeof pos.long === 'number' ? pos.long : parseFloat(pos.lng || pos.long));
+      return !isNaN(lat) && !isNaN(lng);
+    };
+
+    if (isValid(markerPosition)) return markerPosition as { lat: number; lng: number };
+
+    if (isValid(userLocation)) {
+      const lat = typeof userLocation!.lat === 'number' ? userLocation!.lat : parseFloat(userLocation!.lat as any);
+      const lng = typeof userLocation!.lng === 'number' ? userLocation!.lng :
+        (typeof (userLocation as any).long === 'number' ? (userLocation as any).long : parseFloat((userLocation as any).long));
+      return { lat, lng };
     }
+
     return { lat: 11.0168, lng: 76.9558 }; // Default Coimbatore
   }, [markerPosition, userLocation]);
 

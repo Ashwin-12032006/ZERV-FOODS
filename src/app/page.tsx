@@ -8,6 +8,8 @@ import MealDonationSection from "@/components/meal-donation-section/meal-donatio
 import StorySection from "@/components/story-section/story-section";
 import LocationSection from "@/components/location-section/location-section";
 import BannerSection from "@/components/categories/banner-section";
+import WebAppBanner from "@/components/web-app-banner/web-app-banner";
+import RewardPoints from "@/components/reward-points/reward-points";
 
 export default function Home() {
   return (
@@ -19,6 +21,8 @@ export default function Home() {
       <TrendingToday />
       <MealDonationSection />
       <StorySection />
+      <RewardPoints />
+      <WebAppBanner />
       <LocationSection />
     </main>
   );

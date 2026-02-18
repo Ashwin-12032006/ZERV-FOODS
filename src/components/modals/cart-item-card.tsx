@@ -30,14 +30,16 @@ interface CartItemProps {
   initialQuantity?: number;
   onModify: () => void;
   onRemove: () => void;
-  item: Product & {
+  item: Omit<Product, "modifierGroups" | "price"> & {
     modifierGroups?: IModifierGroup[];
     specialInstructions?: string;
     name?: string;
     IsAddedFromRewards?: boolean;
     pointsToRedeem?: number;
+    price?: number;
     quantity?: number;
     cartItemId?: string;
+    image?: string;
   };
   cart: ICart;
   existingItemIndex?: number;
@@ -85,138 +87,63 @@ const CartItemCard: React.FC<CartItemProps> = ({
     onModify();
   };
 
-  const renderModifications = () => {
-    if (!item?.modifierGroups?.length) return null;
 
-    return (
-      <details className="group">
-        <summary className="flex  items-center  gap-1 cursor-pointer">
-          <span className="font-inter text-sm font-normal text-zinc-500">
-            Modifications
-          </span>
-          <span className="transition group-open:rotate-180">
-            <ChevronDown className="h-5 w-5 text-zinc-500" />
-          </span>
-        </summary>
-        <div className="text-xs  text-zinc-500 font-medium pt-2">
-          {item.modifierGroups
-            .map((group) =>
-              group.options.map(
-                (option: any, optionIndex: any, optionsArray: any) => (
-                  <span key={option.optionId}>
-                    {option.optionName}
-                    {option.price > 0 && (
-                      <>
-                        {" ("}
-                        <span className="rupee">₹</span>
-                        {option.price.toFixed(2)}
-                        {")"}
-                      </>
-                    )}
-                    {optionIndex < optionsArray.length - 1 ||
-                      group !==
-                      item.modifierGroups[item.modifierGroups.length - 1]
-                      ? ", "
-                      : ""}
-                  </span>
-                )
-              )
-            )
-            .flat()}
-        </div>
-      </details>
-    );
-  };
+  const hasModifiers = (item?.modifierGroups?.length ?? 0) > 0;
 
-  const hasModifiers = item?.modifierGroups?.length > 0;
+  const itemPrice = calculateItemPrice();
+  const totalPriceString = (itemPrice * (item?.quantity || 1)).toFixed(0); // Using whole numbers as per image
 
   return (
-    <div className={`flex flex-col gap-3 w-full bg-white rounded-xl border border-gray-200 shadow-sm p-4 ${!hasModifiers ? 'pb-8' : ''}`}>
-      <div className="flex items-center w-full">
-        <div className="flex flex-col w-full">
-          <div className="font-inter font-semibold text-lg text-gray-900">
-            {item?.name || item?.productName}
-          </div>
-          {/* Special Instructions display */}
-          {item.specialInstructions && (
-            <div className="text-xs text-gray-500 mt-1 italic">
-              {item.specialInstructions}
-            </div>
-          )}
-          {item?.IsAddedFromRewards ? (
-            (() => {
-              const pointsToRedeem = item?.pointsToRedeem || 500;
-              const totalQuantity = item?.quantity || 1;
-              const maxRedeemable = Math.floor(userPoints / pointsToRedeem);
-              const actualRedeemed = Math.min(maxRedeemable, totalQuantity);
-              const paidQuantity = Math.max(0, totalQuantity - actualRedeemed);
-              const pricePerItem = calculateItemPrice();
-              const paidTotal = pricePerItem * paidQuantity;
-
-              return (
-                <div className="flex flex-col gap-0.5">
-                  {/* Price line: strikethrough + actual price */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-base line-through text-gray-400">
-                      <span className="rupee">₹</span>{(pricePerItem * totalQuantity).toFixed(2)}
-                    </span>
-                    <span className="text-base font-medium">
-                      <span className="rupee">₹</span>{paidTotal.toFixed(2)}
-                    </span>
-                  </div>
-
-                  {/* Gift icon and text at bottom */}
-                  {actualRedeemed > 0 && (
-                    <div className="flex items-center gap-1 text-sm text-red-500">
-                      <Gift className="w-4 h-4" />
-                      <span>
-                        {actualRedeemed === totalQuantity
-                          ? 'Paid with points'
-                          : `${actualRedeemed} Paid with points`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()
-          ) : (
-            <div className="text-base font-medium">
-              <span className="rupee">₹</span>{(calculateItemPrice() * (item?.quantity || 1)).toFixed(2)}
-            </div>
-          )}
-          {item?.productId && (
-            <div className="flex gap-3 w-full font-inter">
-              <button
-                className="text-sm font-medium underline hover:opacity-70"
-                onClick={handleModifyClick}
-                aria-label="Modify this item"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleModifyClick()}
-              >
-                Modify Item
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="relative flex flex-col items-end">
-          <div
-            className="aspect-sqare flex-shrink-0 min-w-[100px] min-h-[100px] md:min-w-[110px] md:min-h-[110px] rounded-lg overflow-hidden bg-cover bg-center"
-            style={{ backgroundImage: `url(${item?.imageUrl})` }}
+    <div className="flex items-center gap-4 w-full bg-white rounded-2xl shadow-sm border border-gray-50 p-3 mb-2">
+      {/* Left Section: Image with Overlayed Controls */}
+      <div className="relative shrink-0">
+        <div
+          className="w-[85px] h-[85px] md:w-[95px] md:h-[95px] rounded-xl overflow-hidden bg-cover bg-center shadow-sm"
+          style={{
+            backgroundImage: `url(${item?.imageUrl || item?.image})`,
+          }}
+        />
+        <div className="absolute -bottom-2 left-0 right-0 mx-auto w-fit z-10">
+          <QuantityControl
+            branchId={cart?.branchId}
+            item={item}
+            existingItemIndex={existingItemIndex}
+            variant="cart-pill"
           />
-          <div className="absolute -bottom-6 left-0 right-0 mx-auto w-fit">
-            <QuantityControl branchId={cart?.branchId} item={item} existingItemIndex={existingItemIndex} />
-          </div>
         </div>
       </div>
-      {hasModifiers && (
-        <>
-          <hr className="border-t border-gray-100 mt-4" />
-          <div className="flex flex-col gap-2 w-full">
-            {renderModifications()}
-          </div>
-        </>
-      )}
+
+      {/* Middle Section: Details */}
+      <div className="flex-1 min-w-0 flex flex-col justify-center">
+        <h3 className="font-montserrat font-bold text-[15px] md:text-base text-gray-900 truncate">
+          {item?.name || item?.productName}
+        </h3>
+
+        {/* Description / Modifications */}
+        <div className="mt-0.5">
+          <p className="text-[13px] text-gray-500 line-clamp-1 font-montserrat">
+            {item.modifierGroups && item.modifierGroups.length > 0
+              ? item.modifierGroups.map(g => g.options.map(o => o.optionName).join(", ")).join(", ")
+              : "Savor the most loved dishes"}
+          </p>
+        </div>
+
+        {/* Customize Button */}
+        <button
+          onClick={handleModifyClick}
+          className="mt-1 w-fit text-primary font-montserrat font-semibold text-[13px] md:text-sm hover:opacity-80 transition-opacity"
+        >
+          Customize
+        </button>
+      </div>
+
+      {/* Right Section: Price */}
+      <div className="shrink-0 pl-1 text-right">
+        <div className="font-montserrat font-bold text-base md:text-lg text-gray-900 flex items-center gap-0.5">
+          <span className="text-sm font-semibold">₹</span>
+          {totalPriceString}
+        </div>
+      </div>
     </div>
   );
 };
