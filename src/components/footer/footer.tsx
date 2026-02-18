@@ -129,7 +129,10 @@ const Footer = () => {
       </div>
 
       {/* Green Bottom Bar (Title Case) */}
-      <div className="bg-[#14A842] w-full py-[10px]">
+      <div
+        className="w-full py-[10px]"
+        style={{ backgroundColor: config.theme.primary || '#14A842' }}
+      >
         <div className="max-w-[1892px] mx-auto text-center text-white text-[14px] font-semibold" style={{ fontFamily: '"Graphik Trial", sans-serif' }}>
           Powered by Zervfoods
         </div>

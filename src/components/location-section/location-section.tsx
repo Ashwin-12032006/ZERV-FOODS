@@ -10,7 +10,10 @@ import MoreInfoModal from "../modals/more-info-modal";
 import { formatPhoneNumber } from "@/components/modals/more-info-modal";
 import { toast } from "sonner";
 
+import { useWebsiteConfig } from "@/context/webconfig-context";
+
 const LocationSection = () => {
+  const { config } = useWebsiteConfig();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<IBranch | null>(null);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
@@ -137,11 +140,11 @@ const LocationSection = () => {
           Our Branches
         </h2>
 
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col-reverse lg:flex-row gap-6 lg:gap-8 items-start">
 
           {/* Branch List Container: flex-1, no border, clean scroll */}
           <div
-            className="w-full lg:flex-1 flex-shrink-0 h-[500px] lg:h-[700px] overflow-y-auto pr-1 scrollbar-hide"
+            className="w-full lg:flex-1 flex-shrink-0 h-[500px] lg:h-[750px] overflow-y-auto pr-1 scrollbar-hide"
             style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
           >
             {isLoading ? (
@@ -173,12 +176,18 @@ const LocationSection = () => {
                       }}
                       className={`
                         flex flex-col cursor-pointer transition-all duration-300 rounded-[16px] overflow-hidden border-2
-                        ${isSelected ? "border-[#14A842] shadow-md bg-white" : "border-[#E5E5E5] hover:border-[#14A842]/50 hover:shadow-sm bg-[#F9F9F9]"}
+                        ${isSelected ? "shadow-md bg-white" : "border-[#E5E5E5] hover:shadow-sm bg-[#F9F9F9]"}
                       `}
+                      style={{
+                        borderColor: isSelected ? (config.theme.primary || '#14A842') : undefined
+                      }}
                     >
                       {/* Nearest Banner */}
                       {isNearest && (
-                        <div className="w-[calc(100%+6px)] h-[42px] bg-[#14A842] flex items-center px-6 gap-2.5 shrink-0 -mt-[3px] -mx-[3px] relative z-20 rounded-t-[14px]">
+                        <div
+                          className="w-[calc(100%+6px)] h-[42px] flex items-center px-6 gap-2.5 shrink-0 -mt-[3px] -mx-[3px] relative z-20 rounded-t-[14px]"
+                          style={{ backgroundColor: config.theme.primary || '#14A842' }}
+                        >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
                             <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="white" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
@@ -232,8 +241,11 @@ const LocationSection = () => {
                                         handleRequestLocation();
                                       }
                                     }}
-                                    className="text-[#14A842] hover:text-[#14A842]/80 text-[11px] lg:text-[12px] font-medium underline underline-offset-2 transition-colors text-left"
-                                    style={{ fontFamily: 'Inter, sans-serif' }}
+                                    className="hover:opacity-80 text-[11px] lg:text-[12px] font-medium underline underline-offset-2 transition-colors text-left"
+                                    style={{
+                                      fontFamily: 'Inter, sans-serif',
+                                      color: config.theme.primary || '#14A842'
+                                    }}
                                   >
                                     {locationStatus === 'requesting' ? "Requesting..." : "Allow location access to show closest branches"}
                                   </button>
@@ -251,8 +263,8 @@ const LocationSection = () => {
             )}
           </div>
 
-          {/* Map Container: 55% width, Fixed 550px height, 27.6px Radius */}
-          <div className="w-full lg:w-[55%] h-[100vh] relative lg:sticky lg:top-5">
+          {/* Map Container: 55% width, Balanced height, 27.6px Radius */}
+          <div className="w-full lg:w-[55%] h-[500px] lg:h-[750px] relative lg:sticky lg:top-5">
             <div className="relative h-full w-full rounded-[47.6px] overflow-hidden border border-[#EEEEEE] shadow-lg">
               <MapWrapper
                 center={mapCenter}

@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { setOrderType } from "@/store/order/order.slice";
 
 // Declare Razorpay global
 declare global {
@@ -39,7 +40,7 @@ import {
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 
-import { LocateFixed, MapPin } from "lucide-react";
+import { LocateFixed, MapPin, Plus } from "lucide-react";
 import { Info } from "lucide-react";
 import moment from "moment";
 import "moment-timezone";
@@ -671,94 +672,227 @@ const CheckoutPage = () => {
 
   return (
     <>
-      <main className="max-w-screen-2xl space-y-4 mx-auto pb-14 mt-4">
+      <main className="w-full space-y-4 mx-auto pb-14 mt-4 px-4 md:px-[5%]">
         <CheckoutBreadcrumb branchId={selectedBranch?.branchId} />
-        <section className="">
-          <div className="flex flex-col md:flex-row gap-3 h-full ">
-            {/* info section */}
-            <div className="w-full md:w-[60%] py-6 space-y-3">
+        <section className="mt-6">
+          <div className="flex flex-col md:flex-row gap-6 h-full items-start">
+            {/* Left Side: Information Sections */}
+            <div className="w-full md:w-[60%] space-y-6">
+
+              {/* Order Info Section */}
               <div className="flex flex-col gap-2">
-                <span className="font-montserrat font-bold text-lg md:text-xl px-3">
+                <span className="font-montserrat font-bold text-lg md:text-xl text-zinc-900 px-1">
                   Order Info
                 </span>
-                <div className="bg-white rounded-xl p-3 space-y-3">
+                <div className="bg-white rounded-xl p-5 space-y-5 border border-zinc-100 shadow-sm">
                   {branchLoading ? (
-                    <div className="p-4 text-center w-full h-20 rounded-lg bg-zinc-200 animate-pulse"></div>
+                    <div className="p-4 text-center w-full h-24 rounded-lg bg-zinc-50 animate-pulse border border-zinc-100"></div>
                   ) : selectedBranch ? (
                     <>
-                      <div className="bg-zinc-200 flex flex-col md:flex-row justify-between gap-3 font-montserrat font-medium md:text-lg p-2 rounded-lg">
-                        <div className="flex items-center gap-1">
-                          <MapPin className="w-5 h-5 text-primary" />
-                          <span className="capitalize">
-                            {orderType} from {selectedBranch.name}
+                      <div className="flex justify-between items-center gap-4">
+                        <div className="bg-[#E0EDEC] flex items-center gap-2 px-3 py-2 rounded-lg">
+                          <MapPin className="w-4 h-4 text-primary" />
+                          <span className="text-primary font-montserrat font-bold text-xs md:text-sm">
+                            {orderType === "pickup" ? "Pickup" : "Delivery"} from {selectedBranch.name}
                           </span>
                         </div>
 
-                        <button
-                          onClick={() => setIsPickupModalOpen(true)}
-                          className="w-fit rounded-lg py-2 px-3 bg-primary text-white hover:bg-primary-hover font-montserrat font-medium flex flex-row items-center justify-center gap-1 text-sm flex-nowrap"
-                        >
-                          {selectedOrder?.date && selectedOrder?.time?.open
-                            ? `${orderType === "pickup" ? "Pickup" : "Delivery"
-                            } | ${format(
-                              moment(selectedOrder.date)
-                                .tz(selectedBranch?.timezone || "UTC")
-                                .toDate(),
-                              "MMMM do"
-                            )} at ${formatTimeDisplay(
-                              selectedOrder.time.open
-                            )}`
-                            : `Schedule ${orderType === "pickup" ? "Pickup" : "Delivery"
-                            } Time`}
-
-                          <ChevronsUpDown className="w-4 h-4" />
-                        </button>
+                        <div className="flex bg-[#F5F5F5] p-1 rounded-full border border-zinc-200">
+                          <button
+                            onClick={() => dispatch(setOrderType("pickup"))}
+                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "pickup" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
+                          >
+                            Pickup
+                          </button>
+                          <button
+                            onClick={() => dispatch(setOrderType("delivery"))}
+                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "delivery" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
+                          >
+                            Delivery
+                          </button>
+                        </div>
                       </div>
+
                       <div className="font-montserrat space-y-1">
-                        <div className="font-montserrat font-medium text-base lg:text-2xl">
+                        <div className="font-bold text-xl md:text-2xi text-zinc-900">
                           {selectedBranch.name}
                         </div>
-                        <div className="text-sm md:text-base">
+                        <div className="text-zinc-500 text-sm md:text-base leading-snug max-w-lg">
                           {selectedBranch.address}
                         </div>
 
-                        <div className="mt-2">
-                          <OrderTypeSwitcher
-                            branchId={selectedBranch.branchId}
-                            onSwitch={() => { }}
-                          />
+                        <button
+                          onClick={() => setLocationModalOpen(true)}
+                          className="text-primary text-xs font-bold flex items-center gap-1 mt-2 hover:opacity-80 transition-opacity"
+                        >
+                          <MapPinHouse className="w-3.5 h-3.5" />
+                          Change Address
+                        </button>
+
+                        <div className="flex items-center gap-2 text-zinc-700 text-sm mt-3 pt-2 border-t border-zinc-50">
+                          <span className="font-semibold text-zinc-400">Call:</span>
+                          <span className="font-medium text-zinc-600">{selectedBranch.phone}</span>
                         </div>
                       </div>
                     </>
                   ) : (
-                    <div className="p-4 text-center text-red-500">
+                    <div className="p-6 text-center text-red-500 font-montserrat bg-red-50 rounded-lg">
                       No branch information available. Please select a branch.
                     </div>
                   )}
 
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="utensils"
-                      checked={includeUtensils}
-                      onCheckedChange={(checked) =>
-                        setIncludeUtensils(checked as boolean)
-                      }
-                      className="!accent-primary"
-                    />
-                    <label
-                      htmlFor="utensils"
-                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                    >
-                      Include cutlery and tissues
-                    </label>
+                  <div className="space-y-3 pt-2">
+                    <div className="flex items-center space-x-3 cursor-pointer group">
+                      <Checkbox
+                        id="utensils"
+                        checked={includeUtensils}
+                        onCheckedChange={(checked) => setIncludeUtensils(checked as boolean)}
+                        className="data-[state=checked]:bg-primary data-[state=checked]:border-primary border-zinc-300 h-5 w-5"
+                      />
+                      <label
+                        htmlFor="utensils"
+                        className="font-montserrat text-sm cursor-pointer text-zinc-600 group-hover:text-zinc-900 transition-colors"
+                      >
+                        Include utensils & napkins
+                      </label>
+                    </div>
+                    <div className="flex items-center space-x-3 cursor-pointer group">
+                      <Checkbox
+                        checked={promotionalEmails}
+                        onCheckedChange={(checked) => setPromotionalEmails(checked as boolean)}
+                        id="promotionalEmails_orderinfo"
+                        className="data-[state=checked]:bg-primary data-[state=checked]:border-primary border-zinc-300 h-5 w-5"
+                      />
+                      <label
+                        htmlFor="promotionalEmails_orderinfo"
+                        className="font-montserrat text-sm cursor-pointer text-zinc-600 group-hover:text-zinc-900 transition-colors line-clamp-1"
+                      >
+                        Get Promotional Emails from {selectedBranch?.name || "SS Hyderabad Briyani"}
+                      </label>
+                    </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Your Info Section */}
+              {!user?.isAuthenticated && (
+                <div className="flex flex-col gap-2">
+                  <span className="font-montserrat font-bold text-lg md:text-xl text-zinc-900 px-1">
+                    Your Info
+                  </span>
+                  <div className="bg-white rounded-xl p-5 space-y-5 border border-zinc-100 shadow-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="firstName" className="text-zinc-700 text-sm font-bold font-montserrat">
+                          First Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="firstName"
+                          name="firstName"
+                          className="w-full px-4 py-2.5 border border-zinc-200 h-[48px] rounded-lg focus:outline-none focus:ring-1 focus:ring-primary text-zinc-900 font-montserrat placeholder:text-zinc-300 bg-zinc-50/50"
+                          placeholder="e.g., John"
+                          value={customerInfo?.firstName}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="lastName" className="text-zinc-700 text-sm font-bold font-montserrat">
+                          Last Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="lastName"
+                          name="lastName"
+                          className="w-full px-4 py-2.5 border border-zinc-200 h-[48px] rounded-lg focus:outline-none focus:ring-1 focus:ring-primary text-zinc-900 font-montserrat placeholder:text-zinc-300 bg-zinc-50/50"
+                          placeholder="e.g., Doe"
+                          value={customerInfo?.lastName}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="email" className="text-zinc-700 text-sm font-bold font-montserrat">
+                          Email <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          className="w-full px-4 py-2.5 border border-zinc-200 h-[48px] rounded-lg focus:outline-none focus:ring-1 focus:ring-primary text-zinc-900 font-montserrat placeholder:text-zinc-300 bg-zinc-50/50"
+                          placeholder="e.g., johndoe@gmail.com"
+                          value={customerInfo?.email}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="phone" className="text-zinc-700 text-sm font-bold font-montserrat">
+                          Phone number <span className="text-red-500">*</span>
+                        </label>
+                        <PhoneInput
+                          country={"us"}
+                          onlyCountries={["us", "in"]}
+                          disableDropdown={false}
+                          countryCodeEditable={true}
+                          value={customerInfo?.phoneNumber || ""}
+                          onChange={(phone) => {
+                            dispatch(
+                              setCustomerInfo({
+                                ...customerInfo,
+                                phoneNumber: "+" + phone,
+                              })
+                            );
+                            setPhoneError(null);
+                          }}
+                          containerClass="!w-full !font-montserrat !rounded-lg"
+                          inputClass="!w-full !py-2 !h-[48px] !border !rounded-lg !border-zinc-200 !bg-zinc-50/50 focus:!ring-1 focus:!ring-primary !font-montserrat"
+                          buttonClass="!border !border-zinc-200 !rounded-l-lg !bg-white"
+                          inputStyle={{
+                            width: "100%",
+                            fontSize: "14px",
+                          }}
+                        />
+                        {phoneError && (
+                          <span className="text-red-500 text-xs mt-1 font-montserrat">
+                            {phoneError}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-2 md:col-span-2">
+                        <label htmlFor="address_info" className="text-zinc-700 text-sm font-bold font-montserrat">
+                          Address
+                        </label>
+                        <input
+                          type="text"
+                          id="address_info"
+                          name="address"
+                          className="w-full px-4 py-2.5 border border-zinc-200 h-[48px] rounded-lg focus:outline-none focus:ring-1 focus:ring-primary text-zinc-900 font-montserrat placeholder:text-zinc-300 bg-zinc-50/50"
+                          placeholder="e.g., No 10 Anna Street"
+                          value={customerInfo?.address?.streetAddress || ""}
+                          onChange={(e) => {
+                            dispatch(setCustomerInfo({
+                              ...customerInfo,
+                              address: {
+                                ...customerInfo.address,
+                                streetAddress: e.target.value,
+                                city: customerInfo.address?.city || "",
+                                zipCode: customerInfo.address?.zipCode || ""
+                              }
+                            }))
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Special Instructions Section */}
+              <div className="flex flex-col gap-2">
+                <span className="font-montserrat font-bold text-lg md:text-xl text-zinc-900 px-1">
+                  Special Instructions
+                </span>
+                <div className="bg-white rounded-xl p-5 border border-zinc-100 shadow-sm">
                   <div className="flex flex-col gap-1 relative">
-                    <label
-                      htmlFor="specialInstructions"
-                      className="font-montserrat text-sm md:text-base"
-                    >
-                      Special Instructions
-                    </label>
                     <textarea
                       id="specialInstructions"
                       value={specialInstructions}
@@ -768,589 +902,258 @@ const CheckoutPage = () => {
                         }
                       }}
                       maxLength={100}
-                      placeholder="Add any special instructions for your order here..."
-                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary min-h-[80px] resize-none font-montserrat text-sm"
+                      placeholder="Add any special instructions for your order here"
+                      className="w-full px-4 py-3 border border-zinc-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary min-h-[140px] resize-none font-montserrat text-sm text-zinc-700 placeholder:text-zinc-300 bg-zinc-50/30 shadow-inner"
                     />
-                    <div className="absolute bottom-2 right-3 text-gray-400 text-xs font-montserrat">
-                      {100 - specialInstructions.length}/100 characters
-                      remaining
+                    <div className="absolute bottom-4 right-5 text-zinc-300 text-xs font-montserrat font-medium">
+                      {100 - specialInstructions.length}/100 characters remaining
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              {orderType === "delivery" && (
-                <div className="flex flex-col gap-2">
-                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
-                    Delivery Details
-                  </span>
-                  <div className="bg-white rounded-xl p-3 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <MapPinHouse className="w-5 h-5 text-primary" />
-                      <div>
-                        Delivering to{" "}
-                        <span className="font-medium">
-                          {customerInfo.address.streetAddress}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {!user?.isAuthenticated && (
-                <div className="flex flex-col gap-2">
-                  <span className="font-montserrat font-bold text-lg md:text-xl px-3">
-                    Your Info
-                  </span>
-                  <div className="bg-white rounded-xl p-3 space-y-3">
-                    <div className="flex flex-col gap-3">
-                      <div className="font-montserrat grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="firstName" className="font-montserrat">
-                            First Name <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="firstName"
-                            name="firstName"
-                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., John"
-                            value={customerInfo?.firstName}
-                            onChange={handleInputChange}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="lastName" className="font-montserrat">
-                            Last Name
-                          </label>
-                          <input
-                            type="text"
-                            id="lastName"
-                            name="lastName"
-                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., Doe"
-                            value={customerInfo?.lastName}
-                            onChange={handleInputChange}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="email" className="font-montserrat">
-                            Email <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            className="w-full px-3 py-2 border-2 h-[40px] border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            placeholder="e.g., johndoe@gmail.com"
-                            value={customerInfo?.email}
-                            onChange={handleInputChange}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <label htmlFor="phone" className="font-montserrat">
-                            Phone Number <span className="text-red-500">*</span>
-                          </label>
-                          <PhoneInput
-                            country={"in"}
-                            onlyCountries={["in"]}
-                            disableDropdown={true}
-                            countryCodeEditable={false}
-                            value={customerInfo?.phoneNumber || ""}
-                            onChange={(phone) => {
-                              dispatch(
-                                setCustomerInfo({
-                                  ...customerInfo,
-                                  phoneNumber: "+" + phone,
-                                })
-                              );
-                              setPhoneError(null);
-                            }}
-                            containerClass="!w-full !font-montserrat !font-medium !text-zinc-700 !rounded-lg"
-                            inputClass="!w-full !py-2 !h-[40px] !border-2 !rounded-lg !border-gray-300"
-                            buttonClass="!border-2 !border-gray-300 !rounded-l-lg"
-                            inputStyle={{
-                              width: "100%",
-                              fontSize: "16px",
-                            }}
-                          />
-                          {phoneError && (
-                            <span className="text-red-500 text-xs mt-1">
-                              {phoneError}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="hidden md:block bg-white rounded-xl p-3 space-y-3">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center space-x-2 cursor-pointer">
-                    <Checkbox
-                      checked={promotionalEmails}
-                      onCheckedChange={(checked) =>
-                        setPromotionalEmails(checked as boolean)
-                      }
-                      id="promotionalEmails"
-                      className="!accent-primary"
-                    />
-                    <label
-                      htmlFor="promotionalEmails"
-                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                    >
-                      Get promotional emails from {selectedBranch?.name}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 cursor-pointer">
-                    <Checkbox
-                      checked={promotionalTexts}
-                      onCheckedChange={(checked) =>
-                        setPromotionalTexts(checked as boolean)
-                      }
-                      id="promotionalTexts"
-                      className="!accent-primary"
-                    />
-                    <label
-                      htmlFor="promotionalTexts"
-                      className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                    >
-                      Get promotional texts from {selectedBranch?.name}
-                    </label>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* cart items section */}
-            <div className="w-full md:w-[40%] space-y-4 border-l border-zinc-300 p-0 md:p-3 ">
-              <div className="min-h-[200px] max-h-[500px] overflow-y-auto">
-                <ScrollArea className="h-full pr-0 md:pr-4">
-                  <div className="space-y-2 pb-2">
+            {/* Right Side: Order Summary Sidebar */}
+            <div className="w-full md:w-[40%] space-y-5 lg:sticky lg:top-4 h-fit">
+              <span className="font-montserrat font-bold text-lg md:text-xl text-zinc-900 px-1 block md:hidden">
+                Your Order
+              </span>
+              <div className="bg-white rounded-xl border border-zinc-100 shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-zinc-100 bg-zinc-50/30">
+                  <h3 className="font-montserrat font-bold text-lg text-zinc-900">Your Order</h3>
+                </div>
+
+                <div className="max-h-[500px] overflow-y-auto custom-scrollbar">
+                  <div className="p-3 space-y-1">
                     {cartItems.length === 0 ? (
-                      <div className="flex items-center justify-center py-6">
+                      <div className="flex flex-col items-center justify-center py-12 px-6">
                         <NoData icon="cart" text="Your cart is empty" />
+                        <button
+                          onClick={() => router.push(`/menu?branchId=${selectedBranch?.branchId}`)}
+                          className="mt-4 text-primary font-bold text-sm underline"
+                        >
+                          Explore Menu
+                        </button>
                       </div>
                     ) : (
                       cartItems.map((item: any, index: number) => (
-                        <CartItemCard
-                          key={`${item.productId}-${item.branchId || ""
-                            }-${index}`}
-                          name={item?.name}
-                          productName={item?.productName}
-                          price={item?.price}
-                          image={item?.image}
-                          onModify={() => console.log(`Modify ${item.id}`)}
-                          onRemove={() => console.log(`Remove ${item.id}`)}
-                          cart={cart}
-                          item={item}
-                          isSmallButton={true}
-                          existingItemIndex={index}
-                          userPoints={userPoints}
-                        />
+                        <div key={`${item.productId}-${index}`} className="group relative">
+                          <CartItemCard
+                            name={item?.name}
+                            productName={item?.productName}
+                            price={item?.price}
+                            image={item?.image}
+                            onModify={() => console.log(`Modify ${item.id}`)}
+                            onRemove={() => console.log(`Remove ${item.id}`)}
+                            cart={cart}
+                            item={item}
+                            isSmallButton={true}
+                            existingItemIndex={index}
+                            userPoints={userPoints}
+                          />
+                        </div>
                       ))
                     )}
                   </div>
-                </ScrollArea>
+                </div>
+
+                {cartItems.length > 0 && (
+                  <div className="p-4 bg-zinc-50/50 border-t border-zinc-100">
+                    <button
+                      onClick={() => router.push(`/menu?branchId=${selectedBranch?.branchId}`)}
+                      className="w-full py-2.5 border border-primary/30 rounded-lg text-primary font-montserrat font-bold text-sm bg-white hover:bg-zinc-50 transition-all hover:shadow-sm flex items-center justify-center gap-2"
+                    >
+                      <Plus className="w-4 h-4" />
+                      + Add more items
+                    </button>
+                  </div>
+                )}
               </div>
 
+              {/* Coupons Section */}
               {cartItems.length > 0 && (
-                <>
-                  <div className="block md:hidden bg-white rounded-xl p-3 space-y-3">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center space-x-2 cursor-pointer">
-                        <Checkbox
-                          checked={promotionalEmails}
-                          onCheckedChange={(checked) =>
-                            setPromotionalEmails(checked as boolean)
-                          }
-                          id="promotionalEmails"
-                          className="!accent-primary"
-                        />
-                        <label
-                          htmlFor="promotionalEmails"
-                          className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                        >
-                          Get promotional emails from {selectedBranch?.name}
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2 cursor-pointer">
-                        <Checkbox
-                          checked={promotionalTexts}
-                          onCheckedChange={(checked) =>
-                            setPromotionalTexts(checked as boolean)
-                          }
-                          id="promotionalTexts"
-                          className="!accent-primary"
-                        />
-                        <label
-                          htmlFor="promotionalTexts"
-                          className="font-montserrat leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm md:text-base cursor-pointer"
-                        >
-                          Get promotional texts from {selectedBranch?.name}
-                        </label>
-                      </div>
-                    </div>
+                <div className="bg-white rounded-xl p-5 border border-zinc-100 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-montserrat font-bold text-lg text-zinc-900">Coupons</h3>
+                    <button className="text-primary text-xs font-bold hover:underline transition-all">View all Coupons</button>
                   </div>
 
-                  {/* <div className="bg-white rounded-lg p-3 space-y-2">
-                    <div className="font-montserrat font-medium text-lg">
-                      Add a Tip
-                    </div>
-                    <div
-                      className="flex items-center h-18 gap-2 text-sm md:text-base font-montserrat overflow-x-auto pb-4 md:pb-0"
-                      style={{ scrollbarWidth: "none" }}
-                    >
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 10
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(10)}
-                      >
-                        <span>10%</span>
-                        <span><span className="font-sans">₹</span>{(subtotal * 0.1).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 15
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(15)}
-                      >
-                        <span>15%</span>
-                        <span><span className="font-sans">₹</span>{(subtotal * 0.15).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={`h-full flex flex-col rounded-lg p-2 cursor-pointer ${
-                          selectedTip === 20
-                            ? "bg-primary text-white"
-                            : "bg-zinc-300"
-                        }`}
-                        onClick={() => handleTipChange(20)}
-                      >
-                        <span>20%</span>
-                        <span><span className="font-sans">₹</span>{(subtotal * 0.2).toFixed(2)}</span>
-                      </div>
-                      <div
-                        className={` justify-center h-full flex flex-col rounded-lg p-2 ${
-                          customTip ? "bg-primary text-white" : "bg-zinc-300"
-                        }`}
-                      >
-                        <span>Custom</span>
-                        <Input
-                          type="number"
-                          max={1000}
-                          min={1}
-                          value={customTip}
-                          onChange={handleCustomTipChange}
-                          className="w-full py-0 md:py-1 h-fit bg-white px-2 focus:outline-none !focus:ring-2 !focus:ring-primary text-zinc-900"
-                          placeholder="Tip"
-                          pattern="\d*"
-                        />
-                      </div>
-                    </div>
-                  </div> */}
-
-                  {/* Coupons Section */}
-                  {/* Only show coupon section if user is authenticated */}
-                  <div className="bg-white rounded-lg p-3 space-y-2">
-
-
-                    <div className="font-montserrat font-medium text-lg mb-2">
-                      Coupons
-                    </div>
-                    {/* Always show input and button when no coupon is applied */}
-                    {(!appliedCouponCode || couponApplying) && (
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          className="flex-1 px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-montserrat text-sm"
-                          placeholder="Enter coupon code"
-                          value={couponInput}
-                          onChange={(e) => setCouponInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" && !couponApplying)
-                              handleApplyCoupon();
-                          }}
-                          disabled={couponApplying}
-                        />
-                        <button
-                          className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium px-4 py-2 rounded-lg disabled:opacity-60 flex items-center justify-center"
-                          onClick={handleApplyCoupon}
-                          disabled={!couponInput.trim() || couponApplying}
-                        >
-                          {couponApplying && (
-                            <svg
-                              className="animate-spin h-5 w-5 mr-2 text-white"
-                              xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                            >
-                              <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                              ></circle>
-                              <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8v8z"
-                              ></path>
-                            </svg>
-                          )}
-                          {couponApplying ? "Applying..." : "Apply Coupon"}
-                        </button>
-                      </div>
-                    )}
-                    {/* Show coupon code with remove button when coupon is applied and not applying */}
-                    {appliedCouponCode && !couponApplying && (
-                      <div className="flex items-center justify-between bg-[#E0EDEC] px-3 py-2 rounded-lg">
-                        <span className="flex items-center gap-2 font-montserrat text-base text-[#333333]">
-                          <Tag size={16} />
-                          {appliedCouponCode}
-                        </span>
-                        <button
-                          className="ml-2 text-zinc-500 hover:text-red-500 font-bold text-lg px-2"
-                          onClick={handleRemoveCoupon}
-                          aria-label="Remove coupon"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  {/* End Coupons Section */}
-
-                  < div className="bg-white p-3 space-y-2 rounded-lg font-montserrat" >
-                    <div className="font-medium text-lg">Order Summary</div>
-                    <MealDonationBanner />
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between">
-                        <div>Subtotal</div>
-                        <div><span className="font-sans">₹</span>{(subtotal || 0)?.toFixed(2)}</div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1">
-                          Taxes
-                          <div className="relative inline-block">
-                            <button
-                              type="button"
-                              className="inline-flex items-center justify-center p-1"
-                              onMouseEnter={(e) => {
-                                const tooltip =
-                                  e.currentTarget.nextElementSibling;
-                                if (tooltip)
-                                  (tooltip as HTMLElement).style.display =
-                                    "block";
-                              }}
-                              onMouseLeave={(e) => {
-                                const tooltip =
-                                  e.currentTarget.nextElementSibling;
-                                if (tooltip)
-                                  (tooltip as HTMLElement).style.display =
-                                    "none";
-                              }}
-                              onClick={(e) => {
-                                const tooltip =
-                                  e.currentTarget.nextElementSibling;
-                                if (tooltip) {
-                                  const isVisible =
-                                    (tooltip as HTMLElement).style.display ===
-                                    "block";
-                                  (tooltip as HTMLElement).style.display =
-                                    isVisible ? "none" : "block";
-                                }
-                              }}
-                            >
-                              <Info className="h-4 w-4 text-gray-500 hover:text-primary transition-colors cursor-pointer" />
-                            </button>
-                            <div className="absolute z-50 hidden bg-white p-3 shadow-lg rounded-md border border-gray-200 w-48 -left-20 top-6">
-                              <div className="space-y-2 text-sm w-full">
-
-                                <div className="flex flex-col gap-1 pt-2 border-gray-100">
-                                  <div className="flex justify-between items-center text-xs">
-                                    <span className="text-gray-600">SGST</span>
-                                    <span className="font-medium">
-                                      <span className="font-sans">₹</span>{(taxes / 2).toFixed(2)}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center text-xs">
-                                    <span className="text-gray-600">CGST</span>
-                                    <span className="font-medium">
-                                      <span className="font-sans">₹</span>{(taxes / 2).toFixed(2)}
-                                    </span>
-                                  </div>
-
-                                </div>
-                              </div>
-                              <div className="absolute w-3 h-3 bg-white transform rotate-45 -top-1.5 left-[82px] border-t border-l border-gray-200"></div>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
-                          <span className="font-sans">₹</span>
-                          {((taxes || 0))?.toFixed(
-                            2
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>Platform Fee</div>
-                        <div><span className="font-sans">₹</span> {(platformFee || 0)?.toFixed(2)}</div>
-                      </div>
-                      {deliveryTipAmount > 0 && <div className="flex items-center justify-between">
-                        <div>Tip</div>
-                        <div><span className="font-sans">₹</span> {(deliveryTipAmount || 0)?.toFixed(2)}</div>
-                      </div>}
-                      {orderType === "delivery" && (
-                        <div className="flex items-center justify-between">
-                          <div>Delivery Fee</div>
-                          {cartUpdateProcessing ? (
-                            <div className="w-16 h-6 bg-gray-200 animate-pulse rounded"></div>
-                          ) : (
-                            <div><span className="font-sans">₹</span>{(deliveryFee || 0)?.toFixed(2)}</div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Coupon Discount Amount */}
-                      {couponDiscountAmount > 0 && (
-                        <div className="flex items-center justify-between text-green-600">
-                          <div>Discount</div>
-                          {removingCoupon ? (
-                            <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
-                          ) : (
-                            <div>
-                              -<span className="font-sans">₹</span>
-                              {couponDiscountAmount?.toFixed(2)}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {cart?.pointsToBeRedeemed > 0 && (
-                        <div className="flex items-center justify-between text-red-600">
-                          <div>Redeemed Points</div>
-                          <div>
-                            -<span className="font-sans">₹</span>{(cart?.pointsToBeRedeemed || 0)?.toFixed(2)}
-                          </div>
-                        </div>
-                      )}
-                      <Separator
-                        className="bg-zinc-300"
-                        orientation="horizontal"
+                  {(!appliedCouponCode || couponApplying) && (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        className="flex-1 px-4 py-2.5 border border-zinc-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-montserrat text-sm bg-zinc-50/50"
+                        placeholder="Enter Coupon Code"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !couponApplying)
+                            handleApplyCoupon();
+                        }}
+                        disabled={couponApplying}
                       />
+                      <button
+                        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-bold px-5 py-2.5 rounded-lg disabled:opacity-60 flex items-center justify-center shadow-md transition-all active:scale-95"
+                        onClick={handleApplyCoupon}
+                        disabled={!couponInput.trim() || couponApplying}
+                      >
+                        {couponApplying ? (
+                          <div className="h-5 w-5 border-2 border-white/30 border-t-white animate-spin rounded-full"></div>
+                        ) : "Apply Coupons"}
+                      </button>
+                    </div>
+                  )}
 
-                      <div className="flex items-center justify-between text-lg  font-medium">
-                        <div>Total</div>
-                        {removingCoupon || cartUpdateProcessing ? (
-                          <div className="w-20 h-7 bg-gray-200 animate-pulse rounded"></div>
+                  {appliedCouponCode && !couponApplying && (
+                    <div className="flex items-center justify-between bg-primary/5 border border-primary/10 px-4 py-3 rounded-lg">
+                      <span className="flex items-center gap-2 font-montserrat font-semibold text-sm text-primary">
+                        <Tag size={16} />
+                        {appliedCouponCode}
+                      </span>
+                      <button
+                        className="text-zinc-400 hover:text-red-500 font-bold text-xl px-1 transition-colors"
+                        onClick={handleRemoveCoupon}
+                        aria-label="Remove coupon"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Order Summary Sidebar Details */}
+              {cartItems.length > 0 && (
+                <div className="bg-white p-5 space-y-5 rounded-xl border border-zinc-100 shadow-sm font-montserrat">
+                  <div className="font-bold text-xl text-zinc-900 border-b border-zinc-50 pb-3">Order Summary</div>
+
+                  <MealDonationBanner />
+
+                  <div className="flex flex-col gap-3 pt-2">
+                    <div className="flex items-center justify-between text-zinc-600 font-medium">
+                      <span>Subtotal</span>
+                      <span className="text-zinc-900"><span className="font-sans">₹</span>{subtotal.toFixed(2)}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-zinc-600 font-medium">
+                      <div className="flex items-center gap-1.5 relative group">
+                        <span>Taxes</span>
+                        <Info className="h-3.5 w-3.5 text-zinc-300 group-hover:text-primary transition-colors cursor-help" />
+
+                        <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block z-50">
+                          <div className="bg-white p-4 shadow-xl rounded-xl border border-zinc-100 w-52 text-xs space-y-2">
+                            <div className="flex justify-between items-center text-zinc-500">
+                              <span>SGST (2.5%)</span>
+                              <span className="font-bold text-zinc-900">₹{(taxes / 2).toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-zinc-500">
+                              <span>CGST (2.5%)</span>
+                              <span className="font-bold text-zinc-900">₹{(taxes / 2).toFixed(2)}</span>
+                            </div>
+                            <div className="w-3 h-3 bg-white border-b border-r border-zinc-100 absolute -bottom-1.5 left-4 rotate-45"></div>
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-zinc-900"><span className="font-sans">₹</span>{taxes.toFixed(2)}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-zinc-600 font-medium">
+                      <span>Platform Fee</span>
+                      <span className="text-zinc-900"><span className="font-sans">₹</span>{platformFee.toFixed(2)}</span>
+                    </div>
+
+                    {deliveryTipAmount > 0 && (
+                      <div className="flex items-center justify-between text-zinc-600 font-medium">
+                        <span>Tip</span>
+                        <span className="text-zinc-900 font-bold">₹{deliveryTipAmount.toFixed(2)}</span>
+                      </div>
+                    )}
+
+                    {orderType === "delivery" && (
+                      <div className="flex items-center justify-between text-zinc-600 font-medium">
+                        <span>Delivery Fee</span>
+                        {cartUpdateProcessing ? (
+                          <div className="w-16 h-5 bg-zinc-100 animate-pulse rounded"></div>
                         ) : (
-                          <div><span className="font-sans">₹</span>{total?.toFixed(2)}</div>
+                          <span className="text-zinc-900">₹{deliveryFee.toFixed(2)}</span>
                         )}
                       </div>
+                    )}
+
+                    {couponDiscountAmount > 0 && (
+                      <div className="flex items-center justify-between text-emerald-600 font-bold pt-1">
+                        <span>Discount</span>
+                        <span>-₹{couponDiscountAmount.toFixed(2)}</span>
+                      </div>
+                    )}
+
+                    {cart?.pointsToBeRedeemed > 0 && (
+                      <div className="flex items-center justify-between text-rose-600 font-bold pt-1">
+                        <span>Redeemed Points</span>
+                        <span>-₹{cart.pointsToBeRedeemed.toFixed(2)}</span>
+                      </div>
+                    )}
+
+                    <Separator className="my-2 bg-zinc-100" />
+
+                    <div className="flex items-center justify-between text-2xl font-black text-zinc-900">
+                      <span>Total</span>
+                      <span>₹{total.toFixed(2)}</span>
                     </div>
+                  </div>
 
-                    {
-                      cart?.totalPointsToBeAdded > 0 && (
-                        <div className="bg-primary-light p-2 rounded-lg font-montserrat flex justify-center font-medium items-center text-sm md:text-base">
-                          {user?.isAuthenticated
-                            ? `Awesome 🎉! This order earns you ${cart?.totalPointsToBeAdded} reward points`
-                            : `Sign in to earn ${cart?.totalPointsToBeAdded} reward points`}
-                        </div>
-                      )
-                    }
+                  <div className="bg-[#E0EDEC] p-3 rounded-lg flex items-center justify-center gap-2 mt-4 border border-primary/5">
+                    <span className="text-primary font-montserrat font-bold text-xs md:text-sm text-center">
+                      Awesome! Sign up to get 200 reward points.
+                    </span>
+                  </div>
 
+                  <div className="pt-2">
                     <button
                       onClick={handleProceedToPayment}
-                      disabled={isProcessing}
-                      className="bg-primary hover:bg-primary-hover text-white font-montserrat font-medium w-full text-lg p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                      disabled={isProcessing || cartItems.length === 0}
+                      className="w-full bg-primary hover:bg-primary-hover text-white font-montserrat font-bold py-4 rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 text-xl shadow-lg shadow-primary/20 active:scale-[0.98]"
                     >
-                      {isProcessing
-                        ? "Please Wait..."
-                        : total === 0
-                          ? "Place Order"
-                          : "Proceed to Payment"}
+                      {isProcessing ? (
+                        <div className="h-6 w-6 border-2 border-white/30 border-t-white animate-spin rounded-full"></div>
+                      ) : `Place Order | ₹${total.toFixed(2)}`}
                     </button>
-
-                    {
-                      !user?.isAuthenticated && (
-                        <div>
-                          <div className="text-xs text-zinc-500 leading-tight">
-                            By signing up, you agree to receive email and SMS
-                            notifications from {selectedBranch?.name} and our
-                            technology partner, zerv, for order updates and account
-                            access. You can choose to receive promotional emails or
-                            texts (msg & data rates may apply) by selecting the
-                            corresponding options on this page. You can opt out of
-                            marketing messages at any time by clicking "unsubscribe"
-                            in emails or replying "STOP" to text messages. By
-                            continuing, you consent to our{" "}
-                            <Link
-                              href="/terms-of-use"
-                              className="underline hover:text-primary"
-                              target="_blank"
-                            >
-                              Terms of Use
-                            </Link>{" "}
-                            and{" "}
-                            <Link
-                              href="/privacy-policy"
-                              className="underline hover:text-primary"
-                              target="_blank"
-                            >
-                              Privacy Policy
-                            </Link>
-                            .
-                          </div>
-                        </div>)
-                    }
-                  </div >
-                </>
+                  </div>
+                </div>
               )}
-            </div >
-          </div >
-        </section >
+            </div>
+          </div>
+        </section>
+      </main>
 
-        <CheckoutConfirmationModal
-          open={isCheckoutModalOpen}
-          onOpenChange={setCheckoutModalOpen}
-          clientSecret={clientSecret}
-          stripePromise={stripePromise}
-          orderId={orderId}
-          total={total}
-          gateway={paymentGateway}
-          customerInfo={customerInfo}
-          onSuccess={handlePaymentSuccess}
-          onError={handlePaymentError}
-        />
+      <CheckoutConfirmationModal
+        open={isCheckoutModalOpen}
+        onOpenChange={setCheckoutModalOpen}
+        clientSecret={clientSecret}
+        stripePromise={stripePromise as any}
+        orderId={orderId}
+        total={total}
+        gateway={paymentGateway}
+        customerInfo={customerInfo}
+        onSuccess={handlePaymentSuccess}
+        onError={handlePaymentError}
+      />
 
-        {/* Add the location search modal */}
-        <LocationSearchModal
-          isOpen={isLocationModalOpen}
-          onClose={() => setLocationModalOpen(false)}
-          userLocation={userLocation}
-          locationError={locationError}
-          onLocationConfirm={handleLocationConfirm}
-        />
+      <LocationSearchModal
+        isOpen={isLocationModalOpen}
+        onClose={() => setLocationModalOpen(false)}
+        userLocation={userLocation}
+        locationError={locationError}
+        onLocationConfirm={handleLocationConfirm}
+      />
 
-        {/* Add the select pickup modal */}
-        <SelectPickupModal
-          open={isPickupModalOpen}
-          onOpenChange={setIsPickupModalOpen}
-          branch={selectedBranch}
-        />
-        {/* Sign In Modal for coupon application */}
-        <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
-      </main >
+      <SelectPickupModal
+        open={isPickupModalOpen}
+        onOpenChange={setIsPickupModalOpen}
+        branch={selectedBranch}
+      />
+
+      <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
     </>
   );
 };

@@ -8,6 +8,7 @@ import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import { placeHolder } from "@/assets/pngs";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 interface TrendingCardProps {
     item: any;
@@ -15,6 +16,7 @@ interface TrendingCardProps {
 }
 
 const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
+    const { config } = useWebsiteConfig();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [orderNowModalOpen, setOrderNowModalOpen] = useState(false);
     const orderType = useSelector((state: any) => state?.order?.orderType);
@@ -50,8 +52,12 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
                     />
                     {/* Trending Today Badge on Image */}
                     <div
-                        className="absolute top-3 left-3 bg-[#14A842] text-white flex items-center justify-center shadow-sm z-10 w-[214.45px] h-[46.93px] rounded-[17.94px]"
-                        style={{ gap: '8.28px', padding: '11.04px' }}
+                        className="absolute top-3 left-3 text-white flex items-center justify-center shadow-sm z-10 w-[214.45px] h-[46.93px] rounded-[17.94px]"
+                        style={{
+                            gap: '8.28px',
+                            padding: '11.04px',
+                            backgroundColor: config.theme.primary || '#14A842'
+                        }}
                     >
                         <Sparkles className="w-[22.09px] h-[22.09px] fill-white" />
                         <span className="font-inter text-[22.085px] leading-[150%]">Trending Today</span>
@@ -65,7 +71,10 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
                             {item.name}
                         </h3>
                         {/* Rating Badge */}
-                        <div className="bg-[#14A842] text-white text-[12px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 min-w-fit shadow-sm">
+                        <div
+                            className="text-white text-[12px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 min-w-fit shadow-sm"
+                            style={{ backgroundColor: config.theme.primary || '#14A842' }}
+                        >
                             <span className="font-inter">4.0</span>
                             <Star className="w-3 h-3 fill-white" />
                         </div>
@@ -96,7 +105,11 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
 
                         <Button
                             onClick={handleAddToCartClick}
-                            className="bg-white hover:bg-[#14A842] hover:text-white text-[#14A842] border border-zinc-200 hover:border-[#14A842] rounded-[14px] px-8 h-12 text-lg font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                            className="bg-white hover:opacity-90 rounded-[14px] px-8 h-12 text-lg font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                            style={{
+                                color: config.theme.primary || '#14A842',
+                                border: `1px solid ${config.theme.primary || '#14A842'}`
+                            }}
                         >
                             <Plus className="w-5 h-5" />
                             <span className="font-inter">Add</span>

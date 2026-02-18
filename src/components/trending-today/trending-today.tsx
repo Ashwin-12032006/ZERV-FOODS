@@ -4,8 +4,10 @@ import { MenuService } from "@/services/menu.service";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import ItemDetailsModal from "../modals/item-details-view-modal";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 const TrendingToday = () => {
+    const { config } = useWebsiteConfig();
     const [selectedProduct, setSelectedProduct] = useState<{ item: any; branchId: string } | null>(null);
 
     // 1. Fetch all branches to get a default branchId
@@ -35,7 +37,7 @@ const TrendingToday = () => {
             {/* Header Section */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
                 <div className="flex flex-col gap-1.5">
-                    <h2 className="text-[26px] md:text-[36px] leading-[1.2] font-bold italic text-[#14A842]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                    <h2 className="text-[26px] md:text-[36px] leading-[1.2] font-bold italic" style={{ fontFamily: 'var(--font-lexend), sans-serif', color: config.theme.primary || '#14A842' }}>
                         Trending <span className="text-black not-italic font-bold" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>Today</span>
                     </h2>
                     <p className="text-[13px] text-black/90 font-normal max-w-2xl" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -44,8 +46,11 @@ const TrendingToday = () => {
                 </div>
 
                 <Link href={`/menu?branchId=${firstBranchId}`} className="flex items-center gap-2 group cursor-pointer">
-                    <span className="text-[#14A842] text-[15px] md:text-[16px] font-medium leading-none" style={{ fontFamily: 'Inter, sans-serif' }}>See all</span>
-                    <div className="w-1.5 h-1.5 relative border-[1.5px] border-[#14A842] rotate-45 group-hover:translate-x-1 transition-transform border-b-0 border-l-0" />
+                    <span className="text-[15px] md:text-[16px] font-medium leading-none" style={{ fontFamily: 'Inter, sans-serif', color: config.theme.primary || '#14A842' }}>See all</span>
+                    <div
+                        className="w-1.5 h-1.5 relative border-[1.5px] rotate-45 group-hover:translate-x-1 transition-transform border-b-0 border-l-0"
+                        style={{ borderColor: config.theme.primary || '#14A842' }}
+                    />
                 </Link>
             </div>
 
@@ -74,7 +79,10 @@ const TrendingToday = () => {
                             {/* Image Container */}
                             <div className="relative h-[220px] md:h-[240px] w-full rounded-[18px] overflow-hidden bg-zinc-200">
                                 {/* Trending Badge */}
-                                <div className="absolute top-[14px] left-[14px] bg-[#14A842] px-3 py-1.5 rounded-[12px] z-10 flex items-center justify-center min-w-[110px] h-[30px] gap-1.5">
+                                <div
+                                    className="absolute top-[14px] left-[14px] px-3 py-1.5 rounded-[12px] z-10 flex items-center justify-center min-w-[110px] h-[30px] gap-1.5"
+                                    style={{ backgroundColor: config.theme.primary || '#14A842' }}
+                                >
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5">
                                         <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="white" />
                                     </svg>
@@ -133,8 +141,11 @@ const TrendingToday = () => {
                                         <span className="text-black text-[20px] font-bold" style={{ fontFamily: 'Roboto, sans-serif' }}>₹{item.price}</span>
                                     </div>
 
-                                    <button className="bg-white border-[1.2px] border-[#14A842]/30 rounded-[12px] w-[80px] h-[40px] flex items-center justify-center transition-colors hover:bg-green-50">
-                                        <span className="text-[#14A842] text-[16px] font-bold" style={{ fontFamily: 'Roboto, sans-serif' }}>+ Add</span>
+                                    <button
+                                        className="bg-white border-[1.2px] rounded-[12px] w-[80px] h-[40px] flex items-center justify-center transition-colors hover:bg-green-50"
+                                        style={{ borderColor: `${config.theme.primary || '#14A842'}4D` }} // 30% opacity (4D in hex)
+                                    >
+                                        <span className="text-[16px] font-bold" style={{ fontFamily: 'Roboto, sans-serif', color: config.theme.primary || '#14A842' }}>+ Add</span>
                                     </button>
                                 </div>
                             </div>

@@ -3,8 +3,44 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useSelector, useDispatch } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { UserService } from "@/services/user.service";
+import { RootState } from "@/store/store";
+import { openOrderNowModal } from "@/store/slices/modal.slice";
+import { useWebsiteConfig } from "@/context/webconfig-context";
+import { DynamicCoin } from "./dynamic-coin";
 
 const RewardPoints = () => {
+    const dispatch = useDispatch();
+    const { config, isLoading } = useWebsiteConfig();
+    const isAuthenticated = useSelector(
+        (state: RootState) => state?.system?.user?.isAuthenticated
+    );
+    const customerInfo = useSelector((state: RootState) => state?.system?.customerInfo);
+    const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+
+    // Fetch user rewards
+    const { data: rewardsData } = useQuery({
+        queryKey: ["userRewards", userId],
+        queryFn: () => UserService.getUserRewards(userId),
+        retry: false,
+        enabled: !!userId && isAuthenticated,
+    });
+
+    const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
+    const userName = isAuthenticated
+        ? `${customerInfo?.firstName || ''} ${customerInfo?.lastName || ''}`.trim() || '---'
+        : '---';
+
+    // Admin-side text (Fallback to static if not found in config)
+    // Note: Once the API provides a specific field for this, we can map it here.
+    const rewardNotificationText = (config as any).rewardPromoText || "10+ Users Earned 1000 Rewards today";
+
+    // Dynamic remaining points logic
+    const rewardThreshold = (config as any).rewardThreshold || 2000;
+    const pointsRemaining = Math.max(0, rewardThreshold - userPoints);
+
     return (
         <section className="relative w-full min-h-[300px] md:min-h-[400px] mb-10 lg:min-h-[480px] overflow-hidden flex flex-col items-center justify-start py-6 md:py-10 px-[5%] bg-[#f2fff9]">
             {/* Background Image with Bottom Fade */}
@@ -25,13 +61,13 @@ const RewardPoints = () => {
 
             {/* Floating Coins */}
             <div className="absolute top-[8%] left-[2%] w-[60px] md:w-[90px] lg:w-[120px] aspect-square z-10 opacity-30 blur-sm pointer-events-none">
-                <Image src={require("@/assets/svgs/coin_1.svg")} alt="Coin" fill className="object-contain" />
+                <DynamicCoin mainColor={config.theme.primary || '#14A842'} className="w-full h-full object-contain" />
             </div>
             <div className="absolute top-[12%] right-[5%] w-[50px] md:w-[80px] lg:w-[100px] aspect-square z-20 pointer-events-none">
-                <Image src={require("@/assets/svgs/coin_1.svg")} alt="Coin" fill className="object-contain" />
+                <DynamicCoin mainColor={config.theme.secondary || '#b13515'} className="w-full h-full object-contain" />
             </div>
             <div className="absolute bottom-[10%] left-[5%] w-[50px] md:w-[80px] lg:w-[100px] aspect-square z-20 pointer-events-none">
-                <Image src={require("@/assets/svgs/coin_1.svg")} alt="Coin" fill className="object-contain" />
+                <DynamicCoin mainColor={config.theme.primary || '#14A842'} className="w-full h-full object-contain" />
             </div>
 
             {/* Text Content */}
@@ -44,7 +80,7 @@ const RewardPoints = () => {
                         fontWeight: 700
                     }}
                 >
-                    Whats Waiting For you on the <br className="hidden md:block" /> app ?
+                    Whats Waiting For you on the app ?
                 </h2>
                 <p
                     className="text-[#4b5563] max-w-lg mx-auto"
@@ -60,14 +96,61 @@ const RewardPoints = () => {
             </div>
 
             {/* Main Center Card Stack */}
-            <div className="relative z-30 w-full max-w-[420px] mx-auto mt-2 aspect-[892/742] flex items-center justify-center">
-                <Image
-                    src={require("@/assets/svgs/reward_wallet.svg")}
-                    alt="Reward Wallet"
-                    fill
-                    className="object-contain drop-shadow-2xl"
-                    priority
-                />
+            <div className="relative z-30 w-full max-w-[420px] xl:max-w-[600px] mx-auto mt-2 flex flex-col items-center">
+                {/* Reward Wallet SVG (Dynamic Version) */}
+                <div className="relative w-full aspect-[4/3] max-w-[500px] xl:max-w-[700px] mx-auto">
+                    {/* Wallet Base Image */}
+                    <Image
+                        src={require("@/assets/svgs/reward_wallet2.svg")}
+                        alt="Reward Wallet"
+                        fill
+                        className="object-contain"
+                    />
+
+                    {/* Dynamic Overlays (Name & Points) */}
+                    <div className="absolute top-[41%] xl:top-[45%] left-[17%] xl:left-[20%] flex flex-col pointer-events-none">
+                        <span className="text-[9px] md:text-[11px] xl:text-[13px] text-white opacity-60 font-semibold" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>Name</span>
+                        <span className="text-[17px] md:text-[20px] lg:text-[24px] font-extrabold text-white whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px] md:max-w-[200px]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                            {userName}
+                        </span>
+                    </div>
+
+                    <div className="absolute top-[41%] xl:top-[45%] right-[17%] xl:right-[20%] flex flex-col items-end pointer-events-none text-right">
+                        <span className="text-[9px] md:text-[11px] xl:text-[13px] text-white opacity-60 font-semibold" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>Reward Points</span>
+                        <span className="text-[17px] md:text-[20px] lg:text-[24px] font-extrabold text-white" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                            {userPoints} Points
+                        </span>
+                    </div>
+                    <div className="absolute bottom-[15%] left-[18%] right-[15%] bg-white rounded-[10px] p-1 flex items-center justify-between shadow-lg z-40">
+                        <div className="flex flex-col gap-1 md:gap-1.5 flex-1 min-w-0 pl-3 xl:p-3">
+                            <h4 className="text-[#000000] text-[8px] md:text-[10px] xl:text-[12px] font-semibold leading-tight" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                                Add Food worth {pointsRemaining} to Unlock your Free Meal
+                            </h4>
+                            <button
+                                className="w-fit text-white px-4 py-1.5 rounded-lg md:rounded-xl text-[7px] md:text-[10px] xl:text-[12px] font-extrabold hover:opacity-90 transition-all"
+                                style={{
+                                    fontFamily: 'var(--font-lexend), sans-serif',
+                                    backgroundColor: config.theme.primary || '#14A842'
+                                }}
+                                onClick={() => dispatch(openOrderNowModal())}
+                            >
+                                Order Now
+                            </button>
+                        </div>
+
+                        {/* Progress Circle with Dish */}
+                        <div className="relative shrink-0 w-[35px] h-[35px] md:w-[50px] md:h-[50px] flex items-center justify-center mr-2">
+                            <div className="w-[100%] h-[100%] rounded-full overflow-hidden relative z-10">
+                                <Image
+                                    src={require("@/assets/pngs/reward_dish copy.png")}
+                                    alt="Dish"
+                                    fill
+                                    className="object-cover"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
 
@@ -85,12 +168,18 @@ const RewardPoints = () => {
                 {...({} as any)}
             >
                 <div
-                    className="relative bg-white rounded-[16px] py-2.5 px-4 flex items-center gap-3 border border-gray-100"
+                    className="relative bg-white rounded-[16px] py-2.5 px-7 flex items-center gap-3 border border-gray-100"
                     style={{ boxShadow: '0px 6px 5.7px 0px #00000040' }}
                 >
                     {/* Floating Label */}
-                    <div className="absolute -top-3 right-4 bg-white border border-gray-100 rounded-lg px-2.5 py-0.5 shadow-sm">
-                        <span className="text-[#14A842] text-[9px] font-bold uppercase tracking-wider" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                    <div className="absolute -top-4 right-4 bg-white border border-gray-100 rounded-lg px-2.5 py-0.5 shadow-sm">
+                        <span
+                            className="text-[9px] font-bold uppercase tracking-wider"
+                            style={{
+                                fontFamily: 'var(--font-lexend), sans-serif',
+                                color: config.theme.primary || '#14A842'
+                            }}
+                        >
                             Rewards
                         </span>
                     </div>
@@ -106,23 +195,12 @@ const RewardPoints = () => {
 
                     {/* Text content */}
                     <div className="flex flex-col">
-                        <p className="text-[#6B7280] font-bold text-[11px] leading-[1.3] m-0" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
-                            10+ Users Earned 1000 <br /> Rewards today
+                        <p className="text-[#6B7280] font-bold text-[11px] leading-[1.3] m-0 max-w-[140px]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                            {rewardNotificationText}
                         </p>
                     </div>
                 </div>
             </motion.div>
-
-            {/* Bottom Shadow Accent */}
-            <div className="absolute bottom-[-6.5%] left-1/2 -translate-x-1/2 w-[40%] h-[120px] pointer-events-none z-0">
-                <Image
-                    src={require("@/assets/svgs/bottom_shadow.svg")}
-                    alt="Bottom Shadow"
-                    fill
-                    className="object-contain opacity-60"
-                />
-            </div>
-
         </section>
 
     );
