@@ -1,16 +1,34 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { MapPin, ChevronDown } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import LocationSearchModal from "../modals/location-search-modal";
-import { updateCustomerInfo } from "@/store/system/system.slice";
+import { updateCustomerInfo, updateCustomerLocation } from "@/store/system/system.slice";
 
 const HeaderAddressInput = () => {
     const dispatch = useDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const hasRequestedLocation = React.useRef(false);
     const customerInfo = useSelector((state: any) => state?.system?.customerInfo);
     const userLocation = useSelector((state: any) => state?.system?.customerInfo?.location);
+
+    useEffect(() => {
+        // Attempt to get user location on mount if not already stored
+        if (!userLocation && "geolocation" in navigator && !hasRequestedLocation.current) {
+            hasRequestedLocation.current = true;
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    dispatch(updateCustomerLocation({ lat: latitude, long: longitude }));
+                },
+                (error) => {
+                    console.warn("HeaderAddressInput: Geolocation failed", error);
+                },
+                { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+            );
+        }
+    }, [dispatch, userLocation]);
 
     const formattedAddress = customerInfo?.address?.streetAddress
         ? `${customerInfo.address.streetAddress}`

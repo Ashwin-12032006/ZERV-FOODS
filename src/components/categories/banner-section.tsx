@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const BannerSection = () => {
     return (
-        <section className="w-full bg-white px-4 md:px-32 py-6 md:py-12">
+        <section className="w-full bg-white px-[5%] py-6 md:py-12">
             <div className="relative w-full rounded-[2rem] overflow-hidden bg-[#88C644] h-[120px] md:h-[350px] flex items-center shadow-sm">
                  {/* Background Image */}
                 <Image
@@ -24,10 +24,10 @@ const BannerSection = () => {
                 {/* Content Overlay */}
                 <div className="relative z-10 w-full flex justify-end pr-0 md:pr-6">
                      <div className="max-w-[38%] md:max-w-[40%] text-white space-y-0.5 md:space-y-4 -mr-2 md:mr-0">
-                        <h2 className="text-base md:text-5xl font-bold drop-shadow-md leading-tight">
+                        <h2 className="text-base md:text-4xl 2xl:text-5xl font-bold drop-shadow-md leading-tight">
                             Have Cravings ?
                         </h2>
-                        <p className="text-[9px] md:text-[24px] font-inter font-normal opacity-95 leading-[1.4] md:leading-[1.5] drop-shadow-sm">
+                        <p className="text-[9px] md:text-[20px] 2xl:text-[32px] font-inter font-normal opacity-95 leading-[1.4] md:leading-[1.5] drop-shadow-sm">
                             Order your Meals for your Daily<br />Cravings with us and enjoy your foods
                         </p>
                          <Button 

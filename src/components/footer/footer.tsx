@@ -22,7 +22,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="w-full bg-[#F9F9F9] pt-[68px]">
+    <footer className="w-full bg-[#F9F9F9] pt-20">
       <div className="max-w-[1892px] mx-auto px-6 md:pl-[85px] md:pr-[107px] pb-[85px]">
         {/* Main Footer Container with Fluid Gap */}
         <div className="flex flex-col lg:flex-row items-start justify-between">
@@ -30,10 +30,10 @@ const Footer = () => {
           {/* Left Section: Heading (Width Locked: 574px) */}
           <div className="w-full lg:w-[574px] shrink-0 mt-[27px] mb-12 lg:mb-0">
             <h2
-              className="text-black font-semibold"
+              className="text-black font-bold"
               style={{
                 fontFamily: '"Graphik Trial", var(--font-montserrat), sans-serif',
-                fontSize: '32px',
+                fontSize: '40px',
                 lineHeight: '42px',
                 color: '#000000',
                 fontWeight: 600,

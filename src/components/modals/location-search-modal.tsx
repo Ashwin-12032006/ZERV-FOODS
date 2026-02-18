@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader, Loader2, X, Search } from "lucide-react";
+import { Loader, Loader2, X, Search, MapPin } from "lucide-react";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import { AddressService } from "@/services/address.service";
 import { useDispatch } from "react-redux";
@@ -89,37 +89,16 @@ const LocationSearchModal = ({
     enabled: searchQuery.length >= 3,
   });
 
-  const fetchPlaceDetails = async (placeId: string) => {
-    try {
-      // 1. Get place details with coordinates
-      const placeDetails = await AddressService.getPlaceDetails(placeId);
-      const { lat, lng } = placeDetails.data.result.geometry.location;
-
-      // 2. Set the marker position to these coordinates
-      setMarkerPosition({ lat, lng });
-
-      // 3. Center the map on these coordinates
-      if (mapRef.current) {
-        mapRef.current.panTo({ lat, lng });
-        mapRef.current.setZoom(16);
-      }
-
-      // 4. Fetch address details using the coordinates
-      await fetchAddressFromCoordinates(lat, lng);
-    } catch (error) {
-      console.error("Error fetching place details:", error);
-      setAddressError("Failed to fetch location details. Please try again.");
-    }
-  };
-
-  const fetchAddressFromCoordinates = async (lat: number, lng: number) => {
+  const fetchAddressFromCoordinates = useCallback(async (lat: number, lng: number) => {
     try {
       setIsAddressLoading(true);
       setAddressError(null);
+      if (isNaN(lat) || isNaN(lng)) {
+        throw new Error("Invalid coordinates");
+      }
       const response = await AddressService.locateUser(lat, lng);
       setAddressData(response?.data);
 
-      // Update Redux store with the selected location
       dispatch(
         updateCustomerLocation({
           lat,
@@ -131,6 +110,25 @@ const LocationSearchModal = ({
       setAddressError("Failed to fetch address information. Please try again.");
     } finally {
       setIsAddressLoading(false);
+    }
+  }, [dispatch]);
+
+  const fetchPlaceDetails = async (placeId: string) => {
+    try {
+      const placeDetails = await AddressService.getPlaceDetails(placeId);
+      const { lat, lng } = placeDetails.data.result.geometry.location;
+
+      setMarkerPosition({ lat, lng });
+
+      if (mapRef.current) {
+        mapRef.current.panTo({ lat, lng });
+        mapRef.current.setZoom(16);
+      }
+
+      await fetchAddressFromCoordinates(lat, lng);
+    } catch (error) {
+      console.error("Error fetching place details:", error);
+      setAddressError("Failed to fetch location details. Please try again.");
     }
   };
 
@@ -159,22 +157,89 @@ const LocationSearchModal = ({
     fetchPlaceDetails(prediction.place_id);
   };
 
-  useEffect(() => {
-    if (isOpen && openedFromValidation) {
-      setMarkerPosition(null);
-      setAddressData(null);
-      setSearchQuery('');
-      setSelectedPrediction(null);
-    } else if (isOpen && userLocation) {
-      setMarkerPosition(userLocation);
+  const handleGetCurrentLocation = useCallback(() => {
+    if (!("geolocation" in navigator)) {
+      console.error("Geolocation not supported");
+      return;
     }
-  }, [isOpen, openedFromValidation, userLocation]);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude: lat, longitude: lng } = position.coords;
+        const newPos = { lat, lng };
+        setMarkerPosition(newPos);
+        if (mapRef.current) {
+          mapRef.current.panTo(newPos);
+          mapRef.current.setZoom(15);
+        }
+      },
+      (error) => {
+        console.error("Geolocation error:", error);
+        setAddressError("Permission denied or location unavailable.");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }, []);
+
+  const hasInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      hasInitialized.current = false;
+      return;
+    }
+
+    if (isOpen && !hasInitialized.current) {
+      if (openedFromValidation) {
+        setMarkerPosition(null);
+        setAddressData(null);
+        setSearchQuery("");
+        setSelectedPrediction(null);
+        hasInitialized.current = true;
+      } else if (userLocation) {
+        const normalizedLocation = {
+          lat: userLocation.lat,
+          lng: userLocation.lng || (userLocation as any).long,
+        };
+        if (normalizedLocation.lat && normalizedLocation.lng) {
+          setMarkerPosition(normalizedLocation);
+          hasInitialized.current = true;
+        } else {
+          handleGetCurrentLocation();
+          hasInitialized.current = true;
+        }
+      } else {
+        handleGetCurrentLocation();
+        hasInitialized.current = true;
+      }
+    }
+  }, [isOpen, openedFromValidation, userLocation, handleGetCurrentLocation]);
 
   useEffect(() => {
     if (markerPosition && isOpen) {
+      // Only fetch if we don't already have address data for this position
+      // or if we're initializing
       fetchAddressFromCoordinates(markerPosition.lat, markerPosition.lng);
     }
-  }, [markerPosition, isOpen]);
+  }, [markerPosition, isOpen, fetchAddressFromCoordinates]);
+
+  useEffect(() => {
+    if (addressData?.address) {
+      setSearchQuery(addressData.address);
+    }
+  }, [addressData?.address]);
+
+  // Derive center for map
+  const mapCenter = useMemo(() => {
+    if (markerPosition) return markerPosition;
+    if (userLocation) {
+      return {
+        lat: userLocation.lat,
+        lng: userLocation.lng || (userLocation as any).long
+      };
+    }
+    return { lat: 11.0168, lng: 76.9558 }; // Default Coimbatore
+  }, [markerPosition, userLocation]);
 
   const onMapLoad = useCallback((map: google.maps.Map) => {
     mapRef.current = map;
@@ -257,18 +322,25 @@ const LocationSearchModal = ({
         <div className="space-y-4">
           {/* Search bar */}
           <div className="relative" ref={searchInputRef}>
-            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden focus-within:border-primary transition-colors">
+              <button
+                type="button"
+                onClick={handleGetCurrentLocation}
+                className="p-2.5 text-zinc-400 hover:text-primary transition-colors border-r border-gray-200 bg-gray-50"
+              >
+                <MapPin size={18} />
+              </button>
               <input
                 type="text"
                 placeholder="Search for an address"
-                className="w-full py-2 px-4 outline-none text-sm"
+                className="w-full py-2.5 px-4 outline-none text-sm"
+                value={searchQuery}
                 onChange={handleSearchChange}
-                defaultValue={searchQuery}
                 onFocus={() =>
                   searchQuery.length >= 3 && setShowPredictions(true)
                 }
               />
-              <div className="bg-primary p-2 text-white">
+              <div className="bg-primary p-2.5 text-white">
                 <Search size={20} />
               </div>
             </div>
@@ -317,83 +389,83 @@ const LocationSearchModal = ({
             </div>
           ) : null}
           <div className="space-y-4">
-              {isLoaded ? (
-                <div>
-                  <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    center={markerPosition || userLocation}
-                    zoom={15}
-                    onLoad={onMapLoad}
-                    onClick={handleMapClick}
-                    options={{
-                      mapTypeControl: false,
-                      streetViewControl: false,
-                      fullscreenControl: true,
-                      zoomControl: true,
-                    }}
-                  >
-                    {markerPosition && (
-                      <Marker
-                        position={markerPosition}
-                        draggable={true}
-                        onDragEnd={handleMarkerDragEnd}
-                      />
-                    )}
-                  </GoogleMap>
+            {isLoaded ? (
+              <div>
+                <GoogleMap
+                  mapContainerStyle={mapContainerStyle}
+                  center={mapCenter}
+                  zoom={15}
+                  onLoad={onMapLoad}
+                  onClick={handleMapClick}
+                  options={{
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: true,
+                    zoomControl: true,
+                  }}
+                >
+                  {markerPosition && (
+                    <Marker
+                      position={markerPosition}
+                      draggable={true}
+                      onDragEnd={handleMarkerDragEnd}
+                    />
+                  )}
+                </GoogleMap>
+              </div>
+            ) : (
+              <div className="h-[300px] flex items-center justify-center bg-gray-100 rounded-lg">
+                <p>Loading map...</p>
+              </div>
+            )}
+
+            {/* Address details section - always visible with placeholder state */}
+            <div className="min-h-[100px] bg-gray-50 rounded-lg p-3">
+              <h3 className="font-medium text-sm text-gray-800 font-montserrat">
+                Address Details
+              </h3>
+              {isAddressLoading ? (
+                <div className="h-[80px] flex flex-col items-center justify-center">
+                  <Loader className="h-5 w-5 animate-spin text-primary mr-2" />
+                  <span className="text-xs font-montserrat">Hold on..</span>
+                </div>
+              ) : addressData ? (
+                <>
+                  <p className="text-sm mt-1">{addressData.address}</p>
+                  <div className="flex flex-row justify-between text-sm">
+                    <div>
+                      <span className="text-gray-600">Locality:</span>{" "}
+                      {addressData.locality}
+                    </div>
+                    <div>
+                      <span className="text-gray-600">Pincode:</span>{" "}
+                      {addressData.pincode}
+                    </div>
+                  </div>
+                </>
+              ) : addressError ? (
+                <div className="text-sm text-red-600 mt-2">
+                  {addressError}
                 </div>
               ) : (
-                <div className="h-[300px] flex items-center justify-center bg-gray-100 rounded-lg">
-                  <p>Loading map...</p>
-                </div>
+                <p className="text-sm mt-1 text-gray-500">
+                  Search or select a location on the map to get address
+                  details
+                </p>
               )}
-
-              {/* Address details section - always visible with placeholder state */}
-              <div className="min-h-[100px] bg-gray-50 rounded-lg p-3">
-                <h3 className="font-medium text-sm text-gray-800 font-montserrat">
-                  Address Details
-                </h3>
-                {isAddressLoading ? (
-                  <div className="h-[80px] flex flex-col items-center justify-center">
-                    <Loader className="h-5 w-5 animate-spin text-primary mr-2" />
-                    <span className="text-xs font-montserrat">Hold on..</span>
-                  </div>
-                ) : addressData ? (
-                  <>
-                    <p className="text-sm mt-1">{addressData.address}</p>
-                    <div className="flex flex-row justify-between text-sm">
-                      <div>
-                        <span className="text-gray-600">Locality:</span>{" "}
-                        {addressData.locality}
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Pincode:</span>{" "}
-                        {addressData.pincode}
-                      </div>
-                    </div>
-                  </>
-                ) : addressError ? (
-                  <div className="text-sm text-red-600 mt-2">
-                    {addressError}
-                  </div>
-                ) : (
-                  <p className="text-sm mt-1 text-gray-500">
-                    Search or select a location on the map to get address
-                    details
-                  </p>
-                )}
-              </div>
-
-              {/* Confirm button */}
-              <div className="grid grid-cols-1 gap-3">
-                <button
-                  className="border border-primary bg-primary text-white hover:bg-primary-hover font-montserrat font-medium py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                  onClick={handleConfirmLocation}
-                  disabled={!addressData}
-                >
-                  Confirm Location
-                </button>
-              </div>
             </div>
+
+            {/* Confirm button */}
+            <div className="grid grid-cols-1 gap-3">
+              <button
+                className="border border-primary bg-primary text-white hover:bg-primary-hover font-montserrat font-medium py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={handleConfirmLocation}
+                disabled={!addressData}
+              >
+                Confirm Location
+              </button>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

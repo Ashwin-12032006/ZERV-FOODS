@@ -31,7 +31,7 @@ const TrendingToday = () => {
     if (!isLoading && !trendingItems.length) return null;
 
     return (
-        <section className="w-full py-8 md:py-10 px-[5%] max-w-[1892px] mx-auto">
+        <section className="w-full py-8 md:py-10 px-[5%] max-w-[1892px] mx-auto bg-white">
             {/* Header Section */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
                 <div className="flex flex-col gap-1.5">
@@ -44,8 +44,8 @@ const TrendingToday = () => {
                 </div>
 
                 <Link href={`/menu?branchId=${firstBranchId}`} className="flex items-center gap-2 group cursor-pointer">
-                    <span className="text-[#14A842] text-[16px] md:text-[18px] font-medium leading-none" style={{ fontFamily: 'Inter, sans-serif' }}>See all</span>
-                    <div className="w-3.5 h-3.5 relative border-[1.5px] border-[#14A842] rotate-45 group-hover:translate-x-1 transition-transform border-b-0 border-l-0" />
+                    <span className="text-[#14A842] text-[15px] md:text-[16px] font-medium leading-none" style={{ fontFamily: 'Inter, sans-serif' }}>See all</span>
+                    <div className="w-1.5 h-1.5 relative border-[1.5px] border-[#14A842] rotate-45 group-hover:translate-x-1 transition-transform border-b-0 border-l-0" />
                 </Link>
             </div>
 
@@ -95,12 +95,12 @@ const TrendingToday = () => {
                                         {item.name}
                                     </h3>
                                     {/* Rating Badge */}
-                                    <div className="bg-[#14A842] rounded-[16px] px-2 py-0.5 flex items-center gap-1 h-[24px] min-w-[48px] justify-center text-white">
+                                    {/* <div className="bg-[#14A842] rounded-[16px] px-2 py-0.5 flex items-center gap-1 h-[24px] min-w-[48px] justify-center text-white">
                                         <span className="text-[12px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>4.0</span>
                                         <svg width="9" height="9" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M7.58 1.25L9.64 5.42L14.25 6.09L10.92 9.34L11.71 13.93L7.58 11.76L3.45 13.93L4.24 9.34L0.91 6.09L5.52 5.42L7.58 1.25Z" fill="white" />
                                         </svg>
-                                    </div>
+                                    </div> */}
                                 </div>
 
                                 <p className="text-[#727272] text-[14px] font-normal leading-relaxed line-clamp-2 h-[40px]" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -109,22 +109,22 @@ const TrendingToday = () => {
 
                                 <div className="flex items-center gap-3 mt-0.5">
                                     <div className="flex items-center gap-1.5">
-                                        <div className="w-[16px] h-[16px] flex items-center justify-center">
+                                        {/* <div className="w-[16px] h-[16px] flex items-center justify-center">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                 <circle cx="12" cy="12" r="10" />
                                                 <polyline points="12 6 12 12 16 14" />
                                             </svg>
-                                        </div>
-                                        <span className="text-[#727272] text-[14px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>25-45 mins</span>
+                                        </div> */}
+                                        {/* <span className="text-[#727272] text-[14px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>25-45 mins</span> */}
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <div className="w-[16px] h-[16px] flex items-center justify-center">
+                                        {/* <div className="w-[16px] h-[16px] flex items-center justify-center">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                                 <circle cx="12" cy="10" r="3" />
                                             </svg>
-                                        </div>
-                                        <span className="text-[#727272] text-[14px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>1.5 km</span>
+                                        </div> */}
+                                        {/* <span className="text-[#727272] text-[14px] font-normal" style={{ fontFamily: 'Inter, sans-serif' }}>1.5 km</span> */}
                                     </div>
                                 </div>
 
