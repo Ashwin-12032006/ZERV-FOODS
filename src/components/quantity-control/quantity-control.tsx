@@ -21,7 +21,7 @@ interface QuantityControlProps {
   existingItemIndex?: number;
   isMenuCard?: boolean;
   isFeaturedCard?: boolean;
-  variant?: 'default' | 'outline';
+  variant?: 'default' | 'outline' | 'cart-pill';
 }
 
 const QuantityControl: React.FC<QuantityControlProps> = ({
@@ -230,21 +230,25 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   return (
     <MotionDiv
-      animate={{ width: isSmallButton ? 80 : (isFeaturedStyle ? 110 : 120) }}
+      animate={{ width: variant === 'cart-pill' ? 70 : (isSmallButton ? 80 : (isFeaturedStyle ? 110 : 120)) }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={`relative flex items-center justify-center overflow-hidden shadow-xl ${isFeaturedStyle
-        ? "bg-white/10 backdrop-blur-2xl border border-white/30 rounded-xl py-0.5"
-        : "bg-white text-gray-950 rounded-full"
+      className={`relative flex items-center justify-center overflow-hidden h-7 md:h-8 ${variant === 'cart-pill'
+        ? "bg-white border border-primary/30 rounded-full shadow-sm"
+        : isFeaturedStyle
+          ? "bg-white/10 backdrop-blur-2xl border border-white/30 rounded-xl py-0.5 shadow-xl"
+          : "bg-white text-gray-950 rounded-full shadow-xl"
         }`}
     >
-      <div className={`flex items-center w-full justify-between ${isFeaturedStyle ? "px-2" : "px-3"} p-1`}>
+      <div className={`flex items-center w-full justify-between ${variant === 'cart-pill' ? "px-1" : (isFeaturedStyle ? "px-2" : "px-3")} p-1`}>
         <button
           onClick={handleDecrement}
-          className={`group flex items-center justify-center rounded-lg p-1 transition-all ${isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
+          className={`group flex items-center justify-center rounded-lg p-0.5 transition-all ${variant === 'cart-pill'
+            ? "text-primary hover:bg-primary/5"
+            : isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
             }`}
         >
           <Minus
-            className={`${(isSmallButton || isFeaturedStyle) ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
+            className={`${(isSmallButton || isFeaturedStyle || variant === 'cart-pill') ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
           />
         </button>
 
@@ -257,7 +261,9 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
                 initial={{ y: 5, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -5, opacity: 0 }}
-                className={`text-center font-bold font-montserrat ${isFeaturedStyle ? "text-base text-white" : "text-base text-gray-950"
+                className={`text-center font-bold font-montserrat ${variant === 'cart-pill'
+                  ? "text-xs md:text-sm text-primary"
+                  : isFeaturedStyle ? "text-base text-white" : "text-base text-gray-950"
                   }`}
               >
                 {quantity}
@@ -268,11 +274,13 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
         <button
           onClick={handleIncrement}
-          className={`group flex items-center justify-center rounded-lg p-1 transition-all ${isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
+          className={`group flex items-center justify-center rounded-lg p-0.5 transition-all ${variant === 'cart-pill'
+            ? "text-primary hover:bg-primary/5"
+            : isFeaturedStyle ? "hover:bg-white/20 text-white" : "hover:bg-black/5 text-gray-950"
             }`}
         >
           <Plus
-            className={`${(isSmallButton || isFeaturedStyle) ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
+            className={`${(isSmallButton || isFeaturedStyle || variant === 'cart-pill') ? "h-3.5 w-3.5" : "h-4 w-4"} ${isFeaturedStyle ? "stroke-[3]" : ""}`}
           />
         </button>
       </div>

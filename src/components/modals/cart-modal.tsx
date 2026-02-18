@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/sheet";
 import CartItemCard from "./cart-item-card";
 import SortableCartItem from "./sortable-cart-item";
-import { ShoppingCart, X } from "lucide-react";
+import { ShoppingCart, ChevronLeft } from "lucide-react";
 import MealDonationBanner from "@/components/meal-donation-banner";
 
 interface CartModalProps {
@@ -164,17 +164,13 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose }) => {
           <SheetTitle>My Cart</SheetTitle>
         </SheetHeader>
 
-        {/* Close button */}
-        <div className="absolute top-4 right-4 z-10">
-          <SheetClose className="bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center w-9 h-9 shadow-md hover:bg-white transition-colors duration-200">
-            <X className="h-5 w-5 text-gray-700" />
-          </SheetClose>
-        </div>
-
         {/* Header */}
-        <div className={isMobile ? "px-5 pt-6 pb-4" : "px-4 pt-4 pb-2"}>
-          <h2 className="font-montserrat font-bold text-xl">
-            My Cart
+        <div className="flex items-center gap-2 border-b border-gray-100 bg-white sticky top-0 z-10 w-full">
+          <SheetClose className="hover:bg-gray-100 rounded-full transition-colors flex items-center justify-center">
+            <ChevronLeft className="h-5 w-5 text-gray-800" />
+          </SheetClose>
+          <h2 className="font-montserrat font-bold text-xl text-gray-800">
+            Cart
           </h2>
         </div>
 

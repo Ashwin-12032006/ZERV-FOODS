@@ -2,7 +2,6 @@ import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import CartItemCard from "./cart-item-card";
-import { GripVertical } from "lucide-react";
 
 interface SortableCartItemProps {
     id: string;
@@ -40,19 +39,30 @@ const SortableCartItem: React.FC<SortableCartItemProps> = ({
         <div
             ref={setNodeRef}
             style={style}
-            className="relative group"
+            className="flex items-center w-full group"
         >
-            {/* Drag Handle */}
+            {/* Persistent 6-dot Drag Handle */}
             <div
                 {...attributes}
                 {...listeners}
-                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-r-lg p-1 shadow-md"
+                className="shrink-0 p-1.5 cursor-grab active:cursor-grabbing text-gray-300 hover:text-primary transition-colors flex flex-col gap-0.5"
             >
-                <GripVertical className="w-5 h-5 text-gray-500" />
+                <div className="flex gap-1">
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                </div>
+                <div className="flex gap-1">
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                </div>
+                <div className="flex gap-1">
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                    <div className="w-1 h-1 rounded-full bg-current" />
+                </div>
             </div>
 
             {/* Cart Item Card */}
-            <div className="pl-2">
+            <div className="flex-1 min-w-0">
                 <CartItemCard
                     name={item?.name}
                     productName={item?.productName}

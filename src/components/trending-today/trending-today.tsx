@@ -31,7 +31,7 @@ const TrendingToday = () => {
     if (!isLoading && !trendingItems.length) return null;
 
     return (
-        <section className="w-full py-8 md:py-10 px-[5%] max-w-[1892px] mx-auto bg-white">
+        <section className="w-full py-8 md:py-10 px-[5%] w-full mx-auto bg-white">
             {/* Header Section */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
                 <div className="flex flex-col gap-1.5">
