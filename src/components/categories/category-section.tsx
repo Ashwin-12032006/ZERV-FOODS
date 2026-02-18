@@ -76,7 +76,7 @@ const CategorySection = () => {
                 }}
                 className="w-full"
             >
-                <div className="flex justify-between items-center mb-6 md:mb-14 px-4 md:px-[5%]">
+                <div className="flex justify-between items-center mb-4 md:mb-12 px-4 md:px-[5%]">
                     <MotionDiv
                         initial={{ opacity: 0, x: -20 }}
                         whileInView={{ opacity: 1, x: 0 }}
@@ -108,7 +108,7 @@ const CategorySection = () => {
                     transition={{ delay: 0.4, duration: 0.5 }}
                 >
                     {/* Carousel Content Container - Holds all scrollable items */}
-                    <CarouselContent className="-ml-6 md:-ml-12">
+                    <CarouselContent className="-ml-[1%] px-4 md:px-[1.5%]">
                         {/* 
                             Logic for 2-row layout:
                             1. Calculate total columns needed: ceil(total_items / 2 rows)
@@ -119,7 +119,7 @@ const CategorySection = () => {
                                 key={index}
                                 // Layout: 3 cols (mobile), 4 cols (tablet), 6.5 cols (desktop)
                                 // This ensures 6/8/half-of-7 items visible respectively
-                                className="pl-6 md:pl-12 basis-1/3 md:basis-1/4 lg:basis-[15.38%]"
+                                className="pl-6 md:pl-9 basis-1/3 md:basis-1/4 lg:basis-[13.33%]"
                             >
                                 <div className="flex flex-col gap-4 md:gap-13">
                                     {/* 

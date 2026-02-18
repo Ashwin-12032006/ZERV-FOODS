@@ -94,8 +94,8 @@ const FeaturedProducts = () => {
           className="hidden md:flex items-center gap-1 font-semibold transition-colors hover:opacity-80"
           style={{ color: config.theme.primary }}
         >
-          See all
-          <ArrowRight className="w-4 h-4 ml-1" />
+          <span className="text-[13px] md:text-[16px] font-medium leading-none" style={{ fontFamily: 'Inter, sans-serif' }}>See all</span>
+          <div className="w-1.5 h-1.5 relative border-[1.5px] border-[#14A842] rotate-45 group-hover:translate-x-1 transition-transform border-b-0 border-l-0" />
         </Link>
       </div>
 
@@ -123,7 +123,7 @@ const FeaturedProducts = () => {
               {/* Text Item */}
               <CarouselItem className="hidden md:block pl-6 md:pl-16 basis-[25%]">
                 <div className="h-full flex flex-col justify-center px-[2%] relative z-10 text-white space-y-1">
-                  <h2 className="text-2xl md:text-4xl 2xl:text-6xl font-bold font-lexend leading-[1.27] md:leading-[1.30] 2xl:leading-[1.35] drop-shadow-[0px_8.41px_8.63px_rgba(76,76,76,0.65)]">
+                  <h2 className="text-2xl md:text-4xl 2xl:text-5xl font-bold font-lexend leading-[1.27] md:leading-[1.30] 2xl:leading-[1.35] drop-shadow-[0px_8.41px_8.63px_rgba(76,76,76,0.65)]">
                     Save Big<br />
                     on Your<br />
                     Today Meal

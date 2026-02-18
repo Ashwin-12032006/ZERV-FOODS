@@ -16,9 +16,8 @@ const CategoryCard = ({ category, branchId, index = 0 }: CategoryCardProps) => {
     return (
         <Link
             href={`/menu?branchId=${branchId}&categoryId=${category.categoryId}`}
-            className="flex flex-col items-center gap-2 md:gap-4 group cursor-pointer w-20 md:w-auto"
+            className="flex flex-col items-center gap-1 md:gap-2 group cursor-pointer w-20 md:w-auto"
         >
-            {/* Image Container - Redesigned as Zinc-500 Circle */}
             {/* Image Container - Redesigned as Zinc-500 Circle */}
             <div className="relative w-16 h-16 md:w-24 md:h-24 rounded-full p-1 transition-transform duration-300 group-hover:scale-105">
                 <div className="w-full h-full rounded-full overflow-hidden">

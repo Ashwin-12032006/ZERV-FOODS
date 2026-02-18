@@ -126,7 +126,7 @@ const FeaturedProductCard = ({
                             <Button
                                 onClick={handleAddToCartClick}
                                 variant="outline"
-                                className="bg-white hover:bg-zinc-50 text-[#3FC060] border border-zinc-200 hover:border-[#3FC060] rounded px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
+                                className="bg-white hover:bg-zinc-50 text-[#3FC060] border border-zinc-200 hover:border-[#3FC060] rounded-xl px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
                             >
                                 <Plus className="w-3 h-3" />
                                 Add

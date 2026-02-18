@@ -67,8 +67,8 @@ const orderSlice = createSlice({
     setSelectedBranchData: (
       state,
       action: PayloadAction<{
-        branchId: string;
-        branchName: string;
+        branchId: string | null;
+        branchName: string | null;
       }>
     ) => {
       state.selectedBranchData = {
