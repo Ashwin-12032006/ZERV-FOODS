@@ -14,7 +14,7 @@ import { useWebsiteConfig } from "@/context/webconfig-context";
 interface FeaturedProductCardProps {
     item: any;
     branchId: string;
-    onPressCard: () => void;
+    onPressCard?: () => void;
 }
 
 const FeaturedProductCard = ({
@@ -66,7 +66,7 @@ const FeaturedProductCard = ({
     return (
         <>
             <div
-                onClick={onPressCard}
+                onClick={() => setIsModalOpen(true)}
                 className="relative bg-white pt-2 px-2 pb-0 cursor-pointer group transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] w-full flex flex-col h-full min-h-[200px]"
                 style={{
                     // Stamp/Coupon Effect: Scalloped edges on top and bottom
