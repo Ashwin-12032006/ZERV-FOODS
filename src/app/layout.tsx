@@ -11,7 +11,7 @@ import { DynamicCanonical } from "@/components/dynamic-canonical";
 
 import { SEOService } from "@/services/seo.service";
 import { headers } from "next/headers";
-import localFont from 'next/font/local';  
+import localFont from 'next/font/local';
 
 
 export const dynamic = 'force-dynamic';
@@ -124,9 +124,25 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning={true}>
       <head>
+        <link rel="manifest" href="/manifest.json" />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}";`,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                  }, function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                  });
+                });
+              }
+            `,
           }}
         />
       </head>

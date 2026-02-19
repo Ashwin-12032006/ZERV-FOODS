@@ -9,8 +9,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { offerZone } from "@/assets/pngs";
 
-import { useDispatch } from "react-redux";
-import { openItemDetailsModal } from "@/store/slices/modal.slice";
+
 import { useWebsiteConfig } from "@/context/webconfig-context";
 
 import FeaturedProductCard from "./featured-product-card";
@@ -37,7 +36,6 @@ const FeaturedProducts = () => {
   });
 
   const { config } = useWebsiteConfig();
-  const dispatch = useDispatch();
 
   const featuredItems =
     productsData?.data?.items?.filter((item: any) => item.isFeatured).slice(0, 8) || [];
@@ -144,15 +142,7 @@ const FeaturedProducts = () => {
                       distance: "1.5 km",
                       isBestSeller: true
                     }}
-                    branchId={firstBranchId}
-                    onPressCard={() => {
-                      dispatch(
-                        openItemDetailsModal({
-                          productId: item.productId,
-                          branchId: firstBranchId,
-                        })
-                      );
-                    }}
+                    branchId={item.locations?.[0]?.branchId || firstBranchId}
                   />
                 </CarouselItem>
               ))}

@@ -4,9 +4,21 @@ import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import { usePWA } from "@/hooks/use-pwa";
+import { toast } from "sonner";
 
 const WebAppBanner = () => {
     const { config } = useWebsiteConfig();
+    const { isInstallable, installPWA } = usePWA();
+
+    const handleDownloadClick = () => {
+        if (isInstallable) {
+            installPWA();
+        } else {
+            toast.info("App is already installed or your browser doesn't support installation.");
+        }
+    };
+
     return (
         <section className="w-full bg-black pt-10 md:pt-10 pb-0 px-[5%] overflow-hidden">
             <div className="max-w-[1892px] mx-auto flex flex-col lg:flex-row items-center lg:items-end justify-between">
@@ -47,7 +59,8 @@ const WebAppBanner = () => {
                     </p>
 
                     <Button
-                        className="text-white rounded-full px-4 py-1.5 md:px-6 md:py-2.5 text-[10px] md:text-[13px] font-lexend font-semibold border shadow-[0px_2px_1px_0px_#000000] mt-2 transition-all duration-300 hover:scale-105 h-auto hover:opacity-90"
+                        onClick={handleDownloadClick}
+                        className="text-white rounded-full px-4 py-1.5 md:px-3 md:py-3 text-[10px] md:text-[13px] font-lexend font-semibold border shadow-[0px_2px_1px_0px_#000000] mt-2 transition-all duration-300 hover:scale-105 h-auto hover:opacity-90"
                         style={{
                             backgroundColor: config.theme.primary || '#009F4F',
                             borderColor: config.theme.primary || '#00B258'

@@ -1,0 +1,21 @@
+{
+    "name": "Zerv Customer Dashboard",
+    "short_name": "Zerv",
+    "description": "Zerv Customer Dashboard for easy ordering and rewards tracking.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#b91c1c",
+    "icons": [
+        {
+            "src": "/window.svg",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        },
+        {
+            "src": "/window.svg",
+            "sizes": "512x512",
+            "type": "image/svg+xml"
+        }
+    ]
+}
