@@ -199,7 +199,6 @@ function* getCartInformation(props: any): Generator<any, void, any> {
         cartUpdateProcessing: false,
         orderDate: (data as any)?.orderDate,
         orderTime: (data as any)?.orderTime,
-        orderType: (data as any)?.orderType,
       })
     );
     yield put(
@@ -269,7 +268,7 @@ function* updateCartSaga({
         cart ?? {
           items: [],
           branchId: branchId,
-          orderType: selectedOrderType || "pickup",
+          orderType: selectedOrderType || "delivery",
         }
       )
     );
@@ -527,7 +526,7 @@ function* updateCartSaga({
 
       const apiPayload: any = {
         branchId: cartPayload.branchId,
-        orderType: cartPayload.orderType || selectedOrderType || "pickup",
+        orderType: cartPayload.orderType || selectedOrderType || "delivery",
         items: cartPayload.items.map((item: any) => ({
           ...item,
           quantity: Number(item.quantity) || 0,

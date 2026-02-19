@@ -65,6 +65,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import SortableCartItem from "@/components/modals/sortable-cart-item";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 // Define interface for branch data based on the sample response
 interface IBranchResponse {
@@ -127,6 +128,7 @@ interface AddressData {
 const CheckoutPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const { config } = useWebsiteConfig();
   const appliedCouponCode = useSelector(
     (state: RootState) => state.system.appliedCouponCode
   );
@@ -690,25 +692,33 @@ const CheckoutPage = () => {
                   ) : selectedBranch ? (
                     <>
                       <div className="flex justify-between items-center gap-4">
-                        <div className="bg-[#E0EDEC] flex items-center gap-2 px-3 py-2 rounded-lg">
-                          <MapPin className="w-4 h-4 text-primary" />
-                          <span className="text-primary font-montserrat font-bold text-xs md:text-sm">
+                        <div
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg"
+                          style={{ backgroundColor: `${config.theme.primary}15` }}
+                        >
+                          <MapPin className="w-4 h-4" style={{ color: config.theme.primary }} />
+                          <span
+                            className="font-montserrat font-bold text-xs md:text-sm"
+                            style={{ color: config.theme.primary }}
+                          >
                             {orderType === "pickup" ? "Pickup" : "Delivery"} from {selectedBranch.name}
                           </span>
                         </div>
 
                         <div className="flex bg-[#F5F5F5] p-1 rounded-full border border-zinc-200">
                           <button
-                            onClick={() => dispatch(setOrderType("pickup"))}
-                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "pickup" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
-                          >
-                            Pickup
-                          </button>
-                          <button
                             onClick={() => dispatch(setOrderType("delivery"))}
-                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "delivery" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
+                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "delivery" ? "bg-white shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
+                            style={{ color: orderType === "delivery" ? config.theme.primary : undefined }}
                           >
                             Delivery
+                          </button>
+                          <button
+                            onClick={() => dispatch(setOrderType("pickup"))}
+                            className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "pickup" ? "bg-white shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
+                            style={{ color: orderType === "pickup" ? config.theme.primary : undefined }}
+                          >
+                            Pickup
                           </button>
                         </div>
                       </div>

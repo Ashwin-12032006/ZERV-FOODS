@@ -219,7 +219,7 @@ const OrderDetails = ({ selectedBranch }) => {
           type: ORDER_SAGA_ACTIONS.APPEND_CART,
           payload: {
             action: "updateOrderType",
-            orderType: "pickup",
+            orderType: "delivery",
             branchId: selectedBranch.branchId,
             date: now,
             time: {
@@ -274,15 +274,6 @@ const OrderDetails = ({ selectedBranch }) => {
               {/* Order Type Switcher (Capsule) */}
               <div className="bg-[#f2f2f2] p-1 rounded-full flex items-center w-fit min-w-[200px]">
                 <button
-                  onClick={() => orderType !== "pickup" && handleSwitchOrderType()}
-                  className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "pickup"
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-[#999] hover:text-[#777]"
-                    }`}
-                >
-                  Pickup
-                </button>
-                <button
                   onClick={() => orderType !== "delivery" && handleSwitchOrderType()}
                   className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "delivery"
                     ? "bg-white text-primary shadow-sm"
@@ -290,6 +281,15 @@ const OrderDetails = ({ selectedBranch }) => {
                     }`}
                 >
                   Delivery
+                </button>
+                <button
+                  onClick={() => orderType !== "pickup" && handleSwitchOrderType()}
+                  className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "pickup"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-[#999] hover:text-[#777]"
+                    }`}
+                >
+                  Pickup
                 </button>
               </div>
             </div>

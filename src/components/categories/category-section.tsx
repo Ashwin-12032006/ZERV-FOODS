@@ -117,9 +117,9 @@ const CategorySection = () => {
                         {Array.from({ length: Math.ceil(categories.length / 2) }).map((_, index) => (
                             <CarouselItem
                                 key={index}
-                                // Layout: 3 cols (mobile), 4 cols (tablet), 6.5 cols (desktop)
-                                // This ensures 6/8/half-of-7 items visible respectively
-                                className="pl-6 md:pl-9 basis-1/3 md:basis-1/4 lg:basis-[13.33%]"
+                                // Layout: ~3.5 cols (mobile), ~4.5 cols (tablet), ~7.5 cols (desktop)
+                                // This ensures half of the next item is visible to indicate scroll
+                                className="pl-6 md:pl-9 basis-[28.5%] md:basis-[22%] lg:basis-[13.33%]"
                             >
                                 <div className="flex flex-col gap-4 md:gap-13">
                                     {/* 
