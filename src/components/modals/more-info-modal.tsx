@@ -143,7 +143,7 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
     setExpandedDay(currentDay.charAt(0).toUpperCase() + currentDay.slice(1));
   }, [currentDay]);
 
-  const getDaySchedules = (hoursArray: IDaySchedule[] | undefined) => {
+  const getDaySchedules = (hoursArray: any[] | undefined) => {
     if (!hoursArray) return [];
 
     const sortedSchedules = [...hoursArray].sort((a, b) => {
@@ -288,15 +288,6 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
             Store Hours
           </button>
           <button
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "pickup"
-              ? "bg-gray-900 text-white"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            onClick={() => setActiveTab("pickup")}
-          >
-            Pickup Hours
-          </button>
-          <button
             className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "delivery"
               ? "bg-gray-900 text-white"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -304,6 +295,15 @@ const MoreInfoModal: React.FC<MoreInfoModalProps> = ({
             onClick={() => setActiveTab("delivery")}
           >
             Delivery Hours
+          </button>
+          <button
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${activeTab === "pickup"
+              ? "bg-gray-900 text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            onClick={() => setActiveTab("pickup")}
+          >
+            Pickup Hours
           </button>
         </div>
 

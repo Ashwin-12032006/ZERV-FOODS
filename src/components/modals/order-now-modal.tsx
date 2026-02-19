@@ -208,7 +208,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const router = useRouter();
   const dispatch = useDispatch();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">(
-    preSelectedOrderType || "pickup"
+    preSelectedOrderType || "delivery"
   );
   const [userLocation, setUserLocation] = React.useState<{
     lat: number;
@@ -860,7 +860,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
 
   React.useEffect(() => {
     if (open) {
-      setSelected(preSelectedOrderType || "pickup");
+      setSelected(preSelectedOrderType || "delivery");
     }
   }, [open, preSelectedOrderType]);
 
@@ -1026,18 +1026,6 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         {/* Pill-style toggle for Pickup/Delivery */}
         <div className="bg-zinc-100 p-1 rounded-full flex">
           <button
-            className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${selected === "pickup"
-              ? "bg-white shadow-sm text-[#14A842]"
-              : "text-zinc-600 hover:text-zinc-900"
-              }`}
-            onClick={() => {
-              setSelected("pickup");
-              setSelectedBranch(null);
-            }}
-          >
-            Pickup
-          </button>
-          <button
             className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${selected === "delivery"
               ? "bg-white shadow-sm text-[#14A842]"
               : "text-zinc-600 hover:text-zinc-900"
@@ -1048,6 +1036,18 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             }}
           >
             Delivery
+          </button>
+          <button
+            className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${selected === "pickup"
+              ? "bg-white shadow-sm text-[#14A842]"
+              : "text-zinc-600 hover:text-zinc-900"
+              }`}
+            onClick={() => {
+              setSelected("pickup");
+              setSelectedBranch(null);
+            }}
+          >
+            Pickup
           </button>
         </div>
 

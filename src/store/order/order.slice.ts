@@ -26,7 +26,7 @@ const initialState: OrderState = {
   cartLoading: false,
   cartProcessing: false,
   cartUpdateProcessing: false,
-  orderType: "pickup",
+  orderType: "delivery",
   selectedOrder: {
     date: null,
     time: { open: null, closed: null },

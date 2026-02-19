@@ -115,43 +115,43 @@ const HeroSection = () => {
           {heroSections.map((section, index) => (
             <CarouselItem key={section.heroSectionId || section._id} className="pl-0">
               <div className="flex flex-col-reverse md:flex-row w-full min-h-[500px] md:h-[600px] bg-white">
-                <div className="flex flex-col justify-center md:justify-start md:pt-[150px] w-full md:w-1/2 p-8 md:p-16 lg:px-24 gap-8">
+                <div className="flex flex-col justify-center md:justify-start md:pt-[150px] w-full md:w-1/2 p-8 md:p-10 lg:p-16 lg:px-24 gap-8">
                   <div className="flex flex-col gap-4">
-                    <h1 className="font-proxima text-3xl md:text-5xl font-extrabold leading-tight text-black">
+                    <h1 className="font-proxima text-3xl md:text-3xl lg:text-5xl font-extrabold leading-tight text-black">
                       {section.primaryHeading}
                     </h1>
-                    <p className="text-gray-600 font-raleway text-lg md:text-xl leading-relaxed">
+                    <p className="text-gray-600 font-raleway text-lg md:text-base lg:text-xl leading-relaxed">
                       {section.secondaryHeading}
                     </p>
                   </div>
 
                   {section.displayButton && (
                     <div className="flex flex-col md:flex-row items-center md:items-start gap-4 w-full">
-                      <div className="flex flex-row items-center justify-between gap-2 w-full">
+                      <div className="flex flex-col lg:flex-row justify-between gap-2 w-full">
                         <button
-                          className="flex-shrink-0 flex items-center bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium text-xs md:text-sm transition-all shadow-lg hover:shadow-xl w-[110px] h-[50px] gap-[10px] rounded-[29px] pt-[12px] pr-[12px] pb-[12px] pl-[16px]"
+                          className="flex-shrink-0 flex items-center bg-primary hover:bg-primary-hover text-white group font-montserrat font-medium text-xs md:text-xs lg:text-sm transition-all shadow-lg hover:shadow-xl w-[110px] h-[50px] md:w-[100px] md:h-[40px] lg:w-[110px] lg:h-[50px] gap-[10px] rounded-[29px] pt-[12px] pr-[12px] pb-[12px] pl-[16px]"
                           onClick={handleOrderNowClick}
                         >
                           {section.buttonLabel}
                         </button>
-                        
+
                         <div className="flex-1 md:hidden flex items-center gap-2 bg-[#F5F5F5] backdrop-blur-sm p-1.5 pr-2 rounded-xl shadow-md border border-gray-100 min-w-0 relative mt-2">
-                           <div className="absolute -top-3 right-0 bg-white text-green-600 font-bold text-[10px] px-2 py-0.5 rounded-full shadow-sm border border-gray-100 whitespace-nowrap z-20">
-                             Rewards
-                           </div>
-                           <Image 
-                            src={HeroSectionIcon} 
-                            alt="Rewards Icon" 
-                            width={32} 
-                            height={32} 
+                          <div className="absolute -top-3 right-0 bg-white text-green-600 font-bold text-[10px] px-2 py-0.5 rounded-full shadow-sm border border-gray-100 whitespace-nowrap z-20">
+                            Rewards
+                          </div>
+                          <Image
+                            src={HeroSectionIcon}
+                            alt="Rewards Icon"
+                            width={32}
+                            height={32}
                             className="w-8 h-8 flex-shrink-0"
-                           />
-                           <div className="flex flex-col min-w-0">
-                             <p className="text-xs font-bold text-gray-600 leading-tight truncate">
-                               10+ Users <br/>
-                               <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned today</span>
-                             </p>
-                           </div>
+                          />
+                          <div className="flex flex-col min-w-0">
+                            <p className="text-xs font-bold text-gray-600 leading-tight truncate">
+                              10+ Users <br />
+                              <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned today</span>
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -159,16 +159,16 @@ const HeroSection = () => {
                 </div>
 
                 <div className="w-full md:w-1/2 h-[300px] md:h-full relative overflow-hidden">
-                    {section.imageUrl ? (
-                      <div 
-                        className="w-full h-full bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
-                        style={{ backgroundImage: `url(${section.imageUrl})` }}
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
-                        <span className="text-zinc-400">No image available</span>
-                      </div>
-                    )}
+                  {section.imageUrl ? (
+                    <div
+                      className="w-full h-full bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
+                      style={{ backgroundImage: `url(${section.imageUrl})` }}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
+                      <span className="text-zinc-400">No image available</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </CarouselItem>
@@ -226,22 +226,22 @@ const HeroSection = () => {
         </div> */}
 
         <div className="hidden md:absolute md:bottom-10 left-6 md:left-12 lg:left-20 z-10 md:flex items-center gap-4 bg-[#F5F5F5] backdrop-blur-sm py-2.5 px-4 pr-12 md:pr-20 rounded-2xl shadow-lg border border-gray-100 max-w-sm mt-8 md:-translate-y-2">
-           <div className="absolute -top-3 right-4 bg-white text-green-600 font-bold text-xs px-3 py-1 rounded-full shadow-sm border border-gray-100">
-             Rewards
-           </div>
-           <Image 
-            src={HeroSectionIcon} 
-            alt="Rewards Icon" 
-            width={48} 
-            height={48} 
+          <div className="absolute -top-3 right-4 bg-white text-green-600 font-bold text-xs px-3 py-1 rounded-full shadow-sm border border-gray-100">
+            Rewards
+          </div>
+          <Image
+            src={HeroSectionIcon}
+            alt="Rewards Icon"
+            width={48}
+            height={48}
             className="w-12 h-12"
-           />
-           <div className="flex flex-col">
-             <p className="text-sm font-bold text-gray-600 leading-tight">
-               10+ Users Earned 1000 <br/>
-               <span className="text-gray-500 font-semibold">Rewards today</span>
-             </p>
-           </div>
+          />
+          <div className="flex flex-col">
+            <p className="text-sm font-bold text-gray-600 leading-tight">
+              10+ Users Earned 1000 <br />
+              <span className="text-gray-500 font-semibold">Rewards today</span>
+            </p>
+          </div>
         </div>
       </Carousel>
 

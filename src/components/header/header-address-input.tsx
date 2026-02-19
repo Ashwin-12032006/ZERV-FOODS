@@ -51,7 +51,7 @@ const HeaderAddressInput = () => {
         <>
             <button
                 onClick={() => setIsModalOpen(true)}
-                className="hidden md:flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-3 py-2.5 hover:bg-zinc-100 transition-colors w-[300px]"
+                className="flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-2 py-1.5 lg:px-3 lg:py-2.5 hover:bg-zinc-100 transition-colors w-[160px] sm:w-[200px] lg:w-[300px]"
             >
                 <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 <span className="text-xs text-[#959595] truncate font-medium flex-1 text-left">

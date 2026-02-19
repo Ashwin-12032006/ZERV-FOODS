@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 const CateringForm: React.FC = () => {
   const [deliveryType, setDeliveryType] = useState<"delivery" | "pickup">(
-    "pickup"
+    "delivery"
   );
   const today = moment().format("YYYY-MM-DD");
   const [branch, setBranch] = useState("");
@@ -107,7 +107,7 @@ const CateringForm: React.FC = () => {
       setFormState({ ...initialFormState, eventDate: today });
       setNotes("");
       setBranch("");
-      setDeliveryType("pickup");
+      setDeliveryType("delivery");
       setErrors({});
     } catch (error) {
       toast.error("Failed to submit. Please try again.");
@@ -115,7 +115,7 @@ const CateringForm: React.FC = () => {
       setSubmitting(false);
     }
   };
-  
+
   useEffect(() => {
     if (
       !branch &&
@@ -158,10 +158,10 @@ const CateringForm: React.FC = () => {
                   {selectedBranchObj
                     ? selectedBranchObj.name
                     : isLoading
-                    ? "Loading branches..."
-                    : error
-                    ? "Error loading branches"
-                    : "Select a branch"}
+                      ? "Loading branches..."
+                      : error
+                        ? "Error loading branches"
+                        : "Select a branch"}
                 </span>
                 <ChevronDown className="w-4 h-4 text-gray-400" />
               </button>
@@ -171,11 +171,10 @@ const CateringForm: React.FC = () => {
                 {data?.data?.items?.map((b: any) => (
                   <li
                     key={b.branchId}
-                    className={`flex items-center px-4 py-2 cursor-pointer ${
-                      branch === b.branchId
-                        ? "bg-gray-100 font-semibold"
-                        : "hover:bg-primary hover:text-white"
-                    }`}
+                    className={`flex items-center px-4 py-2 cursor-pointer ${branch === b.branchId
+                      ? "bg-gray-100 font-semibold"
+                      : "hover:bg-primary hover:text-white"
+                      }`}
                     onClick={() => {
                       setBranch(b.branchId);
                       setBranchPopoverOpen(false);
@@ -358,14 +357,13 @@ const CateringForm: React.FC = () => {
               </PopoverTrigger>
               <PopoverContent className="w-[--radix-popover-trigger-width] p-0 font-montserrat">
                 <ul className="max-h-60 overflow-auto py-1">
-                  {["pickup", "delivery"].map((type) => (
+                  {["delivery", "pickup"].map((type) => (
                     <li
                       key={type}
-                      className={`flex items-center px-4 py-2 cursor-pointer ${
-                        deliveryType === type
-                          ? "bg-gray-100 font-semibold"
-                          : "hover:bg-primary hover:text-white"
-                      }`}
+                      className={`flex items-center px-4 py-2 cursor-pointer ${deliveryType === type
+                        ? "bg-gray-100 font-semibold"
+                        : "hover:bg-primary hover:text-white"
+                        }`}
                       onClick={() => {
                         setDeliveryType(type as "delivery" | "pickup");
                         setDeliveryPopoverOpen(false);
@@ -376,7 +374,7 @@ const CateringForm: React.FC = () => {
                       ) : (
                         <span className="mr-6" />
                       )}
-                      <span>{type === "pickup" ? "Pickup" : "Delivery"}</span>
+                      <span>{type === "delivery" ? "Delivery" : "Pickup"}</span>
                     </li>
                   ))}
                 </ul>

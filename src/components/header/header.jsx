@@ -123,7 +123,7 @@ const Header = () => {
         </Link>
 
         {/* Center: Controls (Desktop) - Moved near logo */}
-        <div className="hidden md:flex items-center gap-4 ml-16">
+        <div className="hidden md:flex items-center gap-2 lg:gap-4 md:ml-4 lg:ml-16">
           <OrderTypeToggle />
           <HeaderAddressInput />
         </div>
@@ -131,29 +131,9 @@ const Header = () => {
         {/* Right: Actions - Pushed to end */}
         <div className="flex items-center gap-2 md:gap-3 ml-auto">
 
-          {/* Mobile Menu Trigger */}
-          <div className="md:hidden">
-            {/* MobileMenuSheet handles its own trigger button mostly */}
-          </div>
-
-          <MobileMenuSheet
-            onSignIn={handleAuthClick}
-            onOrderNow={() => setIsOrderNowOpen(true)}
-            isAuthenticated={isAuthenticated}
-            firstName={customerInfo?.firstName}
-            userPoints={userPoints}
-            hideOrderNow={isCheckoutOrMenuPage}
-            onHome={() => router.push("/")}
-            onCatering={
-              config.isCateringEnabled
-                ? () => router.push("/catering")
-                : undefined
-            }
-          />
-
           {/* User Profile Button - Desktop */}
           <button
-            className="hidden md:flex items-center gap-2 border border-primary rounded-[10px] px-4 py-2.5 text-primary font-raleway font-semibold hover:bg-primary/10 transition-colors text-base leading-[100%]"
+            className="hidden md:flex items-center gap-2 border border-primary rounded-[10px] md:px-2 md:py-1.5 lg:px-4 lg:py-2.5 text-primary font-raleway font-semibold hover:bg-primary/10 transition-colors md:text-sm lg:text-base leading-[100%]"
             onClick={handleAuthClick}
           >
             <svg width="15" height="15" viewBox="0 0 21 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -175,7 +155,7 @@ const Header = () => {
           {/* Cart Button */}
           {pathname !== "/checkout" && (
             <button
-              className="flex items-center gap-2 bg-primary text-white rounded-[10px] px-4 py-2.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md text-base font-raleway leading-[100%]"
+              className="flex items-center gap-2 bg-primary text-white rounded-[10px] px-2 py-1.5 lg:px-4 lg:py-2.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md md:text-sm lg:text-base font-raleway leading-[100%]"
               onClick={() => setIsCartOpen(true)}
             >
               <div className="relative">
@@ -188,9 +168,24 @@ const Header = () => {
                   </span>
                 )}
               </div>
-              <span className="font-bold hidden md:inline">Cart</span>
+              <span className="font-bold hidden lg:inline">Cart</span>
             </button>
           )}
+
+          <MobileMenuSheet
+            onSignIn={handleAuthClick}
+            onOrderNow={() => setIsOrderNowOpen(true)}
+            isAuthenticated={isAuthenticated}
+            firstName={customerInfo?.firstName}
+            userPoints={userPoints}
+            hideOrderNow={isCheckoutOrMenuPage}
+            onHome={() => router.push("/")}
+            onCatering={
+              config.isCateringEnabled
+                ? () => router.push("/catering")
+                : undefined
+            }
+          />
         </div>
       </section>
 
@@ -202,8 +197,8 @@ const Header = () => {
       {!isAuthenticated && (
         <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
       )}
-      <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
       <CartModal isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <OrderNowModal open={isOrderNowOpen} onOpenChange={setIsOrderNowOpen} />
     </header>
   );
 };
