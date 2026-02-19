@@ -9,6 +9,7 @@ import OrderNowModal from "@/components/modals/order-now-modal";
 import { placeHolder } from "@/assets/pngs";
 import { Sparkles, Star, Plus, Clock, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 interface FeaturedProductCardProps {
     item: any;
@@ -21,6 +22,7 @@ const FeaturedProductCard = ({
     branchId,
     onPressCard,
 }: FeaturedProductCardProps) => {
+    const { config } = useWebsiteConfig();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [orderNowModalOpen, setOrderNowModalOpen] = useState(false);
     const orderType = useSelector((state: any) => state?.order?.orderType);
@@ -91,7 +93,10 @@ const FeaturedProductCard = ({
                     />
 
                     {/* Best Seller Badge */}
-                    <div className="absolute top-2 left-2 bg-[#3FC060] text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 shadow-sm z-10">
+                    <div
+                        className="absolute top-2 left-2 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 shadow-sm z-10"
+                        style={{ backgroundColor: config.theme.primary || '#3FC060' }}
+                    >
                         <Sparkles className="w-2.5 h-2.5 fill-white" />
                         <span>Best Seller</span>
                     </div>
@@ -126,7 +131,11 @@ const FeaturedProductCard = ({
                             <Button
                                 onClick={handleAddToCartClick}
                                 variant="outline"
-                                className="bg-white hover:bg-zinc-50 text-[#3FC060] border border-zinc-200 hover:border-[#3FC060] rounded-xl px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
+                                className="bg-white hover:opacity-90 rounded-xl px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
+                                style={{
+                                    color: config.theme.primary || '#3FC060',
+                                    borderColor: config.theme.primary || '#3FC060'
+                                }}
                             >
                                 <Plus className="w-3 h-3" />
                                 Add

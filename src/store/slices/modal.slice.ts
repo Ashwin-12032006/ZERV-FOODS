@@ -11,6 +11,7 @@ interface ItemDetailsModalState {
 
 interface ModalState {
   itemDetailsModal: ItemDetailsModalState;
+  isOrderNowModalOpen: boolean;
 }
 
 const initialState: ModalState = {
@@ -22,6 +23,7 @@ const initialState: ModalState = {
     existingItemIndex: null,
     IsAddedFromRewards: false,
   },
+  isOrderNowModalOpen: false,
 };
 
 const modalSlice = createSlice({
@@ -44,8 +46,14 @@ const modalSlice = createSlice({
       state.itemDetailsModal.existingItemIndex = null;
       state.itemDetailsModal.IsAddedFromRewards = false;
     },
+    openOrderNowModal: (state) => {
+      state.isOrderNowModalOpen = true;
+    },
+    closeOrderNowModal: (state) => {
+      state.isOrderNowModalOpen = false;
+    },
   },
 });
 
-export const { openItemDetailsModal, closeItemDetailsModal } = modalSlice.actions;
+export const { openItemDetailsModal, closeItemDetailsModal, openOrderNowModal, closeOrderNowModal } = modalSlice.actions;
 export default modalSlice.reducer; 

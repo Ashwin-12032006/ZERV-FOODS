@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import ItemDetailsModal from "./item-details-view-modal";
 import EntranceModal from "./entrance-modal";
+import { GlobalOrderNowModal } from "./global-order-now-modal";
 import { useDispatch } from "react-redux";
 import { closeItemDetailsModal } from "@/store/slices/modal.slice";
 
@@ -30,6 +31,7 @@ const GlobalModals = () => {
         />
       )}
       <EntranceModal />
+      <GlobalOrderNowModal />
     </>
   );
 };
