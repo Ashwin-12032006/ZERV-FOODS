@@ -155,52 +155,54 @@ const RewardPoints = () => {
 
 
             {/* Bottom Right - Rewards Notification Card */}
-            <motion.div
-                className="md:absolute bottom-12 right-[8%] z-40 mt-8 md:mt-0"
-                animate={{
-                    y: [0, -6, 0],
-                }}
-                transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                }}
-                {...({} as any)}
-            >
-                <div
-                    className="relative bg-white rounded-[16px] py-2.5 px-7 flex items-center gap-3 border border-gray-100"
-                    style={{ boxShadow: '0px 6px 5.7px 0px #00000040' }}
+            {!isLoading && (
+                <motion.div
+                    className="md:absolute bottom-12 right-[8%] z-40 mt-8 md:mt-0"
+                    animate={{
+                        y: [0, -6, 0],
+                    }}
+                    transition={{
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                    }}
+                    {...({} as any)}
                 >
-                    {/* Floating Label */}
-                    <div className="absolute -top-4 right-4 bg-white border border-gray-100 rounded-lg px-2.5 py-0.5 shadow-sm">
-                        <span
-                            className="text-[9px] font-bold uppercase tracking-wider"
-                            style={{
-                                fontFamily: 'var(--font-lexend), sans-serif',
-                                color: config.theme.primary || '#14A842'
-                            }}
-                        >
-                            Rewards
-                        </span>
-                    </div>
+                    <div
+                        className="relative bg-white rounded-[16px] py-2.5 px-7 flex items-center gap-3 border border-gray-100"
+                        style={{ boxShadow: '0px 6px 5.7px 0px #00000040' }}
+                    >
+                        {/* Floating Label */}
+                        <div className="absolute -top-4 right-4 bg-white border border-gray-100 rounded-lg px-2.5 py-0.5 shadow-sm">
+                            <span
+                                className="text-[9px] font-bold uppercase tracking-wider"
+                                style={{
+                                    fontFamily: 'var(--font-lexend), sans-serif',
+                                    color: config.theme.primary || '#14A842'
+                                }}
+                            >
+                                Rewards
+                            </span>
+                        </div>
 
-                    {/* Gift Icon */}
-                    <div className="w-9 h-9 flex-shrink-0">
-                        <Image
-                            src={require("@/assets/svgs/offergift.svg")}
-                            alt="Gift"
-                            className="w-full h-full object-contain"
-                        />
-                    </div>
+                        {/* Gift Icon */}
+                        <div className="w-9 h-9 flex-shrink-0">
+                            <Image
+                                src={require("@/assets/svgs/offergift.svg")}
+                                alt="Gift"
+                                className="w-full h-full object-contain"
+                            />
+                        </div>
 
-                    {/* Text content */}
-                    <div className="flex flex-col">
-                        <p className="text-[#6B7280] font-bold text-[11px] leading-[1.3] m-0 max-w-[140px]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
-                            {rewardNotificationText}
-                        </p>
+                        {/* Text content */}
+                        <div className="flex flex-col">
+                            <p className="text-[#6B7280] font-bold text-[11px] leading-[1.3] m-0 max-w-[140px]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
+                                {rewardNotificationText}
+                            </p>
+                        </div>
                     </div>
-                </div>
-            </motion.div>
+                </motion.div>
+            )}
         </section>
 
     );

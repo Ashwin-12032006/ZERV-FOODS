@@ -15,6 +15,7 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     logo: "",
     logoUrl: "",
     logoRadius: "0px",
+    type: "Template-1",
   },
   socialProfiles: {
     facebook: "",
@@ -134,6 +135,7 @@ export function WebsiteConfigProvider({
           secondary: data.data.theme.secondaryColor,
           logo: data.data.theme.logoUrl,
           logoRadius: data.data.theme.logoRadius,
+          type: data.data.theme.type,
         };
 
         const storedTheme = getStoredTheme();
@@ -142,7 +144,8 @@ export function WebsiteConfigProvider({
           storedTheme.primary !== newTheme.primary ||
           storedTheme.secondary !== newTheme.secondary ||
           storedTheme.logo !== newTheme.logo ||
-          storedTheme.logoRadius !== newTheme.logoRadius
+          storedTheme.logoRadius !== newTheme.logoRadius ||
+          storedTheme.type !== newTheme.type
         ) {
           const root = document.documentElement;
           root.style.setProperty("--primary", newTheme.primary);
@@ -180,6 +183,7 @@ export function WebsiteConfigProvider({
           configData?.theme?.secondaryColor || defaultConfig.theme.secondary,
         logo: configData?.theme?.logoUrl || defaultConfig.theme.logoUrl,
         logoRadius: configData?.theme?.logoRadius || defaultConfig.theme.logoRadius,
+        type: configData?.theme?.type || defaultConfig.theme.type,
       },
       socialProfiles:
         configData?.socialProfiles || defaultConfig.socialProfiles,

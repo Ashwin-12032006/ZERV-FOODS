@@ -25,7 +25,11 @@ const Header = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const { config, isLoading } = useWebsiteConfig();
-  const logo = config.theme.logo;
+  const selectedTemplate = useSelector((state) => state?.system?.selectedHeroTemplate) || config.theme?.type || "Template-1";
+  const isTemplate2 =
+    selectedTemplate?.toLowerCase() === "template-2" ||
+    config.heroSections?.[0]?.type?.toLowerCase() === "template-2";
+  const logo = config.theme?.logoUrl || config.theme?.logo;
   const cart = useSelector((state) => state?.order?.cart);
   const isAuthenticated = useSelector(
     (state) => state?.system?.user?.isAuthenticated
@@ -53,8 +57,7 @@ const Header = () => {
   };
 
   const isCheckoutOrMenuPage =
-    pathname === "/checkout" ||
-    pathname === "/menu" ||
+    // Global header remains visible for all templates now
     pathname.startsWith("/profile");
 
   const isMenuPage = pathname === "/menu";
@@ -100,10 +103,10 @@ const Header = () => {
 
   return (
     <header
-      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center bg-white sticky top-0 left-0 z-[40] min-h-16 border-b border-zinc-100 shadow-md transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"
-        }`}
+      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "border-b border-white/10" : "border-b border-zinc-100 bg-white shadow-md"}`}
+      style={isTemplate2 ? { backgroundColor: "transparent", color: "#ffffff" } : {}}
     >
-      <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} />
+      <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} isTransparent={isTemplate2} />
       <section className="flex items-center h-full w-full py-2 px-[5%]">
         {/* Left: Logo */}
         <Link
@@ -124,7 +127,7 @@ const Header = () => {
 
         {/* Center: Controls (Desktop) - Moved near logo */}
         <div className="hidden md:flex items-center gap-2 lg:gap-4 md:ml-4 lg:ml-16">
-          <OrderTypeToggle />
+          {!isTemplate2 && <OrderTypeToggle />}
           <HeaderAddressInput />
         </div>
 
@@ -133,7 +136,10 @@ const Header = () => {
 
           {/* User Profile Button - Desktop */}
           <button
-            className="hidden md:flex items-center gap-2 border border-primary rounded-[10px] md:px-2 md:py-1.5 lg:px-4 lg:py-2.5 text-primary font-raleway font-semibold hover:bg-primary/10 transition-colors md:text-sm lg:text-base leading-[100%]"
+            className={`hidden md:flex items-center gap-2 rounded-[10px] md:px-2 md:py-1.5 lg:px-4 lg:py-2.5 font-raleway font-semibold transition-colors md:text-sm lg:text-base leading-[100%] ${isTemplate2
+              ? "border border-white text-white hover:bg-white/20"
+              : "border border-primary text-primary hover:bg-primary/10"
+              }`}
             onClick={handleAuthClick}
           >
             <svg width="15" height="15" viewBox="0 0 21 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -150,12 +156,12 @@ const Header = () => {
           </button>
 
           {/* Divider */}
-          <div className="hidden md:block h-6 w-[2px] bg-zinc-200 mx-1"></div>
+          <div className={`hidden md:block h-6 w-[2px] mx-1 ${isTemplate2 ? "bg-white/40" : "bg-zinc-200"}`}></div>
 
           {/* Cart Button */}
           {pathname !== "/checkout" && (
             <button
-              className="flex items-center gap-2 bg-primary text-white rounded-[10px] px-2 py-1.5 lg:px-4 lg:py-2.5 hover:bg-primary-hover transition-all relative shadow-sm hover:shadow-md md:text-sm lg:text-base font-raleway leading-[100%]"
+              className={`flex items-center gap-2 text-white rounded-[10px] px-2 py-1.5 lg:px-4 lg:py-2.5 transition-all relative shadow-sm hover:shadow-md md:text-sm lg:text-base font-raleway leading-[100%] ${isTemplate2 ? "bg-black hover:bg-zinc-800" : "bg-primary hover:bg-primary-hover"}`}
               onClick={() => setIsCartOpen(true)}
             >
               <div className="relative">
@@ -190,8 +196,8 @@ const Header = () => {
       </section>
 
       {/* Mobile Controls Row (Optional) */}
-      <div className="flex md:hidden w-full px-4 py-2 gap-2 justify-between border-t border-zinc-100 bg-zinc-50">
-        <OrderTypeToggle />
+      <div className={`flex md:hidden w-full px-4 py-2 gap-2 justify-between border-t ${isTemplate2 ? "border-white/20" : "border-zinc-100 bg-zinc-50"}`} style={isTemplate2 ? { backgroundColor: "transparent" } : {}}>
+        {!isTemplate2 && <OrderTypeToggle />}
       </div>
 
       {!isAuthenticated && (
