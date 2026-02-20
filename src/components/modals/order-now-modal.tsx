@@ -93,6 +93,7 @@ interface OrderNowModalProps {
   onSelectBranch?: (branch: IBranch) => void;
   preSelectedBranchId?: string;
   preSelectedOrderType?: "pickup" | "delivery";
+  inline?: boolean;
 }
 
 // Add the interfaces for predictions
@@ -204,6 +205,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   onSelectBranch,
   preSelectedBranchId,
   preSelectedOrderType,
+  inline = false,
 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -859,8 +861,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   };
 
   React.useEffect(() => {
-    if (open) {
-      setSelected(preSelectedOrderType || "delivery");
+    if (open && preSelectedOrderType) {
+      setSelected(preSelectedOrderType);
     }
   }, [open, preSelectedOrderType]);
 
@@ -1296,6 +1298,16 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
       </div>
     </>
   );
+
+  // Inline mode: render as embedded card (no Dialog/Sheet overlay) — used by template-2 hero
+  if (inline) {
+    return (
+      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 w-full max-w-[520px] mx-auto">
+        <h2 className="font-montserrat font-bold text-lg mb-4">Order Details</h2>
+        {modalContent}
+      </div>
+    );
+  }
 
   // Mobile: Sheet sliding up from bottom
   if (isMobile) {

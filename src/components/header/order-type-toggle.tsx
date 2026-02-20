@@ -6,11 +6,14 @@ import { setOrderType, setSelectedBranchData } from "@/store/order/order.slice";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 
-const OrderTypeToggle = () => {
+type OrderTypeToggleProps = {
+    onAfterSelect?: (type: "pickup" | "delivery") => void;
+};
+
+const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
     const dispatch = useDispatch();
     const pathname = usePathname();
     const rawOrderType = useSelector((state: any) => state?.order?.orderType);
-    // console.log("OrderTypeToggle Rendering: rawOrderType =", rawOrderType);
 
     // Normalize orderType and provide a fallback to ensure something is always active
     const orderType = useMemo(() => {
@@ -29,6 +32,7 @@ const OrderTypeToggle = () => {
     const handleTypeChange = (type: "pickup" | "delivery") => {
         dispatch(setOrderType(type));
         dispatch(setSelectedBranchData({ branchId: null, branchName: null }));
+        onAfterSelect?.(type);
     };
 
     return (

@@ -6,6 +6,7 @@ export interface IHeroSection {
   secondaryHeading: string;
   displayButton: boolean;
   buttonLabel: string;
+  type?: string;
 }
 
 export interface IStorySection {
@@ -20,6 +21,7 @@ export interface IThemeColors {
   logoRadius?: string;
   primaryColor: string;
   secondaryColor: string;
+  type?: string;
 }
 
 export interface ISocialProfiles {
@@ -85,6 +87,7 @@ export interface IWebsiteConfigContextType {
       logo?: string;
       logoUrl?: string;
       logoRadius?: string;
+      type?: string;
     };
     socialProfiles: ISocialProfiles;
     restaurantName: string;
