@@ -9,7 +9,8 @@ export interface WebsiteConfigResponse {
 export const WebConfigService = {
   async getWebsiteConfig(): Promise<WebsiteConfigResponse> {
     const response = await fetch(
-      `${API_BASE_URL}/zerv-menu-service/website-config`
+      `${API_BASE_URL}/zerv-menu-service/website-config`,
+      { cache: "no-store" }
     );
 
     if (!response.ok) {
