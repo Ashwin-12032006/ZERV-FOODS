@@ -38,7 +38,7 @@ const FeaturedProducts = () => {
   const { config } = useWebsiteConfig();
 
   const featuredItems =
-    productsData?.data?.items?.filter((item: any) => item.isFeatured).slice(0, 8) || [];
+    productsData?.data?.items || [];
 
   console.log("Featured Products Data:", featuredItems);
 

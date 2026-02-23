@@ -341,7 +341,7 @@ export class MenuService {
       }
 
       const response = await axiosInstance.get(
-        `/zerv-menu-service/product/availability?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
+        `/zerv-menu-service/product/offered?filter=${encodeURIComponent(JSON.stringify(filter))}&nonPaginated=true`
       );
       return response.data;
     } catch (error) {
