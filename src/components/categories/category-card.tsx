@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import category1 from "@/assets/svgs/Category_1.svg";
+import { category1, category2 } from "@/assets/pngs";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { Category1Icon } from "./category-icons";
 
@@ -30,9 +30,10 @@ const CategoryCard = ({ category, branchId, index = 0 }: CategoryCardProps) => {
             <div className="relative w-16 h-16 md:w-24 md:h-24 flex items-center justify-center transition-all duration-300 group-hover:scale-110">
                 <div className="relative w-full h-full flex items-center justify-center p-1">
                     {isDefaultCategory ? (
-                        <Category1Icon
-                            color={isHovered ? adminColor : defaultGray}
-                            className="w-full h-full transition-all duration-300"
+                        <img
+                            src={index % 2 === 0 ? category1.src : category2.src}
+                            alt={category.categoryName}
+                            className={`w-full h-full object-contain transition-all duration-300 ${isHovered ? 'brightness-90' : ''}`}
                         />
                     ) : (
                         <img

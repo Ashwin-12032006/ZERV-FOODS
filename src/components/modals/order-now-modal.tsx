@@ -12,6 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 import { IBranch } from "@/interfaces/branch.interface";
 import { MenuService } from "@/services/menu.service";
@@ -1028,10 +1029,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
         {/* Pill-style toggle for Pickup/Delivery */}
         <div className="bg-zinc-100 p-1 rounded-full flex">
           <button
-            className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${selected === "delivery"
-              ? "bg-white shadow-sm text-[#14A842]"
-              : "text-zinc-600 hover:text-zinc-900"
-              }`}
+            className={cn(
+              "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
+              selected === "delivery"
+                ? "bg-white shadow-sm text-[#14A842]"
+                : "text-zinc-600 hover:text-zinc-900"
+            )}
             onClick={() => {
               setSelected("delivery");
               setSelectedBranch(null);
@@ -1040,10 +1043,12 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             Delivery
           </button>
           <button
-            className={`flex-1 py-2.5 px-4 rounded-full text-sm font-medium transition-all ${selected === "pickup"
-              ? "bg-white shadow-sm text-[#14A842]"
-              : "text-zinc-600 hover:text-zinc-900"
-              }`}
+            className={cn(
+              "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
+              selected === "pickup"
+                ? "bg-white shadow-sm text-[#14A842]"
+                : "text-zinc-600 hover:text-zinc-900"
+            )}
             onClick={() => {
               setSelected("pickup");
               setSelectedBranch(null);
@@ -1057,11 +1062,11 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           {/* Search bar */}
           <div className="relative" ref={searchInputRef}>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
+              <Search className="absolute left-3 min-[2300px]:left-5 top-1/2 -translate-y-1/2 h-5 w-5 min-[2300px]:h-7 min-[2300px]:w-7 text-zinc-400" />
               <input
                 type="text"
                 placeholder="Enter your address..."
-                className="w-full py-3 pl-10 pr-4 rounded-full text-sm border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full py-3 min-[2300px]:py-5 pl-10 min-[2300px]:pl-14 pr-4 rounded-full text-sm min-[2300px]:text-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 onChange={handleSearchChange}
                 value={inputValue}
                 onFocus={() =>
@@ -1115,7 +1120,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                 id="apartmentUnit"
                 type="text"
                 placeholder="Unit Number / Apartment (Optional)"
-                className="w-full py-3 px-4 rounded-full text-sm border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full py-3 min-[2300px]:py-5 px-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 value={apartmentUnit}
                 onChange={handleApartmentChange}
               />
@@ -1176,7 +1181,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                             className="py-4 first:pt-0 last:pb-0 flex items-center justify-between"
                           >
                             <div className="flex flex-col gap-0.5">
-                              <span className="font-semibold text-base">
+                              <span className="font-semibold text-base min-[2300px]:text-2xl">
                                 {branch.name}
                               </span>
                               <div className="flex items-center gap-1.5 text-sm">
@@ -1192,14 +1197,14 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                                   </>
                                 )}
                               </div>
-                              <div className="text-sm text-zinc-500">
+                              <div className="text-sm min-[2300px]:text-lg text-zinc-500">
                                 {branch.address}
                               </div>
                             </div>
 
                             <button
                               onClick={() => handleOrderClick(branch)}
-                              className="px-5 py-2 text-sm font-medium border border-zinc-300 rounded-full hover:bg-zinc-50 transition-colors"
+                              className="px-5 py-2 min-[2300px]:px-8 min-[2300px]:py-4 text-sm min-[2300px]:text-xl font-medium border border-zinc-300 rounded-full hover:bg-zinc-50 transition-colors"
                             >
                               Order
                             </button>
@@ -1302,8 +1307,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Inline mode: render as embedded card (no Dialog/Sheet overlay) — used by template-2 hero
   if (inline) {
     return (
-      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 w-full max-w-[520px] mx-auto">
-        <h2 className="font-montserrat font-bold text-lg mb-4">Order Details</h2>
+      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 min-[2300px]:p-8 w-full max-w-[520px] min-[2300px]:max-w-[700px] mx-auto">
+        <h2 className="font-montserrat font-bold text-lg min-[2300px]:text-3xl mb-4 min-[2300px]:mb-8">Order Details</h2>
         {modalContent}
       </div>
     );
