@@ -174,7 +174,7 @@ const LocationSearchModal = ({
         }
       },
       (error) => {
-        console.error("Geolocation error:", error);
+        console.warn("Geolocation error:", error);
         setAddressError("Permission denied or location unavailable.");
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
