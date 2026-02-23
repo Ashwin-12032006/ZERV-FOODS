@@ -75,7 +75,7 @@ const ExploreMoreSection = () => {
             // 5 Fixed Categories (Figma Design)
             const fixedCategories = [
                 {
-                    categoryName: "All Foods",
+                    categoryName: "All",
                     description: "Browse our complete menu — something for everyone.",
                     categoryId: "all-foods",
                     items: allItems,
@@ -91,12 +91,6 @@ const ExploreMoreSection = () => {
                     description: "Freshly added to our kitchen — try something new!",
                     categoryId: "new-arrivals",
                     items: byNewest.slice(0, 12),
-                },
-                {
-                    categoryName: "Trending Foods",
-                    description: "What everyone's ordering right now.",
-                    categoryId: "trending-foods",
-                    items: byNewest.slice(12, 24),
                 },
                 {
                     categoryName: "Frequently Ordered",
@@ -182,115 +176,116 @@ const ExploreMoreSection = () => {
     );
 
     return (
-        <section className="w-full bg-white px-[4%] py-4 md:py-6 overflow-hidden">
+        <section className="w-full bg-white px-[5%] py-8 md:py-10 overflow-hidden">
             {/* Header Area */}
-            <div className="flex flex-row md:flex-row justify-between items-start w-full mb-4 gap-2">
-                {/* Left Side: Title & Description */}
-                <div className="flex flex-col items-start gap-1 flex-1 min-w-0">
-                    <h2 className="text-[#14A842] italic font-bold text-2xl md:text-[40px] leading-[1.1] font-lexend truncate w-full">
-                        Explore <span className="not-italic text-[#000000]">More</span>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
+                <div className="flex flex-col items-start gap-1.5">
+                    <h2 className="text-[#14A842] italic font-bold text-[26px] md:text-[48px] leading-tight font-lexend">
+                        Explore <span className="not-italic text-black">More</span>
                     </h2>
-                    <p className="text-[#000000] font-normal text-[10px] md:text-sm font-inter line-clamp-2 md:line-clamp-none">
+                    <p className="text-black/90 font-normal text-[13px] font-inter max-w-2xl">
                         Savor the most loved dishes from our Kitchen , Crafted with passion , love and served fresh
                     </p>
                 </div>
 
-                {/* Right Side: See all, Filters, Non Veg */}
-                <div className="flex flex-col items-end gap-2 md:gap-4 mt-1 shrink-0">
-                    <Link href={`/menu?branchId=${branchId}`} className="flex items-center gap-1 group">
-                        <span className="text-[#14A842] font-semibold text-xs md:text-[18px] font-inter">See all</span>
-                        <ChevronRight className="w-3 h-3 md:w-5 md:h-5 text-[#14A842] transition-transform group-hover:translate-x-1" />
-                    </Link>
+                <Link href={`/menu?branchId=${branchId}`} className="flex items-center gap-2 group mb-0.5">
+                    <span className="text-[#14A842] font-semibold text-[15px] md:text-[18px] font-inter">See all</span>
+                    <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-[#14A842] transition-transform group-hover:translate-x-1" />
+                </Link>
+            </div>
 
-                    <div className="flex flex-row items-center gap-2 md:gap-5">
-                        {/* Filters Dropdown */}
-                        <button className="flex flex-row items-center gap-1 md:gap-2 border border-[#E3E3E3] rounded-lg px-2 py-1 md:px-4 md:py-2 hover:border-[#DADADA] transition-colors bg-[#F9F9F9]/50">
-                            <Filter className="w-3 h-3 md:w-4 md:h-4 text-[#464646]" />
-                            <span className="text-[#464646] font-medium text-[10px] md:text-base font-inter">Filters</span>
-                            <ChevronDown className="w-2.5 h-2.5 md:w-4 md:h-4 text-[#464646] ml-0.5" />
+            {/* Desktop Category Horizontal Tabs & Controls */}
+            <div className="hidden md:flex flex-row items-center justify-between gap-4 mb-8 px-2 md:px-0">
+                <div className="flex flex-row gap-4 overflow-x-auto no-scrollbar py-2">
+                    {categories.map((category) => (
+                        <button
+                            key={category.categoryId}
+                            onClick={() => {
+                                setSelectedCategory(category.categoryName);
+                                setSelectedCategoryId(category.categoryId);
+                            }}
+                            className={`whitespace-nowrap px-6 py-2 rounded-lg text-base font-medium transition-all duration-200 border ${selectedCategory === category.categoryName
+                                ? "bg-[#14A842] text-white border-[#14A842] shadow-sm"
+                                : "bg-white text-[#464646] border-[#E3E3E3] hover:bg-zinc-50"
+                                }`}
+                            style={{ fontFamily: 'Inter, sans-serif' }}
+                        >
+                            {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
                         </button>
+                    ))}
+                </div>
 
-                        {/* Non Veg Switcher */}
-                        <div className="flex flex-row items-center gap-1.5 md:gap-3">
-                            <span className="text-black font-semibold text-[10px] md:text-base font-inter">Non Veg</span>
+                <div className="flex flex-row items-center gap-5 shrink-0">
+                    {/* Filters Dropdown */}
+                    <button className="flex flex-row items-center gap-2 border border-[#E3E3E3] rounded-lg px-4 py-2 hover:border-[#DADADA] transition-colors bg-white">
+                        <Filter className="w-4 h-4 text-[#464646]" />
+                        <span className="text-[#464646] font-medium text-base font-inter">Filters</span>
+                        <ChevronDown className="w-4 h-4 text-[#464646] ml-0.5" />
+                    </button>
+
+                    {/* Non Veg Switcher */}
+                    <div className="flex flex-row items-center gap-3">
+                        <span className="text-black font-semibold text-base font-inter">Non Veg</span>
+                        <div
+                            className="flex flex-row items-center p-0.5 rounded-full w-[60px] h-[32px] transition-colors relative cursor-pointer"
+                            style={{ backgroundColor: showNonVegOnly ? '#A81010' : '#E5E5E5' }}
+                            onClick={() => setShowNonVegOnly(!showNonVegOnly)}
+                        >
                             <div
-                                className="flex flex-row items-center p-0.5 rounded-full w-[36px] md:w-[60px] h-[20px] md:h-[32px] transition-colors relative cursor-pointer"
-                                style={{ backgroundColor: showNonVegOnly ? '#A81010' : '#E5E5E5' }}
-                                onClick={() => setShowNonVegOnly(!showNonVegOnly)}
-                            >
-                                <div
-                                    className={`absolute w-[16px] md:w-[26px] h-[16px] md:h-[26px] rounded-full shadow-sm transition-all duration-300 transform ${showNonVegOnly ? 'translate-x-[16px] md:translate-x-[30px] bg-white' : 'translate-x-0 bg-white'}`}
-                                />
-                            </div>
+                                className={`absolute w-[26px] h-[26px] rounded-full shadow-sm transition-all duration-300 transform ${showNonVegOnly ? 'translate-x-[30px] bg-white' : 'translate-x-0 bg-white'}`}
+                            />
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Separator Line */}
-            <div className="w-full h-[1px] bg-[#E3E3E3] mb-4 md:mb-8" />
+            {/* Mobile Category Horizontal Scroll & Controls */}
+            <div className="md:hidden flex flex-col gap-4 mb-6 px-2">
+                <div className="flex flex-row gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {categories.map((category) => (
+                        <button
+                            key={category.categoryId}
+                            onClick={() => {
+                                setSelectedCategory(category.categoryName);
+                                setSelectedCategoryId(category.categoryId);
+                            }}
+                            className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border ${selectedCategory === category.categoryName
+                                ? "bg-[#14A842] text-white border-[#14A842] shadow-sm"
+                                : "bg-white text-[#464646] border-[#E3E3E3]"
+                                }`}
+                        >
+                            {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
+                        </button>
+                    ))}
+                </div>
 
-            {/* Mobile Category Horizontal Scroll */}
-            <div className="md:hidden overflow-x-auto pb-4 mb-2 -mx-2 px-2 no-scrollbar flex flex-row gap-2">
-                {categories.map((category) => (
-                    <button
-                        key={category.categoryId}
-                        onClick={() => {
-                            setSelectedCategory(category.categoryName);
-                            setSelectedCategoryId(category.categoryId);
-                        }}
-                        className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border ${selectedCategory === category.categoryName
-                            ? "bg-[#14A842] text-white border-[#14A842] shadow-sm"
-                            : "bg-white text-[#464646] border-[#E3E3E3]"
-                            }`}
-                    >
-                        {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
+                <div className="flex flex-row items-center justify-between border-t border-gray-100 pt-3">
+                    <button className="flex flex-row items-center gap-1.5 border border-[#E3E3E3] rounded-md px-3 py-1.5 bg-white shadow-xs">
+                        <Filter className="w-3.5 h-3.5 text-[#464646]" />
+                        <span className="text-[#464646] font-medium text-xs font-inter">Filters</span>
                     </button>
-                ))}
+
+                    <div className="flex flex-row items-center gap-2">
+                        <span className="text-black font-semibold text-xs font-inter">Non Veg</span>
+                        <div
+                            className="flex flex-row items-center p-0.5 rounded-full w-[44px] h-[24px] transition-colors relative cursor-pointer"
+                            style={{ backgroundColor: showNonVegOnly ? '#A81010' : '#E5E5E5' }}
+                            onClick={() => setShowNonVegOnly(!showNonVegOnly)}
+                        >
+                            <div
+                                className={`absolute w-[20px] h-[20px] rounded-full shadow-sm transition-all duration-300 transform ${showNonVegOnly ? 'translate-x-[20px] bg-white' : 'translate-x-0 bg-white'}`}
+                            />
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6">
-                {/* Sidebar - Frame 2087326669 */}
-                <aside className="hidden md:block w-[240px] lg:w-[280px] sticky top-20 self-start border-r border-[#D2D2D2] pr-6 max-h-[calc(100vh-100px)] overflow-y-auto custom-scrollbar">
-                    <div className="flex flex-col gap-1.5 lg:gap-2">
-                        {categories.map((category) => (
-                            <button
-                                key={category.categoryId}
-                                onClick={() => {
-                                    setSelectedCategory(category.categoryName);
-                                    setSelectedCategoryId(category.categoryId);
-                                }}
-                                className={`text-left text-sm md:text-base font-medium py-2 px-3 rounded-[6px] transition-all duration-200 w-full ${selectedCategory === category.categoryName
-                                    ? "bg-[#14A842] text-white shadow-sm font-semibold"
-                                    : "text-[#090E1A] hover:bg-zinc-50"
-                                    }`}
-                                style={{ fontFamily: selectedCategory === category.categoryName ? 'Inter, sans-serif' : 'Graphik Trial, sans-serif' }}
-                            >
-                                {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
-                            </button>
-                        ))}
-                    </div>
-                </aside>
-
-                {/* Vertical Divider (handled by border-r on aside and gap) */}
-
-                {/* Product Area - Frame 2087327482 */}
-                <div className="flex-1">
+            <div className="w-full px-2 md:px-0">
+                {/* Product Area */}
+                <div className="w-full">
                     {activeCategory ? (
                         <>
-                            <div className="mb-3">
-                                <h3 className="text-[#14A842] italic font-semibold text-xl md:text-2xl font-lexend mb-0.5">
-                                    {selectedCategory === "Explore More" ? "Explore" : selectedCategory.split(' ')[0]}
-                                    <span className="not-italic text-black ml-1">
-                                        {selectedCategory === "Explore More" ? "More" : selectedCategory.split(' ').slice(1).join(' ')}
-                                    </span>
-                                </h3>
-                                <p className="text-xs text-[#727272] font-normal font-inter">
-                                    {activeCategory.description || "Savor the most loved dishes from our Kitchen"}
-                                </p>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 overflow-y-auto max-h-[750px] pr-1 custom-scrollbar">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
                                 {activeCategory.items.map((item: any) => (
                                     <MenuItemCard
                                         key={`${activeCategory.categoryId}-${item.productId}`}
@@ -304,8 +299,8 @@ const ExploreMoreSection = () => {
                     ) : (
                         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                             {productsLoading ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                                    {[...Array(6)].map((_, i) => (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                                    {[...Array(8)].map((_, i) => (
                                         <div key={i} className="h-[300px] bg-zinc-100 animate-pulse rounded-2xl" />
                                     ))}
                                 </div>

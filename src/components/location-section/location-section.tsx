@@ -60,8 +60,8 @@ const LocationSection = () => {
         setLocationStatus('granted');
       },
       (error) => {
-        console.error("Geolocation error code:", error.code);
-        console.error("Geolocation error message:", error.message);
+        console.warn("Geolocation error code:", error.code);
+        console.warn("Geolocation error message:", error.message);
 
         // Handle specific error codes if needed
         if (error.code === error.PERMISSION_DENIED) {

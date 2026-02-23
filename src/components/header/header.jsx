@@ -103,7 +103,7 @@ const Header = () => {
 
   return (
     <header
-      className={`max-w-full flex flex-col w-full mx-auto justify-center items-center sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "border-b border-white/10" : "border-b border-zinc-100 bg-white shadow-md"}`}
+      className={`max-w-full flex flex-col w-full mx-auto sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "border-b border-white/10" : "border-b border-zinc-100 bg-white shadow-md"}`}
       style={isTemplate2 ? { backgroundColor: "transparent", color: "#ffffff" } : {}}
     >
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} isTransparent={isTemplate2} />

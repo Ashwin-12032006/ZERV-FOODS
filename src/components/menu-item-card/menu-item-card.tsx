@@ -101,24 +101,27 @@ const MenuItemCard = ({
         onClick={onPressCard}
       >
         {/* Image Section */}
-        <div className="relative w-full h-[160px] flex-shrink-0 p-2">
-          <div className="relative h-full w-full rounded-[20px] overflow-hidden">
+        <div className="relative w-full h-[180px] md:h-[200px] flex-shrink-0 p-2.5">
+          <div className="relative h-full w-full rounded-[18px] overflow-hidden bg-gray-100">
             <img
-              src={item.imageUrl || placeHolder.src}
+              src={item.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1000&auto=format&fit=crop"}
               alt={`Best ${item.productName} in ${branchName}`}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
 
             {/* Best Seller / Featured Badge */}
             {item.isFeatured && (
-              <div className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded-full text-[10px] font-semibold font-montserrat shadow-sm flex items-center gap-1">
-                <span className="mb-0.5">✨ Best Seller</span>
+              <div className="absolute top-3 left-3 bg-[#14A842] text-white px-2.5 py-1 rounded-[8px] text-[11px] font-medium font-inter shadow-sm flex items-center gap-1.5 z-10">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="white" />
+                </svg>
+                <span>Best Seller</span>
               </div>
             )}
 
             {/* BOGO Badge Overlay */}
             {item.bogoOffer && (
-              <div className="absolute top-2 right-2 bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm">
+              <div className="absolute top-3 right-3 bg-red-600 text-white px-2 py-0.5 rounded-[6px] text-[10px] font-bold shadow-sm z-10">
                 BOGO
               </div>
             )}
@@ -126,42 +129,42 @@ const MenuItemCard = ({
         </div>
 
         {/* Content Section */}
-        <div className="flex flex-col p-3 gap-1.5 flex-1">
+        <div className="flex flex-col p-4 pt-1 gap-2 flex-1">
           {/* Title and Rating */}
           <div className="flex justify-between items-start gap-2">
-            <h3 className="text-xs md:text-sm font-bold font-montserrat text-gray-900 line-clamp-1 flex-1">
+            <h3 className="text-[17px] md:text-[18px] font-bold font-inter text-gray-900 line-clamp-1 flex-1 leading-tight">
               {item?.name || item?.productName}
             </h3>
 
             {/* Rating Badge */}
-            {/* <div className="flex items-center gap-1 bg-primary text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow-sm">
-              <span>4.0</span>
-              <svg width="8" height="8" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div className="flex items-center gap-1 bg-[#14A842] text-white px-2 py-0.5 rounded-[12px] text-[11px] font-bold shadow-sm shrink-0">
+              <span>{item.rating || "4.0"}</span>
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M6 0L7.34708 4.1459H11.7063L8.17963 6.7082L9.52671 10.8541L6 8.2918L2.47329 10.8541L3.82037 6.7082L0.293661 4.1459H4.65292L6 0Z" fill="white" />
               </svg>
-            </div> */}
+            </div>
           </div>
 
           {/* Description */}
-          <p className="text-[10px] text-gray-500 font-inter line-clamp-2 overflow-hidden leading-tight min-h-[24px]">
-            {item.description}
+          <p className="text-[13px] text-[#727272] font-inter font-normal line-clamp-2 leading-relaxed h-[40px]">
+            {item.description || "Savor the most loved dishes from our Kitchen"}
           </p>
 
-          <div className="mt-auto flex items-center justify-between border-t border-gray-50 border-dashed">
+          <div className="mt-auto pt-3 flex items-center justify-between border-gray-100">
             {/* Price */}
             <div className="flex items-baseline gap-1">
               {item?.isLocked ? (
-                <div className="flex items-center gap-1 text-xs text-zinc-600 font-medium">
-                  <Lock className="w-3 h-3" />
+                <div className="flex items-center gap-1 text-[16px] text-zinc-600 font-bold">
+                  <Lock className="w-4 h-4" />
                   <span>{item.pointsNeeded} pts</span>
                 </div>
               ) : item?.IsAddedFromRewards ? (
-                <div className="text-sm font-bold text-gray-900">
+                <div className="text-[18px] font-bold text-gray-900">
                   {item?.pointsToRedeem || 500} pts
                 </div>
               ) : (
-                <div className="text-sm font-bold font-montserrat text-gray-900">
-                  <span className="font-inter font-normal text-xs mr-0.5">₹</span>{item.price}
+                <div className="text-[20px] font-bold font-inter text-gray-900">
+                  <span className="text-[18px] mr-1">₹</span>{item.price}
                 </div>
               )}
             </div>
