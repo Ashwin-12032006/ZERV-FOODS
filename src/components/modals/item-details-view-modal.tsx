@@ -27,8 +27,8 @@ import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Minus, Plus } from "lucide-react";
-import { X } from "lucide-react";
+import { Minus, Plus, X, Leaf, WheatOff, Sprout } from "lucide-react";
+import { IconBrandPeanut } from "@tabler/icons-react";
 import { nanoid } from "nanoid";
 import SignInModal from "@/components/modals/auth-modals/sign-in-modal";
 
@@ -813,25 +813,25 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
       name: "Vegetarian",
       initials: "V",
       color: "text-[#14A842] border-[#14A842]",
-      Icon: require("lucide-react").Leaf,
+      Icon: Leaf,
     },
     {
       name: "Gluten Free",
       initials: "GF",
-      color: "text-[#E8A613] border-[#E8A613]",
-      Icon: require("lucide-react").WheatOff,
+      color: "text-[#E8A613] border-[#14A842]", // Fixed color
+      Icon: WheatOff,
     },
     {
       name: "Contains Nuts",
       initials: "N",
       color: "text-[#75633A] border-[#75633A]",
-      Icon: require("@tabler/icons-react").IconBrandPeanut,
+      Icon: IconBrandPeanut,
     },
     {
       name: "Vegan",
       initials: "VG",
       color: "text-[#8EC641] border-[#8EC641]",
-      Icon: require("lucide-react").Sprout,
+      Icon: Sprout,
     },
   ];
 
