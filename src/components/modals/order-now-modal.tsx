@@ -303,6 +303,13 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
     }
   }, [open]);
 
+  // Sync local "selected" state with preSelectedOrderType from prop (parent/Redux)
+  useEffect(() => {
+    if (preSelectedOrderType) {
+      setSelected(preSelectedOrderType);
+    }
+  }, [preSelectedOrderType]);
+
   // Get customer info from Redux
   const customerInfo = useSelector(
     (state: RootState) => state?.system?.customerInfo
@@ -1037,6 +1044,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             )}
             onClick={() => {
               setSelected("delivery");
+              dispatch(setOrderType("delivery"));
               setSelectedBranch(null);
             }}
           >
@@ -1051,6 +1059,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
             )}
             onClick={() => {
               setSelected("pickup");
+              dispatch(setOrderType("pickup"));
               setSelectedBranch(null);
             }}
           >
@@ -1143,7 +1152,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           {/* Branch list - shown when address data is available */}
           {addressData &&
             !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
+              <div className="max-h-[50vh] md:max-h-[215px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
                 {(isLoading || isCheckingDelivery) &&
                   selected === "delivery" &&
                   addressData ? (
@@ -1178,9 +1187,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                         return (
                           <div
                             key={branch.branchId}
-                            className="py-4 first:pt-0 last:pb-0 flex items-center justify-between"
+                            className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-left"
                           >
-                            <div className="flex flex-col gap-0.5">
+                            <div className="flex flex-col gap-1 flex-1">
                               <span className="font-semibold text-base min-[2300px]:text-2xl">
                                 {branch.name}
                               </span>
@@ -1220,7 +1229,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           {/* For case where no address is entered yet - show all branches */}
           {!addressData &&
             !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto">
+              <div className="max-h-[50vh] md:max-h-[215px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
                 {isLoading ||
                   (isCheckingDelivery && selected === "delivery") ? (
                   <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
@@ -1261,9 +1270,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
                       return (
                         <div
                           key={branch.branchId}
-                          className="py-4 first:pt-0 last:pb-0 flex items-center justify-between"
+                          className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-left"
                         >
-                          <div className="flex flex-col gap-0.5">
+                          <div className="flex flex-col gap-1 flex-1">
                             <span className="font-semibold text-base">
                               {branch.name}
                             </span>
@@ -1307,7 +1316,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Inline mode: render as embedded card (no Dialog/Sheet overlay) — used by template-2 hero
   if (inline) {
     return (
-      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 min-[2300px]:p-8 w-full max-w-[520px] min-[2300px]:max-w-[700px] mx-auto">
+      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 min-[2300px]:p-8 w-full max-w-[520px] min-[2300px]:max-w-[700px] mx-auto text-left">
         <h2 className="font-montserrat font-bold text-lg min-[2300px]:text-3xl mb-4 min-[2300px]:mb-8">Order Details</h2>
         {modalContent}
       </div>
