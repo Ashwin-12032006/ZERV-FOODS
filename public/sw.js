@@ -32,7 +32,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Navigation request strategy: Network First
+  const url = new URL(event.request.url);
+
+  // Skip caching for API calls (Refresh Problem fix)
+  if (url.pathname.includes('/zerv-menu-service/')) {
+    return; // Let it go to the network
+  }
+
+  // Navigation request strategy: Network First (Ensures latest UI)
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
