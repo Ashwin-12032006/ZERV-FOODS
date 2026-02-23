@@ -1032,42 +1032,44 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Shared content for both mobile and desktop
   const modalContent = (
     <>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 md:gap-5">
         {/* Pill-style toggle for Pickup/Delivery */}
-        <div className="bg-zinc-100 p-1 rounded-full flex">
-          <button
-            className={cn(
-              "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
-              selected === "delivery"
-                ? "bg-white shadow-sm text-[#14A842]"
-                : "text-zinc-600 hover:text-zinc-900"
-            )}
-            onClick={() => {
-              setSelected("delivery");
-              dispatch(setOrderType("delivery"));
-              setSelectedBranch(null);
-            }}
-          >
-            Delivery
-          </button>
-          <button
-            className={cn(
-              "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
-              selected === "pickup"
-                ? "bg-white shadow-sm text-[#14A842]"
-                : "text-zinc-600 hover:text-zinc-900"
-            )}
-            onClick={() => {
-              setSelected("pickup");
-              dispatch(setOrderType("pickup"));
-              setSelectedBranch(null);
-            }}
-          >
-            Pickup
-          </button>
-        </div>
+        {!inline && (
+          <div className="bg-zinc-100 p-1 rounded-full flex">
+            <button
+              className={cn(
+                "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
+                selected === "delivery"
+                  ? "bg-white shadow-sm text-[#14A842]"
+                  : "text-zinc-600 hover:text-zinc-900"
+              )}
+              onClick={() => {
+                setSelected("delivery");
+                dispatch(setOrderType("delivery"));
+                setSelectedBranch(null);
+              }}
+            >
+              Delivery
+            </button>
+            <button
+              className={cn(
+                "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
+                selected === "pickup"
+                  ? "bg-white shadow-sm text-[#14A842]"
+                  : "text-zinc-600 hover:text-zinc-900"
+              )}
+              onClick={() => {
+                setSelected("pickup");
+                dispatch(setOrderType("pickup"));
+                setSelectedBranch(null);
+              }}
+            >
+              Pickup
+            </button>
+          </div>
+        )}
 
-        <div className="flex flex-col gap-3 font-inter">
+        <div className="flex flex-col gap-2 md:gap-3 font-inter">
           {/* Search bar */}
           <div className="relative" ref={searchInputRef}>
             <div className="relative">
@@ -1075,7 +1077,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               <input
                 type="text"
                 placeholder="Enter your address..."
-                className="w-full py-3 min-[2300px]:py-5 pl-10 min-[2300px]:pl-14 pr-4 rounded-full text-sm min-[2300px]:text-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full py-2.5 md:py-3 min-[2300px]:py-5 pl-10 min-[2300px]:pl-14 pr-4 rounded-full text-xs md:text-sm min-[2300px]:text-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 onChange={handleSearchChange}
                 value={inputValue}
                 onFocus={() =>
@@ -1152,7 +1154,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           {/* Branch list - shown when address data is available */}
           {addressData &&
             !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="max-h-[50vh] md:max-h-[215px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
+              <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
                 {(isLoading || isCheckingDelivery) &&
                   selected === "delivery" &&
                   addressData ? (
@@ -1229,7 +1231,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           {/* For case where no address is entered yet - show all branches */}
           {!addressData &&
             !(selected === "delivery" && isOutOfDeliveryRange) && (
-              <div className="max-h-[50vh] md:max-h-[215px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
+              <div className="max-h-[50vh] md:max-h-[320px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 scrollbar-track-transparent">
                 {isLoading ||
                   (isCheckingDelivery && selected === "delivery") ? (
                   <div className="py-8 flex flex-col items-center justify-center border border-zinc-200 rounded-xl text-sm text-zinc-500">
@@ -1316,8 +1318,8 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Inline mode: render as embedded card (no Dialog/Sheet overlay) — used by template-2 hero
   if (inline) {
     return (
-      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-5 min-[2300px]:p-8 w-full max-w-[520px] min-[2300px]:max-w-[700px] mx-auto text-left">
-        <h2 className="font-montserrat font-bold text-lg min-[2300px]:text-3xl mb-4 min-[2300px]:mb-8">Order Details</h2>
+      <div className="relative z-50 bg-white rounded-2xl shadow-xl p-4 md:p-5 min-[2300px]:p-8 w-[94%] md:w-full max-w-[520px] min-[2300px]:max-w-[700px] mx-auto text-left">
+        <h2 className="font-montserrat font-bold text-base md:text-lg min-[2300px]:text-3xl mb-3 md:mb-4 min-[2300px]:mb-8">Order Details</h2>
         {modalContent}
       </div>
     );
