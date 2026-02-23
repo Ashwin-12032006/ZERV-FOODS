@@ -141,7 +141,7 @@ const HeroSection = () => {
             <CarouselItem key={section.heroSectionId || section._id} className="pl-0">
               {section.type?.toLowerCase() === "template-2" ? (
                 /* ── Template-2: Full-width background image with centered content ── */
-                <div className="relative w-full min-h-[600px] md:h-[700px] overflow-hidden flex flex-col items-center justify-start pt-[200px] pb-8">
+                <div className="relative w-full h-screen overflow-hidden flex flex-col items-center justify-start pt-[200px] min-[2300px]:pt-[350px] pb-8">
                   {/* Background */}
                   <div
                     className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -161,10 +161,10 @@ const HeroSection = () => {
                   ))}
 
                   {/* Centered content */}
-                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 md:px-16 lg:px-24 gap-6 w-full max-w-4xl mx-auto">
+                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 md:px-16 lg:px-24 gap-6 w-full max-w-4xl min-[2300px]:max-w-6xl mx-auto">
                     <div className="flex flex-col gap-4">
                       {/* 3. Word-split stagger on title */}
-                      <h1 className="font-proxima text-3xl md:text-4xl lg:text-6xl font-extrabold leading-tight text-white drop-shadow-lg">
+                      <h1 className="font-proxima text-3xl md:text-4xl lg:text-6xl min-[2300px]:text-7xl font-extrabold leading-tight text-white drop-shadow-lg">
                         {section.primaryHeading?.split(" ").map((word: string, i: number) => (
                           <motion.span
                             key={i}
@@ -181,7 +181,7 @@ const HeroSection = () => {
 
                       {/* 4. Subtitle fade + slide */}
                       <motion.p
-                        className="text-white/90 font-raleway text-lg md:text-xl leading-relaxed drop-shadow"
+                        className="text-white/90 font-raleway text-lg md:text-xl min-[2300px]:text-3xl leading-relaxed drop-shadow"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.7, delay: 0.55, ease: "easeOut" }}

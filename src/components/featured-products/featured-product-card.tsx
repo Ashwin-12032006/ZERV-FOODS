@@ -6,7 +6,7 @@ import QuantityControl from "@/components/quantity-control/quantity-control";
 import { ORDER_SAGA_ACTIONS } from "@/store/order/order.sagaActions";
 import ItemDetailsModal from "@/components/modals/item-details-view-modal";
 import OrderNowModal from "@/components/modals/order-now-modal";
-import { placeHolder } from "@/assets/pngs";
+import { noPreview } from "@/assets/pngs";
 import { Sparkles, Star, Plus, Clock, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useWebsiteConfig } from "@/context/webconfig-context";
@@ -67,27 +67,27 @@ const FeaturedProductCard = ({
         <>
             <div
                 onClick={() => setIsModalOpen(true)}
-                className="relative bg-white pt-2 px-2 pb-0 cursor-pointer group transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] w-full flex flex-col h-full min-h-[200px]"
+                className="relative bg-white px-2 pb-0 cursor-pointer group transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] w-full flex flex-col h-full min-h-[260px]"
                 style={{
                     // Stamp/Coupon Effect: Scalloped edges on top and bottom
                     mask: `
-                        radial-gradient(circle 6px at 50% 0, #0000 6px, #000 7px) top / 20px 20px repeat-x,
-                        radial-gradient(circle 6px at 50% 100%, #0000 6px, #000 7px) bottom / 20px 20px repeat-x,
-                        linear-gradient(#000, #000) center / 100% calc(100% - 40px) no-repeat
+                        radial-gradient(circle 6px at 10px -1px, #0000 6px, #000 7px) top / 20px 20px repeat-x,
+                        radial-gradient(circle 6px at 10px 21px, #0000 6px, #000 7px) bottom / 20px 20px repeat-x,
+                        linear-gradient(#000, #000) center / 100% calc(100% - 38px) no-repeat
                     `,
                     WebkitMask: `
-                        radial-gradient(circle 6px at 50% 0, #0000 6px, #000 7px) top / 20px 20px repeat-x,
-                        radial-gradient(circle 6px at 50% 100%, #0000 6px, #000 7px) bottom / 20px 20px repeat-x,
-                        linear-gradient(#000, #000) center / 100% calc(100% - 40px) no-repeat
+                        radial-gradient(circle 6px at 10px -1px, #0000 6px, #000 7px) top / 20px 20px repeat-x,
+                        radial-gradient(circle 6px at 10px 21px, #0000 6px, #000 7px) bottom / 20px 20px repeat-x,
+                        linear-gradient(#000, #000) center / 100% calc(100% - 38px) no-repeat
                     `,
-                    paddingTop: "20px",
-                    paddingBottom: "12px"
+                    paddingTop: "24px",
+                    paddingBottom: "16px"
                 }}
             >
                 {/* Image Section */}
                 <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl bg-zinc-100">
                     <img
-                        src={item.imageUrl || placeHolder.src}
+                        src={item.imageUrl || noPreview.src}
                         alt={item.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -105,12 +105,12 @@ const FeaturedProductCard = ({
                 {/* Content Section */}
                 <div className="pt-2 px-0.5 pb-2 flex flex-col flex-grow">
                     <div className="flex justify-between items-start mb-0.5">
-                        <h3 className="text-zinc-900 font-bold text-sm leading-tight font-montserrat line-clamp-1">
+                        <h3 className="text-zinc-900 font-bold text-base leading-tight font-montserrat line-clamp-1">
                             {item.name}
                         </h3>
                     </div>
 
-                    <p className="text-zinc-400 text-[9px] leading-relaxed mb-2 line-clamp-2 h-7">
+                    <p className="text-zinc-400 text-[11px] leading-relaxed mb-2 line-clamp-2 h-8">
                         {item.description}
                     </p>
                     <div className="mt-auto flex justify-between items-center border-t border-dashed border-zinc-100 pt-2">

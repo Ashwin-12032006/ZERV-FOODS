@@ -103,7 +103,7 @@ const Header = () => {
 
   return (
     <header
-      className={`max-w-full flex flex-col w-full mx-auto sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "border-b border-white/10" : "border-b border-zinc-100 bg-white shadow-md"}`}
+      className={`max-w-full flex flex-col w-full mx-auto sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "" : "border-b border-zinc-100 bg-white shadow-md"}`}
       style={isTemplate2 ? { backgroundColor: "transparent", color: "#ffffff" } : {}}
     >
       <AnnouncementBar onSignInClick={handleAuthClick} isAuthenticated={isAuthenticated} isTransparent={isTemplate2} />
@@ -156,7 +156,9 @@ const Header = () => {
           </button>
 
           {/* Divider */}
-          <div className={`hidden md:block h-6 w-[2px] mx-1 ${isTemplate2 ? "bg-white/40" : "bg-zinc-200"}`}></div>
+          {!isTemplate2 && (
+            <div className="hidden md:block h-6 w-[2px] mx-1 bg-zinc-200"></div>
+          )}
 
           {/* Cart Button */}
           {pathname !== "/checkout" && (
@@ -196,7 +198,7 @@ const Header = () => {
       </section>
 
       {/* Mobile Controls Row (Optional) */}
-      <div className={`flex md:hidden w-full px-4 py-2 gap-2 justify-between border-t ${isTemplate2 ? "border-white/20" : "border-zinc-100 bg-zinc-50"}`} style={isTemplate2 ? { backgroundColor: "transparent" } : {}}>
+      <div className={`flex md:hidden w-full px-4 py-2 gap-2 justify-between border-t ${isTemplate2 ? "border-transparent" : "border-zinc-100 bg-zinc-50"}`} style={isTemplate2 ? { backgroundColor: "transparent" } : {}}>
         {!isTemplate2 && <OrderTypeToggle />}
       </div>
 
