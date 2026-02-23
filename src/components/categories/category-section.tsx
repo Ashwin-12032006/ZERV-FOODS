@@ -131,7 +131,7 @@ const CategorySection = () => {
                                             key={category.categoryId}
                                             category={category}
                                             branchId={firstBranchId}
-                                            index={innerIndex}
+                                            index={index + innerIndex}
                                         />
                                     ))}
                                 </div>
