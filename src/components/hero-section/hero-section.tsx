@@ -31,7 +31,7 @@ const HeroSection = () => {
     config.heroSections?.[0]?.type?.toLowerCase() === "template-2";
   const progressRefs = useRef<React.RefObject<HTMLDivElement | null>[]>([]);
   const reduxOrderType = useSelector((state: any) => state?.order?.orderType) as "pickup" | "delivery" | undefined;
-  const [showOrderCard, setShowOrderCard] = useState(false);
+  const [showOrderCard, setShowOrderCard] = useState(true);
   const orderCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -105,17 +105,7 @@ const HeroSection = () => {
     setIsOrderNowOpen(true);
   };
 
-  // Click-outside handler to close the inline order card
-  useEffect(() => {
-    if (!showOrderCard) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (orderCardRef.current && !orderCardRef.current.contains(e.target as Node)) {
-        setShowOrderCard(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showOrderCard]);
+
 
   if (isLoading) return <SkeletonHero />;
   if (error)
@@ -202,25 +192,14 @@ const HeroSection = () => {
                           <OrderTypeToggle onAfterSelect={() => setShowOrderCard(true)} />
                         </motion.div>
 
-                        <AnimatePresence>
-                          {showOrderCard && (
-                            <motion.div
-                              className="w-full z-50 relative"
-                              initial={{ opacity: 0, y: -10, scale: 0.97 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                              transition={{ duration: 0.25, ease: "easeOut" }}
-                              {...({} as any)}
-                            >
-                              <OrderNowModal
-                                inline
-                                open={true}
-                                onOpenChange={() => { }}
-                                preSelectedOrderType={reduxOrderType || "delivery"}
-                              />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        <div className="w-full z-50 relative mt-4">
+                          <OrderNowModal
+                            inline
+                            open={true}
+                            onOpenChange={() => { }}
+                            preSelectedOrderType={reduxOrderType || "delivery"}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
