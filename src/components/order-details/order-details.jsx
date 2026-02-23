@@ -105,69 +105,57 @@ const OrderDetails = ({ selectedBranch }) => {
 
     const timezone = getSafeTimezone(selectedBranch?.timezone);
     const now = moment().tz(timezone);
-    const currentDay = days[now.day()];
-
+    
+    // 1. Check if we're open RIGHT NOW
+    const currentDayName = days[now.day()];
     const todaySchedule = selectedBranch.hours.storeHours.find(
-      (schedule) => schedule.day === currentDay
+      (s) => s.day === currentDayName
     );
 
-    if (!todaySchedule || todaySchedule.isClosed) {
-      return { isOpen: false, text: "Closed" };
-    }
+    if (todaySchedule && !todaySchedule.isClosed && todaySchedule.activeHours) {
+      for (const slot of todaySchedule.activeHours) {
+        const [oH, oM] = slot.open.split(":").map(Number);
+        const [cH, cM] = slot.close.split(":").map(Number);
+        
+        const openTime = now.clone().set({ hour: oH, minute: oM, second: 0, millisecond: 0 });
+        const closeTime = now.clone().set({ hour: cH, minute: cM, second: 0, millisecond: 0 });
 
-    // Check if current time falls within any active hours slot
-    for (const slot of todaySchedule.activeHours) {
-      // Create moment objects for the opening and closing times in branch's timezone
-      const [openHours, openMinutes] = slot.open.split(":").map(Number);
-      const [closeHours, closeMinutes] = slot.close.split(":").map(Number);
-
-      const openTime = moment().tz(mapTimezone(timezone)).set({
-        hours: openHours,
-        minutes: openMinutes,
-        seconds: 0,
-        milliseconds: 0
-      });
-
-      const closeTime = moment().tz(mapTimezone(timezone)).set({
-        hours: closeHours,
-        minutes: closeMinutes,
-        seconds: 0,
-        milliseconds: 0
-      });
-
-      // Check if current time is within this interval
-      if (now.isBetween(openTime, closeTime, null, '[]')) {
-        return {
-          isOpen: true,
-          text: `Open until ${closeTime.format("h:mm a")}`,
-        };
+        if (now.isBetween(openTime, closeTime, null, '[]')) {
+          return {
+            isOpen: true,
+            text: `Open until ${closeTime.format("h:mm a")}`,
+          };
+        }
       }
     }
 
-    // Check if there's an upcoming slot today
-    const upcomingSlots = todaySchedule.activeHours
-      .map((slot) => {
-        const [openHours, openMinutes] = slot.open.split(":").map(Number);
-        const openTime = moment().tz(mapTimezone(timezone)).set({
-          hours: openHours,
-          minutes: openMinutes,
-          seconds: 0,
-          milliseconds: 0
-        });
-        return { slot, openTime };
-      })
-      .filter(({ openTime }) => openTime.isAfter(now))
-      .sort((a, b) => a.openTime.valueOf() - b.openTime.valueOf());
+    // 2. Not open now. Find the NEXT available slot in the next 7 days.
+    for (let i = 0; i < 7; i++) {
+      const checkDay = now.clone().add(i, 'days');
+      const dayName = days[checkDay.day()];
+      const schedule = selectedBranch.hours.storeHours.find(s => s.day === dayName);
 
-    if (upcomingSlots.length > 0) {
-      const nextOpeningTime = upcomingSlots[0].openTime;
-      return {
-        isOpen: false,
-        text: `Closed, opens at ${nextOpeningTime.format("h:mm a")}`,
-      };
+      if (schedule && !schedule.isClosed && schedule.activeHours && schedule.activeHours.length > 0) {
+        // Sort slots by time to find the earliest opening
+        const sortedSlots = [...schedule.activeHours].sort((a, b) => a.open.localeCompare(b.open));
+        
+        for (const slot of sortedSlots) {
+          const [oH, oM] = slot.open.split(":").map(Number);
+          const openTime = checkDay.clone().set({ hour: oH, minute: oM, second: 0, millisecond: 0 });
+
+          // Return the first opening slot that is in the future
+          if (openTime.isAfter(now)) {
+            const timeFormat = openTime.format("h:mm a");
+            const dayPrefix = i === 0 ? "" : i === 1 ? "Tomorrow " : `${checkDay.format("ddd")} `;
+            return {
+              isOpen: false,
+              text: `Closed Open at ${dayPrefix}${timeFormat}`,
+            };
+          }
+        }
+      }
     }
 
-    // If we're after all slots for today
     return { isOpen: false, text: "Closed" };
   };
 
@@ -251,28 +239,28 @@ const OrderDetails = ({ selectedBranch }) => {
           )}
 
           {/* Centered Floating Info Card - Now fully within the container */}
-          <div className="relative bg-white w-full max-w-md rounded-[2rem] shadow-2xl px-6 py-6 md:px-8 flex flex-col gap-3.5 border border-white/20">
+          <div className="relative bg-white w-fit rounded-[1.7rem] shadow-2xl px-6 py-6 md:px-8 flex flex-col gap-3.5 border border-white/20">
             {/* Middle part: Name and Address */}
-            <div className="flex flex-col gap-1 text-center items-center">
-              <h1 className="text-lg md:text-[1.85rem] font-bold text-[#1a1a1a] font-montserrat tracking-tight leading-tight">
+            <div className="flex flex-col gap-1 text-left items-start">
+              <h1 className="text-lg md:text-[1.85rem] font-bold text-[#1a1a1a] font-raleway tracking-tight leading-tight">
                 {selectedBranch.name}
               </h1>
-              <div className="flex items-center justify-center gap-1 text-gray-500 group cursor-pointer" onClick={() => setIsMoreInfoModalOpen(true)}>
-                <span className="text-[11px] md:text-xs font-medium leading-relaxed">{selectedBranch.address}</span>
+              <div className="flex items-center justify-start gap-1 text-[#818181] group cursor-pointer" onClick={() => setIsMoreInfoModalOpen(true)}>
+                <span className="text-[11px] md:text-lg font-lexend leading-relaxed">{selectedBranch.address}</span>
                 <ChevronDown size={14} className="text-primary shrink-0" />
               </div>
             </div>
 
             {/* Bottom part: Status and Switcher */}
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-start gap-4">
               {/* Status Badge */}
-              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] md:text-[11px] font-bold transition-colors ${branchStatus.isOpen ? 'bg-primary/10 text-primary' : 'bg-[#fff0f0] text-[#ff5252]'}`}>
+              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] md:text-[11px] font-Inter transition-colors ${branchStatus.isOpen ? 'bg-primary/10 text-primary' : 'bg-[#FFE6E6] text-[#D93838]'}`}>
                 <Clock className="w-3 h-3" />
                 {branchStatus.text}
               </div>
 
               {/* Order Type Switcher (Capsule) */}
-              <div className="bg-[#f2f2f2] p-1 rounded-full flex items-center w-fit min-w-[200px]">
+              <div className="bg-[#F0F0F0] p-1 rounded-full flex items-center w-fit min-w-[200px]">
                 <button
                   onClick={() => orderType !== "delivery" && handleSwitchOrderType()}
                   className={`flex-1 py-1.5 px-6 rounded-full text-[11px] font-bold transition-all duration-300 ${orderType === "delivery"
