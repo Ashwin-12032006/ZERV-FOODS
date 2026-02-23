@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSelector, useDispatch } from "react-redux";
 import { ChevronRight, Filter, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useWebsiteConfig } from "@/context/webconfig-context";
 
 import { MenuService } from "@/services/menu.service";
 import { CouponService, ICoupon } from "@/services/coupon.service";
@@ -16,6 +17,7 @@ const ExploreMoreSection = () => {
     const dispatch = useDispatch();
     const userId = useSelector((state: any) => state.system.user?.user?.userId);
     const selectedBranchId = useSelector((state: any) => state.order.selectedBranchData?.branchId);
+    const { config } = useWebsiteConfig();
 
     const [branchId, setBranchId] = useState<string | null>(null);
     const [categories, setCategories] = useState<any[]>([]);
@@ -98,7 +100,7 @@ const ExploreMoreSection = () => {
                     categoryId: "frequently-ordered",
                     items: allItems.slice(0, 12),
                 },
-            ].filter(cat => cat.items.length > 0);
+            ];
 
             setCategorizedProducts(fixedCategories);
             setCategories(fixedCategories.map((cat, idx) => ({ ...cat, _id: cat.categoryId, sequence: idx })));
@@ -158,7 +160,7 @@ const ExploreMoreSection = () => {
         <section className="w-full bg-white px-[4%] py-4 md:py-6 overflow-hidden">
             <div className="flex flex-row justify-between items-center w-full mb-1">
                 <div className="flex flex-col items-start gap-1">
-                    <h2 className="text-[#14A842] italic font-bold text-2xl md:text-3xl leading-[1.2] font-lexend">
+                    <h2 className="italic font-bold text-2xl md:text-3xl leading-[1.2] font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
                         Explore <span className="not-italic text-[#000000]">More</span>
                     </h2>
                     <p className="text-[#000000] font-normal text-[10px] md:text-xs font-inter">
@@ -180,7 +182,7 @@ const ExploreMoreSection = () => {
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
                 <div className="flex flex-col items-start gap-1.5">
-                    <h2 className="text-[#14A842] italic font-bold text-[26px] md:text-[48px] leading-tight font-lexend">
+                    <h2 className="italic font-bold text-[26px] md:text-[36px] leading-tight font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
                         Explore <span className="not-italic text-black">More</span>
                     </h2>
                     <p className="text-black/90 font-normal text-[13px] font-inter max-w-2xl">
@@ -189,8 +191,8 @@ const ExploreMoreSection = () => {
                 </div>
 
                 <Link href={`/menu?branchId=${branchId}`} className="flex items-center gap-2 group mb-0.5">
-                    <span className="text-[#14A842] font-semibold text-[15px] md:text-[18px] font-inter">See all</span>
-                    <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-[#14A842] transition-transform group-hover:translate-x-1" />
+                    <span className="font-semibold text-[15px] md:text-[16px] font-inter" style={{ color: config.theme?.primary || '#14A842' }}>See all</span>
+                    <ChevronRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" style={{ color: config.theme?.primary || '#14A842' }} />
                 </Link>
             </div>
 
@@ -205,10 +207,14 @@ const ExploreMoreSection = () => {
                                 setSelectedCategoryId(category.categoryId);
                             }}
                             className={`whitespace-nowrap px-6 py-2 rounded-lg text-base font-medium transition-all duration-200 border ${selectedCategory === category.categoryName
-                                ? "bg-[#14A842] text-white border-[#14A842] shadow-sm"
+                                ? "text-white shadow-sm"
                                 : "bg-white text-[#464646] border-[#E3E3E3] hover:bg-zinc-50"
                                 }`}
-                            style={{ fontFamily: 'Inter, sans-serif' }}
+                            style={{
+                                fontFamily: 'Inter, sans-serif',
+                                backgroundColor: selectedCategory === category.categoryName ? (config.theme?.primary || '#14A842') : 'white',
+                                borderColor: selectedCategory === category.categoryName ? (config.theme?.primary || '#14A842') : '#E3E3E3'
+                            }}
                         >
                             {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
                         </button>
@@ -250,9 +256,13 @@ const ExploreMoreSection = () => {
                                 setSelectedCategoryId(category.categoryId);
                             }}
                             className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border ${selectedCategory === category.categoryName
-                                ? "bg-[#14A842] text-white border-[#14A842] shadow-sm"
+                                ? "text-white shadow-sm"
                                 : "bg-white text-[#464646] border-[#E3E3E3]"
                                 }`}
+                            style={{
+                                backgroundColor: selectedCategory === category.categoryName ? (config.theme?.primary || '#14A842') : 'white',
+                                borderColor: selectedCategory === category.categoryName ? (config.theme?.primary || '#14A842') : '#E3E3E3'
+                            }}
                         >
                             {category.categoryName === "Explore More" ? "All Foods" : category.categoryName}
                         </button>
