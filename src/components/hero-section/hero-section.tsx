@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import { UserService } from "@/services/user.service";
+import { useQuery } from "@tanstack/react-query";
 import SkeletonHero from "../skeletons/skeleton-hero";
 import OrderNowModal from "@/components/modals/order-now-modal";
 import Image from "next/image";
@@ -23,6 +25,20 @@ const HeroSection = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const autoplayDelay = 4000;
+
+  const { data: rewardsData } = useQuery({
+    queryKey: ["rewardsByDate"],
+    queryFn: () => UserService.getRewardsByDate(new Date().toISOString().split('T')[0]),
+    refetchInterval: 60000, // Refetch every minute
+  });
+
+  useEffect(() => {
+    
+   
+  }, [rewardsData]);
+
+  const totalUsers = rewardsData?.data?.totalUsers || 10;
+  const totalRewardPoints = rewardsData?.data?.totalRewardPoints || 1000;
 
   const { config, isLoading, error } = useWebsiteConfig();
   const heroSections = config.heroSections;
@@ -240,8 +256,8 @@ const HeroSection = () => {
                             />
                             <div className="flex flex-col min-w-0">
                               <p className="text-xs font-bold text-gray-600 leading-tight truncate">
-                                10+ Users <br />
-                                <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned today</span>
+                                {totalUsers}+ Users <br />
+                                <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned {totalRewardPoints} rewards today</span>
                               </p>
                             </div>
                           </div>
@@ -332,7 +348,7 @@ const HeroSection = () => {
             />
             <div className="flex flex-col">
               <p className="text-sm font-bold text-gray-600 leading-tight">
-                10+ Users Earned 1000 <br />
+                {totalUsers}+ Users Earned {totalRewardPoints} <br />
                 <span className="text-gray-500 font-semibold">Rewards today</span>
               </p>
             </div>

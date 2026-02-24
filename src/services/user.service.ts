@@ -76,7 +76,7 @@ export interface OrderDetailsResponse {
       description: string;
       price: number;
       pointsToAdd: number;
-            pointsToRedeem: number;
+      pointsToRedeem: number;
       imageUrl: string;
       quantity: number;
       specialInstructions?: string; // Item-level special instructions
@@ -139,6 +139,18 @@ interface RewardsResponse {
       createdAt: string;
       updatedAt: string;
     }>;
+  };
+}
+
+export interface RewardsByDateResponse {
+  statusCode: number;
+  timestamp: string;
+  method: string;
+  path: string;
+  message: string;
+  data: {
+    totalRewardPoints: number;
+    totalUsers: number;
   };
 }
 
@@ -359,8 +371,8 @@ export class UserService {
    * Get user reward transaction logs
    */
   static async getRewardTransactionLogs(
-    userId: string, 
-    skip: number = 0, 
+    userId: string,
+    skip: number = 0,
     limit: number = 10
   ): Promise<RewardTransactionLogsResponse> {
     try {
@@ -380,4 +392,27 @@ export class UserService {
       throw error;
     }
   }
-} 
+
+  static async getRewardsByDate(date?: string): Promise<RewardsByDateResponse> {
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+      const response = await axiosInstance.get(
+        `/zerv-user-service/rewards/by-date`,
+        {
+          params: {
+            date:date
+          },
+          headers: {
+            "Origin": origin
+          }
+        }
+      );
+      
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching rewards by date:", error);
+      throw error;
+    }
+  }
+}
