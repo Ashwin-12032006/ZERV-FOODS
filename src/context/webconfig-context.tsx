@@ -16,6 +16,10 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
     logoUrl: "",
     logoRadius: "0px",
     type: "Template-1",
+    lightPrimary: "#2a635c",
+    lightSecondary: "#b13515",
+    lightLogoUrl: "",
+    lightLogo: "",
   },
   socialProfiles: {
     facebook: "",
@@ -54,6 +58,7 @@ const defaultConfig: IWebsiteConfigContextType["config"] = {
   restaurantId: "",
   configId: "",
 };
+
 
 const adjustColor = (color: string, amount: number) => {
   return '#' + color.replace(/^#/, '').replace(/../g, color => ('0' + Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
@@ -114,8 +119,8 @@ export function WebsiteConfigProvider({
     root.style.setProperty("--primary-hover", adjustColor(storedTheme.primary, -20)); // Darken by 20
     root.style.setProperty("--primary-light", mixWithWhite(storedTheme.primary, 0.9)); // 90% white mix
 
-    if (storedTheme.logo) {
-      setLogoUrl(storedTheme.logo);
+    if (storedTheme.logoUrl || storedTheme.logo) {
+      setLogoUrl(storedTheme.logoUrl || storedTheme.logo);
     }
   }, []);
 
@@ -133,9 +138,14 @@ export function WebsiteConfigProvider({
         const newTheme = {
           primary: data.data.theme.primaryColor,
           secondary: data.data.theme.secondaryColor,
-          logo: data.data.theme.logoUrl,
+          logo: data.data.theme.logo,
+          logoUrl: data.data.theme.logoUrl,
           logoRadius: data.data.theme.logoRadius,
           type: data.data.theme.type,
+          lightPrimary: data.data.theme.lightPrimaryColor,
+          lightSecondary: data.data.theme.lightSecondaryColor,
+          lightLogoUrl: data.data.theme.lightLogoUrl,
+          lightLogo: data.data.theme.lightLogo,
         };
 
         const storedTheme = getStoredTheme();
@@ -144,8 +154,13 @@ export function WebsiteConfigProvider({
           storedTheme.primary !== newTheme.primary ||
           storedTheme.secondary !== newTheme.secondary ||
           storedTheme.logo !== newTheme.logo ||
+          storedTheme.logoUrl !== newTheme.logoUrl ||
           storedTheme.logoRadius !== newTheme.logoRadius ||
-          storedTheme.type !== newTheme.type
+          storedTheme.type !== newTheme.type ||
+          storedTheme.lightPrimary !== newTheme.lightPrimary ||
+          storedTheme.lightSecondary !== newTheme.lightSecondary ||
+          storedTheme.lightLogoUrl !== newTheme.lightLogoUrl ||
+          storedTheme.lightLogo !== newTheme.lightLogo
         ) {
           const root = document.documentElement;
           root.style.setProperty("--primary", newTheme.primary);
@@ -157,12 +172,11 @@ export function WebsiteConfigProvider({
 
           localStorage.setItem("website-theme", JSON.stringify(newTheme));
 
-          if (newTheme.logo) {
-            setLogoUrl(newTheme.logo);
+          if (newTheme.logoUrl || newTheme.logo) {
+            setLogoUrl(newTheme.logoUrl || newTheme.logo || null);
           }
         }
       }
-
       setIsConfigLoaded(true);
     }
   }, [data]);
@@ -181,9 +195,14 @@ export function WebsiteConfigProvider({
         primary: configData?.theme?.primaryColor || defaultConfig.theme.primary,
         secondary:
           configData?.theme?.secondaryColor || defaultConfig.theme.secondary,
-        logo: configData?.theme?.logoUrl || defaultConfig.theme.logoUrl,
+        logo: configData?.theme?.logo || defaultConfig.theme.logo,
+        logoUrl: configData?.theme?.logoUrl || defaultConfig.theme.logoUrl,
         logoRadius: configData?.theme?.logoRadius || defaultConfig.theme.logoRadius,
         type: configData?.theme?.type || defaultConfig.theme.type,
+        lightPrimary: configData?.theme?.lightPrimaryColor || defaultConfig.theme.lightPrimary,
+        lightSecondary: configData?.theme?.lightSecondaryColor || defaultConfig.theme.lightSecondary,
+        lightLogoUrl: configData?.theme?.lightLogoUrl || defaultConfig.theme.lightLogoUrl,
+        lightLogo: configData?.theme?.lightLogo || defaultConfig.theme.lightLogo,
       },
       socialProfiles:
         configData?.socialProfiles || defaultConfig.socialProfiles,
