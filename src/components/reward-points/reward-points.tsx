@@ -28,14 +28,24 @@ const RewardPoints = () => {
         enabled: !!userId && isAuthenticated,
     });
 
+    // Fetch rewards summary by date
+    const { data: rewardsByDateData } = useQuery({
+        queryKey: ["rewardsByDate"],
+        queryFn: () => UserService.getRewardsByDate(new Date().toISOString().split('T')[0]),
+        refetchInterval: 60000,
+    });
+
+    React.useEffect(() => {
+        
+    }, [rewardsByDateData]);
+
     const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
     const userName = isAuthenticated
         ? `${customerInfo?.firstName || ''} ${customerInfo?.lastName || ''}`.trim() || '---'
         : '---';
 
-    // Admin-side text (Fallback to static if not found in config)
-    // Note: Once the API provides a specific field for this, we can map it here.
-    const rewardNotificationText = (config as any).rewardPromoText || "10+ Users Earned 1000 Rewards today";
+    const totalUsers = rewardsByDateData?.data?.totalUsers || 10;
+    const totalRewardPoints = rewardsByDateData?.data?.totalRewardPoints || 1000;
 
     // Dynamic remaining points logic
     const rewardThreshold = (config as any).rewardThreshold || 2000;
@@ -197,7 +207,8 @@ const RewardPoints = () => {
                         {/* Text content */}
                         <div className="flex flex-col">
                             <p className="text-[#6B7280] font-bold text-[11px] leading-[1.3] m-0 max-w-[140px]" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>
-                                {rewardNotificationText}
+                                {totalUsers}+ Users Earned {totalRewardPoints} <br />
+                                <span className="text-gray-500 font-semibold text-[10px]">Rewards today</span>
                             </p>
                         </div>
                     </div>
