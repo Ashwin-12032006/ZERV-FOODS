@@ -1,56 +1,183 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
-import BannerImage from "@/assets/svgs/banner.svg";
 import { Button } from "@/components/ui/button";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { openOrderNowModal } from "@/store/slices/modal.slice";
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    type CarouselApi,
+} from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
+import { cn } from "@/lib/utils";
 
 const BannerSection = () => {
     const dispatch = useDispatch();
     const { config } = useWebsiteConfig();
+    const banners = config?.storySections || [];
+    const [api, setApi] = useState<CarouselApi>();
+    const [current, setCurrent] = useState(0);
+
+    const onSelect = useCallback(() => {
+        if (!api) return;
+        setCurrent(api.selectedScrollSnap());
+    }, [api]);
+
+    useEffect(() => {
+        if (!api || banners.length <= 1) return;
+        api.on("select", onSelect);
+
+        // Manual Autoplay with Pendulum/Ping-Pong effect (1-2-3-2-1)
+        let direction = 1; // 1 for forward, -1 for backward
+        const interval = setInterval(() => {
+            if (direction === 1) {
+                if (api.canScrollNext()) {
+                    api.scrollNext();
+                } else {
+                    direction = -1;
+                    api.scrollPrev();
+                }
+            } else {
+                if (api.canScrollPrev()) {
+                    api.scrollPrev();
+                } else {
+                    direction = 1;
+                    api.scrollNext();
+                }
+            }
+        }, 5000);
+
+        return () => {
+            api.off("select", onSelect);
+            clearInterval(interval);
+        };
+    }, [api, onSelect, banners.length]);
+
+    if (banners.length === 0) return null;
+
     return (
-        <section className="w-full bg-white px-[5%] py-6 md:py-12">
-            <div className="relative w-full rounded-[2rem] overflow-hidden bg-[#88C644] aspect-[2.5/1] md:aspect-[3.85/1] min-h-[140px] flex items-center shadow-sm">
-                {/* Background Image */}
-                <Image
-                    src={BannerImage}
-                    alt="Banner Background"
-                    fill
-                    className="object-cover object-center absolute inset-0 z-0"
-                    priority
-                />
+        <section className="w-full bg-white py-8 md:py-12 px-4 md:px-6 lg:px-10 overflow-hidden">
+            <Carousel
+                setApi={setApi}
+                opts={{
+                    align: "start",
+                    loop: false,
+                    skipSnaps: false,
+                }}
+                className="w-full"
+            >
+                <CarouselContent className="ml-0">
+                    {banners.map((banner: any, index: number) => {
+                        const isActive = current === index;
 
-                {/* Green gradient for text readability on mobile - hidden on desktop */}
-                <div className="absolute inset-y-0 right-0 w-[45%] bg-gradient-to-l from-[#88C644]/70 via-[#88C644]/40 to-transparent z-[1] md:hidden" />
+                        return (
+                            <CarouselItem
+                                key={banner._id || index}
+                                className={cn(
+                                    "transition-all duration-500 ease-in-out",
+                                    banners.length === 1
+                                        ? "basis-full"
+                                        : "basis-[90%] md:basis-[82%] lg:basis-[76%] pl-4"
+                                )}
+                                style={{
+                                    transform: (isActive || banners.length === 1) ? "scale(1)" : "scale(0.98)",
+                                    opacity: 1,
+                                }}
+                            >
+                                <div
+                                    className={cn(
+                                        "relative w-full rounded-[2.5rem] overflow-hidden aspect-[2.2/1] md:aspect-[3.5/1] min-h-[160px] flex items-center transition-all duration-500",
+                                        isActive ? "shadow-2xl ring-4 ring-black/5" : "shadow-md"
+                                    )}
+                                    style={{ backgroundColor: banner.bgColor || '#111' }}
+                                >
+                                    {/* Background Image with Ken Burns effect when active */}
+                                    {banner.imageUrl && (
+                                        <div className={cn(
+                                            "absolute inset-0 z-0 transition-transform duration-[8000ms] ease-linear",
+                                            isActive ? "scale-110" : "scale-100"
+                                        )}>
+                                            <Image
+                                                src={banner.imageUrl}
+                                                alt={banner.heading || "Banner Background"}
+                                                fill
+                                                className="object-cover object-center"
+                                                priority={index === 0}
+                                            />
+                                        </div>
+                                    )}
 
-                {/* Content Overlay */}
-                <div className="relative z-10 w-full flex justify-end pr-2 md:pr-6 lg:pr-10 xl:pr-14">
-                    <div className="max-w-[50%] md:max-w-[42%] lg:max-w-[38%] text-white flex flex-col items-start text-left space-y-1 md:space-y-2 lg:space-y-3 -mr-2 md:mr-0">
-                        <h2
-                            className="text-[16px] md:text-[28px] lg:text-[36px] xl:text-[42px] 2xl:text-[50px] font-lexend font-bold leading-[127%]"
-                            style={{ filter: 'drop-shadow(0px 8.41px 8.63px #4C4C4CA6)' }}
-                        >
-                            Have Cravings ?
-                        </h2>
-                        <p className="text-[9px] md:text-[13px] lg:text-[16px] xl:text-[20px] 2xl:text-[22px] font-inter font-normal text-white opacity-95 leading-[150%] drop-shadow-sm">
-                            Order your Meals for your Daily <br /> Cravings with us and enjoy your foods
-                        </p>
-                        <Button
-                            className="text-white rounded-full px-2 py-0.5 md:px-4 md:py-1.5 lg:px-5 lg:py-2 text-[8px] sm:text-[9px] md:text-[11px] lg:text-xs font-semibold border shadow-[0px_2px_1px_0px_#000000] mt-1.5 md:mt-2 transition-all duration-300 hover:scale-105 h-auto hover:opacity-90"
-                            style={{
-                                backgroundColor: config.theme.primary || '#009F4F',
-                                borderColor: config.theme.primary || '#00B258'
-                            }}
-                            onClick={() => dispatch(openOrderNowModal())}
-                        >
-                            Order Now
-                        </Button>
+                                    {/* No dark overlay as requested */}
+
+                                    {/* Content Overlay */}
+                                    <div className="relative z-10 w-full pl-6 md:pl-12 lg:pl-20 pr-2 md:pr-4 lg:pr-6 py-8 flex justify-end">
+                                        <div className="max-w-[65%] sm:max-w-[70%] md:max-w-[55%] lg:max-w-[45%] flex flex-col items-start text-left space-y-1.5 md:space-y-4">
+                                            <div className="space-y-1 md:space-y-2">
+                                                <h2
+                                                    className="text-[16px] sm:text-[20px] md:text-[36px] lg:text-[48px] xl:text-[56px] font-lexend font-bold leading-tight"
+                                                    style={{
+                                                        color: banner.headerColor || '#FFFFFF',
+                                                        textShadow: '0 2px 10px rgba(0,0,0,0.3)'
+                                                    }}
+                                                >
+                                                    {banner.heading}
+                                                </h2>
+                                                <div className="h-1 w-12 md:w-20 bg-primary/80 rounded-full" style={{ backgroundColor: config.theme.primary }} />
+                                            </div>
+
+                                            <p
+                                                className="text-[9px] sm:text-[11px] md:text-[16px] lg:text-[20px] font-inter font-medium leading-relaxed opacity-90"
+                                                style={{
+                                                    color: banner.headerColor || '#FFFFFF',
+                                                    textShadow: '0 1px 4px rgba(0,0,0,0.4)'
+                                                }}
+                                            >
+                                                {banner.content}
+                                            </p>
+
+                                            <Button
+                                                className="group relative overflow-hidden bg-primary hover:bg-primary/90 text-white rounded-full px-2.5 py-1 md:px-6 md:py-4 lg:px-5 lg:py-4 text-[7px] sm:text-[8px] md:text-xs lg:text-sm font-bold shadow-[0px_3px_0px_0px_#000000] transition-all hover:scale-105 active:scale-95 h-auto"
+                                                style={{
+                                                    backgroundColor: config.theme.primary || '#009F4F',
+                                                }}
+                                                onClick={() => dispatch(openOrderNowModal())}
+                                            >
+                                                <span className="relative z-10 flex items-center gap-1 md:gap-2">
+                                                    Order Now
+                                                    <svg className="w-2.5 h-2.5 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                    </svg>
+                                                </span>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </CarouselItem>
+                        );
+                    })}
+                </CarouselContent>
+
+                {/* Custom Page Dots - Only show if more than one banner */}
+                {banners.length > 1 && (
+                    <div className="flex justify-center gap-2 mt-6 md:mt-10">
+                        {banners.map((_: any, i: number) => (
+                            <button
+                                key={i}
+                                onClick={() => api?.scrollTo(i)}
+                                className={cn(
+                                    "h-1.5 transition-all duration-300 rounded-full",
+                                    current === i ? "w-8 bg-primary" : "w-2 bg-zinc-300 hover:bg-zinc-400"
+                                )}
+                                style={current === i ? { backgroundColor: config.theme.primary } : {}}
+                            />
+                        ))}
                     </div>
-                </div>
-            </div>
+                )}
+            </Carousel>
         </section>
     );
 };
