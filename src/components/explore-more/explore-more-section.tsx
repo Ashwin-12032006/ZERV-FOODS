@@ -13,6 +13,8 @@ import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import NoData from "@/components/empty-states/no-data";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import DietaryFilter from "@/components/dietary-filter/dietary-filter";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
 
 const ExploreMoreSection = () => {
     const dispatch = useDispatch();
@@ -28,6 +30,7 @@ const ExploreMoreSection = () => {
 
     const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<any[]>([]);
     const [showNonVegOnly, setShowNonVegOnly] = useState(false);
+    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
     // 1. Fetch all branches to get a default branchId
     const { data: branchesData } = useQuery({
@@ -302,7 +305,7 @@ const ExploreMoreSection = () => {
 
             {/* Desktop Category Horizontal Tabs & Controls */}
             <div className="hidden md:flex flex-row items-center justify-between gap-4 mb-8 px-2 md:px-0">
-                <div className="flex flex-row gap-4 overflow-x-auto no-scrollbar py-2">
+                <div className="flex flex-row gap-4 overflow-x-auto no-scrollbar scrollbar-none py-2">
                     {categories.map((category) => (
                         <button
                             key={category.categoryId}
@@ -351,7 +354,7 @@ const ExploreMoreSection = () => {
 
             {/* Mobile Category Horizontal Scroll & Controls */}
             <div className="md:hidden flex flex-col gap-4 mb-4">
-                <div className="flex flex-row gap-2 overflow-x-auto no-scrollbar pb-1">
+                <div className="flex flex-row gap-2 overflow-x-auto no-scrollbar scrollbar-none pb-1">
                     {categories.map((category) => (
                         <button
                             key={category.categoryId}
@@ -400,14 +403,41 @@ const ExploreMoreSection = () => {
                 <div className="w-full">
                     {activeCategory ? (
                         <>
-                            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
-                                {activeCategory.items.map((item: any) => (
-                                    <MenuItemCard
+                            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-4">
+                                {activeCategory.items.map((item: any, idx: number) => (
+                                    <div
                                         key={`${activeCategory.categoryId}-${item.productId}`}
-                                        item={item}
-                                        branchId={branchId as string}
-                                        onPressCard={() => dispatch(openItemDetailsModal({ productId: item.productId, branchId }))}
-                                    />
+                                        className="relative group block p-2 md:p-4 h-full w-full"
+                                        onMouseEnter={() => setHoveredIndex(idx)}
+                                        onMouseLeave={() => setHoveredIndex(null)}
+                                    >
+                                        <AnimatePresence>
+                                            {hoveredIndex === idx && (
+                                                <motion.div
+                                                    className="absolute inset-0 h-full w-full bg-neutral-200 dark:bg-slate-800/[0.8] block rounded-3xl"
+                                                    {...({
+                                                        layoutId: "hoverBackground",
+                                                        initial: { opacity: 0 },
+                                                        animate: {
+                                                            opacity: 1,
+                                                            transition: { duration: 0.15 },
+                                                        },
+                                                        exit: {
+                                                            opacity: 0,
+                                                            transition: { duration: 0.15, delay: 0.2 },
+                                                        },
+                                                    } as any)}
+                                                />
+                                            )}
+                                        </AnimatePresence>
+                                        <div className="relative z-10 h-full w-full transition-transform duration-300 group-hover:scale-[1.02]">
+                                            <MenuItemCard
+                                                item={item}
+                                                branchId={branchId as string}
+                                                onPressCard={() => dispatch(openItemDetailsModal({ productId: item.productId, branchId }))}
+                                            />
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
                         </>

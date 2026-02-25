@@ -10,6 +10,7 @@ import { RootState } from "@/store/store";
 import { openOrderNowModal } from "@/store/slices/modal.slice";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { DynamicCoin } from "./dynamic-coin";
+import { MenuService } from "@/services/menu.service";
 
 const RewardPoints = () => {
     const dispatch = useDispatch();
@@ -19,6 +20,18 @@ const RewardPoints = () => {
     );
     const customerInfo = useSelector((state: RootState) => state?.system?.customerInfo);
     const userId = useSelector((state: RootState) => state?.system?.user?.user?.userId);
+
+    const selectedBranchId = useSelector((state: any) => state.order.selectedBranchData?.branchId);
+    // Fetch products for this branch to find reward items
+    const { data: productsData } = useQuery({
+        queryKey: ["all-products-rewards", selectedBranchId],
+        queryFn: () => selectedBranchId ? MenuService.getProductsByBranchAvailability(selectedBranchId) : null,
+        enabled: !!selectedBranchId,
+    });
+
+    const rewardProducts = (productsData?.data?.items || [])
+        .filter((item: any) => item.pointsToRedeem > 0)
+        .sort((a: any, b: any) => a.pointsToRedeem - b.pointsToRedeem);
 
     // Fetch user rewards
     const { data: rewardsData } = useQuery({
@@ -36,7 +49,7 @@ const RewardPoints = () => {
     });
 
     React.useEffect(() => {
-        
+
     }, [rewardsByDateData]);
 
     const userPoints = rewardsData?.data?.items?.[0]?.rewardPoints || 0;
@@ -47,8 +60,11 @@ const RewardPoints = () => {
     const totalUsers = rewardsByDateData?.data?.totalUsers || 10;
     const totalRewardPoints = rewardsByDateData?.data?.totalRewardPoints || 1000;
 
+    // Find the next reward item
+    const nextRewardItem = rewardProducts.find((item: any) => item.pointsToRedeem > userPoints) || rewardProducts[rewardProducts.length - 1];
+
     // Dynamic remaining points logic
-    const rewardThreshold = (config as any).rewardThreshold || 2000;
+    const rewardThreshold = nextRewardItem?.pointsToRedeem || (config as any).rewardThreshold || 2000;
     const pointsRemaining = Math.max(0, rewardThreshold - userPoints);
 
     return (
@@ -149,11 +165,43 @@ const RewardPoints = () => {
                         </div>
 
                         {/* Progress Circle with Dish */}
-                        <div className="relative shrink-0 w-[35px] h-[35px] md:w-[50px] md:h-[50px] flex items-center justify-center mr-2">
-                            <div className="w-[100%] h-[100%] rounded-full overflow-hidden relative z-10">
+                        <div className="relative shrink-0 w-[45px] h-[45px] md:w-[60px] md:h-[60px] flex items-center justify-center mr-2">
+                            {/* SVG Circular Progress Bar */}
+                            <svg className="absolute inset-0 w-full h-full rotate-90 pointer-events-none z-20" viewBox="0 0 100 100">
+                                {/* Background Circle (Track) */}
+                                <circle
+                                    cx="50"
+                                    cy="50"
+                                    r="45"
+                                    fill="transparent"
+                                    stroke="#F3F4F6"
+                                    strokeWidth="6"
+                                />
+                                {/* Progress Arc */}
+                                <motion.circle
+                                    cx="50"
+                                    cy="50"
+                                    r="45"
+                                    fill="transparent"
+                                    stroke={config.theme.primary || '#14A842'}
+                                    strokeWidth="6"
+                                    strokeDasharray="282.7" // 2 * pi * 45
+                                    {...({
+                                        initial: { strokeDashoffset: 282.7 },
+                                        animate: {
+                                            strokeDashoffset: 282.7 - (282.7 * (userPoints / (rewardThreshold || 1)))
+                                        },
+                                        transition: { duration: 1.5, ease: "easeInOut" }
+                                    } as any)}
+                                    strokeLinecap="round"
+                                />
+                            </svg>
+
+                            {/* Inner Dish Image */}
+                            <div className="w-[82%] h-[82%] rounded-full overflow-hidden relative z-10 border-2 border-white shadow-sm">
                                 <Image
-                                    src={require("@/assets/pngs/reward_dish copy.png")}
-                                    alt="Dish"
+                                    src={nextRewardItem?.imageUrl || require("@/assets/pngs/reward_dish copy.png")}
+                                    alt={nextRewardItem?.productName || "Dish"}
                                     fill
                                     className="object-cover"
                                 />
