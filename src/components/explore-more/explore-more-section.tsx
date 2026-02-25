@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector, useDispatch } from "react-redux";
-import { ChevronRight, Filter, ChevronDown } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 
@@ -12,6 +12,7 @@ import { CouponService, ICoupon } from "@/services/coupon.service";
 import MenuItemCard from "@/components/menu-item-card/menu-item-card";
 import NoData from "@/components/empty-states/no-data";
 import { openItemDetailsModal } from "@/store/slices/modal.slice";
+import DietaryFilter from "@/components/dietary-filter/dietary-filter";
 
 const ExploreMoreSection = () => {
     const dispatch = useDispatch();
@@ -25,6 +26,7 @@ const ExploreMoreSection = () => {
     const [selectedCategoryId, setSelectedCategoryId] = useState("");
     const [categorizedProducts, setCategorizedProducts] = useState<any[]>([]);
 
+    const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<any[]>([]);
     const [showNonVegOnly, setShowNonVegOnly] = useState(false);
 
     // 1. Fetch all branches to get a default branchId
@@ -45,6 +47,13 @@ const ExploreMoreSection = () => {
     const { data: productsData, isLoading: productsLoading } = useQuery({
         queryKey: ["products-explore", branchId],
         queryFn: () => branchId ? MenuService.getProductsByBranchAvailability(branchId) : null,
+        enabled: !!branchId,
+    });
+
+    // 3. Fetch categories for this branch
+    const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
+        queryKey: ["all-categories-explore", branchId],
+        queryFn: () => branchId ? MenuService.getCategoriesByBranchId(branchId) : null,
         enabled: !!branchId,
     });
 
@@ -74,18 +83,18 @@ const ExploreMoreSection = () => {
                 new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
             );
 
-            // 5 Fixed Categories (Figma Design)
-            const fixedCategories = [
+            // 1. Start with Fixed Categories (Figma Design)
+            const baseCategories = [
                 {
-                    categoryName: "All",
+                    categoryName: "All Foods",
                     description: "Browse our complete menu — something for everyone.",
                     categoryId: "all-foods",
                     items: allItems,
                 },
                 {
-                    categoryName: "Best Sellers",
+                    categoryName: "Most Ordered",
                     description: "Our most loved and top-rated dishes.",
-                    categoryId: "best-sellers",
+                    categoryId: "featured-items",
                     items: allItems.filter((item: any) => item.isFeatured),
                 },
                 {
@@ -102,15 +111,75 @@ const ExploreMoreSection = () => {
                 },
             ];
 
-            setCategorizedProducts(fixedCategories);
-            setCategories(fixedCategories.map((cat, idx) => ({ ...cat, _id: cat.categoryId, sequence: idx })));
+            // 2. Add real categories from admin
+            const sortedSourceCategories = [...(categoriesData?.data?.items || [])]
+                .filter((cat: any) => !cat.isDeleted && cat.isAvailable)
+                .sort((a: any, b: any) => {
+                    const findSeq = (c: any) => {
+                        const loc = (c?.locations || []).find((l: any) => l?.branchId === branchId);
+                        const locSeq = typeof loc?.sequence === "number" ? loc.sequence : undefined;
+                        const catSeq = typeof c?.sequence === "number" ? c.sequence : undefined;
+                        return (locSeq ?? catSeq ?? 999) as number;
+                    };
+                    return findSeq(a) - findSeq(b);
+                });
 
-            if (fixedCategories.length > 0) {
-                setSelectedCategory(fixedCategories[0].categoryName);
-                setSelectedCategoryId(fixedCategories[0].categoryId);
+            const realCategories = sortedSourceCategories.map((cat: any) => {
+                const categoryItemsSet = new Set<any>();
+
+                allItems.forEach((item: any) => {
+                    const itemCats = Array.isArray(item.categories) ? item.categories : [];
+
+                    // 1. Primary matching (homepage sync)
+                    const matchesById = itemCats.some((c: any) => {
+                        const cid = typeof c === "string" ? c : (c?.categoryId || c?._id || c?.id);
+                        return cid === cat.categoryId || cid === cat._id || cid === (cat as any)._id;
+                    });
+
+                    // 2. Secondary matching (explicit refs)
+                    const matchesByRef = !matchesById && Array.isArray(cat.items) && cat.items.some((ref: any) => {
+                        const refId = typeof ref === "string" ? ref : ref?.itemId;
+                        return refId === item.productId || refId === item._id;
+                    });
+
+                    // 3. Name-based fallback
+                    const catName = (cat.categoryName || "").toLowerCase().trim();
+                    const matchesByName = !matchesById && !matchesByRef && catName !== "" && itemCats.some((c: any) => {
+                        const name = typeof c === "string" ? c.toLowerCase() : (c?.categoryName || "").toLowerCase();
+                        return name.trim() === catName;
+                    });
+
+                    if (matchesById || matchesByRef || matchesByName) {
+                        categoryItemsSet.add(item);
+                    }
+                });
+
+                return {
+                    categoryName: cat.categoryName,
+                    description: cat.description || "",
+                    categoryId: cat.categoryId,
+                    items: Array.from(categoryItemsSet),
+                };
+            });
+
+            const finalCategories = [...baseCategories, ...realCategories];
+
+            setCategorizedProducts(finalCategories);
+            // Only show the first 4 base categories as tabs on the homepage.
+            // All categories (including admin ones) are available via "See all" → /menu page.
+            setCategories(baseCategories.slice(0, 4).map((cat, idx) => ({
+                ...cat,
+                _id: cat.categoryId,
+                sequence: idx
+            })));
+
+            // Only set initial category if none selected or if the current choice is no longer available
+            if (finalCategories.length > 0 && !selectedCategoryId) {
+                setSelectedCategory(finalCategories[0].categoryName);
+                setSelectedCategoryId(finalCategories[0].categoryId);
             }
         }
-    }, [productsData, branchId, couponsData]);
+    }, [productsData, branchId, couponsData, categoriesData]);
 
 
     const activeCategory = useMemo(() => {
@@ -118,6 +187,41 @@ const ExploreMoreSection = () => {
         if (!category) return null;
 
         let items = category.items;
+
+        // Apply Dietary Options Filter
+        if (selectedDietaryOptions.length > 0) {
+            items = items.filter((item: any) => {
+                const itemDietaryOptions: string[] = (item.dietaryOptions || []).map((d: string) => d.toLowerCase());
+                const itemName = (item.name || item.productName || "").toLowerCase();
+
+                return selectedDietaryOptions.some((opt) => {
+                    const optName = opt.dietaryOptionName.toLowerCase();
+
+                    // 1. Check if product has dietaryOptions populated — prefer this
+                    if (itemDietaryOptions.length > 0) {
+                        return itemDietaryOptions.includes(optName);
+                    }
+
+                    // 2. Fallback: name-based matching when backend doesn't send dietary data
+                    if (optName === "vegetarian" || optName === "vegan" || optName === "jain") {
+                        const vegKeywords = ["veg", "paneer", "gobi", "dal", "chole", "aloo", "rajma", "mushroom", "idli", "dosa", "upma", "pongal", "roti", "naan", "paratha", "poori", "puri", "sambar", "rasam", "palak", "kofta", "baingan", "bhindi", "mutter", "pulao", "pulav", "halwa", "kheer", "payasam", "lassi", "buttermilk", "juice", "tea", "coffee"];
+                        return vegKeywords.some((k) => itemName.includes(k));
+                    }
+                    if (optName === "non-veg") {
+                        const nonVegKeywords = ["chicken", "mutton", "fish", "prawn", "egg", "beef", "pork", "keema", "lamb", "crab", "lobster", "shrimp", "meat"];
+                        return nonVegKeywords.some((k) => itemName.includes(k));
+                    }
+                    if (optName === "gluten-free") {
+                        // rice-based items are generally gluten-free
+                        return itemName.includes("rice") || itemName.includes("idli") || itemName.includes("dosa");
+                    }
+
+                    // 3. Default: partial name match
+                    return itemName.includes(optName);
+                });
+            });
+        }
+
         if (showNonVegOnly) {
             items = items.filter((item: any) => {
                 const name = (item.name || item.productName || "").toLowerCase();
@@ -154,10 +258,10 @@ const ExploreMoreSection = () => {
             });
         }
         return { ...category, items };
-    }, [categorizedProducts, selectedCategory, showNonVegOnly]);
+    }, [categorizedProducts, selectedCategory, showNonVegOnly, selectedDietaryOptions]);
 
     if (!branchId) return (
-        <section className="w-full bg-white px-[4%] py-4 md:py-6 overflow-hidden">
+        <section className="w-full bg-white px-3 md:px-[4%] py-4 md:py-6 overflow-hidden">
             <div className="flex flex-row justify-between items-center w-full mb-1">
                 <div className="flex flex-col items-start gap-1">
                     <h2 className="italic font-bold text-2xl md:text-3xl leading-[1.2] font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
@@ -178,20 +282,20 @@ const ExploreMoreSection = () => {
     );
 
     return (
-        <section className="w-full bg-white px-[5%] py-8 md:py-10 overflow-hidden">
+        <section className="w-full bg-white px-3 md:px-[5%] py-6 md:py-10 overflow-hidden">
             {/* Header Area */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
-                <div className="flex flex-col items-start gap-1.5">
-                    <h2 className="italic font-bold text-[26px] md:text-[36px] leading-tight font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
+            <div className="flex flex-row justify-between items-start mb-5 gap-2">
+                <div className="flex flex-col items-start gap-1">
+                    <h2 className="italic font-bold text-[22px] md:text-[36px] leading-tight font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
                         Explore <span className="not-italic text-black">More</span>
                     </h2>
-                    <p className="text-black/90 font-normal text-[13px] font-inter max-w-2xl">
-                        Savor the most loved dishes from our Kitchen , Crafted with passion , love and served fresh
+                    <p className="text-black/70 font-normal text-[11px] md:text-[13px] font-inter max-w-2xl hidden sm:block">
+                        Savor the most loved dishes from our Kitchen, Crafted with passion, love and served fresh
                     </p>
                 </div>
 
-                <Link href={`/menu?branchId=${branchId}`} className="flex items-center gap-2 group mb-0.5">
-                    <span className="font-semibold text-[15px] md:text-[16px] font-inter" style={{ color: config.theme?.primary || '#14A842' }}>See all</span>
+                <Link href={`/menu?branchId=${branchId}`} className="flex items-center gap-1.5 group mt-1 shrink-0">
+                    <span className="font-semibold text-[13px] md:text-[16px] font-inter" style={{ color: config.theme?.primary || '#14A842' }}>See all</span>
                     <ChevronRight className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover:translate-x-1" style={{ color: config.theme?.primary || '#14A842' }} />
                 </Link>
             </div>
@@ -223,11 +327,11 @@ const ExploreMoreSection = () => {
 
                 <div className="flex flex-row items-center gap-5 shrink-0">
                     {/* Filters Dropdown */}
-                    <button className="flex flex-row items-center gap-2 border border-[#E3E3E3] rounded-lg px-4 py-2 hover:border-[#DADADA] transition-colors bg-white">
-                        <Filter className="w-4 h-4 text-[#464646]" />
-                        <span className="text-[#464646] font-medium text-base font-inter">Filters</span>
-                        <ChevronDown className="w-4 h-4 text-[#464646] ml-0.5" />
-                    </button>
+                    <DietaryFilter
+                        selectedOptions={selectedDietaryOptions}
+                        setSelectedOptions={setSelectedDietaryOptions}
+                        hideTags={true}
+                    />
 
                     {/* Non Veg Switcher */}
                     <div className="flex flex-row items-center gap-3">
@@ -246,7 +350,7 @@ const ExploreMoreSection = () => {
             </div>
 
             {/* Mobile Category Horizontal Scroll & Controls */}
-            <div className="md:hidden flex flex-col gap-4 mb-6 px-2">
+            <div className="md:hidden flex flex-col gap-4 mb-4">
                 <div className="flex flex-row gap-2 overflow-x-auto no-scrollbar pb-1">
                     {categories.map((category) => (
                         <button
@@ -270,10 +374,11 @@ const ExploreMoreSection = () => {
                 </div>
 
                 <div className="flex flex-row items-center justify-between border-t border-gray-100 pt-3">
-                    <button className="flex flex-row items-center gap-1.5 border border-[#E3E3E3] rounded-md px-3 py-1.5 bg-white shadow-xs">
-                        <Filter className="w-3.5 h-3.5 text-[#464646]" />
-                        <span className="text-[#464646] font-medium text-xs font-inter">Filters</span>
-                    </button>
+                    <DietaryFilter
+                        selectedOptions={selectedDietaryOptions}
+                        setSelectedOptions={setSelectedDietaryOptions}
+                        hideTags={true}
+                    />
 
                     <div className="flex flex-row items-center gap-2">
                         <span className="text-black font-semibold text-xs font-inter">Non Veg</span>
@@ -290,12 +395,12 @@ const ExploreMoreSection = () => {
                 </div>
             </div>
 
-            <div className="w-full px-2 md:px-0">
+            <div className="w-full">
                 {/* Product Area */}
                 <div className="w-full">
                     {activeCategory ? (
                         <>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+                            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
                                 {activeCategory.items.map((item: any) => (
                                     <MenuItemCard
                                         key={`${activeCategory.categoryId}-${item.productId}`}
