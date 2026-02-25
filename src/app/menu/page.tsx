@@ -135,6 +135,12 @@ const Menu = () => {
   // Add a ref for the scrollable container holding the menu items
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
+  // Ref for the two-column menu row (used for scroll jail)
+  const menuRowRef = useRef<HTMLDivElement>(null);
+
+  // Ref for the "Explore Menu" title — the scroll lock triggers when THIS hits the header
+  const exploreTitleRef = useRef<HTMLDivElement>(null);
+
   // Function to create refs for each category section
   const createCategoryRef = (categoryId) => (element) => {
     if (element) {
@@ -547,6 +553,105 @@ const Menu = () => {
     };
   }, [categorizedProducts.length, categories, selectedCategory]);
 
+  // ── Bidirectional Scroll Jail ─────────────────────────────────────────────
+  // DOWN: page → trigger hits -48px → lock → content ↓ → bottom → release (once only)
+  // UP:   page scrolls up → hits originalLockScrollY → lock → content ↑ → top → full reset
+  useEffect(() => {
+    const trigger = exploreTitleRef.current;
+    const content = contentContainerRef.current;
+    if (!trigger || !content) return;
+
+    let isJailed = false;
+    let lockScrollY: number | null = null;
+    let originalLockScrollY: number | null = null;
+    // Prevents re-triggering jail going DOWN after content was fully scrolled
+    let downJailDone = false;
+
+    // Pin page while jailed
+    const handleWindowScroll = () => {
+      if (isJailed && lockScrollY !== null) {
+        window.scrollTo({ top: lockScrollY, behavior: 'instant' } as any);
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+
+      // ── JAILED ─────────────────────────────────────────────────────────────
+      if (isJailed) {
+        e.preventDefault();
+
+        if (e.deltaY < 0) {
+          // UP while jailed → scroll content up
+          if (content.scrollTop <= 0) {
+            // Content at top → full reset, page continues up
+            isJailed = false;
+            lockScrollY = null;
+            originalLockScrollY = null;
+            downJailDone = false;
+            window.scrollBy({ top: e.deltaY, behavior: 'auto' });
+          } else {
+            content.scrollTop += e.deltaY;
+          }
+        } else {
+          // DOWN while jailed → scroll content down
+          const atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 4;
+          if (atBottom) {
+            // Content done — mark DOWN jail as done so it doesn't re-trigger
+            isJailed = false;
+            lockScrollY = null;
+            downJailDone = true; // ← KEY: block further DOWN jail entries
+            window.scrollBy({ top: e.deltaY, behavior: 'auto' });
+          } else {
+            content.scrollTop += e.deltaY;
+          }
+        }
+        return;
+      }
+
+      // ── NOT JAILED ─────────────────────────────────────────────────────────
+      const rect = trigger.getBoundingClientRect();
+
+      if (e.deltaY > 0) {
+        // SCROLLING DOWN — only jail if downJailDone is false
+        if (!downJailDone && rect.top <= -65) {
+          e.preventDefault();
+          lockScrollY = window.scrollY;
+          originalLockScrollY = window.scrollY;
+          isJailed = true;
+          window.scrollTo({ top: lockScrollY, behavior: 'instant' } as any);
+          content.scrollTop += e.deltaY;
+        }
+        // else: natural page scroll down (including when downJailDone = true)
+
+      } else {
+        // SCROLLING UP — re-lock at exact original lock position (only if content was scrolled)
+        if (
+          downJailDone &&
+          originalLockScrollY !== null &&
+          content.scrollTop > 0 &&
+          window.scrollY <= originalLockScrollY + 8 &&
+          window.scrollY >= originalLockScrollY - 50
+        ) {
+          e.preventDefault();
+          lockScrollY = originalLockScrollY;
+          isJailed = true;
+          window.scrollTo({ top: lockScrollY, behavior: 'instant' } as any);
+          content.scrollTop += e.deltaY;
+        }
+        // else: natural page scroll up
+      }
+    };
+
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    window.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener('scroll', handleWindowScroll);
+      window.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
+  // ───────────────────────────────────────────────────────────────────────────
+
   // Handle category selection with scroll behavior within the container, falling back to window scrolling if needed
   const handleCategorySelect = (categoryName) => {
     setSelectedCategory(categoryName);
@@ -677,7 +782,7 @@ const Menu = () => {
         {activeTab === 'menu' ? (
           <>
             {/* Constrained Menu Section */}
-            <div className="max-w-full mx-auto px-[5%]">
+            <div ref={exploreTitleRef} className="max-w-full mx-auto px-[5%]">
               <h1 className="text-3xl font-bold font-montserrat tracking-tight">
                 <span className="text-primary italic">Explore</span> <span className="text-black">Menu</span>
               </h1>
@@ -686,7 +791,7 @@ const Menu = () => {
               </p>
               <hr className="border-gray-400 mt-5 mb-2" />
             </div>
-            <div className="flex flex-col md:flex-row h-full w-full px-[5%]">
+            <div ref={menuRowRef} className="flex flex-col md:flex-row w-full px-[5%] gap-0 py-[10px]">
               {/* Mobile: Sticky search + category tabs that stick to top when scrolled */}
               {/* Desktop: Traditional sidebar */}
 
@@ -763,21 +868,25 @@ const Menu = () => {
                 </div>
               </div>
 
-              {/* Desktop sidebar - hidden on mobile */}
-              <aside className="hidden md:block flex-0 md:flex-[0.3] md:max-h-[calc(100vh-80px)] bg-transparent sticky top-20 self-start p-4 border-r-2 border-zinc-200 overflow-y-auto">
-                <div className="sticky top-0 pb-6 border-b bg-transparent">
-
-                  <MenuSidebar
-                    categories={categories}
-                    selectedCategory={selectedCategory}
-                    onCategorySelect={handleCategorySelect}
-                    isLoading={categoriesLoading}
-                  />
+              {/* Desktop sidebar — StickyStepsSection pattern exactly */}
+              {/* Outer column grows with the page, inner div sticks as window scrolls */}
+              <div className="hidden md:block shrink-0 w-[220px] lg:w-[260px]">
+                <div className="sticky top-[80px] max-h-[calc(100vh-80px)] overflow-y-auto border-r-2 border-zinc-200 pr-2">
+                  <div>
+                    <MenuSidebar
+                      categories={categories}
+                      selectedCategory={selectedCategory}
+                      onCategorySelect={handleCategorySelect}
+                      isLoading={categoriesLoading}
+                    />
+                  </div>
                 </div>
-              </aside>
+              </div>
+
+              {/* Right column — fixed height, scrollable via scroll jail */}
               <div
                 ref={contentContainerRef}
-                className="flex flex-col flex-1 w-full md:w-fit p-4 px-10 gap-6 overflow-y-auto"
+                className="flex flex-col flex-1 min-w-0 p-4 px-6 lg:px-10 gap-6 overflow-hidden max-h-[calc(100vh-80px)] pt-0"
               >
                 {productsLoading || menuLoading ? (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -791,7 +900,7 @@ const Menu = () => {
                   </div>
                 ) : filteredCategories && filteredCategories.length > 0 ? (
                   <>
-                    <div className="flex justify-between items-center sticky top-0 pb-3 pt-2 z-10 gap-2">
+                    <div className="flex justify-between items-center sticky top-0 pb-3 pt-2 z-30 gap-2 bg-[#F7F7F7]">
                       <div className="relative flex-1 max-w-md">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                         <input

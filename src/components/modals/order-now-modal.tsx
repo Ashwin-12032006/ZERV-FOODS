@@ -1318,9 +1318,9 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   // Inline mode: render as embedded card (no Dialog/Sheet overlay) — used by template-2 hero
   if (inline) {
     return (
-      <div className="relative z-50 bg-white rounded-none md:rounded-2xl shadow-[0_-8px_30px_rgb(0,0,0,0.12)] p-6 md:p-5 min-[2300px]:p-8 w-full md:max-w-[520px] min-[2300px]:max-w-[700px] mx-auto text-left">
+      <div className="relative z-50 bg-white rounded-2xl md:rounded-2xl shadow-[0_-8px_30px_rgb(0,0,0,0.12)] p-6 md:p-5 min-[2300px]:p-8 w-[90%] md:w-full md:max-w-[520px] min-[2300px]:w-[700px] mx-auto text-left mb-10 md:mb-0">
         <h2 className="font-montserrat font-bold text-2xl md:text-lg min-[2300px]:text-3xl mb-5 md:mb-4 min-[2300px]:mb-8">Order Details</h2>
-        <div className="max-h-[70vh] md:max-h-[60vh] min-h-[450px] md:min-h-0 overflow-y-auto">
+        <div className="max-h-[70vh] md:max-h-[50vh] min-h-[380px] md:min-h-0 overflow-y-auto">
           {modalContent}
         </div>
       </div>
