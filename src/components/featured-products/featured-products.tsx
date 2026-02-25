@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSelector } from "react-redux";
 import { MenuService } from "@/services/menu.service";
 import MenuItemCard from "../menu-item-card/menu-item-card";
 import SkeletonMenuItem from "../skeletons/skeleton-menu-item";
@@ -21,13 +22,18 @@ import {
 import { motion } from "framer-motion";
 
 const FeaturedProducts = () => {
-  // 1. Fetch all branches to get a default branchId
+  const selectedBranchId = useSelector((state: any) => state?.order?.selectedBranchData?.branchId);
+  const cartBranchId = useSelector((state: any) => state?.order?.cart?.branchId);
+
+  // 1. Fetch all branches to get a default branchId (use branchId, not _id)
   const { data: branchesData, isLoading: branchesLoading } = useQuery({
     queryKey: ["all-branches-featured"],
     queryFn: MenuService.getAllBranches,
   });
 
-  const firstBranchId = branchesData?.data?.items?.[0]?.branchId;
+  const firstBranchId = branchesData?.data?.items?.[0]?.branchId ?? null;
+  // Use cart branch when cart has one, else selected branch, else first branch from API
+  const effectiveBranchId = cartBranchId || selectedBranchId || firstBranchId;
 
   // 2. Fetch products globally (ignoring branch filter initially)
   const { data: productsData, isLoading: productsLoading } = useQuery({
@@ -52,7 +58,7 @@ const FeaturedProducts = () => {
     },
   };
 
-  if (branchesLoading || (firstBranchId && productsLoading)) {
+  if (branchesLoading || (effectiveBranchId && productsLoading)) {
     return (
       <section className="py-16 px-[5%] max-w-[1892px] mx-auto">
         <div className="flex justify-between items-end mb-10">
@@ -88,7 +94,7 @@ const FeaturedProducts = () => {
           </p>
         </div>
         <Link
-          href={`/menu?branchId=${firstBranchId}`}
+          href={`/menu?branchId=${effectiveBranchId}`}
           className="hidden md:flex items-center gap-1 font-semibold transition-colors hover:opacity-80"
           style={{ color: config.theme.primary }}
         >
@@ -142,7 +148,7 @@ const FeaturedProducts = () => {
                       distance: "1.5 km",
                       isBestSeller: true
                     }}
-                    branchId={item.locations?.[0]?.branchId || firstBranchId}
+                    branchId={effectiveBranchId ?? (item.locations?.[0]?.branchId || firstBranchId)}
                   />
                 </CarouselItem>
               ))}

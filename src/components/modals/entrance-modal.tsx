@@ -43,7 +43,7 @@ const EntranceModal = () => {
     setIsOpen(false);
   };
 
-  if (!entranceModal || !entranceModal.enabled) {
+  if (!entranceModal || !entranceModal.enabled || true) {
     return null;
   }
 

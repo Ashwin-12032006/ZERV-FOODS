@@ -17,16 +17,16 @@ const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
 
     // Normalize orderType and provide a fallback to ensure something is always active
     const orderType = useMemo(() => {
-        if (!rawOrderType) return "delivery";
+        if (!rawOrderType) return "pickup";
         // Handle cases where backend might return an object
         if (typeof rawOrderType === 'object') {
-            return (rawOrderType as any).value || "delivery";
+            return (rawOrderType as any).value || "pickup";
         }
         return rawOrderType;
     }, [rawOrderType]);
 
     useEffect(() => {
-        dispatch(setOrderType("delivery"));
+        dispatch(setOrderType("pickup"));
     }, [dispatch, pathname]);
 
     const handleTypeChange = (type: "pickup" | "delivery") => {
@@ -39,18 +39,7 @@ const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
         <div className="bg-zinc-100 p-1 md:p-1 rounded-full flex border border-zinc-200 shrink-0">
             <button
                 className={cn(
-                    "flex-1 py-2 px-4 md:py-1 md:px-2 lg:py-1.5 lg:px-3 rounded-full text-xs md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
-                    orderType === "delivery"
-                        ? "bg-white shadow-sm text-[#14A842]"
-                        : "text-zinc-600 hover:text-zinc-900"
-                )}
-                onClick={() => handleTypeChange("delivery")}
-            >
-                Delivery
-            </button>
-            <button
-                className={cn(
-                    "flex-1 py-2 px-4 md:py-1 md:px-2 lg:py-1.5 lg:px-3 rounded-full text-xs md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
+                    "flex-1 py-1 px-2 lg:py-1.5 lg:px-3 rounded-full text-[10px] md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
                     orderType === "pickup"
                         ? "bg-white shadow-sm text-[#14A842]"
                         : "text-zinc-600 hover:text-zinc-900"
@@ -58,6 +47,17 @@ const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
                 onClick={() => handleTypeChange("pickup")}
             >
                 Pickup
+            </button>
+            <button
+                className={cn(
+                    "flex-1 py-1 px-2 lg:py-1.5 lg:px-3 rounded-full text-[10px] md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
+                    orderType === "delivery"
+                        ? "bg-white shadow-sm text-[#14A842]"
+                        : "text-zinc-600 hover:text-zinc-900"
+                )}
+                onClick={() => handleTypeChange("delivery")}
+            >
+                Delivery
             </button>
         </div>
     );

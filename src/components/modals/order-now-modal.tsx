@@ -211,7 +211,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
   const router = useRouter();
   const dispatch = useDispatch();
   const [selected, setSelected] = React.useState<"pickup" | "delivery">(
-    preSelectedOrderType || "delivery"
+    preSelectedOrderType || "pickup"
   );
   const [userLocation, setUserLocation] = React.useState<{
     lat: number;
@@ -1038,22 +1038,7 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
           <div className="bg-zinc-100 p-1 rounded-full flex">
             <button
               className={cn(
-                "flex-1 py-3.5 md:py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-base md:text-sm min-[2300px]:text-xl font-bold transition-all",
-                selected === "delivery"
-                  ? "bg-white shadow-sm text-[#14A842]"
-                  : "text-zinc-600 hover:text-zinc-900"
-              )}
-              onClick={() => {
-                setSelected("delivery");
-                dispatch(setOrderType("delivery"));
-                setSelectedBranch(null);
-              }}
-            >
-              Delivery
-            </button>
-            <button
-              className={cn(
-                "flex-1 py-3.5 md:py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-base md:text-sm min-[2300px]:text-xl font-bold transition-all",
+                "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
                 selected === "pickup"
                   ? "bg-white shadow-sm text-[#14A842]"
                   : "text-zinc-600 hover:text-zinc-900"
@@ -1065,6 +1050,21 @@ const OrderNowModal: React.FC<OrderNowModalProps> = ({
               }}
             >
               Pickup
+            </button>
+            <button
+              className={cn(
+                "flex-1 py-2.5 px-4 min-[2300px]:py-4 min-[2300px]:px-8 rounded-full text-sm min-[2300px]:text-xl font-medium transition-all",
+                selected === "delivery"
+                  ? "bg-white shadow-sm text-[#14A842]"
+                  : "text-zinc-600 hover:text-zinc-900"
+              )}
+              onClick={() => {
+                setSelected("delivery");
+                dispatch(setOrderType("delivery"));
+                setSelectedBranch(null);
+              }}
+            >
+              Delivery
             </button>
           </div>
         )}
