@@ -101,8 +101,8 @@ const MenuItemCard = ({
         onClick={onPressCard}
       >
         {/* Image Section */}
-        <div className="relative w-full h-[180px] md:h-[200px] flex-shrink-0 p-2.5">
-          <div className="relative h-full w-full rounded-[18px] overflow-hidden bg-gray-100">
+        <div className="relative w-full h-[140px] sm:h-[180px] md:h-[200px] flex-shrink-0 p-2">
+          <div className="relative h-full w-full rounded-[14px] sm:rounded-[18px] overflow-hidden bg-gray-100">
             <img
               src={item.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1000&auto=format&fit=crop"}
               alt={`Best ${item.productName} in ${branchName}`}
@@ -111,8 +111,8 @@ const MenuItemCard = ({
 
             {/* Best Seller / Featured Badge */}
             {item.isFeatured && (
-              <div className="absolute top-3 left-3 bg-[#14A842] text-white px-2.5 py-1 rounded-[8px] text-[11px] font-medium font-inter shadow-sm flex items-center gap-1.5 z-10">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <div className="absolute top-2 left-2 bg-[#14A842] text-white px-2 py-0.5 rounded-[6px] text-[9px] sm:text-[11px] font-medium font-inter shadow-sm flex items-center gap-1 z-10">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="white" />
                 </svg>
                 <span>Best Seller</span>
@@ -121,32 +121,49 @@ const MenuItemCard = ({
 
             {/* BOGO Badge Overlay */}
             {item.bogoOffer && (
-              <div className="absolute top-3 right-3 bg-red-600 text-white px-2 py-0.5 rounded-[6px] text-[10px] font-bold shadow-sm z-10">
+              <div className="absolute top-2 right-2 bg-red-600 text-white px-1.5 py-0.5 rounded-[5px] text-[9px] sm:text-[10px] font-bold shadow-sm z-10">
                 BOGO
+              </div>
+            )}
+
+            {/* Dietary Icons Overlay (Bottom Left) */}
+            {item.dietaryOptions && item.dietaryOptions.length > 0 && (
+              <div className="absolute bottom-2 left-2 flex gap-1 z-10">
+                {item.dietaryOptions.map((opt: string) => {
+                  const config = getDietaryConfig(opt);
+                  const Icon = config.Icon;
+                  return (
+                    <TooltipProvider key={opt}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div
+                            className="w-6 h-6 rounded-full flex items-center justify-center bg-white/90 shadow-sm border border-gray-100"
+                            style={{ color: config.color }}
+                          >
+                            {Icon ? <Icon size={14} strokeWidth={2.5} /> : <span className="text-[10px] font-bold">{config.initials}</span>}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="bg-gray-900 text-white text-[10px] px-2 py-1 rounded">
+                          {opt}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
 
         {/* Content Section */}
-        <div className="flex flex-col p-4 pt-1 gap-2 flex-1">
-          {/* Title and Rating */}
-          <div className="flex justify-between items-start gap-2">
-            <h3 className="text-[17px] md:text-[18px] font-bold font-inter text-gray-900 line-clamp-1 flex-1 leading-tight">
-              {item?.name || item?.productName}
-            </h3>
-
-            {/* Rating Badge */}
-            <div className="flex items-center gap-1 bg-[#14A842] text-white px-2 py-0.5 rounded-[12px] text-[11px] font-bold shadow-sm shrink-0">
-              <span>{item.rating || "4.0"}</span>
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M6 0L7.34708 4.1459H11.7063L8.17963 6.7082L9.52671 10.8541L6 8.2918L2.47329 10.8541L3.82037 6.7082L0.293661 4.1459H4.65292L6 0Z" fill="white" />
-              </svg>
-            </div>
-          </div>
+        <div className="flex flex-col p-2.5 sm:p-4 pt-1 gap-1.5 sm:gap-2 flex-1">
+          {/* Title */}
+          <h3 className="text-[14px] sm:text-[17px] md:text-[18px] font-bold font-inter text-gray-900 line-clamp-1 leading-tight">
+            {item?.name || item?.productName}
+          </h3>
 
           {/* Description */}
-          <p className="text-[13px] text-[#727272] font-inter font-normal line-clamp-2 leading-relaxed h-[40px]">
+          <p className="text-[11px] sm:text-[13px] text-[#727272] font-inter font-normal line-clamp-2 leading-relaxed hidden sm:block h-[40px]">
             {item.description || "Savor the most loved dishes from our Kitchen"}
           </p>
 

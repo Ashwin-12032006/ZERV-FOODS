@@ -172,7 +172,7 @@ export class MenuService {
   static async getMenuItemById(menuItemId: string, branchId?: string): Promise<any> {
     try {
       const response = await axiosInstance.get(
-        `/zerv-menu-service/product/${menuItemId}/customer-view${branchId ? `?branchId=${branchId}` : ""}`
+        `/zerv-menu-service/product/${menuItemId}${branchId ? `?branchId=${branchId}` : ""}`
       );
       return response.data;
     } catch (error) {
