@@ -33,9 +33,9 @@ const TrendingToday = () => {
     if (!isLoading && !trendingItems.length) return null;
 
     return (
-        <section className="w-full py-8 md:py-10 px-[5%] w-full mx-auto bg-white">
+        <section className="w-full py-6 md:py-10 px-3 md:px-[5%] mx-auto bg-white">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4 px-2 md:px-0">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
                 <div className="flex flex-col gap-1.5">
                     <h2 className="text-[26px] md:text-[36px] leading-[1.2] font-bold italic" style={{ fontFamily: 'var(--font-lexend), sans-serif', color: config.theme.primary || '#14A842' }}>
                         Trending <span className="text-black not-italic font-bold" style={{ fontFamily: 'var(--font-lexend), sans-serif' }}>Today</span>
@@ -55,7 +55,7 @@ const TrendingToday = () => {
             </div>
 
             {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-2 md:px-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {[1, 2, 3].map((i) => (
                         <div key={i} className="h-[380px] bg-zinc-100 rounded-[22px] animate-pulse" />
                     ))}
@@ -68,7 +68,7 @@ const TrendingToday = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-2 md:px-0"
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                 >
                     {trendingItems.map((item: any) => (
                         <div
