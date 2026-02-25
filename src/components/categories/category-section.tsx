@@ -108,7 +108,7 @@ const CategorySection = () => {
                     transition={{ delay: 0.4, duration: 0.5 }}
                 >
                     {/* Carousel Content Container - Holds all scrollable items */}
-                    <CarouselContent className="-ml-[1%] px-4 md:px-[1.5%]">
+                    <CarouselContent className="-ml-[1%] pl-4 md:pl-[5%]">
                         {/* 
                             Logic for 2-row layout:
                             1. Calculate total columns needed: ceil(total_items / 2 rows)
