@@ -36,10 +36,10 @@ const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
     };
 
     return (
-        <div className="bg-zinc-100 p-0.5 md:p-1 rounded-full flex border border-zinc-200 shrink-0">
+        <div className="bg-zinc-100 p-1 md:p-1 rounded-full flex border border-zinc-200 shrink-0">
             <button
                 className={cn(
-                    "flex-1 py-1 px-2 lg:py-1.5 lg:px-3 rounded-full text-[10px] md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
+                    "flex-1 py-2 px-4 md:py-1 md:px-2 lg:py-1.5 lg:px-3 rounded-full text-xs md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
                     orderType === "delivery"
                         ? "bg-white shadow-sm text-[#14A842]"
                         : "text-zinc-600 hover:text-zinc-900"
@@ -50,7 +50,7 @@ const OrderTypeToggle = ({ onAfterSelect }: OrderTypeToggleProps = {}) => {
             </button>
             <button
                 className={cn(
-                    "flex-1 py-1 px-2 lg:py-1.5 lg:px-3 rounded-full text-[10px] md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
+                    "flex-1 py-2 px-4 md:py-1 md:px-2 lg:py-1.5 lg:px-3 rounded-full text-xs md:text-xs lg:text-sm font-medium transition-all duration-200 font-raleway whitespace-nowrap",
                     orderType === "pickup"
                         ? "bg-white shadow-sm text-[#14A842]"
                         : "text-zinc-600 hover:text-zinc-900"
