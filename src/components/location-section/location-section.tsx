@@ -134,7 +134,7 @@ const LocationSection = () => {
 
         {/* Compact Headline: Fixed 32px size */}
         <h2
-          className="text-[32px] font-semibold text-black leading-tight w-full"
+          className="text-[32px] font-semibold text-black leading-tight w-full mt-12 md:mt-0"
           style={{ fontFamily: '"Graphik Trial", sans-serif' }}
         >
           Our Branches
@@ -144,7 +144,7 @@ const LocationSection = () => {
 
           {/* Branch List Container: flex-1, no border, clean scroll */}
           <div
-            className="w-full lg:flex-1 flex-shrink-0 h-[500px] lg:h-[750px] overflow-y-auto pr-1 scrollbar-hide"
+            className="w-full lg:flex-1 flex-shrink-0 h-auto max-h-[500px] lg:h-[750px] overflow-y-auto pr-1 scrollbar-hide"
             style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
           >
             {isLoading ? (
@@ -265,7 +265,9 @@ const LocationSection = () => {
 
           {/* Map Container: 55% width, Balanced height, 27.6px Radius */}
           <div className="w-full lg:w-[55%] h-[500px] lg:h-[750px] relative lg:sticky lg:top-5">
-            <div className="relative h-full w-full rounded-[47.6px] overflow-hidden border border-[#EEEEEE] shadow-lg">
+            <div className="relative h-full w-full rounded-[20px] md:rounded-[47.6px] overflow-hidden border-2 shadow-lg" style={{
+              borderColor: config.theme.primary || '#14A842'
+            }}>
               <MapWrapper
                 center={mapCenter}
                 zoom={13}

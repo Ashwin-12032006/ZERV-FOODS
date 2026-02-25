@@ -691,7 +691,7 @@ const CheckoutPage = () => {
                     <div className="p-4 text-center w-full h-24 rounded-lg bg-zinc-50 animate-pulse border border-zinc-100"></div>
                   ) : selectedBranch ? (
                     <>
-                      <div className="flex justify-between items-center gap-4">
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div
                           className="flex items-center gap-2 px-3 py-2 rounded-lg"
                           style={{ backgroundColor: `${config.theme.primary}15` }}
@@ -705,7 +705,7 @@ const CheckoutPage = () => {
                           </span>
                         </div>
 
-                        <div className="flex bg-[#F5F5F5] p-1 rounded-full border border-zinc-200">
+                        <div className="flex bg-[#F5F5F5] p-1 rounded-full border border-zinc-200 w-fit">
                           <button
                             onClick={() => dispatch(setOrderType("delivery"))}
                             className={`px-5 py-1.5 rounded-full text-xs font-bold transition-all ${orderType === "delivery" ? "bg-white shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}
@@ -733,7 +733,7 @@ const CheckoutPage = () => {
 
                         <button
                           onClick={() => setLocationModalOpen(true)}
-                          className="text-primary text-xs font-bold flex items-center gap-1 mt-2 hover:opacity-80 transition-opacity"
+                          className="text-primary text-xs font-bold flex items-center gap-1 mt-2 hover:opacity-80 transition-opacity py-1"
                         >
                           <MapPinHouse className="w-3.5 h-3.5" />
                           Change Address
@@ -992,7 +992,7 @@ const CheckoutPage = () => {
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        className="flex-1 px-4 py-2.5 border border-zinc-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-montserrat text-sm bg-zinc-50/50"
+                        className="flex-1 px-3 py-2 md:px-4 md:py-2.5 border border-zinc-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-montserrat text-xs md:text-sm bg-zinc-50/50"
                         placeholder="Enter Coupon Code"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
@@ -1003,12 +1003,12 @@ const CheckoutPage = () => {
                         disabled={couponApplying}
                       />
                       <button
-                        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-bold px-5 py-2.5 rounded-lg disabled:opacity-60 flex items-center justify-center shadow-md transition-all active:scale-95"
+                        className="bg-primary hover:bg-primary-hover text-white font-montserrat font-bold px-3 py-2 md:px-5 md:py-2.5 rounded-lg disabled:opacity-60 flex items-center justify-center shadow-md transition-all active:scale-95 text-xs md:text-sm"
                         onClick={handleApplyCoupon}
                         disabled={!couponInput.trim() || couponApplying}
                       >
                         {couponApplying ? (
-                          <div className="h-5 w-5 border-2 border-white/30 border-t-white animate-spin rounded-full"></div>
+                          <div className="h-4 w-4 md:h-5 md:w-5 border-2 border-white/30 border-t-white animate-spin rounded-full"></div>
                         ) : "Apply Coupons"}
                       </button>
                     </div>
@@ -1106,7 +1106,7 @@ const CheckoutPage = () => {
 
                     <Separator className="my-2 bg-zinc-100" />
 
-                    <div className="flex items-center justify-between text-2xl font-black text-zinc-900">
+                    <div className="flex items-center justify-between text-lg lg:text-2xl font-black text-zinc-900">
                       <span>Total</span>
                       <span>₹{total.toFixed(2)}</span>
                     </div>
@@ -1122,7 +1122,7 @@ const CheckoutPage = () => {
                     <button
                       onClick={handleProceedToPayment}
                       disabled={isProcessing || cartItems.length === 0}
-                      className="w-full bg-primary hover:bg-primary-hover text-white font-montserrat font-bold py-4 rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 text-xl shadow-lg shadow-primary/20 active:scale-[0.98]"
+                      className="w-full bg-primary hover:bg-primary-hover text-white font-montserrat font-bold py-3 md:py-4 rounded-xl disabled:opacity-50 transition-all flex items-center justify-center gap-2 text-md md:text-xl shadow-lg shadow-primary/20 active:scale-[0.98]"
                     >
                       {isProcessing ? (
                         <div className="h-6 w-6 border-2 border-white/30 border-t-white animate-spin rounded-full"></div>
