@@ -60,7 +60,7 @@ const BannerSection = () => {
     if (banners.length === 0) return null;
 
     return (
-        <section className="w-full bg-white py-8 md:py-12 px-0 overflow-hidden">
+        <section className="w-full bg-white py-8 md:py-12 overflow-hidden">
             <Carousel
                 setApi={setApi}
                 opts={{
@@ -70,7 +70,7 @@ const BannerSection = () => {
                 }}
                 className="w-full"
             >
-                <CarouselContent className="-ml-4 md:-ml-6 -mr-4 md:-mr-6">
+                <CarouselContent className="-ml-4 md:-ml-6 px-4 md:px-[5%]">
                     {banners.map((banner: any, index: number) => {
                         const isActive = current === index;
 
@@ -81,7 +81,7 @@ const BannerSection = () => {
                                     "transition-all duration-500 ease-in-out",
                                     banners.length === 1
                                         ? "basis-full px-4 md:px-6"
-                                        : "basis-[92%] md:basis-[88%] lg:basis-[82%] pl-4 md:pl-6"
+                                        : "basis-[92%] md:basis-[88%] lg:basis-[82%]"
                                 )}
                                 style={{
                                     transform: (isActive || banners.length === 1) ? "scale(1)" : "scale(0.98)",
@@ -90,9 +90,7 @@ const BannerSection = () => {
                             >
                                 <div
                                     className={cn(
-                                        "relative w-full overflow-hidden aspect-[2/1] md:aspect-[3.5/1] min-h-[150px] flex items-center transition-all duration-500",
-                                        (index === 0 && banners.length > 1) ? "rounded-l-none" : "rounded-l-[1.5rem] md:rounded-l-[2rem]",
-                                        index === banners.length - 1 && banners.length > 1 ? "rounded-r-none" : "rounded-r-[1.5rem] md:rounded-r-[2rem]",
+                                        "relative w-full overflow-hidden aspect-[2/1] md:aspect-[3.5/1] min-h-[150px] flex items-center transition-all duration-500 rounded-[1.5rem] md:rounded-[2rem]",
                                         isActive ? "shadow-xl" : "shadow-md"
                                     )}
                                     style={{ backgroundColor: banner.bgColor || '#111' }}
