@@ -114,9 +114,25 @@ const FeaturedProductCard = ({
                         {item.description}
                     </p>
                     <div className="mt-auto flex justify-between items-center border-t border-dashed border-zinc-100 pt-2">
-                        <span className="text-zinc-900 font-black text-base">
+                        <div className="flex flex-col">
+                            <div className="flex items-center gap-1">
+                            <span className="text-zinc-900 font-black text-[30px]">
                             ₹{item.price?.toFixed(0) || "100"}
                         </span>
+                                {item.originalPrice && item.originalPrice > item.price && (
+                                    <span className="text-[#999999] line-through text-[20px]" style={{ fontFamily: 'var(--font-inter)' }}>
+                                        ₹{item.originalPrice?.toFixed(0)}
+                                    </span>
+                                )}
+                            </div>
+                            {item.originalPrice && item.originalPrice > item.price && (
+                                <div className="flex items-center mt-0.5">
+                                    <span className="text-primary text-[20px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
+                                        {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
+                                    </span>
+                                </div>
+                            )}
+                        </div>
 
                         {quantity > 0 ? (
                             <div onClick={(e) => e.stopPropagation()} className="h-7 w-[80px]">
@@ -131,11 +147,7 @@ const FeaturedProductCard = ({
                             <Button
                                 onClick={handleAddToCartClick}
                                 variant="outline"
-                                className="bg-white hover:opacity-90 rounded-xl px-2.5 py-0.5 h-7 text-[10px] font-bold transition-all flex items-center gap-1"
-                                style={{
-                                    color: config.theme.primary || '#3FC060',
-                                    borderColor: config.theme.primary || '#3FC060'
-                                }}
+                                className="bg-white hover:bg-primary/5 border-primary/20 text-primary rounded-full px-6 py-1 h-[34px] text-[20px] font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
                             >
                                 <Plus className="w-3 h-3" />
                                 Add

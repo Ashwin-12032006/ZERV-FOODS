@@ -169,19 +169,35 @@ const MenuItemCard = ({
 
           <div className="mt-auto pt-3 flex items-center justify-between border-gray-100">
             {/* Price */}
-            <div className="flex items-baseline gap-1">
+            <div className="flex flex-col">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {item?.isLocked ? (
                 <div className="flex items-center gap-1 text-[16px] text-zinc-600 font-bold">
                   <Lock className="w-4 h-4" />
-                  <span>{item.pointsNeeded} pts</span>
+                  <span style={{ fontFamily: 'var(--font-inter)' }}>{item.pointsNeeded} pts</span>
                 </div>
               ) : item?.IsAddedFromRewards ? (
-                <div className="text-[18px] font-bold text-gray-900">
+                <div className="text-[18px] font-bold text-gray-900" style={{ fontFamily: 'var(--font-inter)' }}>
                   {item?.pointsToRedeem || 500} pts
                 </div>
               ) : (
-                <div className="text-[20px] font-bold font-inter text-gray-900">
-                  <span className="text-[18px] mr-1">₹</span>{item.price}
+                <>
+                    <span className="text-[30px] font-bold text-zinc-950" style={{ fontFamily: 'var(--font-inter)' }}>
+                      ₹{Number(item.price)?.toFixed(0)}
+                    </span>
+                    {item.originalPrice && item.originalPrice > item.price && (
+                  <span className="text-[#999999] line-through text-[30px]" style={{ fontFamily: 'var(--font-inter)' }}>
+                        ₹{Number(item.originalPrice)?.toFixed(0)}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              {!item?.isLocked && !item?.IsAddedFromRewards && item.originalPrice && item.originalPrice > item.price && (
+                <div className="flex items-center mt-0.5">
+                  <span className="text-primary text-[20px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
+                    {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
+                  </span>
                 </div>
               )}
             </div>
