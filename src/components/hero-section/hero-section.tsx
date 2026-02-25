@@ -33,8 +33,8 @@ const HeroSection = () => {
   });
 
   useEffect(() => {
-    
-   
+
+
   }, [rewardsData]);
 
   const totalUsers = rewardsData?.data?.totalUsers || 10;
@@ -129,7 +129,7 @@ const HeroSection = () => {
   if (!heroSections || heroSections.length === 0) return null;
 
   return (
-    <section className={`w-full ${isTemplate2 ? "bg-transparent -mt-[80px] relative z-30 [&_.overflow-hidden]:!overflow-visible" : "bg-white"}`}>
+    <section className={`w-full ${isTemplate2 ? "bg-transparent relative z-30 [&_.overflow-hidden]:!overflow-visible" : "bg-white"}`}>
       <Carousel
         opts={{
           watchDrag: true,
@@ -142,12 +142,12 @@ const HeroSection = () => {
         ]}
         setApi={setApi}
       >
-        <CarouselContent>
+        <CarouselContent className="ml-0">
           {heroSections.map((section, index) => (
             <CarouselItem key={section.heroSectionId || section._id} className="pl-0">
               {section.type?.toLowerCase() === "template-2" ? (
                 /* ── Template-2: Full-width background image with centered content ── */
-                <div className="relative w-full min-h-screen md:h-[calc(100vh+15px)] overflow-hidden flex flex-col items-center justify-start pt-[110px] md:pt-[200px] min-[2300px]:pt-[350px] pb-0 md:pb-8">
+                <div className="relative w-full min-h-screen md:h-[calc(100vh+15px)] overflow-hidden flex flex-col items-center justify-start pt-[110px] md:pt-[200px] min-[2300px]:pt-[350px] pb-10 md:pb-8">
                   {/* Background */}
                   <div
                     className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -208,7 +208,7 @@ const HeroSection = () => {
                           <OrderTypeToggle onAfterSelect={() => setShowOrderCard(true)} />
                         </motion.div>
 
-                        <div className="w-full z-50 relative mt-4">
+                        <div className="w-full z-50 relative mt-4 flex justify-center">
                           <OrderNowModal
                             inline
                             open={true}
