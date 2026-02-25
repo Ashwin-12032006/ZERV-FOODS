@@ -22,6 +22,10 @@ export interface IThemeColors {
   primaryColor: string;
   secondaryColor: string;
   type?: string;
+  lightPrimaryColor?: string;
+  lightSecondaryColor?: string;
+  lightLogoUrl?: string;
+  lightLogo?: string;
 }
 
 export interface ISocialProfiles {
@@ -88,6 +92,10 @@ export interface IWebsiteConfigContextType {
       logoUrl?: string;
       logoRadius?: string;
       type?: string;
+      lightPrimary?: string;
+      lightSecondary?: string;
+      lightLogoUrl?: string;
+      lightLogo?: string;
     };
     socialProfiles: ISocialProfiles;
     restaurantName: string;

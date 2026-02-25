@@ -17,6 +17,30 @@ import { UserService } from "@/services/user.service";
 import OrderTypeToggle from "./order-type-toggle";
 import HeaderAddressInput from "./header-address-input";
 
+const adjustColor = (color, amount) => {
+  return '#' + color.replace(/^#/, '').replace(/../g, color => ('0' + Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
+}
+
+const hexToRgb = (hex) => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : null;
+}
+
+const mixWithWhite = (hex, percent) => {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+
+  const r = Math.round(rgb.r + (255 - rgb.r) * percent);
+  const g = Math.round(rgb.g + (255 - rgb.g) * percent);
+  const b = Math.round(rgb.b + (255 - rgb.b) * percent);
+
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
 const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -29,7 +53,15 @@ const Header = () => {
   const isTemplate2 =
     selectedTemplate?.toLowerCase() === "template-2" ||
     config.heroSections?.[0]?.type?.toLowerCase() === "template-2";
-  const logo = config.theme?.logoUrl || config.theme?.logo;
+  const [logoError, setLogoError] = useState(false);
+  const logo = isTemplate2 && !logoError
+    ? (config.theme?.lightLogoUrl || config.theme?.logoUrl || config.theme?.lightLogo || config.theme?.logo)
+    : (config.theme?.logoUrl || config.theme?.logo);
+
+  // Reset error when template changes
+  useEffect(() => {
+    setLogoError(false);
+  }, [selectedTemplate]);
   const cart = useSelector((state) => state?.order?.cart);
   const isAuthenticated = useSelector(
     (state) => state?.system?.user?.isAuthenticated
@@ -101,6 +133,25 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const theme = config.theme;
+
+    if (isTemplate2 && theme?.lightPrimary) {
+      // Apply Template-2 colors
+      root.style.setProperty("--primary", theme.lightPrimary);
+      root.style.setProperty("--secondary", theme.lightSecondary || theme.secondary);
+      root.style.setProperty("--primary-hover", adjustColor(theme.lightPrimary, -20));
+      root.style.setProperty("--primary-light", mixWithWhite(theme.lightPrimary, 0.9));
+    } else if (!isTemplate2 && theme?.primary) {
+      // Apply Template-1 colors
+      root.style.setProperty("--primary", theme.primary);
+      root.style.setProperty("--secondary", theme.secondary);
+      root.style.setProperty("--primary-hover", adjustColor(theme.primary, -20));
+      root.style.setProperty("--primary-light", mixWithWhite(theme.primary, 0.9));
+    }
+  }, [isTemplate2, config.theme]);
+
   return (
     <header
       className={`max-w-full flex flex-col w-full mx-auto sticky top-0 left-0 z-[40] min-h-16 transition-transform duration-300 transform-gpu ${!isVisible ? "-translate-y-full" : "translate-y-0"} ${isTemplate2 ? "" : "border-b border-zinc-100 bg-white shadow-md"}`}
@@ -119,6 +170,7 @@ const Header = () => {
               alt="logo"
               className="h-[35px] md:h-[40px] object-contain"
               style={{ borderRadius: config.theme.logoRadius }}
+              onError={() => setLogoError(true)}
             />
           ) : (
             <div className="w-[60px] h-[40px] bg-zinc-300 rounded-md" />

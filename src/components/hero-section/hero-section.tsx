@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { useWebsiteConfig } from "@/context/webconfig-context";
+import { UserService } from "@/services/user.service";
+import { useQuery } from "@tanstack/react-query";
 import SkeletonHero from "../skeletons/skeleton-hero";
 import OrderNowModal from "@/components/modals/order-now-modal";
 import Image from "next/image";
@@ -23,6 +25,20 @@ const HeroSection = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isOrderNowOpen, setIsOrderNowOpen] = useState(false);
   const autoplayDelay = 4000;
+
+  const { data: rewardsData } = useQuery({
+    queryKey: ["rewardsByDate"],
+    queryFn: () => UserService.getRewardsByDate(new Date().toISOString().split('T')[0]),
+    refetchInterval: 60000, // Refetch every minute
+  });
+
+  useEffect(() => {
+    
+   
+  }, [rewardsData]);
+
+  const totalUsers = rewardsData?.data?.totalUsers || 10;
+  const totalRewardPoints = rewardsData?.data?.totalRewardPoints || 1000;
 
   const { config, isLoading, error } = useWebsiteConfig();
   const heroSections = config.heroSections;
@@ -131,7 +147,7 @@ const HeroSection = () => {
             <CarouselItem key={section.heroSectionId || section._id} className="pl-0">
               {section.type?.toLowerCase() === "template-2" ? (
                 /* ── Template-2: Full-width background image with centered content ── */
-                <div className="relative w-full min-h-screen md:h-[calc(100vh+15px)] overflow-hidden flex flex-col items-center justify-start pt-[120px] md:pt-[200px] min-[2300px]:pt-[350px] pb-8">
+                <div className="relative w-full min-h-screen md:h-[calc(100vh+15px)] overflow-hidden flex flex-col items-center justify-start pt-[110px] md:pt-[200px] min-[2300px]:pt-[350px] pb-0 md:pb-8">
                   {/* Background */}
                   <div
                     className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -151,10 +167,10 @@ const HeroSection = () => {
                   ))}
 
                   {/* Centered content */}
-                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 md:px-16 lg:px-24 gap-4 md:gap-6 w-full max-w-4xl min-[2300px]:max-w-6xl mx-auto">
-                    <div className="flex flex-col gap-4">
+                  <div className="relative z-10 flex flex-col items-center md:justify-center justify-start text-center px-0 md:px-16 lg:px-24 gap-8 md:gap-6 w-full max-w-4xl min-[2300px]:max-w-6xl mx-auto flex-1 md:flex-none py-0">
+                    <div className="flex flex-col gap-4 px-6 md:px-0 pt-12 md:pt-0">
                       {/* 3. Word-split stagger on title */}
-                      <h1 className="font-proxima text-2xl md:text-4xl lg:text-6xl min-[2300px]:text-7xl font-extrabold leading-tight text-white drop-shadow-lg">
+                      <h1 className="font-proxima text-3xl sm:text-4xl md:text-4xl lg:text-6xl min-[2300px]:text-7xl font-extrabold leading-tight text-white drop-shadow-lg">
                         {section.primaryHeading?.split(" ").map((word: string, i: number) => (
                           <motion.span
                             key={i}
@@ -171,7 +187,7 @@ const HeroSection = () => {
 
                       {/* 4. Subtitle fade + slide */}
                       <motion.p
-                        className="text-white/90 font-raleway text-sm md:text-xl min-[2300px]:text-3xl leading-relaxed drop-shadow"
+                        className="text-white/90 font-raleway text-base sm:text-lg md:text-xl min-[2300px]:text-3xl leading-relaxed drop-shadow"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.7, delay: 0.55, ease: "easeOut" }}
@@ -240,8 +256,8 @@ const HeroSection = () => {
                             />
                             <div className="flex flex-col min-w-0">
                               <p className="text-xs font-bold text-gray-600 leading-tight truncate">
-                                10+ Users <br />
-                                <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned today</span>
+                                {totalUsers}+ Users <br />
+                                <span className="text-gray-500 font-semibold text-[10px] whitespace-nowrap">Earned {totalRewardPoints} rewards today</span>
                               </p>
                             </div>
                           </div>
@@ -332,7 +348,7 @@ const HeroSection = () => {
             />
             <div className="flex flex-col">
               <p className="text-sm font-bold text-gray-600 leading-tight">
-                10+ Users Earned 1000 <br />
+                {totalUsers}+ Users Earned {totalRewardPoints} <br />
                 <span className="text-gray-500 font-semibold">Rewards today</span>
               </p>
             </div>
