@@ -292,6 +292,7 @@ const ExploreMoreSection = () => {
                     <h2 className="italic font-bold text-[22px] md:text-[36px] leading-tight font-lexend" style={{ color: config.theme?.primary || '#14A842' }}>
                         Explore <span className="not-italic text-black">More</span>
                     </h2>
+                    
                     <p className="text-black/70 font-normal text-[11px] md:text-[13px] font-inter max-w-2xl hidden sm:block">
                         Savor the most loved dishes from our Kitchen, Crafted with passion, love and served fresh
                     </p>
