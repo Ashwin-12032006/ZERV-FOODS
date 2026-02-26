@@ -44,76 +44,56 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
                 style={{ gap: '13.8px' }}
             >
                 {/* Image Container */}
-                <div className="relative w-full h-[180px] overflow-hidden rounded-[20px]">
+                <div className="relative h-[220px] md:h-[240px] w-full rounded-[18px] overflow-hidden bg-zinc-200">
+                    {/* Trending Badge */}
+                    <div
+                        className="absolute top-[14px] left-[14px] px-3 py-1.5 rounded-[12px] z-10 flex items-center justify-center min-w-[110px] h-[30px] gap-1.5"
+                        style={{ backgroundColor: config.theme.primary || '#14A842' }}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5">
+                            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="white" />
+                        </svg>
+                        <span className="text-white text-[13px] font-normal leading-tight" style={{ fontFamily: 'Inter, sans-serif' }}>Trending Today</span>
+                    </div>
+
                     <img
-                        src={item.imageUrl || placeHolder.src}
-                        alt={item.name}
+                        src={item.imageUrl || item.images?.[0] || placeHolder.src}
+                        alt={item.productName || item.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    {/* Trending Today Badge on Image */}
-                    <div
-                        className="absolute top-3 left-3 text-white flex items-center justify-center shadow-sm z-10 w-[214.45px] h-[46.93px] rounded-[17.94px]"
-                        style={{
-                            gap: '8.28px',
-                            padding: '11.04px',
-                            backgroundColor: config.theme.primary || '#14A842'
-                        }}
-                    >
-                        <Sparkles className="w-[22.09px] h-[22.09px] fill-white" />
-                        <span className="font-inter text-[22.085px] leading-[150%]">Trending Today</span>
-                    </div>
                 </div>
 
                 {/* Content Section */}
                 <div className="flex flex-col flex-grow gap-[4px]">
                     <div className="flex justify-between items-start">
                         <h3 className="text-zinc-900 font-bold text-xl md:text-2xl leading-none font-inter line-clamp-1">
-                            {item.name}
+                            {item.productName || item.name}
                         </h3>
-                        {/* Rating Badge */}
-                        <div
-                            className="text-white text-[12px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 min-w-fit shadow-sm"
-                            style={{ backgroundColor: config.theme.primary || '#14A842' }}
-                        >
-                            <span className="font-inter">4.0</span>
-                            <Star className="w-3 h-3 fill-white" />
-                        </div>
                     </div>
 
-                    <p className="text-zinc-500 text-[14px] leading-snug font-inter line-clamp-1 opacity-80">
-                        {item.description || "Savor the most loved dishes from our Kitchen"}
+                    <p className="text-[#727272] text-[14px] font-normal leading-relaxed line-clamp-2 h-[40px]" style={{ fontFamily: 'Inter, sans-serif' }}>
+                        {item.description || "Savor the most loved dishes from our Kitchen, Crafted with passion, love and served fresh"}
                     </p>
 
-                    {/* Meta Info */}
-                    <div className="flex items-center gap-4 text-zinc-500 text-[14px] font-medium font-inter">
-                        <div className="flex items-center gap-1.5">
-                            <Clock className="w-4 h-4 text-zinc-400" />
-                            <span>25-45 mins</span>
+                    <div className="flex items-center justify-between mt-1.5">
+                        <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5">
+                                <span className="text-black text-[30px] font-bold" style={{ fontFamily: 'Roboto, sans-serif' }}>₹{item.price}</span>
+                                {item.originalPrice && item.originalPrice > item.price && (
+                                    <span className="text-[#999999] line-through text-[18px]" style={{ fontFamily: 'Roboto, sans-serif' }}>
+                                        ₹{item.originalPrice}
+                                    </span>
+                                )}
+                            </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <MapPin className="w-4 h-4 text-zinc-400" />
-                            <span>1.5 km</span>
-                        </div>
-                    </div>
 
-                    {/* Footer: Price & Add Button */}
-                    <div className="mt-auto flex justify-between items-center">
-                        <span className="text-zinc-900 font-bold text-2xl md:text-3xl font-inter flex items-center gap-1">
-                            <span className="text-xl md:text-2xl">₹</span>
-                            {item.price?.toFixed(0) || "100"}
-                        </span>
-
-                        <Button
+                        <button
                             onClick={handleAddToCartClick}
-                            className="bg-white hover:opacity-90 rounded-[14px] px-8 h-12 text-lg font-bold transition-all flex items-center gap-1.5 shadow-sm"
-                            style={{
-                                color: config.theme.primary || '#14A842',
-                                border: `1px solid ${config.theme.primary || '#14A842'}`
-                            }}
+                            className="bg-white border-[1.2px] rounded-[12px] w-[80px] h-[40px] flex items-center justify-center transition-all hover:bg-green-50 active:scale-95"
+                            style={{ borderColor: `${config.theme.primary || '#14A842'}4D` }} // 30% opacity (4D in hex)
                         >
-                            <Plus className="w-5 h-5" />
-                            <span className="font-inter">Add</span>
-                        </Button>
+                            <span className="text-[20px] font-bold" style={{ fontFamily: 'Roboto, sans-serif', color: config.theme.primary || '#14A842' }}>+ Add</span>
+                        </button>
                     </div>
                 </div>
             </div>

@@ -75,4 +75,16 @@ export class OrderService {
       throw error;
     }
   }
+
+  static async getTrendingProducts(): Promise<any> {
+    try {
+      const response = await axiosInstance.get(
+        `/zerv-user-service/orders/trending-products`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching trending products:", error);
+      throw error;
+    }
+  }
 }
