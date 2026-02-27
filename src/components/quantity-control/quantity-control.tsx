@@ -176,10 +176,10 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
     if (variant === 'outline') {
       return (
         <MotionButton
-          className="bg-white border border-primary text-primary hover:bg-primary/10 font-montserrat font-bold text-xs px-4 py-1.5 rounded-lg transition-colors shadow-sm active:scale-95 flex items-center justify-center gap-1"
+          className="bg-white border border-primary/20 hover:border-primary text-primary hover:bg-primary/5 font-inter font-bold text-[14px] md:text-base w-[90px] md:w-[110px] h-[34px] md:h-[40px] rounded-full transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
           onClick={handleAddToCart}
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4 md:w-5 md:h-5" />
           Add
         </MotionButton>
       );
@@ -230,13 +230,15 @@ const QuantityControl: React.FC<QuantityControlProps> = ({
 
   return (
     <MotionDiv
-      animate={{ width: variant === 'cart-pill' ? 70 : (isSmallButton ? 80 : (isFeaturedStyle ? 110 : 120)) }}
+      animate={{ width: variant === 'cart-pill' ? 70 : (variant === 'outline' ? (window.innerWidth < 768 ? 90 : 110) : (isSmallButton ? 80 : (isFeaturedStyle ? 110 : 120))) }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={`relative flex items-center justify-center overflow-hidden h-7 md:h-8 ${variant === 'cart-pill'
+      className={`relative flex items-center justify-center overflow-hidden ${variant === 'outline' ? "h-[34px] md:h-[40px]" : "h-7 md:h-8"} ${variant === 'cart-pill'
         ? "bg-white border border-primary/30 rounded-full shadow-sm"
-        : isFeaturedStyle
-          ? "bg-white/10 backdrop-blur-2xl border border-white/30 rounded-xl py-0.5 shadow-xl"
-          : "bg-white text-gray-950 rounded-full shadow-xl"
+        : variant === 'outline'
+          ? "bg-white border border-primary/20 rounded-full shadow-sm"
+          : isFeaturedStyle
+            ? "bg-white/10 backdrop-blur-2xl border border-white/30 rounded-xl py-0.5 shadow-xl"
+            : "bg-white text-gray-950 rounded-full shadow-xl"
         }`}
     >
       <div className={`flex items-center w-full justify-between ${variant === 'cart-pill' ? "px-1" : (isFeaturedStyle ? "px-2" : "px-3")} p-1`}>
