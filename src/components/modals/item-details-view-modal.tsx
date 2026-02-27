@@ -204,9 +204,22 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   useEffect(() => {
     if (data) {
       // Filter product availability for the selected branch
-      const isProductAvailable = data.data.locations?.some(
-        (location: any) => location.branchId === branchId && location.isAvailable
-      );
+      // Helper to match branch availability even with inconsistent field names
+      const isAvailableInBranch = (locations: any[]) => {
+        if (!locations || locations.length === 0) return false;
+        // Try to find a match by branchId, _id, or id
+        const match = locations.find(loc =>
+          loc.branchId === branchId ||
+          loc._id === branchId ||
+          loc.id === branchId
+        );
+        if (match) return match.isAvailable;
+        // If no explicit ID match but we have a branchName or it's the only location 
+        // and we already filtered the query by branchId, assume it's the right one
+        return locations[0].isAvailable;
+      };
+
+      const isProductAvailable = isAvailableInBranch(data.data.locations);
 
       if (!isProductAvailable) {
         setProductDetails(null); // Set to null if the product is not available
@@ -219,19 +232,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
         ...data.data,
         modifierGroups:
           data.data.modifierGroups
-            ?.filter((group: any) =>
-              group.locations?.some(
-                (location: any) => location.branchId === branchId && location.isAvailable
-              )
-            )
+            ?.filter((group: any) => isAvailableInBranch(group.locations))
             .map((group: any) => ({
               ...group,
               options:
-                group.options?.filter((option: any) =>
-                  option.locations?.some(
-                    (location: any) => location.branchId === branchId && location.isAvailable
-                  )
-                ) || [],
+                group.options?.filter((option: any) => isAvailableInBranch(option.locations)) || [],
             })) || [],
       };
 

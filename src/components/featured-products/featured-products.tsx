@@ -42,6 +42,14 @@ const FeaturedProducts = () => {
   });
 
   const { config } = useWebsiteConfig();
+  const [isDesktop, setIsDesktop] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= 768);
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
 
   const featuredItems =
     productsData?.data?.items || [];
@@ -104,7 +112,7 @@ const FeaturedProducts = () => {
       </div>
 
       {/* Main Content Container - Offer Zone Background */}
-      <div className="relative z-index-1000 w-full py-6 md:py-12 overflow-hidden flex flex-col md:flex-row gap-2 items-center">
+      <div className="relative z-10 w-full py-6 md:py-12 overflow-hidden flex flex-col md:flex-row gap-2 items-center">
 
         {/* Background Image */}
         <div className="absolute inset-0 w-full h-full z-0">
@@ -115,6 +123,17 @@ const FeaturedProducts = () => {
           />
         </div>
 
+        {/* Fixed Title Section for Desktop */}
+        <div className="hidden md:flex absolute left-0 top-0 bottom-0 z-20 w-[22%] lg:w-[25%] flex-col justify-center pl-8 lg:pl-12 2xl:pl-16 text-white pointer-events-none">
+          <div className="relative z-10 space-y-1">
+            <h2 className="text-xl lg:text-3xl xl:text-4xl 2xl:text-5xl font-bold font-lexend leading-[1.29] lg:leading-[1.30] 2xl:leading-[1.35] drop-shadow-[0px_8.41px_8.63px_rgba(76,76,76,0.65)]">
+              Save Big<br />
+              on Your<br />
+              Today Meal
+            </h2>
+          </div>
+        </div>
+
         <div className="w-full relative z-10 px-0">
           <Carousel
             opts={{
@@ -122,21 +141,22 @@ const FeaturedProducts = () => {
               dragFree: true,
             }}
             className="w-full"
+            // Apply mask only on desktop to allow products to "go behind" the fixed text smoothly
+            style={isDesktop ? {
+              maskImage: typeof window !== 'undefined' && window.innerWidth >= 1024
+                ? "linear-gradient(to right, transparent 25%, black 25%)"
+                : "linear-gradient(to right, transparent 22%, black 22%)",
+              WebkitMaskImage: typeof window !== 'undefined' && window.innerWidth >= 1024
+                ? "linear-gradient(to right, transparent 25%, black 25%)"
+                : "linear-gradient(to right, transparent 22%, black 22%)",
+            } : {}}
           >
             <CarouselContent className="ml-0">
-              {/* Text Item */}
-              <CarouselItem className="hidden md:block pl-6 md:pl-16 basis-[25%]">
-                <div className="h-full flex flex-col justify-center px-[2%] relative z-10 text-white space-y-1">
-                  <h2 className="text-xl lg:text-2xl 2xl:text-5xl font-bold font-lexend leading-[1.29] lg:leading-[1.30] 2xl:leading-[1.35] drop-shadow-[0px_8.41px_8.63px_rgba(76,76,76,0.65)]">
-                    Save Big<br />
-                    on Your<br />
-                    Today Meal
-                  </h2>
-                </div>
-              </CarouselItem>
+              {/* Spacer Item to leave room for the fixed text at the start */}
+              <CarouselItem className="hidden md:block basis-[22%] lg:basis-[25%] pointer-events-none opacity-0" />
 
               {featuredItems.map((item: any) => (
-                <CarouselItem key={item.productId} className="pl-3 md:pl-4 basis-[60%] md:basis-[30%] lg:basis-[22%]">
+                <CarouselItem key={item.productId} className="pl-3 md:pl-4 basis-[60%] md:basis-[38%] lg:basis-[22%]">
                   <FeaturedProductCard
                     key={item.productId}
                     item={{
