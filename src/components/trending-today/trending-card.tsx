@@ -78,10 +78,10 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
                     <div className="flex items-center justify-between mt-1.5">
                         <div className="flex flex-col">
                             <div className="flex items-center gap-1.5">
-                                <span className="text-black text-[30px] font-bold" style={{ fontFamily: 'Roboto, sans-serif' }}>₹{item.price}</span>
-                                {item.originalPrice && item.originalPrice > item.price && (
-                                    <span className="text-[#999999] line-through text-[18px]" style={{ fontFamily: 'Roboto, sans-serif' }}>
-                                        ₹{item.originalPrice}
+                                <span className="text-black text-[22px] font-bold" style={{ fontFamily: 'Inter, sans-serif' }}>₹{Number(item.price)?.toFixed(0)}</span>
+                                {Number(item.originalPrice) > Number(item.price) && (
+                                    <span className="text-[#999999] line-through text-[16px]" style={{ fontFamily: 'Inter, sans-serif' }}>
+                                        ₹{Number(item.originalPrice)?.toFixed(0)}
                                     </span>
                                 )}
                             </div>

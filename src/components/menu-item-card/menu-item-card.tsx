@@ -101,7 +101,7 @@ const MenuItemCard = ({
         onClick={onPressCard}
       >
         {/* Image Section */}
-        <div className="relative w-full h-[140px] sm:h-[180px] md:h-[200px] flex-shrink-0 p-2">
+        <div className="relative w-full h-[140px] sm:h-[160px] md:h-[180px] flex-shrink-0 p-2">
           <div className="relative h-full w-full rounded-[14px] sm:rounded-[18px] overflow-hidden bg-gray-100">
             <img
               src={item.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1000&auto=format&fit=crop"}
@@ -167,43 +167,54 @@ const MenuItemCard = ({
             {item.description || "Savor the most loved dishes from our Kitchen"}
           </p>
 
-          <div className="mt-auto pt-3 flex items-center justify-between border-gray-100">
+          <div className="mt-auto flex justify-between items-start border-t border-dashed border-zinc-100 pt-2">
             {/* Price */}
             <div className="flex flex-col">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {item?.isLocked ? (
-                <div className="flex items-center gap-1 text-[16px] text-zinc-600 font-bold">
-                  <Lock className="w-4 h-4" />
-                  <span style={{ fontFamily: 'var(--font-inter)' }}>{item.pointsNeeded} pts</span>
-                </div>
-              ) : item?.IsAddedFromRewards ? (
-                <div className="text-[18px] font-bold text-gray-900" style={{ fontFamily: 'var(--font-inter)' }}>
-                  {item?.pointsToRedeem || 500} pts
-                </div>
-              ) : (
-                <>
-                    <span className="text-[30px] font-bold text-zinc-950" style={{ fontFamily: 'var(--font-inter)' }}>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {item?.isLocked ? (
+                  <div className="flex items-center gap-1 text-[16px] text-zinc-600 font-bold">
+                    <Lock className="w-4 h-4" />
+                    <span style={{ fontFamily: 'var(--font-inter)' }}>{item.pointsNeeded} pts</span>
+                  </div>
+                ) : item?.IsAddedFromRewards ? (
+                  <div className="text-[18px] font-bold text-gray-900" style={{ fontFamily: 'var(--font-inter)' }}>
+                    {item?.pointsToRedeem || 500} pts
+                  </div>
+                ) : (
+                  <>
+                    <span className="text-[18px] md:text-[22px] font-bold text-zinc-950" style={{ fontFamily: 'var(--font-inter)' }}>
                       ₹{Number(item.price)?.toFixed(0)}
                     </span>
-                    {item.originalPrice && item.originalPrice > item.price && (
-                  <span className="text-[#999999] line-through text-[30px]" style={{ fontFamily: 'var(--font-inter)' }}>
+                    {Number(item.originalPrice) > Number(item.price) && (
+                      <span className="text-[#999999] line-through text-[14px] md:text-[18px]" style={{ fontFamily: 'var(--font-inter)' }}>
                         ₹{Number(item.originalPrice)?.toFixed(0)}
                       </span>
                     )}
                   </>
                 )}
               </div>
-              {!item?.isLocked && !item?.IsAddedFromRewards && item.originalPrice && item.originalPrice > item.price && (
-                <div className="flex items-center mt-0.5">
-                  <span className="text-primary text-[20px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
-                    {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
-                  </span>
-                </div>
-              )}
+              <div className="h-[20px] md:h-[24px] flex items-center">
+                {(() => {
+                  const price = Number(item.price);
+                  const originalPrice = Number(item.originalPrice);
+                  const discountPercentage = originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
+
+                  if (!item?.isLocked && !item?.IsAddedFromRewards && discountPercentage > 0) {
+                    return (
+                      <div className="flex items-center">
+                        <span className="text-primary text-[14px] md:text-[16px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
+                          {discountPercentage}% OFF
+                        </span>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
+              </div>
             </div>
 
             {/* Add Button */}
-            <div className="w-fit" onClick={(e) => e.stopPropagation()}>
+            <div onClick={(e) => e.stopPropagation()} className="h-fit pt-0.5">
               {!item?.isLocked && (typeof userPoints === "number"
                 ? item?.pointsToRedeem <= userPoints
                 : true) && (

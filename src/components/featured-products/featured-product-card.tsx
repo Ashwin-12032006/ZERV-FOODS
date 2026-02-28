@@ -110,49 +110,49 @@ const FeaturedProductCard = ({
                         </h3>
                     </div>
 
-                    <p className="text-zinc-400 text-[11px] leading-relaxed mb-2 line-clamp-2 h-8">
+                    <p className="text-zinc-400 text-[13px] leading-relaxed mb-3 line-clamp-2 h-[44px]">
                         {item.description}
                     </p>
-                    <div className="mt-auto flex justify-between items-center border-t border-dashed border-zinc-100 pt-2">
+                    <div className="mt-auto flex justify-between items-start border-t border-dashed border-zinc-100 pt-2">
                         <div className="flex flex-col">
                             <div className="flex items-center gap-1 flex-wrap">
-                                <span className="text-zinc-900 font-black text-xl md:text-2xl lg:text-[30px] leading-tight">
-                                    ₹{item.price?.toFixed(0) || "100"}
+                                <span className="text-zinc-900 font-black text-[18px] md:text-[22px] leading-tight">
+                                    ₹{Number(item.price)?.toFixed(0) || "0"}
                                 </span>
-                                {item.originalPrice && item.originalPrice > item.price && (
-                                    <span className="text-[#999999] line-through text-xs md:text-sm lg:text-base 2xl:text-[20px]" style={{ fontFamily: 'var(--font-inter)' }}>
-                                        ₹{item.originalPrice?.toFixed(0)}
+                                {Number(item.originalPrice) > Number(item.price) && (
+                                    <span className="text-[#999999] line-through text-[14px] md:text-[18px]" style={{ fontFamily: 'var(--font-inter)' }}>
+                                        ₹{Number(item.originalPrice)?.toFixed(0)}
                                     </span>
                                 )}
                             </div>
-                            {item.originalPrice && item.originalPrice > item.price && (
-                                <div className="flex items-center mt-2">
-                                    <span className="text-primary text-sm md:text-lg lg:text-xl 2xl:text-[20px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
-                                        {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
-                                    </span>
-                                </div>
-                            )}
+                            <div className="h-[20px] md:h-[24px] flex items-center">
+                                {(() => {
+                                    const price = Number(item.price);
+                                    const originalPrice = Number(item.originalPrice);
+                                    const discountPercentage = originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
+
+                                    if (!originalPrice || originalPrice <= price || discountPercentage <= 0) return null;
+
+                                    return (
+                                        <div className="flex items-center">
+                                            <span className="mt-2 text-primary text-[14px] md:text-[16px] font-bold" style={{ fontFamily: 'var(--font-inter)' }}>
+                                                {discountPercentage}% OFF
+                                            </span>
+                                        </div>
+                                    );
+                                })()}
+                            </div>
                         </div>
 
-                        {quantity > 0 ? (
-                            <div onClick={(e) => e.stopPropagation()} className="h-7 w-[80px]">
-                                <QuantityControl
-                                    branchId={branchId}
-                                    item={item}
-                                    isSmallButton={true}
-                                    variant="default" // Using default pill style for counter
-                                />
-                            </div>
-                        ) : (
-                            <Button
-                                onClick={handleAddToCartClick}
+                        <div onClick={(e) => e.stopPropagation()} className="h-fit pt-0.5">
+                            <QuantityControl
+                                branchId={branchId}
+                                item={item}
                                 variant="outline"
-                                className="bg-white hover:bg-primary/5 border-primary/20 text-primary rounded-full px-4 md:px-6 py-1 h-[30px] md:h-[34px] text-sm md:text-lg lg:text-xl 2xl:text-[20px] font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 shrink-0"
-                            >
-                                <Plus className="w-3 h-3" />
-                                Add
-                            </Button>
-                        )}
+                                isMenuCard={true}
+                                onAddToCartClick={handleAddToCartClick}
+                            />
+                        </div>
                     </div>
                 </div>
 
