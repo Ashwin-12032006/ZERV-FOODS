@@ -63,6 +63,8 @@ const FeaturedProductCard = ({
         });
     };
 
+    const [imageError, setImageError] = useState(false);
+
     return (
         <>
             <div
@@ -87,9 +89,10 @@ const FeaturedProductCard = ({
                 {/* Image Section */}
                 <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl bg-zinc-100">
                     <img
-                        src={item.imageUrl || noPreview.src}
+                        src={!imageError ? ((typeof item.imageUrl === 'string' ? item.imageUrl : item.imageUrl?.src) || (noPreview?.src || noPreview)) : (noPreview?.src || noPreview)}
                         alt={item.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={() => setImageError(true)}
                     />
 
                     {/* Best Seller Badge */}

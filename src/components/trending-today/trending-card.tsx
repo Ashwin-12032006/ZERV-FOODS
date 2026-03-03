@@ -36,6 +36,8 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
         );
     };
 
+    const [imageError, setImageError] = useState(false);
+
     return (
         <>
             <div
@@ -57,9 +59,10 @@ const TrendingCard = ({ item, branchId }: TrendingCardProps) => {
                     </div>
 
                     <img
-                        src={item.imageUrl || item.images?.[0] || placeHolder.src}
+                        src={!imageError ? ((typeof item.imageUrl === 'string' ? item.imageUrl : item.imageUrl?.src) || (item.images?.[0]?.src || item.images?.[0]) || (placeHolder?.src || placeHolder)) : (placeHolder?.src || placeHolder)}
                         alt={item.productName || item.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={() => setImageError(true)}
                     />
                 </div>
 
