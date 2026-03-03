@@ -9,6 +9,7 @@ import CartModal from "@/components/modals/cart-modal";
 import Link from "next/link";
 import AnnouncementBar from "@/components/announcement-bar";
 import MobileMenuSheet from "../modals/mobile-menu-sheet";
+import { zervLogo } from "@/assets/pngs";
 import { useWebsiteConfig } from "@/context/webconfig-context";
 import { useSelector } from "react-redux";
 import { useRouter, usePathname } from "next/navigation";
@@ -54,9 +55,11 @@ const Header = () => {
     selectedTemplate?.toLowerCase() === "template-2" ||
     config.heroSections?.[0]?.type?.toLowerCase() === "template-2";
   const [logoError, setLogoError] = useState(false);
-  const logo = isTemplate2 && !logoError
+  const logoFromConfig = isTemplate2 && !logoError
     ? (config.theme?.lightLogoUrl || config.theme?.logoUrl || config.theme?.lightLogo || config.theme?.logo)
     : (config.theme?.logoUrl || config.theme?.logo);
+
+  const logo = !logoError && logoFromConfig ? logoFromConfig : (zervLogo?.src || zervLogo);
 
   // Reset error when template changes
   useEffect(() => {
@@ -166,7 +169,7 @@ const Header = () => {
         >
           {logo ? (
             <img
-              src={logo}
+              src={typeof logo === 'string' ? logo : logo?.src}
               alt="logo"
               className="h-[35px] md:h-[40px] object-contain"
               style={{ borderRadius: config.theme.logoRadius }}
