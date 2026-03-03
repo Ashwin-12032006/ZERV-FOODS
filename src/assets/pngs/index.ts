@@ -5,5 +5,6 @@ import offerZone from "./offerZone-bg.png";
 import category1 from "./Category_1.png";
 import category2 from "./Category_2.png";
 import noPreview from "./no-preview.png";
+import zervLogo from "./Zerv_logo.png";
 
-export { sampleLogo, sampleStory, placeHolder, offerZone, category1, category2, noPreview };
+export { sampleLogo, sampleStory, placeHolder, offerZone, category1, category2, noPreview, zervLogo };
