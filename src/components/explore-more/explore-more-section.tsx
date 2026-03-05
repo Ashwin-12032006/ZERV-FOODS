@@ -15,6 +15,13 @@ import { openItemDetailsModal } from "@/store/slices/modal.slice";
 import DietaryFilter from "@/components/dietary-filter/dietary-filter";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 const ExploreMoreSection = () => {
     const dispatch = useDispatch();
@@ -31,6 +38,7 @@ const ExploreMoreSection = () => {
     const [selectedDietaryOptions, setSelectedDietaryOptions] = useState<any[]>([]);
     const [showNonVegOnly, setShowNonVegOnly] = useState(false);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+    const [sortBy, setSortBy] = useState("recommended");
 
     // 1. Fetch all branches to get a default branchId
     const { data: branchesData } = useQuery({
@@ -127,16 +135,22 @@ const ExploreMoreSection = () => {
                     return findSeq(a) - findSeq(b);
                 });
 
+            console.log("DEBUG: raw categoriesData from API", categoriesData?.data?.items?.length, categoriesData?.data?.items);
+            console.log("DEBUG: sortedSourceCategories", sortedSourceCategories.length, sortedSourceCategories.map(c => c.categoryName));
+
             const realCategories = sortedSourceCategories.map((cat: any) => {
                 const categoryItemsSet = new Set<any>();
+                const catId = cat.categoryId || cat._id || cat.id;
+                const catNameNorm = (cat.categoryName || "").toLowerCase().trim();
 
                 allItems.forEach((item: any) => {
                     const itemCats = Array.isArray(item.categories) ? item.categories : [];
 
                     // 1. Primary matching (homepage sync)
                     const matchesById = itemCats.some((c: any) => {
-                        const cid = typeof c === "string" ? c : (c?.categoryId || c?._id || c?.id);
-                        return cid === cat.categoryId || cid === cat._id || cid === (cat as any)._id;
+                        if (!c) return false;
+                        const cid = typeof c === "string" ? c : (c.categoryId || c._id || c.id || c.name);
+                        return cid === catId || cid === cat.categoryId || cid === cat._id;
                     });
 
                     // 2. Secondary matching (explicit refs)
@@ -146,10 +160,9 @@ const ExploreMoreSection = () => {
                     });
 
                     // 3. Name-based fallback
-                    const catName = (cat.categoryName || "").toLowerCase().trim();
-                    const matchesByName = !matchesById && !matchesByRef && catName !== "" && itemCats.some((c: any) => {
-                        const name = typeof c === "string" ? c.toLowerCase() : (c?.categoryName || "").toLowerCase();
-                        return name.trim() === catName;
+                    const matchesByName = !matchesById && !matchesByRef && catNameNorm !== "" && itemCats.some((c: any) => {
+                        const name = typeof c === "string" ? c.toLowerCase() : (c?.categoryName || c?.name || "").toLowerCase();
+                        return name.trim() === catNameNorm;
                     });
 
                     if (matchesById || matchesByRef || matchesByName) {
@@ -160,26 +173,30 @@ const ExploreMoreSection = () => {
                 return {
                     categoryName: cat.categoryName,
                     description: cat.description || "",
-                    categoryId: cat.categoryId,
+                    categoryId: catId,
                     items: Array.from(categoryItemsSet),
                 };
             });
 
-            const finalCategories = [...baseCategories, ...realCategories];
+            console.log("DEBUG: realCategories after matching", realCategories.map(rc => ({ name: rc.categoryName, itemCount: rc.items.length })));
 
-            setCategorizedProducts(finalCategories);
-            // Only show the first 4 base categories as tabs on the homepage.
-            // All categories (including admin ones) are available via "See all" → /menu page.
-            setCategories(baseCategories.slice(0, 4).map((cat, idx) => ({
+            // DIAGNOSTIC: Show all categories even if empty to see if they are coming from the API
+            const finalCategories = [...baseCategories, ...realCategories];
+            const displayedCategories = finalCategories.slice(0, 4);
+
+            setCategorizedProducts(displayedCategories);
+
+            // Show only 4 categories as tabs
+            setCategories(displayedCategories.map((cat: any, idx: number) => ({
                 ...cat,
                 _id: cat.categoryId,
                 sequence: idx
             })));
 
             // Only set initial category if none selected or if the current choice is no longer available
-            if (finalCategories.length > 0 && !selectedCategoryId) {
-                setSelectedCategory(finalCategories[0].categoryName);
-                setSelectedCategoryId(finalCategories[0].categoryId);
+            if (displayedCategories.length > 0 && (!selectedCategoryId || !displayedCategories.some((c: any) => c.categoryId === selectedCategoryId))) {
+                setSelectedCategory(displayedCategories[0].categoryName);
+                setSelectedCategoryId(displayedCategories[0].categoryId);
             }
         }
     }, [productsData, branchId, couponsData, categoriesData]);
@@ -206,15 +223,21 @@ const ExploreMoreSection = () => {
                     }
 
                     // 2. Fallback: name-based matching when backend doesn't send dietary data
-                    if (optName === "vegetarian" || optName === "vegan" || optName === "jain") {
+                    const isVeg = optName.includes("veg") && !optName.includes("non");
+                    const isNonVeg = optName.includes("non") || optName.includes("meat") || optName.includes("chicken");
+                    const isVegan = optName.includes("vegan");
+                    const isJain = optName.includes("jain");
+                    const isGlutenFree = optName.includes("gluten");
+
+                    if (isVeg || isVegan || isJain) {
                         const vegKeywords = ["veg", "paneer", "gobi", "dal", "chole", "aloo", "rajma", "mushroom", "idli", "dosa", "upma", "pongal", "roti", "naan", "paratha", "poori", "puri", "sambar", "rasam", "palak", "kofta", "baingan", "bhindi", "mutter", "pulao", "pulav", "halwa", "kheer", "payasam", "lassi", "buttermilk", "juice", "tea", "coffee"];
                         return vegKeywords.some((k) => itemName.includes(k));
                     }
-                    if (optName === "non-veg") {
+                    if (isNonVeg) {
                         const nonVegKeywords = ["chicken", "mutton", "fish", "prawn", "egg", "beef", "pork", "keema", "lamb", "crab", "lobster", "shrimp", "meat"];
                         return nonVegKeywords.some((k) => itemName.includes(k));
                     }
-                    if (optName === "gluten-free") {
+                    if (isGlutenFree) {
                         // rice-based items are generally gluten-free
                         return itemName.includes("rice") || itemName.includes("idli") || itemName.includes("dosa");
                     }
@@ -260,8 +283,16 @@ const ExploreMoreSection = () => {
                 return true;
             });
         }
+
+        // Apply Sorting
+        if (sortBy === "price-low-high") {
+            items = [...items].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+        } else if (sortBy === "price-high-low") {
+            items = [...items].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+        }
+
         return { ...category, items };
-    }, [categorizedProducts, selectedCategory, showNonVegOnly, selectedDietaryOptions]);
+    }, [categorizedProducts, selectedCategory, showNonVegOnly, selectedDietaryOptions, sortBy]);
 
     if (!branchId) return (
         <section className="w-full bg-white px-3 md:px-[4%] py-4 md:py-6 overflow-hidden">
@@ -330,10 +361,12 @@ const ExploreMoreSection = () => {
                 </div>
 
                 <div className="flex flex-row items-center gap-5 shrink-0">
-                    {/* Filters Dropdown */}
+                    {/* Filters & Sort Dropdown */}
                     <DietaryFilter
                         selectedOptions={selectedDietaryOptions}
                         setSelectedOptions={setSelectedDietaryOptions}
+                        sortBy={sortBy}
+                        setSortBy={setSortBy}
                         hideTags={true}
                     />
 
@@ -381,6 +414,8 @@ const ExploreMoreSection = () => {
                     <DietaryFilter
                         selectedOptions={selectedDietaryOptions}
                         setSelectedOptions={setSelectedDietaryOptions}
+                        sortBy={sortBy}
+                        setSortBy={setSortBy}
                         hideTags={true}
                     />
 

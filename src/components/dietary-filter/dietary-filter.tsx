@@ -16,12 +16,16 @@ interface DietaryOption {
 interface DietaryFilterProps {
   selectedOptions: DietaryOption[];
   setSelectedOptions: React.Dispatch<React.SetStateAction<DietaryOption[]>>;
+  sortBy?: string;
+  setSortBy?: (val: string) => void;
   hideTags?: boolean;
 }
 
 const DietaryFilter = ({
   selectedOptions,
   setSelectedOptions,
+  sortBy,
+  setSortBy,
   hideTags = false,
 }: DietaryFilterProps) => {
   const [options, setOptions] = useState<DietaryOption[]>([]);
@@ -88,6 +92,36 @@ const DietaryFilter = ({
         </PopoverTrigger>
         <PopoverContent className="w-56 p-1 bg-white border border-gray-200 shadow-lg rounded-xl z-[100]" align="end">
           <div className="flex flex-col py-1">
+            {setSortBy && (
+              <>
+                <div className="px-3 py-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider font-inter">
+                  Sort By
+                </div>
+                {[
+                  { value: "recommended", label: "Recommended" },
+                  { value: "price-low-high", label: "Price: Low to High" },
+                  { value: "price-high-low", label: "Price: High to Low" },
+                ].map((item) => (
+                  <button
+                    key={item.value}
+                    onClick={() => {
+                      setSortBy(item.value);
+                      setIsOpen(false);
+                    }}
+                    className={`flex items-center justify-between w-full px-3 py-2 text-sm transition-colors rounded-lg text-left font-inter ${sortBy === item.value ? "text-green-600 bg-green-50 font-semibold" : "text-[#667085] hover:bg-gray-50 hover:text-black"
+                      }`}
+                  >
+                    {item.label}
+                    {sortBy === item.value && <Check size={14} />}
+                  </button>
+                ))}
+                <div className="h-px bg-gray-100 my-1 mx-2" />
+                <div className="px-3 py-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider font-inter">
+                  Dietary Filters
+                </div>
+              </>
+            )}
+
             {options.filter((opt) => !selectedOptions.some((o) => o.dietaryOptionName === opt.dietaryOptionName)).length > 0 ? (
               options
                 .filter((opt) => !selectedOptions.some((o) => o.dietaryOptionName === opt.dietaryOptionName))
