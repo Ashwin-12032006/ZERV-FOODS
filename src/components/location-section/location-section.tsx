@@ -140,12 +140,15 @@ const LocationSection = () => {
           Our Branches
         </h2>
 
-        <div className="flex flex-col-reverse lg:flex-row gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col-reverse lg:flex-row gap-6 lg:gap-8 items-stretch">
 
-          {/* Branch List Container: flex-1, no border, clean scroll */}
+          {/* Branch List Container: flex-1, matching styled box with the map */}
           <div
-            className="w-full lg:flex-1 flex-shrink-0 h-auto max-h-[500px] lg:h-[750px] overflow-y-auto pr-1 scrollbar-hide"
-            style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+            className="w-full lg:flex-1 flex-shrink-0 h-[500px] lg:h-[750px] overflow-y-auto px-1 scrollbar-hide lg:sticky lg:top-5"
+            style={{
+              msOverflowStyle: 'none',
+              scrollbarWidth: 'none'
+            }}
           >
             {isLoading ? (
               <div className="space-y-4 animate-pulse">
@@ -156,7 +159,7 @@ const LocationSection = () => {
             ) : error ? (
               <div className="p-10 text-center text-red-500 font-medium text-base">Unable to load branches.</div>
             ) : (
-              <div className="flex flex-col gap-5 pt-1">
+              <div className="flex flex-col gap-5">
                 {sortedBranches.map((branch: IBranch & { distance: number | null }, index: number) => {
                   const isSelected = selectedBranchId === branch.branchId;
                   const isNearest = index === 0;
@@ -265,9 +268,7 @@ const LocationSection = () => {
 
           {/* Map Container: 55% width, Balanced height, 27.6px Radius */}
           <div className="w-full lg:w-[55%] h-[500px] lg:h-[750px] relative lg:sticky lg:top-5">
-            <div className="relative h-full w-full rounded-[20px] md:rounded-[47.6px] overflow-hidden border-2 shadow-lg" style={{
-              borderColor: config.theme.primary || '#14A842'
-            }}>
+            <div className="relative h-full w-full rounded-[20px] md:rounded-[47.6px] overflow-hidden">
               <MapWrapper
                 center={mapCenter}
                 zoom={13}
