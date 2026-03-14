@@ -26,6 +26,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner"; // Import Sonner toast
 import QuantityControl from "../quantity-control/quantity-control";
 import { Button } from "@/components/ui/button";
+import ItemReviews from "../item-reviews/item-reviews";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Minus, Plus, X, Leaf, WheatOff, Sprout } from "lucide-react";
 import { IconBrandPeanut } from "@tabler/icons-react";
@@ -1196,6 +1197,11 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                     className="w-full mt-3 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent min-h-[100px] resize-none font-inter text-base"
                   />
                 </div>
+
+                {/* Item Reviews */}
+                <div className="px-5 pb-8">
+                  <ItemReviews productId={productId} />
+                </div>
               </div>
             </div>
 
@@ -1285,7 +1291,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             )}
           </DialogHeader>
           <div className="container  mx-auto px-4 py-6 pt-0">
-            <div className="sticky top-0 bg-white pb-2">
+            <div className="sticky top-0 bg-white pb-2 z-10">
               {/* BOGO Badge in Modal */}
               {bogoOffer && (
                 <div className="mb-3 inline-block bg-red-600 text-white px-3 py-1.5 rounded-md text-sm font-semibold">
@@ -1394,6 +1400,9 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                 {100 - itemSpecialInstructions.length}/100
               </div>
             </div>
+
+            {/* Item Reviews */}
+            <ItemReviews productId={productId} />
           </div>
           <div className="sticky p-4 bottom-0 bg-background flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 w-full">
