@@ -11,6 +11,7 @@ import LocationSection from "@/components/location-section/location-section";
 import BannerSection from "@/components/categories/banner-section";
 import WebAppBanner from "@/components/web-app-banner/web-app-banner";
 import RewardPoints from "@/components/reward-points/reward-points";
+import RestaurantReview from "@/components/restaurant-review/restaurant-review";
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
       <MealDonationSection />
       <StorySection />
       <RewardPoints />
+      <RestaurantReview />
       <WebAppBanner />
       <LocationSection />
     </main>
