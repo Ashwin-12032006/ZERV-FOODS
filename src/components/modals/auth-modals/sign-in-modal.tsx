@@ -84,7 +84,7 @@ export function SignInModal({
 }) {
   const { config } = useWebsiteConfig();
   const restaurantName = config.restaurantName;
-  const [step, setStep] = useState<"phone" | "otp" | "create-account" | "success">("phone");("phone");
+  const [step, setStep] = useState<"phone" | "otp" | "create-account" | "success">("phone"); ("phone");
   const [phoneData, setPhoneData] = useState({ phone: "", country: "" });
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
@@ -145,15 +145,15 @@ export function SignInModal({
   };
 
   const handleOpenChange = (open: boolean) => {
-  // ⛔ Prevent Sheet from auto-closing during OTP success
-  if (!open && !allowClose) return;
+    // ⛔ Prevent Sheet from auto-closing during OTP success
+    if (!open && !allowClose) return;
 
-  if (!open) {
-    resetStates();
-  }
+    if (!open) {
+      resetStates();
+    }
 
-  onOpenChange(open);
-};
+    onOpenChange(open);
+  };
   // const handleOpenChange = (open: any) => {
   //   if (!open) {
   //     resetStates();
@@ -184,71 +184,73 @@ export function SignInModal({
   });
 
   const renderSuccessStep = () => (
-  <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
-    <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
-      <svg
-        className="w-8 h-8 text-green-600"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        viewBox="0 0 24 24"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
+    <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
+      <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+        <svg
+          className="w-8 h-8 text-green-600"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h2 className="text-xl font-montserrat font-bold">
+        Logged in successfully!
+      </h2>
+
+      <p className="text-sm text-zinc-500">
+        Welcome back 👋
+      </p>
     </div>
-
-    <h2 className="text-xl font-montserrat font-bold">
-      Logged in successfully!
-    </h2>
-
-    <p className="text-sm text-zinc-500">
-      Welcome back 👋
-    </p>
-  </div>
-);
+  );
 
 
   const verifyOTPMutation = useMutation({
-  mutationFn: authService.verifyOTP,
-  onSuccess: (response) => {
-  setAllowClose(false);
+    mutationFn: authService.verifyOTP,
+    onSuccess: (response) => {
+      setAllowClose(false);
 
-  toast.success(response.data.message || "Successfully verified!");
+      toast.success(response.data.message || "Successfully verified!");
 
-  // Show success UI first
-  setStep("success");
+      // Show success UI first
+      setStep("success");
 
-  // Let the user SEE the success
-  setTimeout(() => {
-    dispatch(
-      setAuthTokens({
-        accessToken: response.data.accessToken,
-        idToken: response.data.idToken,
-        refreshToken: response.data.refreshToken,
-      })
-    );
+      // Let the user SEE the success
+      setTimeout(() => {
+        console.log(response)
+        console.log("ACCESS_TOKEN:", response.data.accessToken);
+        dispatch(
+          setAuthTokens({
+            accessToken: response.data.accessToken,
+            idToken: response.data.idToken,
+            refreshToken: response.data.refreshToken,
+          })
+        );
 
-    dispatch(setUser(response.data.user));
-    dispatch(setCustomerInfo(response.data.user));
+        dispatch(setUser(response.data.user));
+        dispatch(setCustomerInfo(response.data.user));
 
-    // Now allow smooth close
-    setAllowClose(true);
-    onOpenChange(false);
+        // Now allow smooth close
+        setAllowClose(true);
+        onOpenChange(false);
 
-    // Reset after animation finishes
-    setTimeout(() => {
-      resetStates();
-      setStep("phone");
-    }, 300);
-  }, 1200);
-},
+        // Reset after animation finishes
+        setTimeout(() => {
+          resetStates();
+          setStep("phone");
+        }, 300);
+      }, 1200);
+    },
 
 
 
-  onError: (error: any) => {
-    toast.error(error.response?.data?.message || "Failed to verify OTP");
-  },
-});
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || "Failed to verify OTP");
+    },
+  });
 
 
   const createUserMutation = useMutation({
